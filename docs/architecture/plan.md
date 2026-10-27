@@ -22,13 +22,16 @@ median over the layers of 0.02 and 0.05 AMI on the tank and calibration sets, an
 single words and the animals. The steps are under
 [Work that needs no model](plan.md#phase-model-free).
 
-**Now (2026-10-27): the new app, step 2, the shell.** Andrew approved the new app's plan (L38) on
-2026-10-22, and it started at once, with his review of the two documents going on alongside
-[ORDER-24]. Step 1 is done: after two rounds of drafts and his corrections, he approved the
-institute's floor plan on 2026-10-27, one floor with the visitors' rooms at the front, the shared
-research rooms in the middle and the four departments together along the back [ROOM-25]. It is the
-layout file (`data/institute/layout.yaml`), drawn as a floor plan in the app's Institute tab
-[ROOM-16]. The steps are under [The new app](plan.md#the-new-app).
+**Now (2026-10-27): the new app; step 3, the MUD's rooms, is next.** Andrew approved the new
+app's plan (L38) on 2026-10-22, and work started at once. His review of the two documents goes on
+alongside [ORDER-24]. Step 1 is done. After two rounds of drafts and his corrections, Andrew
+approved the institute's floor plan on 2026-10-27 [ROOM-25]. It is one floor: the visitors' rooms
+at the front, the shared research rooms in the middle, the four departments together along the
+back. The plan is stored as the layout file, `data/institute/layout.yaml` [ROOM-16]. Step 2, the
+shell, was built the same day. It has a page for every room, the entrance hall with the map, the
+jump box (for going to a room by typing its name), each room's accent colour, and a set of
+ready-made controls (buttons, toggles, tabs and so on). Every room except the entrance hall is a
+placeholder until its own step. The steps are under [The new app](plan.md#the-new-app).
 
 **Set aside for later: does the UMAP lens beat raw space?** Andrew prefers UMAP once it holds up
 as a classifier against raw-space groupings [PRIN-5]. On the label alone, validation shows it
@@ -57,7 +60,7 @@ studies; the reworked cards are L35.1 to L35.4 [LENS-49, LENS-50, APP-35].
 |---|---|---|
 | 1 | Finish the work that needs no model | done 2026-10-20: attention's test, and the four re-scores written up |
 | 2 | The two documents | done; Andrew's review through the boxes goes on alongside the new app (L38.1) |
-| 3 | The new app, room by room, starting with the institute's layout and its map | step 1 done 2026-10-27: the floor plan approved and drawn; step 2, the shell, next |
+| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 and 2 done 2026-10-27: the floor plan approved and drawn, and the shell; step 3, the MUD's rooms, next |
 | 4 | Slice 2, capture and jobs | needs the GPU |
 | 5 | Slice 3, the builder for sentence sets and scenarios | |
 | 6 | Slice 4, agents in scenarios | |
@@ -370,7 +373,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | Step | What | Ends with |
 |---|---|---|
 | 1 | The layout and the map | the layout file, from Claude's [first map](design.md#rooms) and the answers to L38.2 to L38.4; the map drawn from it in the app's first page; a couple of polishing passes with Andrew over the map [ROOM-16, ROOM-19]. **Done 2026-10-27** (below) |
-| 2 | The shell | a page per room; design tokens; the control set; carried over from today's app: the top bar, the folding terminal, what is on screen kept in the page's address (so a link reopens it) and the live updates from the backend; the quick-jump box; the entrance hall with its map |
+| 2 | The shell | a page per room; design tokens; the control set; carried over from today's app: the top bar, the folding terminal, what is on screen kept in the page's address (so a link reopens it) and the live updates from the backend; the quick-jump box; the entrance hall with its map. **Done 2026-10-27** (below) |
 | 3 | The MUD's rooms | the institute rebuilt from the layout file: every room with a first description, its exits and its boards, the lounge and the meeting room included, and the stairs from the entrance hall (L38.4); the polysemy lab kept as its own room, in linguistics [ROOM-21]; a new message from the app that moves the player's character, so that walking in the MUD changes the app's room and choosing a room in the app moves the character; the MUD's integration tests [ROOM-9, ROOM-18] |
 | 4 | The characters | a character written for each non-player character (the greeter, an AI with a form, L38.3; each department's AI scientists), each placed in its room as a character visitors can look at and read about; their minds come with slice 11 [MUD-31, ROOM-18] |
 | 5 | The studies room | every study from `GET /api/studies`, with its question, sets, captures, lenses, findings, ledger, status, showcase and department [STUDY-3, STUDY-4, ROOM-17] |
@@ -397,10 +400,80 @@ the app, then iterations on the room descriptions [ROOM-19].
     inside the department.
 
   `GET /api/institute/layout` serves the file with anything that keeps it from being whole;
-- **the map,** the app's Institute tab: the floor plan drawn with its walls and doors, each
+- **the map,** the app's Institute tab (the entrance hall since step 2): the floor plan drawn with its walls and doors, each
   department's rooms in its tint, the visitors' rooms warm and the corridors dotted; choosing a
   room shows what it is for, the rooms its doors open onto, its notes and who is in it; it exports
   as SVG and JSON; 8 unit tests.
+
+**Step 2, the shell, in detail** (Claude's plan inside the approved step, 2026-10-27, built the
+same day; Andrew reviews the shell together with the studies room, after step 5):
+- **a page per room:** every room in the layout file that opens a page in the app gets one address,
+  `/rooms/<room id>`, and the file says what kind of room it is. A room added to the file therefore
+  gets its page without new code. In step 3 the MUD's rooms use the same ids. Today's Layers and
+  Build stay where they are, and the app still opens on Layers until they are retired (step 13)
+  [ARCH-10]. The Institute tab opens the entrance hall, and `/institute` leads there;
+- **every room page** has its header: the name, the department, what the room is for and the room's
+  accent colour. A room that a later step builds says so plainly: it is marked a placeholder, with
+  the step that builds it. Until then, the observatory, the lens workshop and the polysemy lab link
+  to today's Layers or Build. Rooms that exist only in the MUD (the lounge, the scaffold studio, the
+  corridors) have no page; the map and the jump box say so [ROOM-9];
+- **the entrance hall:** the map from step 1 as it is, with a way in from the room details (a button,
+  or a double click on the room); the room chosen on the map is kept in the address. The greeter
+  comes with step 4; each room's news waits until the rooms have some;
+- **the top bar,** carried over: the room you are in, with its accent; the jump box; the capture and
+  lens pickers only on Layers and Build for now, since no room reads a lens before step 6; the jobs,
+  your role and the MUD's connection as today [ROOM-13];
+- **the jump box** [APP-4, ROOM-10]: you type a room's name (or part of it), its department, or
+  `go <room>`. Ctrl+K reaches it from anywhere. Suggestions appear as you type; you pick one with
+  the arrow keys and Enter. If a name is unknown or fits several rooms, the box says so. Typing
+  `lens show` or `study` gets the answer that these come with the observatory and the studies room.
+  One function with no side effects turns the typed text into a room or an answer, with unit tests;
+- **the terminal, the address and the live updates** work as before. One frame holds every page, so
+  the MUD stays connected while you move between rooms. Walking into the MUD's polysemy lab sends
+  the app the lab's preset (its capture, lens and colours). If that happens while you are on a room
+  page, the app now opens Layers with it; before, the preset only changed the address of whichever
+  page was open, and a room page doesn't read it;
+- **design tokens** [ARCH-10, ROOM-11]: `src/theme/tokens.css` holds the app's colours, borders and
+  corners as CSS variables (named style values), which Tailwind reads. `src/theme/accents.ts` holds
+  each room's accent colour; a department's rooms share the department's colour, the one the map
+  already tints them with. A room page sets its accent as CSS variables, so everything inside it
+  takes the room's colour. The colours that stand for data (classes, nodes, experts) stay in
+  `src/color/`, the same in every room;
+- **the control set** [ARCH-11]: a button, a toggle, a slider, tabs, a folding panel and a popover on
+  Radix UI (`radix-ui`), styled with the tokens, in `components/controls/`. The shell uses the
+  button; the rest go into the rooms from step 5;
+- **tests:** unit tests for reading the jump box, the room addresses and the accents; component tests
+  (Testing Library on jsdom, new development packages) for a room page, the hall's map, the jump box
+  driven by the keyboard, and each control; a browser walk of every room page with screenshots and
+  no console errors; lint, the type check and the build.
+
+What changes, and nothing else: `/institute` leads to the entrance hall, where the map now is; the
+Institute tab points there and stays lit in every room; for rooms not built yet, the map linked
+straight to Layers or Build, and now it opens the room's own page, which carries the link; the
+lab's preset received on a room page opens Layers. Nothing is removed.
+
+**Built (2026-10-27):** as planned, with these choices made on the way:
+- the jump box sits right after the tabs, 144 pixels wide, so it doesn't move from room to room and
+  the top bar still fits at 1,280 pixels with the capture and lens pickers; its suggestions show
+  the room names only;
+- the capture and lens pickers moved into their own component (`LensPickers`), shown on Layers and
+  Build;
+- the map's rooms can be chosen from the keyboard (Tab, then Enter), and the plan reads as a group
+  of buttons to screen readers;
+- tests: 34 new, 87 in all: reading the jump box 9, the rooms and accents 7, the lab preset 2, the
+  controls 6, and the room pages, the hall and the jump box in a simulated browser 10. Lint, the
+  type check and the build pass. A browser walk opened every room at 1,600 pixels wide, and Layers,
+  Build and the rooms at 1,280, with no console errors; the screenshots are in
+  `.playwright-mcp/newapp/` (not tracked).
+
+| Claim | Evidence | Certainty |
+|---|---|---|
+| The MUD stays connected while moving between rooms | the terminal dock sits in the frame outside the page outlet (`MUDApp.tsx`, read); moving swaps only the outlet | 95% |
+| The layout can drive the addresses | every room has a unique id and its `opens` kind in the file, which the backend's tests keep whole | 95% |
+| Layers and Build don't change | their addresses, the opening page and the view state are untouched; the preset change applies only off those two pages | 92% |
+| Radix UI fits | `radix-ui` 1.8.1 accepts React 19 (its peer range, read); unstyled, so the tokens style it | 90%, 95% after the first build |
+| Component tests run under CI's Node 20 | jsdom 30 needs Node 22, so jsdom 26.1 (Node 18 and later); Testing Library's React 16.3 accepts React 19 (read) | 90%, 95% after the first run |
+| The design stays clean | one route for every room, driven by the file; accents in one module; the jump box a pure, tested function; the placeholders listed in one table that each later step empties | 90% |
 
 **Tests:** the carried-over unit tests keep passing; a test that the layout file is whole (every
 room reachable, every exit with its way back, every study's department a room that exists); new
@@ -529,6 +602,8 @@ due.
 | A capture that carries descriptive fields (such as the taxonomy) apart from its designed axes | slice 1c | slice 2 (the capture recipe) |
 | A warm preview worker, if a preview's start-up time matters | slice 1c | when needed |
 | The phase 1 parity capture `session_d06b9886` shows in the session list; whether it stays as the parity reference is Andrew's call | Phase 3 | Andrew |
+| `npm audit` reports 21 known security weaknesses in the app's packages (1 critical, 13 high), including Vite, React Router, PostCSS and ECharts. The same 21 were there before the shell's packages were added | the new app, step 2 | slice 2, with its other leftovers [DATA-13]: the packages upgraded one at a time, each checked |
+| Unused leftovers from the app's starter template: `src/theme.css` (nothing imports it), the logo styles in `src/App.css`, and the dark colours in `index.css` that the app's frame overrides | the new app, step 2 | the retirement of today's views (the new app's step 13), on its deletion list |
 
 **Open research leads** (studies to run when there is room):
 - the fair comparison of UMAP and raw space on the threatened-framing set's two crossed axes
@@ -715,9 +790,11 @@ The command channel is how Claude Code, Claude agents and the MUD steer the app 
 ### The app today {#the-app-today}
 
 React 19 with TypeScript, Vite, Tailwind and ECharts (echarts-gl for 3-D). One shell (`MUDApp`):
-the top bar, two views (`/layers` and `/build`), and the MUD terminal in a dock that folds. The
-view's state lives in the page address [ARCH-5]; the event stream and the MUD's `room_entered` and
-`app_command` steer it. The chart logic sits in pure, unit-tested modules: `sankeyOption.ts`,
+the top bar with the jump box, two views (`/layers` and `/build`), the institute's rooms
+(`/rooms/<room id>`, the new app, built room by room), and the MUD terminal in a dock that folds.
+The view's state lives in the page address [ARCH-5]; the event stream and the MUD's `room_entered`
+and `app_command` steer it. The rooms take their colours from design tokens (`src/theme/`) and
+their controls from a kit on Radix UI (`components/controls/`). The chart logic sits in pure, unit-tested modules: `sankeyOption.ts`,
 `utils/lighting.ts`, `color/`, `utils/trajectory3d.ts`, `utils/compareLenses.ts`,
 `utils/exportFigure.ts`.
 
@@ -774,8 +851,8 @@ room is done when each of its lines works there.
   routes, axes, details, previews, raw space, LLM analysis, the API, the agent loop, the MUD client,
   the chat-format parser, sessions, split words, target offsets, the tick log, the scenario library,
   atlas and studies, commands), ruff and mypy strict.
-- **The app:** eslint, the TypeScript build check, vitest for the pure chart modules, the Vite
-  build.
+- **The app:** eslint, the TypeScript build check, vitest (the pure modules on Node; the
+  components on jsdom with Testing Library), the Vite build.
 - **The MUD:** `make verify` (its gates, unit tests, integration tests inside Evennia, probes,
   validation, fuzzing) and `make scenario-check` (every friend/foe v2 scenario played by script).
 - **Each area runs on GitHub** on every push that touches it, and one pre-commit hook runs each
@@ -896,6 +973,7 @@ The plan's own decisions, by date. The design's decisions are in its
   scaffold studio kept and the other suggested rooms dropped (the calibration lab folded into the
   lens workshop by Claude); the simulator's jobs go to the simulation rooms; the library holds our papers, at
   the front; the departments together along the back [ROOM-25, ROOM-26, ROOM-5, ROOM-21, ROOM-22].
+  Andrew then had the work pushed, and let step 2, the shell, begin.
 
 ## Risks {#risks}
 

@@ -1,0 +1,45 @@
+// A room's page, /rooms/<room id> (ROOM-1, ROOM-9): the room's frame around its body. The entrance
+// hall has its map; the other rooms are placeholders until the new app's step that builds each. A room
+// in the MUD only, or an id the layout doesn't hold, gets a short answer instead.
+import { Link, useLocation, useParams } from 'react-router-dom'
+import { useShell } from '../components/shell/shellContext'
+import RoomFrame from '../components/rooms/RoomFrame'
+import RoomPlaceholder from '../components/rooms/RoomPlaceholder'
+import { HALL_PATH, findRoom, hasPage, viewSearch } from '../utils/rooms'
+import EntranceHall from './EntranceHall'
+
+function Answer({ children, pick }: { children: React.ReactNode; pick?: string }) {
+  const { search } = useLocation()
+  const query = new URLSearchParams(viewSearch(search))
+  if (pick) query.set('pick', pick)
+  const back = `${HALL_PATH}${query.size ? `?${query}` : ''}`
+  return (
+    <div className="p-6 text-sm text-ink">
+      <p>{children}</p>
+      <p className="mt-2"><Link className="text-focus underline" to={back}>The map, in the entrance hall</Link></p>
+    </div>
+  )
+}
+
+export default function RoomPage() {
+  const { roomId = '' } = useParams()
+  const { institute } = useShell()
+  const { report, failed } = institute
+
+  if (!report) {
+    return <p className="p-6 text-sm text-ink-muted">{failed ? `The institute's layout didn't load: ${failed}` : 'Loading the institute…'}</p>
+  }
+  if (!report.layout) return <p className="p-6 text-sm text-danger">The layout file can't be read: {report.error}</p>
+  const layout = report.layout
+  const room = findRoom(layout, roomId)
+  if (!room) return <Answer>There is no room called "{roomId}" in the institute.</Answer>
+  if (!hasPage(room)) {
+    const what = room.corridor ? 'a way through' : 'a place'
+    return <Answer pick={room.id}>The {room.name.toLowerCase()} is {what} in the MUD, with no page in the app.</Answer>
+  }
+  return (
+    <RoomFrame layout={layout} room={room}>
+      {room.opens === 'entrance' ? <EntranceHall layout={layout} problems={report.problems} /> : <RoomPlaceholder room={room} />}
+    </RoomFrame>
+  )
+}

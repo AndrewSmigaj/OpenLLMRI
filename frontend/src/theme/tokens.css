@@ -1,0 +1,38 @@
+/* The app's design tokens (ARCH-10): the frame's colours, borders and corners as CSS variables, which
+   Tailwind reads (bg-panel, text-ink, border-line, bg-accent …). A room page sets --accent and
+   --accent-soft on its frame from src/theme/accents.ts, so everything inside it takes the room's own
+   colour. The colours that carry data (classes, nodes, experts) are not here: they live in src/color/
+   and are the same in every room (ROOM-11). */
+:root {
+  --surface: #f3f4f6; /* behind the panels */
+  --panel: #ffffff;
+  --panel-quiet: #f9fafb; /* the top bar, headers */
+  --ink: #111827;
+  --ink-muted: #4b5563;
+  --ink-faint: #9ca3af;
+  --line: #d1d5db;
+  --line-soft: #e5e7eb;
+  --focus: #2563eb;
+  --danger: #b91c1c;
+  --accent: #374151; /* a room's own colour; the room's frame sets it */
+  --accent-soft: #f3f4f6;
+  --on-accent: #ffffff;
+  --corner: 0.375rem;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-panel: var(--panel);
+  --color-panel-quiet: var(--panel-quiet);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-focus: var(--focus);
+  --color-danger: var(--danger);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --radius-control: var(--corner);
+}

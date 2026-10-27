@@ -1,16 +1,18 @@
-// The bar across the top: the workspace, the capture and lens, background jobs, and the MUD's
-// connection with the viewer's role. Visitors only look; a lab room locks its capture.
-import { useEffect, useState } from 'react'
+// The bar across the top (ROOM-13): the page (Layers, Build, or the institute's rooms with the room
+// you're in), the jump box, the capture and lens where a page reads them, background jobs, and the
+// MUD's connection with the viewer's role. Visitors only look; a lab room locks its capture.
 import { NavLink, useLocation } from 'react-router-dom'
-import { apiClient } from '../../api/client'
-import type { SessionListItem } from '../../types/api'
-import type { LensSummary } from '../../types/lens'
 import type { RoomContext } from '../../types/evennia'
+import type { InstituteLayout } from '../../types/institute'
 import type { ConnectionStatus } from '../../hooks/useEvennia'
-import { DEFAULT_VIEW, type UpdateView, type ViewState } from '../../hooks/useViewState'
+import type { UpdateView, ViewState } from '../../hooks/useViewState'
 import type { AppEvents } from '../../hooks/useAppEvents'
 import { activeJobs } from '../../utils/jobs'
+import { HALL_PATH, findRoom, viewSearch } from '../../utils/rooms'
+import { accentOf } from '../../theme/accents'
 import JobsMenu from './JobsMenu'
+import JumpBox from './JumpBox'
+import LensPickers from './LensPickers'
 
 interface TopBarProps {
   view: ViewState
@@ -18,45 +20,21 @@ interface TopBarProps {
   room: RoomContext | null
   mudStatus: ConnectionStatus
   events: AppEvents // live jobs and lens changes
+  layout: InstituteLayout | null // the institute, once it has loaded
 }
 
-const ctrl = 'px-2 py-1 text-xs border border-gray-300 rounded bg-white disabled:bg-gray-100 disabled:text-gray-400'
 const STATUS_DOT: Record<ConnectionStatus, string> = {
   connected: 'bg-green-500', connecting: 'bg-amber-400', reconnecting: 'bg-amber-400', disconnected: 'bg-red-500',
 }
-const lensKey = (legacy: boolean, name: string) => `${legacy ? 'legacy' : 'lens'}:${name}`
+const ROOMS = '/rooms/'
 
-export default function TopBar({ view, update, room, mudStatus, events }: TopBarProps) {
-  const [sessions, setSessions] = useState<SessionListItem[]>([])
-  const [lenses, setLenses] = useState<LensSummary[]>([])
-  const { search } = useLocation()
+export default function TopBar({ view, update, room, mudStatus, events, layout }: TopBarProps) {
+  const { pathname, search } = useLocation()
+  const inRooms = pathname.startsWith(ROOMS)
+  const readsLens = pathname === '/layers' || pathname === '/build' // no room reads a lens before the observatory
+  const here = inRooms && layout ? findRoom(layout, decodeURIComponent(pathname.slice(ROOMS.length))) : null
   const visitor = room?.role === 'visitor'
-  const locked = room?.roomType === 'micro_world'
-
-  useEffect(() => {
-    apiClient.listSessions().then(setSessions).catch(() => setSessions([]))
-  }, [])
-
-  // The lens list reloads when a lens changes, so a new build shows up
-  useEffect(() => {
-    if (!view.session) { setLenses([]); return }
-    let current = true
-    apiClient.listLenses(view.session)
-      .then(found => { if (current) setLenses(found) })
-      .catch(() => { if (current) setLenses([]) })
-    return () => { current = false }
-  }, [view.session, events.lensRevision])
-
-  const chooseSession = (session: string) => update({
-    ...DEFAULT_VIEW, session, zoom: view.zoom, tab: view.tab,
-  })
-  const chooseLens = (key: string) => {
-    const [kind, ...rest] = key.split(':')
-    update({ lens: rest.join(':'), legacy: kind === 'legacy', sel: '' })
-  }
-  const session = sessions.find(s => s.session_id === view.session)
-  const made = lenses.filter(l => !l.legacy && l.kind === 'umap') // mass-mean lenses have no clusters to show
-  const legacy = lenses.filter(l => l.legacy)
+  const keep = viewSearch(search) // the lens view's state, without a page's own keys
   const tab = ({ isActive }: { isActive: boolean }) =>
     `px-2.5 py-1 text-xs rounded ${isActive ? 'bg-gray-800 text-white' : 'text-gray-700 hover:bg-gray-200'}`
 
@@ -64,38 +42,19 @@ export default function TopBar({ view, update, room, mudStatus, events }: TopBar
     <div className="flex items-center gap-3 bg-gray-50 border-b border-gray-300 px-3 py-1.5">
       <span className="text-sm font-semibold text-gray-900">OpenLLMRI</span>
       <nav className="flex gap-1">
-        <NavLink to={`/layers${search}`} className={tab}>Layers</NavLink>
-        <NavLink to={`/build${search}`} className={tab}>Build</NavLink>
-        <NavLink to={`/institute${search}`} className={tab}>Institute</NavLink>
+        <NavLink to={`/layers${keep}`} className={tab}>Layers</NavLink>
+        <NavLink to={`/build${keep}`} className={tab}>Build</NavLink>
+        <NavLink to={`${HALL_PATH}${keep}`} className={() => tab({ isActive: inRooms })}>Institute</NavLink>
       </nav>
-      <label className="flex items-center gap-1.5 text-xs text-gray-600 min-w-0">
-        Capture
-        <select value={view.session} onChange={e => chooseSession(e.target.value)}
-          disabled={visitor || locked} className={`${ctrl} min-w-[180px] max-w-[260px]`}>
-          <option value="">Choose a capture…</option>
-          {sessions.filter(s => s.state === 'completed').map(s => (
-            <option key={s.session_id} value={s.session_id}>{s.session_name}</option>
-          ))}
-        </select>
-      </label>
-      {session && (
-        <span className="text-xs text-gray-400 whitespace-nowrap">
-          {session.probe_count} items{session.target_word && ` · "${session.target_word}"`}
+      <JumpBox layout={layout} />
+      {here && layout && (
+        <span className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-gray-800" title={here.name}>
+          <span aria-hidden className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: accentOf(here, layout).strong }} />
+          <span className="truncate">{here.name}</span>
         </span>
       )}
-      <label className="flex items-center gap-1.5 text-xs text-gray-600">
-        Lens
-        <select value={view.lens ? lensKey(view.legacy, view.lens) : ''} onChange={e => chooseLens(e.target.value)}
-          disabled={visitor || !view.session} className={`${ctrl} min-w-[200px] max-w-[300px]`}>
-          <option value="">{lenses.length ? 'Choose a lens…' : 'No lenses yet'}</option>
-          {made.length > 0 && <optgroup label="Lenses">
-            {made.map(l => <option key={l.name} value={lensKey(false, l.name)}>{l.name}</option>)}
-          </optgroup>}
-          {legacy.length > 0 && <optgroup label="Legacy schemas">
-            {legacy.map(l => <option key={l.name} value={lensKey(true, l.name)}>{l.name}</option>)}
-          </optgroup>}
-        </select>
-      </label>
+      {readsLens && <LensPickers view={view} update={update} visitor={visitor}
+        locked={room?.roomType === 'micro_world'} lensRevision={events.lensRevision} />}
       <div className="flex-1" />
       <JobsMenu jobs={activeJobs(events.jobs)} canCancel={!visitor} />
       {room && (

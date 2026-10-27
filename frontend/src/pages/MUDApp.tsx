@@ -1,17 +1,19 @@
-// The app's frame: the top bar, a workspace (Layers or Build) and the MUD terminal's dock. The MUD
-// steers the view: entering a lab room opens its capture and lens, with the terminal folded, and
-// an `app_command` from the MUD shows a view. So do `show` commands on the backend's event stream
-// (DESIGN.md E7), which also keeps jobs and lenses current.
+// The app's frame: the top bar, a page (Layers, Build or one of the institute's rooms) and the MUD
+// terminal's dock, which stays connected while the page changes. The MUD steers the view: entering a
+// lab room opens its capture and lens, with the terminal folded, and an `app_command` from the MUD
+// shows a view. So do `show` commands on the backend's event stream (DESIGN.md E7), which also keeps
+// jobs and lenses current. The institute's layout is read once here, for the rooms and the jump box.
 import { useCallback, useRef, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
 import { apiClient } from '../api/client'
 import type { ConnectionStatus } from '../hooks/useEvennia'
 import { useAppEvents, type ShowView } from '../hooks/useAppEvents'
+import { useInstituteLayout } from '../hooks/useInstituteLayout'
 import { DEFAULT_VIEW, useViewState, viewQuery, type ViewState } from '../hooks/useViewState'
 import type { RoomContext, RoomEnteredPayload } from '../types/evennia'
 import type { LensSummary } from '../types/lens'
-import { presetView } from '../utils/labPreset'
+import { presetPage, presetView } from '../utils/labPreset'
 import TopBar from '../components/shell/TopBar'
 import TerminalDock from '../components/shell/TerminalDock'
 import type { ShellContext } from '../components/shell/shellContext'
@@ -34,6 +36,7 @@ export default function MUDApp() {
     navigate({ pathname: workspace === 'build' ? '/build' : '/layers', search: `?${viewQuery(next)}` })
   }, [navigate])
   const events = useAppEvents(show)
+  const institute = useInstituteLayout(events.open)
 
   const toggleDock = useCallback(() => {
     if (dock.current?.isCollapsed()) dock.current.expand()
@@ -60,15 +63,17 @@ export default function MUDApp() {
     apiClient.listLenses(session).catch((): LensSummary[] => []).then(found => {
       if (gen !== navigation.current) return
       const legacy = found.find(l => l.name === lens)?.legacy ?? true
-      update(presetView(session, lens, legacy, payload.viz_preset))
+      const preset = presetView(session, lens, legacy, payload.viz_preset)
+      navigate({ pathname: presetPage(window.location.pathname), search: `?${viewQuery(preset)}` })
       dock.current?.collapse()
     })
-  }, [update, dock, show])
+  }, [navigate, dock, show])
 
-  const context: ShellContext = { room, events }
+  const context: ShellContext = { room, events, institute }
   return (
     <div className="h-screen flex flex-col bg-gray-100">
-      <TopBar view={view} update={update} room={room} mudStatus={mudStatus} events={events} />
+      <TopBar view={view} update={update} room={room} mudStatus={mudStatus} events={events}
+        layout={institute.report?.layout ?? null} />
       <Group orientation="vertical" className="flex-1 min-h-0">
         <Panel id="workspace" minSize="25">
           <Outlet context={context} />

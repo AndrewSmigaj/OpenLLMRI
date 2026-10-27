@@ -1,0 +1,31 @@
+// A room page's frame (ROOM-11): the room's accent set as CSS variables, so the tokens and the control
+// kit inside take its colour, and its header: the accent band, the name, the department and what the
+// room is for.
+import type { ReactNode } from 'react'
+import type { InstituteLayout, InstituteRoom } from '../../types/institute'
+import { accentOf, accentStyle } from '../../theme/accents'
+
+interface RoomFrameProps {
+  layout: InstituteLayout
+  room: InstituteRoom
+  children: ReactNode
+}
+
+export default function RoomFrame({ layout, room, children }: RoomFrameProps) {
+  const department = room.opens !== 'department' ? layout.departments.find(d => d.id === room.department) : undefined
+  return (
+    <div className="flex h-full min-h-0 flex-col bg-surface" style={accentStyle(accentOf(room, layout))}>
+      <header className="shrink-0 border-b border-line bg-panel">
+        <div className="h-1 bg-accent" />
+        <div className="px-4 py-2">
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <h1 className="text-lg font-semibold text-ink">{room.name}</h1>
+            {department && <span className="text-xs font-medium text-accent">{department.name}</span>}
+          </div>
+          <p className="max-w-4xl text-sm text-ink-muted">{room.summary}</p>
+        </div>
+      </header>
+      <div className="flex-1 min-h-0 overflow-auto">{children}</div>
+    </div>
+  )
+}

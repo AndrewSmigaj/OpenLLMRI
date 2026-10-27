@@ -1997,7 +1997,7 @@ requirements:
     reach any room at once; with the MUD open, moving in either one moves the other; the app also
     works with the MUD closed.
   status: decided
-  built: no
+  built: partly
   dates: [2026-10-11]
   source: L20
   from: [655]
@@ -4069,7 +4069,7 @@ requirements:
     the AI scientists), the map of the institute, every room a place to click, each showing what is
     new in it (captures, lenses, jobs running, studies), and the quick-jump box.
   status: proposed
-  built: no
+  built: partly
   dates: [2026-10-11, 2026-10-18]
   source: Claude
   from: []
@@ -4148,7 +4148,7 @@ requirements:
     opens it in the app, and choosing it in the app moves your character there; with the MUD
     closed, the map and the quick-jump box move you. The lounge is in the MUD alone.
   status: proposed
-  built: no
+  built: partly
   dates: [2026-10-11, 2026-10-18]
   source: Claude
   from: []
@@ -4158,7 +4158,7 @@ requirements:
     The quick-jump box takes a room's name or a MUD-style command, such as `go workshop`,
     `lens show tank-k5-n15` or `study animals`.
   status: proposed
-  built: no
+  built: partly
   dates: [2026-10-11]
   source: Claude
   from: []
@@ -4169,7 +4169,7 @@ requirements:
     narrows APP-4's own colours and tools to the accent and header); the colours that carry data
     (classes, nodes, experts) never change between rooms, so a chart reads the same everywhere.
   status: proposed
-  built: no
+  built: partly
   dates: [2026-10-11]
   source: Claude
   from: []
@@ -4190,7 +4190,7 @@ requirements:
     background jobs, the MUD's connection and your role), the MUD terminal dock that folds, deep
     links (the view's state in the address), and commands from Claude Code and the MUD.
   status: proposed
-  built: no
+  built: partly
   dates: [2026-10-11]
   source: Claude
   from: []
@@ -4465,7 +4465,7 @@ requirements:
     3-D layout, exports) moves over with its unit tests; styles come from design tokens (CSS
     variables), one accent set per room.
   status: decided
-  built: no
+  built: partly
   dates: [2026-10-11, 2026-10-22]
   source: Claude; approved with the new app's plan (L38)
   from: []
@@ -4476,7 +4476,7 @@ requirements:
     the details panel) on headless primitives, styled with the design tokens, instead of building
     keyboard and screen-reader support by hand; Radix UI as the primitives is Claude's choice.
   status: decided
-  built: no
+  built: partly
   dates: [2026-10-11, 2026-10-22]
   source: Claude; approved with the new app's plan (L38)
   from: []

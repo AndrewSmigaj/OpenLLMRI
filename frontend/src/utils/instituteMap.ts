@@ -2,6 +2,7 @@
 // on the grid, walls wherever two rooms (or a room and the outside) meet, and a gap in a shared wall
 // for each door, plus the front door. Pure, so it is unit-tested.
 import type { InstituteLayout, InstituteRoom } from '../types/institute'
+import { departmentAccent } from '../theme/accents'
 
 export const SCALE = 22 // pixels per metre
 export const DOOR = 1.2 * SCALE // a door's width
@@ -145,17 +146,13 @@ export function visitorRooms(layout: InstituteLayout): Set<string> {
   return found
 }
 
-// A room's fill: each department's rooms share a light tint of its colour; visitors' rooms are warm,
-// shared rooms white, corridors pale
-const DEPARTMENT_TINTS = ['#dbeafe', '#ede9fe', '#d1fae5', '#fce7f3', '#fef3c7', '#cffafe']
+// A room's fill: each department's rooms share the soft side of its accent; visitors' rooms are
+// warm, shared rooms white, corridors pale
 export const FILLS = { visitors: '#fff7ed', shared: '#ffffff', corridor: '#f3f4f6' }
 
 export function roomFill(room: InstituteRoom, layout: InstituteLayout, visitors: Set<string>): string {
   if (room.corridor) return FILLS.corridor
-  if (room.department) {
-    const index = layout.departments.findIndex(d => d.id === room.department)
-    return DEPARTMENT_TINTS[Math.max(0, index) % DEPARTMENT_TINTS.length]
-  }
+  if (room.department) return departmentAccent(layout, room.department).soft
   return visitors.has(room.id) ? FILLS.visitors : FILLS.shared
 }
 
@@ -175,14 +172,4 @@ export function wrapWords(text: string, max: number): string[] {
     lines[end - 1] = lines[end - 1].slice(0, cut)
   }
   return lines
-}
-
-// What each app room is called, and what does its job until the room is built
-export const APP_ROOM_NAMES: Record<string, string> = {
-  entrance: 'the entrance hall', simulation: 'a simulation room', department: 'a department', lab: 'a lab',
-  observatory: 'the observatory', workshop: 'the lens workshop', library: 'the library',
-  studies: 'the studies room', meeting: 'the meeting room',
-}
-export const TODAY: Record<string, string> = {
-  observatory: '/layers', workshop: '/build', lab: '/layers',
 }

@@ -18,3 +18,7 @@ export function presetView(session: string, lens: string, legacy: boolean, prese
     top: preset?.top_routes ?? DEFAULT_VIEW.top,
   }
 }
+
+// The page a lab's preset opens: Build when the viewer is in Build, otherwise Layers (a room page
+// doesn't read the lens view until its room is built)
+export const presetPage = (pathname: string) => (pathname === '/build' ? '/build' : '/layers')
