@@ -92,3 +92,38 @@ def scenario(session, *args, **kwargs):
     if character is not None and character.location is not None:
         reply["room"] = character.location.key
     session.msg(scenario=[reply])
+
+
+def institute(session, *args, **kwargs):
+    """The app's control channel for the institute (ARCH-12): the app moves its player's character
+    to the room the player chose there.
+
+      ["institute", [], {"cmd": "go", "room": "<room id in data/institute/layout.yaml>"}]
+
+    Answered with ["institute", [{ok, error, room}], {}], `room` being where the character is after.
+    The move happens only between institute rooms, so nothing pulls a player out of a scenario or a
+    world; a character already there isn't moved. Arriving sends room_entered as walking in does.
+    Imports stay inside: Evennia treats every global function in this module as an input handler.
+    """
+    from typeclasses.institute.rooms import InstituteRoom
+    from world.institute.build import room_by_id
+
+    cmd = kwargs.get("cmd") or (args[0] if args else "")
+    character = session.puppet
+    reply = {"ok": False, "error": None, "room": None}
+    target = room_by_id(str(kwargs.get("room", ""))) if cmd == "go" else None
+    if cmd != "go":
+        reply["error"] = f"unknown institute command {cmd!r} (go)"
+    elif character is None:
+        reply["error"] = "not playing a character"
+    elif not isinstance(character.location, InstituteRoom):
+        reply["error"] = "not in the institute: leave the scenario or the world first"
+    elif not isinstance(target, InstituteRoom):
+        reply["error"] = f"no room {kwargs.get('room')!r} in the institute"
+    else:
+        if character.location != target:
+            character.move_to(target, move_type="teleport")
+        reply["ok"] = True
+    if character is not None and isinstance(character.location, InstituteRoom):
+        reply["room"] = character.location.room_id
+    session.msg(institute=[reply])

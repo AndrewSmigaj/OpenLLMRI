@@ -1,7 +1,7 @@
 """game.commands.institute.cmdset — the commands a character has in the institute.
 
 Every institute room: the stock character commands, plus `watch` and `unwatch` (follow a character
-into the scenarios it plays). The simulator adds `simulator` (browse the scenario library),
+into the scenarios it plays). A simulation room adds `simulator` (browse the scenario library),
 `simulate` (load from it) and `agent` (run the model on scenarios, through the backend). A lab adds
 `lens` (list, show and build the lab capture's lenses, through the backend)."""
 from commands.default_cmdsets import CharacterCmdSet

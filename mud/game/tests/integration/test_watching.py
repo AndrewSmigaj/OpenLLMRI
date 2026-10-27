@@ -36,9 +36,10 @@ class TestWatching(EvenniaTest):
     def setUp(self):
         super().setUp()
         from world.institute.build import build
-        self.hub, self.lab, self.sim = build(start=create_object("typeclasses.rooms.Room", key="Limbo"))
-        self.char1.move_to(self.hub, quiet=True)
-        self.char2.move_to(self.hub, quiet=True)
+        rooms = build(start=create_object("typeclasses.rooms.Room", key="Limbo"))
+        self.hall, self.lab, self.sim = rooms["entrance_hall"], rooms["polysemy_lab"], rooms["public_sim_1"]
+        self.char1.move_to(self.hall, quiet=True)
+        self.char2.move_to(self.hall, quiet=True)
 
     def _run(self, line, char):
         with mock.patch.object(char, "msg") as m:
@@ -53,7 +54,7 @@ class TestWatching(EvenniaTest):
         second, _ = load_scenario(self.char1, VERBS)
         assert self.char2.location == second, "moved along before the old instance was deleted"
         end_scenario(self.char1)
-        assert self.char1.location == self.hub and self.char2.location == self.hub
+        assert self.char1.location == self.hall and self.char2.location == self.hall
 
     def test_a_watcher_reads_but_cannot_act_or_speak(self):
         from typeclasses.staged.instances import load_scenario
@@ -92,8 +93,8 @@ class TestWatching(EvenniaTest):
         from typeclasses.staged.instances import load_scenario
         self.char1.location = None                     # logged out, as an agent is between runs
         assert "next scenario it loads" in _texts(self._run("watch char", self.char2))
-        assert self.char2.location == self.hub
-        self.char1.location = self.hub                 # it logs in, and its run loads a scenario
+        assert self.char2.location == self.hall
+        self.char1.location = self.hall                 # it logs in, and its run loads a scenario
         room, _ = load_scenario(self.char1, STRANGER)
         assert self.char2.location == room
 
@@ -113,19 +114,19 @@ class TestWatching(EvenniaTest):
         cabin = create_object("typeclasses.winter_survival.rooms.WinterSurvivalRoom", key="crash cabin")
         self.char1.move_to(cabin, quiet=True)
         assert "can't follow yet" in _texts(self._run("watch char", self.char2))
-        assert self.char2.location == self.hub
+        assert self.char2.location == self.hall
 
-    def test_guests_are_visitors_in_the_hub(self):
+    def test_guests_are_visitors_in_the_entrance_hall(self):
         from typeclasses.institute.rooms import role_of
         from evennia.utils.utils import class_from_module
         assert settings.GUEST_ENABLED
         Guest = class_from_module(settings.BASE_GUEST_TYPECLASS)
-        # A guest's character starts at START_LOCATION, which in the MUD is the hub (#2, `make institute`).
-        with mock.patch.object(settings, "START_LOCATION", self.hub.dbref):
+        # A guest's character starts at START_LOCATION, which in the MUD is the entrance hall (#2).
+        with mock.patch.object(settings, "START_LOCATION", self.hall.dbref):
             account, errors = Guest.create(ip="127.0.0.1")
         assert account is not None, errors
         [character] = account.characters.all()
-        assert character.location == self.hub and role_of(character) == "visitor"
+        assert character.location == self.hall and role_of(character) == "visitor"
 
 
 @mock.patch.dict(os.environ, {"SCENARIO_LIBRARY": LIBRARY, "EVENNIA_AGENT_USER": "agent"})
@@ -133,7 +134,7 @@ class TestAgentFromTheSimulator(EvenniaTest):
     def setUp(self):
         super().setUp()
         from world.institute.build import build
-        _, _, self.sim = build(start=create_object("typeclasses.rooms.Room", key="Limbo"))
+        self.sim = build(start=create_object("typeclasses.rooms.Room", key="Limbo"))["public_sim_1"]
         self.char1.move_to(self.sim, quiet=True)
         self.calls = []
 

@@ -1,5 +1,6 @@
-"""The institute's floor plan: the repo's layout is whole, each way a layout can break is reported, and
-GET /api/institute/layout serves the file with its problems."""
+"""The institute's floor plan: the repo's layout is whole, each way a layout can break is reported,
+every study names one of its departments, and GET /api/institute/layout serves the file with its
+problems."""
 
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -11,6 +12,8 @@ from fastapi.testclient import TestClient
 
 from api.routers import institute
 from services.institute import Layout, layout_report, load_layout, problems
+from services.studies import Study, list_studies
+from services.studies import problems as study_problems
 
 # A small building, two columns by three rows: a department with its simulation room at the back,
 # a corridor, and the entrance hall beside a public room at the front
@@ -59,6 +62,18 @@ def test_the_repo_layout_is_whole() -> None:
     assert {r.area[1] for r in layout.rooms if r.opens == "department"} == {1}
     front = {r.id for r in layout.rooms if r.area[3] == len(layout.grid.rows) - 1}
     assert {"entrance_hall", "library", "public_sim_3"} <= front
+    rooms = {r.id: r for r in layout.rooms}
+    assert rooms["entrance_hall"].stairs and rooms["polysemy_lab"].preset == "polysemy_tank"
+
+
+def test_every_study_names_a_department_of_the_layout() -> None:
+    departments = {d.id for d in load_layout().departments}
+    studies = list_studies()
+    assert studies and all(s.get("department") in departments for s in studies), \
+        [(s["id"], s.get("department")) for s in studies]
+    assert not [p for s in studies for p in s["problems"] if "department" in p]
+    unknown = Study(id="x", title="x", question="x", department="nowhere")
+    assert "no department nowhere in the institute's layout" in study_problems(unknown)
 
 
 def test_a_whole_layout_has_no_problems() -> None:
@@ -77,6 +92,7 @@ def test_a_whole_layout_has_no_problems() -> None:
     ({"entrance": "dept"}, "isn't on the front edge"),
     ({"rooms": {"deptsim": {"opens": None}}}, "has no simulation room"),
     ({"rooms": {"deptsim": {"department": "gone"}}}, "no department 'gone'"),
+    ({"rooms": {"hall": {"preset": "no_such_lab"}}}, "no lab preset 'no_such_lab' in data/labs"),
 ])
 def test_each_way_a_layout_breaks_is_reported(change: Dict[str, Any], expected: str) -> None:
     found = problems(small(**change))

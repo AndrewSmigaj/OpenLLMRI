@@ -24,6 +24,8 @@ export interface InstituteRoom {
   department: string | null
   corridor: boolean // a way through, drawn as circulation
   notes: string[]
+  stairs: string | null // what the room's out-of-service stairs say (MUD-30)
+  preset: string | null // a lab's view: data/labs/<preset>.yaml
   characters: InstituteCharacter[]
 }
 

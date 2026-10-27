@@ -5,6 +5,9 @@ export type ConnectionStatus = 'disconnected' | 'connecting' | 'connected' | 're
 /** Parsed Evennia message: [cmdname, args, kwargs] */
 export type EvenniaMessage = [string, unknown[], Record<string, unknown>]
 
+/** Sends a message other than text to Evennia, such as the control channel's `institute` */
+export type SendOOB = (cmdname: string, args?: unknown[], kwargs?: Record<string, unknown>) => void
+
 interface UseEvenniaOptions {
   /** WebSocket URL (default: the MUD's port from the repo root's .env, else Evennia's 4002) */
   url?: string

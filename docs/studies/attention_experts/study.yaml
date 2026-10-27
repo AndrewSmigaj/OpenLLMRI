@@ -14,6 +14,7 @@ question: >
   the same share for random splits of the same items.
 status: active
 started: 2026-10-16
+department: mech_interp
 sets:
   - tank_polysemy_v3
   - tank_q1_calibration_v1

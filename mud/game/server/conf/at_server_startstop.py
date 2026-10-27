@@ -40,6 +40,14 @@ def at_server_start():
     from evennia import create_script, search_script
     if not search_script("winter_survival_heartbeat"):
         create_script("typeclasses.winter_survival.heartbeat.HeartbeatScript")
+    # The institute: brought in step with its layout file (data/institute/layout.yaml), so an edit
+    # to the file applies at the next start. A file that can't be built from is logged.
+    from evennia.utils import logger
+    try:
+        from world.institute.build import build
+        build()
+    except Exception:
+        logger.log_trace("at_server_start: building the institute from its layout failed")
 
 
 def at_server_stop():

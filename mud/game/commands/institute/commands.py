@@ -1,4 +1,4 @@
-"""game.commands.institute.commands — the simulator room's menu over the scenario library.
+"""game.commands.institute.commands — the simulation rooms' menu over the scenario library.
 
 `simulator` lists the library's sets, or one set's scenarios; `simulate` loads a scenario, or enters a
 world. Loading a staged scenario calls the same function as the backend's control channel

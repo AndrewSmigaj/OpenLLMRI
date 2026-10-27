@@ -34,7 +34,8 @@ export default function RoomDetails({ layout, room, enter }: RoomDetailsProps) {
         </p>
       )}
       {hasPage(room) && <Button look="main" size="sm" onClick={() => enter(room)}>Go in</Button>}
-      {room.notes.map(note => <p key={note} className="text-ink-muted">{note}</p>)}
+      {[...room.notes, ...(room.stairs ? [room.stairs] : [])].map(note =>
+        <p key={note} className="text-ink-muted">{note}</p>)}
       <div>
         <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Doors to</h3>
         <ul className="mt-1 space-y-0.5">

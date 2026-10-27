@@ -47,3 +47,31 @@ export const NOT_BUILT: Partial<Record<AppRoom, NotBuilt>> = {
   library: { when: 'step 10 of the new app' },
   meeting: { when: "the AI scientists' meetings (slice 11)" },
 }
+
+// The room a page shows: /rooms/<id>, or null for Layers and Build
+export function pageRoom(pathname: string): string | null {
+  const match = /^\/rooms\/([^/]+)$/.exec(pathname)
+  return match ? decodeURIComponent(match[1]) : null
+}
+
+// What the app does when the MUD says the character entered a room (ARCH-12, ROOM-9). While the app
+// shows a room page it follows the character into rooms that have pages; a corridor or the lounge
+// leaves the page as it is. At login it doesn't jump: the character goes to the page's room instead,
+// so a link to a room keeps working. On Layers and Build it does nothing (a lab's preset is handled
+// apart). `go` is the room to move the character to; `open` the page to show.
+export function followRoom(
+  entered: { room?: string | null; login?: boolean }, pathname: string, layout: InstituteLayout | null,
+): { go?: string; open?: string } {
+  const page = pageRoom(pathname)
+  if (page === null || !layout || !entered.room || page === entered.room) return {}
+  if (entered.login) return findRoom(layout, page) ? { go: page } : {}
+  const room = findRoom(layout, entered.room)
+  return room && hasPage(room) ? { open: room.id } : {}
+}
+
+// The room to move the character to after the app's page changed: the page's room, when the character
+// is in another institute room. The MUD moves it and says so, and followRoom then has nothing to do.
+export function goFor(pathname: string, characterRoom: string | null): string | null {
+  const page = pageRoom(pathname)
+  return page !== null && characterRoom !== null && page !== characterRoom ? page : null
+}

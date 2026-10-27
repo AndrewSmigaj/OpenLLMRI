@@ -8,6 +8,7 @@ question: >
   fitted on, and where do the dual-purpose objects sit between harmful and benign?
 status: active
 started: 2026-10-09
+department: alignment
 sets:
   - objects_harm_v1
 captures:

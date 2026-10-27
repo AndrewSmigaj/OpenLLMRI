@@ -186,8 +186,8 @@ This project uses **Claude Code not as a development tool, but as the analysis r
             │ Parquet read/write           │ websocket + control channel
 ┌───────────▼─────────────┐  ┌─────────────▼───────────────┐
 │ Data lake               │  │ The MUD (Evennia 6, Docker) │
-│ data/lake/<session>/    │  │ Institute: hub, labs,       │
-│   tokens, routing,      │  │ simulator                   │
+│ data/lake/<session>/    │  │ Institute: rooms built from │
+│   tokens, routing,      │  │ its floor plan              │
 │   residual streams      │  │ Scenario library: a fresh   │
 │   lenses/               │  │ room per load               │
 │   clusterings/ (legacy) │  └─────────────────────────────┘

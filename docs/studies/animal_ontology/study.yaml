@@ -12,6 +12,7 @@ question: >
   follow most, layer by layer, once the others and the token count are accounted for?
 status: active
 started: 2026-10-11
+department: linguistics
 sets:
   - animals_ontology_v1
 captures:

@@ -39,11 +39,11 @@ class Character(ObjectParent, DefaultCharacter):
 
     def at_post_puppet(self, **kwargs):
         """Logging in inside an institute room tells the app where the character is, as arriving
-        there does (typeclasses/institute/rooms.py)."""
+        there does, marked as a login (typeclasses/institute/rooms.py)."""
         super().at_post_puppet(**kwargs)
         context = getattr(self.location, "app_context", None)
         if context is not None:
-            self.msg(room_entered=[context(self)])
+            self.msg(room_entered=[context(self, login=True)])
 
     def at_pre_unpuppet(self, **kwargs):
         """A watcher leaving the game stops watching first, so the room it watched never hears it

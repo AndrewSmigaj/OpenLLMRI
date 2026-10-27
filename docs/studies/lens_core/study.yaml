@@ -8,6 +8,7 @@ question: >
   nodes with every number checked?
 status: active
 started: 2026-10-08
+department: mech_interp
 sets:
   - tank_polysemy_v3
   - tank_q1_calibration_v1

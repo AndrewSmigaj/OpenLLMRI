@@ -8,6 +8,8 @@ when that workspace is built.
     question: ...
     status: active                 # proposed, active or finished
     started: 2026-10-08
+    department: mech_interp        # the department that holds it (ROOM-17): a department in
+                                   # data/institute/layout.yaml, whose board lists it
     sets: [tank_polysemy_v3]       # sentence sets (data/sentence_sets) or scenario sets (data/scenarios)
     captures: [session_1434a9be]   # sessions in the lake
     lenses: [session_1434a9be/tank-k5-n15@v1]   # <session>/<lens>, with @<version> for a saved one
@@ -48,6 +50,7 @@ class Study(BaseModel):
     question: str
     status: Literal["proposed", "active", "finished"] = "active"
     started: Optional[datetime.date] = None
+    department: Optional[str] = None
     sets: List[str] = Field(default_factory=list)
     captures: List[str] = Field(default_factory=list)
     lenses: List[str] = Field(default_factory=list)
@@ -80,11 +83,19 @@ def _has_lens(ref: str) -> bool:
     return (folder / "lens.json").exists() and (not version or version in read_manifest(folder).versions)
 
 
+def _has_department(department: str) -> bool:
+    from services.institute import load_layout
+
+    return any(d.id == department for d in load_layout().departments)
+
+
 def problems(study: Study) -> List[str]:
-    """The study's references that don't resolve: sets, captures, lenses, notes."""
+    """The study's references that don't resolve: its department, sets, captures, lenses, notes."""
     from services.lenses.data import session_dir
 
-    found = [f"no set {name}" for name in study.sets if not _has_set(name)]
+    found = [] if study.department is None or _has_department(study.department) else [
+        f"no department {study.department} in the institute's layout"]
+    found += [f"no set {name}" for name in study.sets if not _has_set(name)]
     for capture in study.captures:
         try:
             session_dir(capture)

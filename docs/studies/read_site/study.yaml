@@ -9,6 +9,7 @@ question: >
   token for every item), remove that divide, and does it keep what the word means?
 status: active
 started: 2026-10-09
+department: linguistics
 sets:
   - animals_kinship_v1
   - objects_harm_v1

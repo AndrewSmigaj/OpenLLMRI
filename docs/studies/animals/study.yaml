@@ -9,6 +9,7 @@ question: >
   a name that splits into several tokens at its last token do to the lens?
 status: active
 started: 2026-10-09
+department: linguistics
 sets:
   - animals_kinship_v1
 captures:

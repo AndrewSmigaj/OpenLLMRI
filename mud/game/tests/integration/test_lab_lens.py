@@ -35,7 +35,7 @@ class TestLabLens(EvenniaTest):
     def setUp(self):
         super().setUp()
         from world.institute.build import build
-        _, self.lab, _ = build(start=create_object("typeclasses.rooms.Room", key="Limbo"))
+        self.lab = build(start=create_object("typeclasses.rooms.Room", key="Limbo"))["polysemy_lab"]
         self.char1.move_to(self.lab, quiet=True)
         self.calls = []
 

@@ -1,13 +1,14 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, type RefObject } from 'react'
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
 import '@xterm/xterm/css/xterm.css'
-import { useEvennia, type ConnectionStatus } from '../../hooks/useEvennia'
+import { useEvennia, type ConnectionStatus, type SendOOB } from '../../hooks/useEvennia'
 import { evenniaToAnsi } from '../../utils/evenniaAnsi'
 
 interface MUDTerminalProps {
   onOOB?: (cmdname: string, args: unknown[], kwargs: Record<string, unknown>) => void
   onStatus?: (status: ConnectionStatus) => void
+  sendRef?: RefObject<SendOOB | null> // filled with the connection's sender, for the app's own messages
 }
 
 const STATUS_COLORS: Record<ConnectionStatus, string> = {
@@ -17,7 +18,7 @@ const STATUS_COLORS: Record<ConnectionStatus, string> = {
   disconnected: '\x1b[31m',  // red
 }
 
-export default function MUDTerminal({ onOOB, onStatus }: MUDTerminalProps) {
+export default function MUDTerminal({ onOOB, onStatus, sendRef }: MUDTerminalProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const terminalRef = useRef<Terminal | null>(null)
   const fitAddonRef = useRef<FitAddon | null>(null)
@@ -38,12 +39,15 @@ export default function MUDTerminal({ onOOB, onStatus }: MUDTerminalProps) {
     writeToTerminal(evenniaToAnsi(text))
   }, [writeToTerminal])
 
-  const { status, connect, disconnect, sendCommand } = useEvennia({
+  const { status, connect, disconnect, sendCommand, sendOOB } = useEvennia({
     onText: handleText,
     onOOB,
   })
 
   useEffect(() => { onStatus?.(status) }, [status, onStatus])
+  useEffect(() => {
+    if (sendRef) sendRef.current = sendOOB
+  }, [sendRef, sendOOB])
 
   // Show status changes in terminal
   useEffect(() => {

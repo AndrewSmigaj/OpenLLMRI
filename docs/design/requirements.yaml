@@ -3120,7 +3120,7 @@ requirements:
     Most visitors come to play Winter Survival in a simulation room, so the institute has public
     simulation rooms (Andrew suggested three), and every lab has its own simulation room.
   status: decided
-  built: no
+  built: partly
   dates: [2026-10-18]
   source: L30
   from: []
@@ -3131,7 +3131,7 @@ requirements:
     mechanistic interpretability, alignment, and discordant studies. Each has its AI scientists, a
     description of the place, its simulation room, boards, and whatever else suits it.
   status: decided
-  built: no
+  built: partly
   dates: [2026-10-18]
   source: L30
   from: []
@@ -3140,7 +3140,7 @@ requirements:
   text: >-
     A lounge to spend time in.
   status: decided
-  built: no
+  built: yes
   dates: [2026-10-18]
   source: L30
   from: []
@@ -3153,7 +3153,7 @@ requirements:
     such as planning scaffolds with people or without them, is a further use Andrew counts as nice
     to have.
   status: decided
-  built: no
+  built: partly
   dates: [2026-10-18, 2026-10-20]
   source: L30; L34.3
   from: []
@@ -3183,7 +3183,7 @@ requirements:
     The institute has out-of-service stairs, leading to a closed floor kept for what the AI
     scientists open when they redesign the institute (L38.4).
   status: decided
-  built: partly
+  built: yes
   dates: [2026-10-20, 2026-10-22]
   source: L31; L38.4
   from: []
@@ -4148,7 +4148,7 @@ requirements:
     opens it in the app, and choosing it in the app moves your character there; with the MUD
     closed, the map and the quick-jump box move you. The lounge is in the MUD alone.
   status: proposed
-  built: partly
+  built: yes
   dates: [2026-10-11, 2026-10-18]
   source: Claude
   from: []
@@ -4211,7 +4211,7 @@ requirements:
     has its own simulation room, its boards (its studies, open questions, findings proposed, recent
     results) and its AI scientists from slice 11.
   status: decided
-  built: no
+  built: partly
   dates: [2026-10-18, 2026-10-20]
   source: Claude; approved by Andrew (L34, L34.1)
   from: []
@@ -4223,7 +4223,7 @@ requirements:
     builds the institute from it, so a room can be added, renamed or moved without changing code
     (what MUD-28 needs); each study names its department in its study.yaml.
   status: decided
-  built: partly
+  built: yes
   dates: [2026-10-18, 2026-10-22, 2026-10-27]
   source: Claude; approved with the new app's plan (L38)
   from: []
@@ -4236,7 +4236,7 @@ requirements:
     letter, and friend/foe with people assessment; discordant studies the Ideas workspace and its
     idea-tracking engine. A study can move later.
   status: decided
-  built: no
+  built: partly
   dates: [2026-10-18, 2026-10-20]
   source: Claude; approved by Andrew (L34.2)
   from: []
@@ -4248,7 +4248,7 @@ requirements:
     greeter, the AI scientists and the meetings with slice 11; public play in Winter Survival, one
     world per public room, with the Winter Survival pilot and hosting (MUD-20).
   status: decided
-  built: no
+  built: partly
   dates: [2026-10-18, 2026-10-20]
   source: Claude; approved by Andrew (L34.4)
   from: []
@@ -4282,7 +4282,7 @@ requirements:
     rooms and each department's own already do its jobs (2026-10-27); the hub becomes the entrance
     hall (Claude's reading).
   status: decided
-  built: partly
+  built: yes
   dates: [2026-10-24, 2026-10-27]
   source: message; the hub by Claude's reading
   from: []
@@ -4334,7 +4334,7 @@ requirements:
     drawing as a whole; the arrangement inside them is Claude's (where the lounge and each shared
     room sit, the central corridor, the order of the departments).
   status: decided
-  built: partly
+  built: yes
   dates: [2026-10-27]
   source: message
   from: []
@@ -4487,7 +4487,7 @@ requirements:
     message from the app (move to a room) moves the player's character, and the institute gains a
     room for each app room.
   status: decided
-  built: no
+  built: yes
   dates: [2026-10-11, 2026-10-22]
   source: Claude; approved with the new app's plan (L38)
   from: []

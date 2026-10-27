@@ -22,7 +22,7 @@ median over the layers of 0.02 and 0.05 AMI on the tank and calibration sets, an
 single words and the animals. The steps are under
 [Work that needs no model](plan.md#phase-model-free).
 
-**Now (2026-10-27): the new app; step 3, the MUD's rooms, is next.** Andrew approved the new
+**Now (2026-10-27): the new app; step 4, the characters, is next.** Andrew approved the new
 app's plan (L38) on 2026-10-22, and work started at once. His review of the two documents goes on
 alongside [ORDER-24]. Step 1 is done. After two rounds of drafts and his corrections, Andrew
 approved the institute's floor plan on 2026-10-27 [ROOM-25]. It is one floor: the visitors' rooms
@@ -31,7 +31,10 @@ back. The plan is stored as the layout file, `data/institute/layout.yaml` [ROOM-
 shell, was built the same day. It has a page for every room, the entrance hall with the map, the
 jump box (for going to a room by typing its name), each room's accent colour, and a set of
 ready-made controls (buttons, toggles, tabs and so on). Every room except the entrance hall is a
-placeholder until its own step. The steps are under [The new app](plan.md#the-new-app).
+placeholder until its own step. Step 3, the MUD's rooms, was built the same day: the MUD builds the
+institute from the layout file, each department's room has a board listing its studies, and rooms
+move both ways (walking in the MUD changes the app's room page, and choosing a room in the app moves
+the character). The steps are under [The new app](plan.md#the-new-app).
 
 **Set aside for later: does the UMAP lens beat raw space?** Andrew prefers UMAP once it holds up
 as a classifier against raw-space groupings [PRIN-5]. On the label alone, validation shows it
@@ -60,7 +63,7 @@ studies; the reworked cards are L35.1 to L35.4 [LENS-49, LENS-50, APP-35].
 |---|---|---|
 | 1 | Finish the work that needs no model | done 2026-10-20: attention's test, and the four re-scores written up |
 | 2 | The two documents | done; Andrew's review through the boxes goes on alongside the new app (L38.1) |
-| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 and 2 done 2026-10-27: the floor plan approved and drawn, and the shell; step 3, the MUD's rooms, next |
+| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 to 3 done 2026-10-27: the floor plan approved and drawn, the shell, and the MUD's rooms; step 4, the characters, next |
 | 4 | Slice 2, capture and jobs | needs the GPU |
 | 5 | Slice 3, the builder for sentence sets and scenarios | |
 | 6 | Slice 4, agents in scenarios | |
@@ -374,7 +377,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 |---|---|---|
 | 1 | The layout and the map | the layout file, from Claude's [first map](design.md#rooms) and the answers to L38.2 to L38.4; the map drawn from it in the app's first page; a couple of polishing passes with Andrew over the map [ROOM-16, ROOM-19]. **Done 2026-10-27** (below) |
 | 2 | The shell | a page per room; design tokens; the control set; carried over from today's app: the top bar, the folding terminal, what is on screen kept in the page's address (so a link reopens it) and the live updates from the backend; the quick-jump box; the entrance hall with its map. **Done 2026-10-27** (below) |
-| 3 | The MUD's rooms | the institute rebuilt from the layout file: every room with a first description, its exits and its boards, the lounge and the meeting room included, and the stairs from the entrance hall (L38.4); the polysemy lab kept as its own room, in linguistics [ROOM-21]; a new message from the app that moves the player's character, so that walking in the MUD changes the app's room and choosing a room in the app moves the character; the MUD's integration tests [ROOM-9, ROOM-18] |
+| 3 | The MUD's rooms | the institute rebuilt from the layout file: every room with a first description, its exits and its boards, the lounge and the meeting room included, and the stairs from the entrance hall (L38.4); the polysemy lab kept as its own room, in linguistics [ROOM-21]; a new message from the app that moves the player's character, so that walking in the MUD changes the app's room and choosing a room in the app moves the character; the MUD's integration tests [ROOM-9, ROOM-18]. **Done 2026-10-27** (below) |
 | 4 | The characters | a character written for each non-player character (the greeter, an AI with a form, L38.3; each department's AI scientists), each placed in its room as a character visitors can look at and read about; their minds come with slice 11 [MUD-31, ROOM-18] |
 | 5 | The studies room | every study from `GET /api/studies`, with its question, sets, captures, lenses, findings, ledger, status, showcase and department [STUDY-3, STUDY-4, ROOM-17] |
 | 6 | The observatory | everything in Layers, laid out with folding panels and the details panel; if Andrew approves L35.1 and L35.2, attention's write as a lens source with its Sankey as the attention row, and brought by attention on the expert node cards [ROOM-3, LENS-55, LENS-56, APP-37] |
@@ -474,6 +477,119 @@ lab's preset received on a room page opens Layers. Nothing is removed.
 | Radix UI fits | `radix-ui` 1.8.1 accepts React 19 (its peer range, read); unstyled, so the tokens style it | 90%, 95% after the first build |
 | Component tests run under CI's Node 20 | jsdom 30 needs Node 22, so jsdom 26.1 (Node 18 and later); Testing Library's React 16.3 accepts React 19 (read) | 90%, 95% after the first run |
 | The design stays clean | one route for every room, driven by the file; accents in one module; the jump box a pure, tested function; the placeholders listed in one table that each later step empties | 90% |
+
+**Step 3, the MUD's rooms, in detail** (Claude's plan inside the approved step, 2026-10-27, after
+Andrew's go-ahead the same day):
+- **the institute built from the file:** `world/institute/build.py` reads `data/institute/layout.yaml`
+  (mounted read-only into the MUD's container, as the scenarios and the lab presets are) and makes
+  the MUD match it:
+  - one room for each room in the file, found by its id, with the file's name and a first
+    description (the room's summary and notes; step 11 writes the real descriptions);
+  - one exit each way for each door;
+  - the room's kind decides its commands: the simulation rooms get the simulator's menu and
+    `agent`, the lab its `lens`.
+
+  The build runs at every server start and with `make institute`, and running it again changes
+  only what differs from the file. A renamed room is renamed, and a door taken out of the file loses
+  its exits. A room taken out of the file is left as it is, with whatever is in it, and the log says
+  so: nothing is deleted;
+- **exits** are named after the room they lead to (`library`, `central corridor`). Each exit also has
+  aliases. One is the room's id (`public sim 1`, `mech interp`). The others are the words of the
+  room's name that no other exit of the room shares (`corridor`, `lab`). So a short word works where
+  it is clear;
+- **the entrance hall** is the server's start room, as the hub was, so new characters and guests
+  arrive there;
+- **the stairs** [MUD-30]: in the layout, the entrance hall's sentence about the stairs moves from its
+  notes into a `stairs` field; the map still shows it. In the MUD the hall has a `stairs` exit (also
+  `up`) that says the floor above is closed. An Evennia exit must have a destination, so until a
+  floor above exists the stairs point back at the hall and are locked;
+- **the simulator room retires** (ROOM-21): what it did is in every simulation room, the three
+  public ones and each department's. A database built before this step is carried over: the hub
+  becomes the entrance hall and the simulator becomes the first public simulation room, each keeping
+  what is in it. The old exits of both go;
+- **the polysemy lab** stays its own room, in linguistics. The layout names its preset
+  (`preset: polysemy_tank`). Its name and description come from the layout like every room's, so
+  the preset's own `name` and `description` go;
+- **the boards** [ROOM-18]: each department room has a board, and `look board` lists the department's
+  studies, each with its title, status and question. The board reads `docs/studies/*/study.yaml`
+  (mounted read-only) at every look, so a new study shows at once. Each study gains a `department`
+  field. The department for each study follows ROOM-17, except `umap_vs_raw` (general mechanistic
+  interpretability), which Claude chose because that study started after ROOM-17. A study with no
+  department is on no board;
+- **moving both ways** [ARCH-12, ROOM-9]:
+  - **from the MUD to the app:** `room_entered` gains the room's id and name, and `login` when it is
+    sent at login. While the app shows a room page, it follows the character: walking into a room
+    with a page opens that page, and walking into a corridor or the lounge leaves the page as it is;
+  - **from the app to the MUD:** a new control-channel message,
+    `["institute", [], {"cmd": "go", "room": "<id>"}]`, moves the player's own character to the room
+    and is answered with `{ok, error, room}`. It refuses while the character is in a scenario or a
+    world, so nothing pulls a player out of one. Choosing a room page in the app (the map, the jump
+    box, the Institute tab) sends it;
+  - **at login** the app doesn't jump: if it shows a room page, the character is moved to that room,
+    so a link to a room keeps working;
+  - **on Layers and Build** nothing follows, except the lab's preset, as today;
+  - one function with no side effects decides what the app does with each message, with unit tests;
+- **the room's kind in `room_entered`** (`room_type`) is its kind from the file: `entrance`,
+  `simulation`, `department` and so on, `corridor`, or `room` for a room in the MUD only. The lab
+  keeps `micro_world`, which locks the capture picker. The terminal's header line shows the room's
+  name instead of its kind.
+
+What changes or goes, each on purpose:
+
+| Item | Still needed? | Replaced by |
+|---|---|---|
+| the hub (`HubRoom`) | no (ROOM-21) | the entrance hall, the same room in the database |
+| the simulator room | no (ROOM-21) | the simulation rooms; an existing simulator becomes public simulation room 1 |
+| the exits between the hub, the lab and the simulator | no | the file's doors |
+| the lab preset's `name` and `description` | no: nothing else reads them | the layout's name and summary |
+| the placeholder descriptions in `build.py` | no | the layout's summaries, until step 11 |
+| the hall's note about the stairs | yes | the hall's `stairs` field, shown on the map as before |
+
+**Tests:**
+- the MUD's integration tests:
+  - built from the real file: every room, every door both ways, each kind's commands, the stairs
+    and the boards;
+  - built from a small file: built again after a rename and a door taken out;
+  - the old institute carried over;
+  - `go` moves the character, refuses in a scenario and names an unknown room;
+  - `room_entered` carries the id, the name and `login`;
+  - no exit name hides a command of its room;
+- backend tests: the new layout fields; a preset names a file in `data/labs`; every study's
+  department is in the layout;
+- unit tests in the app for the function that follows the character, and for the map's stairs line;
+- live, with a guest: walking in the MUD moves the app, and choosing a room in the app moves the
+  character, with no console errors.
+
+| Claim | Evidence | Certainty |
+|---|---|---|
+| The MUD can be built from the file | today's build already finds rooms by tag and makes exits (`build.py`, read); the file is checked whole by the backend's tests | 92% |
+| An old database carries over | the old rooms' tags are known (`hub`, `polysemy_lab`, `simulator`; read); Evennia falls back and logs when a room's class is gone, and swapping the class fixes it (`set_class_from_typeclass`, read in the pinned image); a test builds the old institute first; the live database is saved before the first start | 90% |
+| The stairs work as a locked exit | Evennia lists exits only with a destination (`objects.py:516`), and shows `err_traverse` when one is locked (`objects.py:3486`), both read in the pinned image | 92% |
+| The app can move the character | the MUD loads any function in `inputfuncs.py` as a message handler, as the scenario channel does (read); the app's connection already has `sendOOB`, unused so far (`useEvennia.ts`, read) | 92% |
+| The app and the MUD never move the character back and forth in a loop | the app sends `go` only for a room page that differs from the character's last reported room, and `go` does nothing when the character is already there; unit tests | 90% |
+| The design stays clean | one file drives the rooms, exits, kinds and boards; one pure function decides the app's side. The one known smell: the stairs point back at the hall until a floor above exists | 90% |
+
+**Built (2026-10-27):** as planned, with these choices made on the way:
+- each room lists its exits in the file's order of doors, the stairs last, using Evennia's own
+  exit order, because otherwise the hall listed its exits in no fixed order;
+- the simulation rooms keep the simulator's line under their description ("type `simulator` to see
+  them"), as the simulator room had it;
+- the database on this machine was saved before the first start, then carried over as planned:
+  Evennia logged once that the hub's old room class was gone, then the hub became the entrance hall
+  and the simulator public simulation room 1; a second start changed nothing;
+- tests: the MUD's institute tests went from 12 to 23, and the watching and lab tests were moved to
+  the new rooms; the backend gained 2 tests (the preset check and the studies' departments), and the
+  app gained 5 (following the character, and the map's stairs line). In all: the MUD's 124
+  integration tests and its gates, the backend's 304 tests, and the app's 92, with lint, the type
+  checks and the build;
+- a guest's walk in the browser, with no console errors (screenshots in `.playwright-mcp/newapp/`,
+  not tracked):
+  - logging in on the library's page moved the character to the library;
+  - walking into the entrance hall and the observatory moved the page; the central corridor left it
+    as it was;
+  - `up` gave the stairs' sentence;
+  - the jump box moved the character to Linguistics, whose board listed its four studies;
+  - on Layers the page stayed put, apart from the polysemy lab's preset.
 
 **Tests:** the carried-over unit tests keep passing; a test that the layout file is whole (every
 room reachable, every exit with its way back, every study's department a room that exists); new
@@ -775,13 +891,17 @@ The command channel is how Claude Code, Claude agents and the MUD steer the app 
 - **Areas:** shared typeclasses are plain Evennia; Winter Survival's rooms, objects and commands live
   in their own packages, and a Winter Survival room gives its own command set to whoever is in it.
   Every command ends with a prompt.
-- **The institute** (`game/world/institute/`): the hub, the polysemy lab (its preset in
-  `data/labs/`), the simulator [MUD-11]. **Staged scenarios** (`game/world/staged/`): multi-stage
+- **The institute** (`game/world/institute/`), built from the layout file
+  (`data/institute/layout.yaml`) at every server start: every room of the floor plan with its doors,
+  the departments' boards listing their studies, the entrance hall's out-of-service stairs; the
+  simulation rooms browse and load the scenario library, and the polysemy lab shows its preset
+  (`data/labs/`) [MUD-11, ROOM-16, ROOM-18]. **Staged scenarios** (`game/world/staged/`): multi-stage
   rooms built from the library, each loaded fresh, reporting each stage's labels and the end
   [MUD-16].
 - **The control channel** (`game/server/conf/inputfuncs.py`) is how the backend loads and ends
   scenarios: `scenario` load, end and status, and the `scenario_complete` and `stage_entered`
-  events, which the agent can't produce by typing [MUD-17].
+  events, which the agent can't produce by typing [MUD-17]. The app moves its player's character
+  through it too (`institute go`) [ARCH-12].
 - **Watching and roles:** `watch` and `unwatch`; guests are visitors; researchers build, simulate and
   run agents; `make accounts` creates the backend's agent account [MUD-14, STORY-15].
 - **Winter Survival's engine** (`game/world/sim/`) is pure Python with its own gates and test tiers,
@@ -793,7 +913,8 @@ React 19 with TypeScript, Vite, Tailwind and ECharts (echarts-gl for 3-D). One s
 the top bar with the jump box, two views (`/layers` and `/build`), the institute's rooms
 (`/rooms/<room id>`, the new app, built room by room), and the MUD terminal in a dock that folds.
 The view's state lives in the page address [ARCH-5]; the event stream and the MUD's `room_entered`
-and `app_command` steer it. The rooms take their colours from design tokens (`src/theme/`) and
+and `app_command` steer it, and a room page follows the character as it walks in the MUD, while
+choosing a room page moves the character there [ROOM-9]. The rooms take their colours from design tokens (`src/theme/`) and
 their controls from a kit on Radix UI (`components/controls/`). The chart logic sits in pure, unit-tested modules: `sankeyOption.ts`,
 `utils/lighting.ts`, `color/`, `utils/trajectory3d.ts`, `utils/compareLenses.ts`,
 `utils/exportFigure.ts`.
@@ -973,7 +1094,8 @@ The plan's own decisions, by date. The design's decisions are in its
   scaffold studio kept and the other suggested rooms dropped (the calibration lab folded into the
   lens workshop by Claude); the simulator's jobs go to the simulation rooms; the library holds our papers, at
   the front; the departments together along the back [ROOM-25, ROOM-26, ROOM-5, ROOM-21, ROOM-22].
-  Andrew then had the work pushed, and let step 2, the shell, begin.
+  Andrew then had the work pushed, and let step 2, the shell, begin; once it was built, he let
+  step 3, the MUD's rooms, begin.
 
 ## Risks {#risks}
 

@@ -81,8 +81,8 @@ model may be compared later [GOAL-5].
 - **the app:** React, with a FastAPI backend that runs the model on the GPU. The backend also runs
   Claude agents with `claude -p`, as often as it needs [GOAL-11]. An interface could let a user
   choose another LLM for that work [GOAL-12];
-- **the MUD,** named Scaffold Dynamics, running Evennia in Docker; it hosts the institute (its hub,
-  labs and simulator) and the scenarios;
+- **the MUD,** named Scaffold Dynamics, running Evennia in Docker; it hosts the institute (its
+  rooms, built from the layout file) and the scenarios;
 - **the data lake:** captures, kept outside git;
 - **libraries and records,** as files in one repo: sentence sets, scenario sets, lab presets,
   studies, lenses, findings, the paradigm.
@@ -1132,11 +1132,13 @@ scenarios; its first free-form world is Winter Survival [MUD-21]. The old protot
 once everything worked in the new one [MUD-22], and `simulate` shows what the agent sees when a
 scenario loads [MUD-22].
 
-**The institute's rooms,** built today: the hub, where everyone starts; the polysemy lab, which
-opens its view on entry; the simulator, the scenario library's menu [MUD-11]. Andrew's layout of
-2026-10-18 adds a greeter, public simulation rooms, four departments with their AI scientists, a
-lounge and a meeting room [MUD-23 to MUD-28]; Claude reads the departments as the AI scientists'
-rooms decided earlier [MUD-12]. Researchers' rooms come later
+**The institute's rooms** follow Andrew's layout of 2026-10-18: a greeter, public simulation
+rooms, four departments with their AI scientists, a lounge and a meeting room [MUD-23 to MUD-28];
+Claude reads the departments as the AI scientists' rooms decided earlier [MUD-12]. Since 2026-10-27
+the MUD builds them from the layout file: everyone starts in the entrance hall, the polysemy lab
+opens its view on entry, the simulation rooms hold the scenario library's menu, and each
+department's room has a board listing its studies [MUD-11, ROOM-16, ROOM-18]. The greeter and the AI
+scientists come later. Researchers' rooms come later
 [MUD-13]. Each is described under [The rooms](design.md#rooms), and Claude proposes a room in the
 MUD for each of the app's rooms [ROOM-9].
 
@@ -1523,7 +1525,7 @@ What the design replaced, and with what:
 | **the two documents** | this design-and-requirements document and the plan-and-architecture document |
 | **the paper** | Andrew's context-shift paper (`docs/studies/context_shift/`) |
 | **Scaffold Dynamics** | the MUD's name |
-| **the institute** | the MUD's own rooms (the hub, the labs and the simulator), as distinct from its scenarios |
+| **the institute** | the MUD's own rooms (the rooms of the floor plan), as distinct from its scenarios |
 | **MUD** | a text world played by typing commands; here it runs on Evennia, a Python framework for such worlds |
 | **subagent** | a helper agent that Claude Code starts on its own during a conversation |
 | **`claude -p`** | Claude Code run from a script, without a conversation: how Claude agents run |
@@ -1572,7 +1574,9 @@ What the design replaced, and with what:
 - **2026-10-27:** the floor plan approved after Andrew's corrections: the scaffold studio kept and
   the other suggested rooms dropped (the calibration lab folded into the lens workshop by Claude),
   the simulator folded into the simulation rooms, the library for our papers at the front, the
-  departments together along the back.
+  departments together along the back. Later the same day, the shell built (step 2), then the MUD's
+  rooms (step 3): the institute built from the layout file, the departments' boards, and moving
+  rooms both ways, from the MUD to the app and back.
 
 ## Decision log {#decision-log}
 

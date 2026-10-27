@@ -41,9 +41,12 @@ services:
     environment:
       # The web client connects to the websocket's HOST port, not the container's.
       WEBSOCKET_CLIENT_PROXY_PORT: ${MUD_WS_PORT:-4002}
-      # The scenario library and the lab presets: one copy each in the repo, mounted read-only below.
+      # The scenario library, the lab presets, the institute's layout and the studies (for the
+      # departments' boards): one copy each in the repo, mounted read-only below.
       SCENARIO_LIBRARY: /usr/src/scenarios
       LAB_PRESETS: /usr/src/labs
+      INSTITUTE_LAYOUT: /usr/src/institute/layout.yaml
+      STUDIES: /usr/src/studies
       # The account the backend's agent runner logs in with (the repo root's .env); `make accounts`
       # creates it. Empty when there is no root .env (CI).
       EVENNIA_AGENT_USER: ${EVENNIA_AGENT_USER:-}
@@ -59,6 +62,8 @@ services:
       - ./game:/usr/src/game
       - ../data/scenarios:/usr/src/scenarios:ro
       - ../data/labs:/usr/src/labs:ro
+      - ../data/institute:/usr/src/institute:ro
+      - ../docs/studies:/usr/src/studies:ro
     working_dir: /usr/src/game
     stdin_open: true
     tty: true

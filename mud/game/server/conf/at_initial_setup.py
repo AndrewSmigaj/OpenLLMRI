@@ -16,8 +16,9 @@ does what you expect it to.
 
 
 def at_initial_setup():
-    """A new database gets the institute (the hub, the polysemy lab, the simulator); `make institute`
-    does the same for an existing one. Evennia ignores tracebacks here, so a failure is logged."""
+    """A new database gets the institute, built from its layout file; every later start brings it in
+    step with the file (at_server_startstop.py), and so does `make institute`. Evennia ignores
+    tracebacks here, so a failure is logged."""
     from evennia.utils import logger
     try:
         from world.institute.build import build

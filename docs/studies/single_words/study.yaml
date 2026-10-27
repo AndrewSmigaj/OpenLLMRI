@@ -9,6 +9,7 @@ question: >
   route, and can a lens fitted on words alone read the word inside sentences?
 status: active
 started: 2026-10-09
+department: linguistics
 sets:
   - nouns_meaning_feeling_v1
 captures:

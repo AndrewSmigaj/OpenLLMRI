@@ -58,12 +58,13 @@ OpenLLMRI/
     game/world/sim/         the free-form worlds' pure engine (unchanged, still gated)
     game/world/scenarios/winter_survival/
     game/world/staged/      the staged engine: loader, schema, multi-stage rooms
-    game/world/institute/   hub, labs, simulator
+    game/world/institute/   the institute, built from data/institute/layout.yaml
     game/server/conf/inputfuncs.py   the control channel
     docs/                   Winter Survival's design docs (its GDD) and the MUD's own architecture
   data/scenarios/<set_id>/  the scenario library (section 5): one copy, read by the MUD and the backend
   data/sentence_sets/
   data/labs/                lab presets, e.g. the polysemy lab's view
+  data/institute/layout.yaml  the institute's floor plan: its rooms, doors and departments (ROOM-16)
   data/lake/                kept sessions and new captures (git-ignored)
   data/models/gpt-oss-20b -> ~/models/gpt-oss-20b
   docs/architecture/one-mud.md
@@ -93,26 +94,48 @@ every earlier commit.
     (`claim_input`). A staged scenario's room claims a line that is one of the open actions, so an
     action wins over a command that shares its verb (`give`, `help`, …). Every other line runs as a
     command.
-- **The institute is plain Evennia.** Every institute room tells the app where you are with
-  `room_entered {room_type, role}`, as the old prototype's rooms did; the app's toolbar uses both
-  fields. Arriving sends it, and so does logging in inside the room; leaving sends `room_left
-  {room_type}`. The role is `researcher` for Builder accounts and `visitor` otherwise.
-  - **the hub** (`room_type: hub`) is the start room, with exits to the polysemy lab and the
-    simulator;
+- **The institute is plain Evennia, built from its layout file** (`data/institute/layout.yaml`, the
+  floor plan the app's map is drawn from; the new app's step 3, 2026-10-27).
+  `world/institute/build.py` makes a room for each room in the file, found again by its id (a tag),
+  with the file's name and, until the rooms get their own descriptions, its summary and notes. It
+  makes one exit each way for each door, named after the room it leads to. Each exit also has
+  aliases: the room's id, and every word of the room's name that no other exit in that room shares.
+  The build runs at every server start (a new database's first start included) and with
+  `make institute`. Each run brings the MUD in step with the file:
+  - a renamed room is renamed;
+  - a door taken out loses its exits;
+  - a room taken out is left as it is, and the log says so.
+
+  A database built before the layout file existed was carried over: the hub became the entrance
+  hall, and the simulator became the first public simulation room.
+- **Every institute room tells the app where you are** with `room_entered {room, name, room_type,
+  role}`:
+  - `room`: the room's id in the layout;
+  - `name`: its name;
+  - `room_type`: its kind in the layout (`entrance`, `simulation`, `department` and so on,
+    `corridor`), or `room` for a room that exists only in the MUD;
+  - `role`: `researcher` for Builder accounts, `visitor` otherwise.
+
+  The message is sent on arrival, and on login inside the room (with `login: true`). Leaving sends
+  `room_left {room, room_type}`.
+  - **the entrance hall** is the start room. Its out-of-service stairs (`stairs`, also `up`) say the
+    floor above is closed. The text comes from the layout's `stairs` field. The exit leads back to
+    the hall and is locked until a floor above exists;
+  - **each department's own room** has a board: `look board` lists the studies whose `study.yaml`
+    names the department (`docs/studies/`, mounted read-only), read at every look;
   - **a lab** (`micro_world`, the app's name for a room that fixes the session shown) adds its preset
     from `data/labs/<name>.yaml`: `session_id`, `clustering_schema` and `viz_preset`, read on every
     entry. The polysemy lab shows `tank_polysemy_k6_n20` of `session_1434a9be`. Its `lens`
     command lists, shows and builds the capture's lenses through the backend (section 6), with
     the preset's `lens_defaults` for a build; everyone lists and shows, researchers build;
-  - **the simulator** (`simulator`): `simulator` lists the library's sets, or one set's scenarios;
+  - **the simulation rooms** (`simulation`; the three public ones and each department's):
+    `simulator` lists the library's sets, or one set's scenarios;
     `simulate <set>[/<subset>] [<scenario>]` loads a staged scenario and shows what the agent sees at
     its start, the room, the inventory and the choices (`leave` comes back); or it enters a world
     through its package's `build.start_room()`. `agent run <set>[/<subset>] [<scenario>]` asks
     the backend to play scenarios with the model, and `agent stop` stops it (section 6). Visitors
     browse; researchers load and run agents.
-  - `world/institute/build.py` builds them, idempotently: `make institute`, and on a new database's
-    first start.
-- **Guests** (`connect guest`) are visitors and arrive in the hub.
+- **Guests** (`connect guest`) are visitors and arrive in the entrance hall.
 - **Watching.** In any institute room, `watch <name>` follows a character into each scenario
   instance it loads and back out; `unwatch` returns to where watching started. In a scenario's room a
   watcher can look, examine and list the actions, and reads every line the player types. It can't
@@ -120,7 +143,7 @@ every earlier commit.
   room would reach the player's observation, an agent's prompt. Following into a world waits for a
   world observer mode.
 - **A world's own rules hold inside that world only.** For Winter Survival: the taught grammar, the
-  world's feedback, never a menu. The simulator room is a menu on purpose.
+  world's feedback, never a menu. The simulation rooms' `simulator` is a menu on purpose.
 - **Characters cross areas,** so a world's body state applies only inside it.
 - **The engine's gates** (pure core, no raw writes, no raw output, doc consistency) cover the world
   code they were written for. The institute and staged code have their own tests.
@@ -219,6 +242,14 @@ off the server's thread. The backend still owns the GPU and refuses a second run
 command does the same: it reads the capture's lenses (`/api/sessions/<id>/lenses`), sends `build`
 through the backend's command interface (`/api/commands`, DESIGN.md E7), and checks the job
 (`/api/jobs/<id>`) until it ends.
+
+**The app to the MUD, moving rooms** (ARCH-12): `["institute", [], {"cmd": "go", "room": "<id>"}]`
+moves the player's own character to an institute room, by its id in the layout, and is answered
+with `["institute", [{ok, error, room}], {}]`. It moves only between institute rooms, so it never
+pulls a player out of a scenario or a world, and a character already there isn't moved. The app
+sends it when its page changes to a room page; while it shows a room page it follows the character's
+`room_entered` into rooms that have pages. At login the app does not jump to the character's room;
+it moves the character to the page's room instead (`frontend/src/utils/rooms.ts`).
 
 **The MUD to a player's app:** `app_command [{verb, view}]` asks that player's app to show a view
 (`verb: show`; the view as the app's view state names it, plus `workspace`). The app's terminal is

@@ -21,7 +21,7 @@ help:
 	@echo "  restart        reload the running server"
 	@echo "  logs           follow the evennia logs"
 	@echo "  load-scenario  load a scenario (SCENARIO=smoketest)"
-	@echo "  institute      build the institute: hub, polysemy lab, simulator (idempotent)"
+	@echo "  institute      bring the institute in step with data/institute/layout.yaml (also at every start)"
 	@echo "  test           run the pure sim/ unit tests in Docker (no DB)"
 	@echo "  test-host      run the pure tests + gates on the HOST (no Docker; fast loop)"
 	@echo "  lint           host gates: pure-core + no-raw-writes + no-raw-output (propagator) + doc-consistency"

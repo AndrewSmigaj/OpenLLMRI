@@ -11,7 +11,7 @@ import RoomPage from './RoomPage'
 
 const room = (id: string, name: string, area: InstituteRoom['area'], extra: Partial<InstituteRoom> = {}): InstituteRoom => ({
   id, name, area, summary: `What the ${name.toLowerCase()} is for.`, opens: null, department: null, corridor: false,
-  notes: [], characters: [], ...extra,
+  notes: [], stairs: null, preset: null, characters: [], ...extra,
 })
 
 // Two columns by three rows: a department with its lab at the back, a corridor, the entrance hall
@@ -24,7 +24,7 @@ const LAYOUT: InstituteLayout = {
     room('polysemy_lab', 'Polysemy lab', [2, 0, 2, 0], { opens: 'lab', department: 'ling' }),
     room('corridor', 'Corridor', [0, 1, 2, 1], { corridor: true }),
     room('observatory', 'Observatory', [0, 2, 0, 2], { opens: 'observatory' }),
-    room('entrance_hall', 'Entrance hall', [1, 2, 1, 2], { opens: 'entrance' }),
+    room('entrance_hall', 'Entrance hall', [1, 2, 1, 2], { opens: 'entrance', stairs: 'The stairs up are closed.' }),
     room('lounge', 'Lounge', [2, 2, 2, 2]),
   ],
   doors: [['entrance_hall', 'observatory'], ['entrance_hall', 'lounge'], ['entrance_hall', 'corridor'],
@@ -97,6 +97,12 @@ describe('the entrance hall', () => {
     expect(screen.queryByRole('button', { name: 'Go in' })).toBeNull()
     await userEvent.dblClick(screen.getByRole('button', { name: 'Linguistics' }))
     expect(where()).toBe('/rooms/ling')
+  })
+
+  it("shows a room's stairs with its notes", async () => {
+    renderAt('/rooms/entrance_hall')
+    await userEvent.click(screen.getByRole('button', { name: 'Entrance hall' }))
+    expect(screen.getByText('The stairs up are closed.')).toBeTruthy()
   })
 
   it('chooses a room from the keyboard', async () => {

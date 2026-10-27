@@ -10,7 +10,11 @@ and a room wide. A layout is whole when (`problems`):
 - every door joins two rooms that share a wall, and the entrance room is on the front (bottom) edge;
 - every room can be reached from the entrance through doors;
 - every department has its own room and a simulation room, and its other rooms open only from
-  rooms of that department.
+  rooms of that department;
+- a lab's preset (its view in the app) is a file in `data/labs/`.
+
+A room may also have `stairs`: what its out-of-service stairs say (MUD-30). The MUD makes them a
+locked way up, and the map shows the sentence with the room's notes.
 """
 
 from __future__ import annotations
@@ -56,7 +60,9 @@ class Room(BaseModel):
     opens: Optional[AppRoom] = None  # the app room it opens; none: in the MUD only
     department: Optional[str] = None
     corridor: bool = False  # a way through, drawn as circulation
-    notes: List[str] = Field(default_factory=list)  # what else is there, such as stairs out of service
+    notes: List[str] = Field(default_factory=list)  # what else is there
+    stairs: Optional[str] = None  # what the room's out-of-service stairs say (MUD-30)
+    preset: Optional[str] = None  # a lab's view: data/labs/<preset>.yaml
     characters: List[Character] = Field(default_factory=list)
 
     def cells(self) -> List[Cell]:
@@ -78,6 +84,10 @@ class Layout(BaseModel):
 
 def layout_path() -> Path:
     return PROJECT_ROOT / "data" / "institute" / "layout.yaml"
+
+
+def lab_presets_root() -> Path:
+    return PROJECT_ROOT / "data" / "labs"
 
 
 def load_layout(path: Optional[Path] = None) -> Layout:
@@ -124,6 +134,8 @@ def problems(layout: Layout) -> List[str]:
             continue
         if room.department is not None and room.department not in departments:
             found.append(f"{room.id}: no department {room.department!r}")
+        if room.preset is not None and not (lab_presets_root() / f"{room.preset}.yaml").is_file():
+            found.append(f"{room.id}: no lab preset {room.preset!r} in data/labs")
         for cell in room.cells():
             if cell in seen:
                 found.append(f"{room.id} and {seen[cell]} overlap at {list(cell)}")

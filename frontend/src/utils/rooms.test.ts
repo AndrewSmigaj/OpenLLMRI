@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import type { AppRoom, InstituteLayout, InstituteRoom } from '../types/institute'
 import { DEPARTMENT_ACCENTS, KIND_ACCENTS, NEUTRAL_ACCENT, accentOf } from '../theme/accents'
 import { roomFill } from './instituteMap'
-import { APP_ROOM_NAMES, NOT_BUILT, findRoom, hasPage, roomLocation, roomPath } from './rooms'
+import { APP_ROOM_NAMES, NOT_BUILT, findRoom, followRoom, goFor, hasPage, pageRoom, roomLocation, roomPath } from './rooms'
 
 const room = (id: string, extra: Partial<InstituteRoom> = {}): InstituteRoom => ({
-  id, name: id, area: [0, 0, 0, 0], summary: '', opens: null, department: null, corridor: false, notes: [], characters: [],
+  id, name: id, area: [0, 0, 0, 0], summary: '', opens: null, department: null, corridor: false, notes: [], stairs: null, preset: null, characters: [],
   ...extra,
 })
 
@@ -65,5 +65,38 @@ describe('room accents', () => {
   it('keeps every accent distinct', () => {
     const strong = [...DEPARTMENT_ACCENTS, ...Object.values(KIND_ACCENTS)].map(a => a!.strong)
     expect(new Set(strong).size).toBe(strong.length)
+  })
+})
+
+describe('moving rooms both ways', () => {
+  it('reads the room a page shows, and none on Layers or Build', () => {
+    expect(pageRoom('/rooms/dept_b')).toBe('dept_b')
+    expect(pageRoom('/rooms/a%20b')).toBe('a b')
+    expect(pageRoom('/layers')).toBeNull()
+    expect(pageRoom('/rooms')).toBeNull()
+  })
+
+  it('follows the character into a room with a page while it shows a room page', () => {
+    expect(followRoom({ room: 'public' }, '/rooms/hall', LAYOUT)).toEqual({ open: 'public' })
+    expect(followRoom({ room: 'corridor' }, '/rooms/hall', LAYOUT)).toEqual({}) // no page: stay
+    expect(followRoom({ room: 'lounge' }, '/rooms/hall', LAYOUT)).toEqual({})
+    expect(followRoom({ room: 'hall' }, '/rooms/hall', LAYOUT)).toEqual({}) // already there
+    expect(followRoom({ room: 'public' }, '/layers', LAYOUT)).toEqual({}) // Layers stays
+    expect(followRoom({ room: 'public' }, '/rooms/hall', null)).toEqual({})
+    expect(followRoom({ room: null }, '/rooms/hall', LAYOUT)).toEqual({})
+  })
+
+  it("at login, moves the character to the page's room instead of jumping", () => {
+    expect(followRoom({ room: 'hall', login: true }, '/rooms/dept_b', LAYOUT)).toEqual({ go: 'dept_b' })
+    expect(followRoom({ room: 'hall', login: true }, '/rooms/hall', LAYOUT)).toEqual({})
+    expect(followRoom({ room: 'hall', login: true }, '/rooms/kitchen', LAYOUT)).toEqual({}) // no such room
+    expect(followRoom({ room: 'hall', login: true }, '/build', LAYOUT)).toEqual({})
+  })
+
+  it("moves the character when a room page is chosen, and never when the page already follows it", () => {
+    expect(goFor('/rooms/dept_b', 'hall')).toBe('dept_b')
+    expect(goFor('/rooms/hall', 'hall')).toBeNull()
+    expect(goFor('/rooms/dept_b', null)).toBeNull() // not in the institute, or not connected
+    expect(goFor('/layers', 'hall')).toBeNull()
   })
 })

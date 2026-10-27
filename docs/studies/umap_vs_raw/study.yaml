@@ -15,6 +15,7 @@ question: >
   of attributes that cross, better than raw Ward and raw spectral groupings?
 status: proposed
 started: 2026-10-22
+department: mech_interp
 sets:
   - tank_polysemy_v3
   - tank_q1_calibration_v1
