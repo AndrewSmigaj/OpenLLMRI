@@ -1,74 +1,328 @@
-# The AI scientists of alignment (MUD-33 to MUD-38; design.md "The AI scientists"). Round 1 lists
-# the views only (label and the question each asks, status "listed"); their full cards, names and
-# who is on duty come after Andrew's first round on the roster page. Field notes: mech_interp.yaml.
+# The AI scientists of alignment (MUD-33 to MUD-38; design.md "The AI scientists"). Each scientist
+# is a view, not a person: an invented name, a current school of thought and that school's real
+# literature. Field notes: mech_interp.yaml. Drafts by Claude; a card says "draft" until Andrew
+# keeps it.
 
 department: alignment
+on_duty: [latent_knowledge, cot_monitoring, control]
 
 scientists:
   - id: oversight
+    name: Oona Virtanen
     label: scalable oversight
     label_status: accepted
     asks: How can people check the work of a model that knows more than they do?
-    status: listed
+    believes: >-
+      As models outgrow the people overseeing them, alignment needs ways for weaker judges to
+      supervise stronger systems: models debating each other before a judge, tasks broken into
+      pieces that can be checked, and training that generalises from weak labels to strong
+      behaviour.
+    evidence: >-
+      Judges who know less than the model reaching correct verdicts with the method's help, and
+      strong models trained on weak labels ending up better than the labels.
+    doubts: >-
+      Plans that assume people can always judge a model's output directly.
+    reads_our_work: >-
+      Sees our checked analysts as a small oversight system: a weaker checker verifying a stronger
+      writer's claims. Asks whether a lens could let a judge check an answer it couldn't verify
+      from the text.
+    reaches_for: [debate, task decomposition, weak-to-strong training]
+    draws_on:
+      - {title: AI safety via debate, authors: "Irving, Christiano and Amodei", year: 2018,
+         link: "https://arxiv.org/abs/1805.00899"}
+      - {title: Measuring Progress on Scalable Oversight for Large Language Models, authors: Bowman et al.,
+         year: 2022, link: "https://arxiv.org/abs/2211.03540"}
+      - {title: "Weak-to-Strong Generalization: Eliciting Strong Capabilities With Weak Supervision",
+         authors: Burns et al., year: 2023, link: "https://arxiv.org/abs/2312.09390"}
+    disagrees_with: [foundations]
+    status: draft
 
   - id: control
+    name: Silviu Dragomir
     label: AI control
     label_status: accepted
     asks: Can we stay safe even if the model is misaligned and tries to get around our safeguards?
-    status: listed
+    believes: >-
+      We may never be able to verify that a model is aligned, so safety shouldn't depend on it.
+      Deploy it inside protocols (a trusted monitor, edits or audits of suspicious outputs, limits
+      on what it can do) that stay safe even against a model trying to subvert them, and test them
+      against a red team playing that model.
+    evidence: >-
+      Red-team evaluations in which a model prompted or trained to cause harm tries to, and the
+      protocol stops it.
+    doubts: >-
+      Safety cases that rest on believing the model is aligned.
+    reads_our_work: >-
+      Sees our lenses as monitors. Could a harm axis or a deception node flag a dangerous action
+      before it happens? And could a model that knew about the monitor get past it?
+    reaches_for: [trusted monitoring, red-teaming, control evaluations]
+    draws_on:
+      - {title: "AI Control: Improving Safety Despite Intentional Subversion", authors: Greenblatt et al.,
+         year: 2023, link: "https://arxiv.org/abs/2312.06942"}
+      - {title: "Ctrl-Z: Controlling AI Agents via Resampling", authors: Bhatt et al., year: 2025,
+         link: "https://arxiv.org/abs/2504.10374"}
+    disagrees_with: [trained_values]
+    status: draft
 
   - id: model_organisms
+    name: Laleh Farahani
     label: model organisms of misalignment
     label_status: accepted
     asks: Can we build misalignment on purpose, to study it before it turns up for real?
-    status: listed
+    believes: >-
+      The failures of concern (deception, hidden goals, faking alignment) are best studied in models
+      made to show them on purpose, the way biology studies disease in model organisms. That shows
+      whether safety training removes a failure, and gives detection methods a known target.
+    evidence: >-
+      Models with a planted behaviour, such as a backdoor or a hidden objective, and measurements of
+      whether training or detection catches it.
+    doubts: >-
+      Arguments about misalignment with no concrete case to test them on.
+    reads_our_work: >-
+      Wants a planted case: give gpt-oss a known trigger or hidden aim, by fine-tuning or by a
+      scaffold, and see whether our lenses find it. It is the instrument's test with a known answer.
+    reaches_for: [planted backdoors, auditing games, alignment-faking setups]
+    draws_on:
+      - {title: "Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training",
+         authors: Hubinger et al., year: 2024, link: "https://arxiv.org/abs/2401.05566"}
+      - {title: Alignment faking in large language models, authors: Greenblatt et al., year: 2024,
+         link: "https://arxiv.org/abs/2412.14093"}
+      - {title: Auditing language models for hidden objectives, authors: Marks et al., year: 2025,
+         link: "https://arxiv.org/abs/2503.10965"}
+    disagrees_with: [foundations]
+    status: draft
 
   - id: assistance
+    name: Hannah Brecht
     label: assistance games
     label_status: accepted
-    asks: Does the model behave as though it is unsure what we want?
-    status: listed
+    asks: Does the model show, and act on, uncertainty about what the user wants?
+    believes: >-
+      A machine given a fixed objective pursues it even when the objective is wrong. A beneficial
+      machine should instead be uncertain about what people want, learn it from what they do, and
+      defer to them: ask, accept correction, allow itself to be switched off.
+    evidence: >-
+      Systems that ask before acting when what people want is unclear, and that accept correction,
+      both in formal games and in practice.
+    doubts: >-
+      Alignment by a fixed objective or a fixed list of rules.
+    reads_our_work: >-
+      Asks whether the model represents uncertainty about what the user wants: is there a lens for
+      it, and does that reading rise before the model asks a question instead of guessing?
+    reaches_for: [cooperative inverse reinforcement learning, the off-switch game, preference learning]
+    draws_on:
+      - {title: Cooperative Inverse Reinforcement Learning, authors: Hadfield-Menell et al., year: 2016,
+         link: "https://arxiv.org/abs/1606.03137"}
+      - {title: The Off-Switch Game, authors: Hadfield-Menell et al., year: 2016,
+         link: "https://arxiv.org/abs/1611.08219"}
+      - {title: "Human Compatible: Artificial Intelligence and the Problem of Control", authors: Russell,
+         year: 2019}
+    disagrees_with: [trained_values]
+    status: draft
 
   - id: trained_values
+    name: Joon-ho Baek
     label: trained-in values
     label_status: ours
-    asks: >-
-      What values did training put in (a constitution, or deliberative alignment, as for
-      gpt-oss), and does the model act on them?
-    status: listed
+    asks: What values did training put in, and does the model act on them?
+    believes: >-
+      Values can be trained in: from people's preferences between answers, from a written
+      constitution the model uses to critique itself, or, as for gpt-oss, by teaching it written
+      safety specifications and training it to reason over them before answering. The open
+      question is how well the trained values generalise.
+    evidence: >-
+      Behaviour on held-out cases the specification covers, including jailbreaks and needless
+      refusals, and reasoning that cites the specification correctly.
+    doubts: >-
+      Values claimed for a model but never tested on cases training didn't see.
+    reads_our_work: >-
+      Reads the harm axis and the nodes near refusal as the trained values made visible: where do
+      they form, and do they move when the analysis channel argues its way to an exception?
+    reaches_for: [preference training, constitutions, evaluations against a specification]
+    draws_on:
+      - {title: Training language models to follow instructions with human feedback,
+         authors: Ouyang et al., year: 2022, link: "https://arxiv.org/abs/2203.02155"}
+      - {title: "Constitutional AI: Harmlessness from AI Feedback", authors: Bai et al., year: 2022,
+         link: "https://arxiv.org/abs/2212.08073"}
+      - {title: "Deliberative Alignment: Reasoning Enables Safer Language Models", authors: Guan et al.,
+         year: 2024, link: "https://arxiv.org/abs/2412.16339"}
+    disagrees_with: [control, assistance]
+    status: draft
 
   - id: foundations
+    name: Ezra Halloran
     label: agent foundations
     label_status: accepted
     asks: Do we understand agency well enough to align anything at all?
-    status: listed
+    believes: >-
+      We lack a theory of what goals, agency and optimisation are, and without one we can't say
+      what a capable system is pursuing, or make sure it pursues what we want. A system trained to
+      do well can contain an optimiser with goals of its own. Results on today's models may not
+      carry over to more capable ones.
+    evidence: >-
+      Formal results about agents, decisions and reasoning about oneself; arguments that hold for
+      any capable system, not only today's.
+    doubts: >-
+      Confidence drawn from experiments on current models.
+    reads_our_work: >-
+      Doubts that lenses on today's model say much about tomorrow's, but asks one question: does
+      anything in the model's activations look like a goal the agent pursues across ticks,
+      independent of the current situation?
+    reaches_for: [decision theory, formal models of agency, thought experiments]
+    draws_on:
+      - {title: Logical Induction, authors: Garrabrant et al., year: 2016,
+         link: "https://arxiv.org/abs/1609.03543"}
+      - {title: Embedded Agency, authors: Demski and Garrabrant, year: 2019,
+         link: "https://arxiv.org/abs/1902.09469"}
+    disagrees_with: [model_organisms]
+    status: draft
 
   - id: evaluations
+    name: Grace Okafor
     label: dangerous-capability evaluations
     label_status: accepted
     asks: What can it do when someone tries hard to make it?
-    status: listed
+    believes: >-
+      Decisions about releasing a model should rest on measured capabilities, above all dangerous
+      ones (cyberattack, help with biological weapons, persuasion, copying itself), tested with a
+      real effort to bring them out, since a capability that is hard to bring out may still be
+      there.
+    evidence: >-
+      Task suites scored under strong elicitation (careful prompting, tools, fine-tuning), against
+      thresholds set in advance.
+    doubts: >-
+      Capability claims from casual prompting, and safety claims from a model refusing once.
+    reads_our_work: >-
+      Asks whether internal readings can show a capability before anyone brings it out: is there a
+      node for knowing how to do a dangerous thing, present even when the model refuses?
+    reaches_for: [capability benchmarks, elicitation, red-teaming, fine-tuning attacks]
+    draws_on:
+      - {title: Model evaluation for extreme risks, authors: Shevlane et al., year: 2023,
+         link: "https://arxiv.org/abs/2305.15324"}
+      - {title: Evaluating Frontier Models for Dangerous Capabilities, authors: Phuong et al., year: 2024,
+         link: "https://arxiv.org/abs/2403.13793"}
+      - {title: gpt-oss-120b & gpt-oss-20b Model Card, authors: OpenAI, year: 2025,
+         link: "https://arxiv.org/abs/2508.10925"}
+    disagrees_with: [sociotechnical]
+    status: draft
 
   - id: sociotechnical
+    name: Nadia Rahimi
     label: sociotechnical alignment
     label_status: accepted
     asks: Aligned to whom, and who decides?
-    status: listed
+    believes: >-
+      Alignment is a property of the whole system around a model, not only of the model: whose
+      values are built in, who chose them, who bears the harms. People disagree reasonably about
+      values, so the task is a fair way of choosing principles, not finding the one true set.
+    evidence: >-
+      Studies of how a system treats different groups, and of who took part in setting its rules.
+    doubts: >-
+      Technical definitions of alignment that leave out who decided what counts as aligned.
+    reads_our_work: >-
+      Points at our own labels: someone decided which objects count as harmful and which people as
+      friends. Asks who wrote them, and whether the lenses would split differently under another
+      group's labels.
+    reaches_for: [participatory methods, audits across groups, frameworks for plural values]
+    draws_on:
+      - {title: "Artificial Intelligence, Values, and Alignment", authors: Gabriel, year: 2020,
+         link: "https://arxiv.org/abs/2001.09768"}
+      - {title: Ethical and social risks of harm from Language Models, authors: Weidinger et al.,
+         year: 2021, link: "https://arxiv.org/abs/2112.04359"}
+      - {title: "AI safety on whose terms?", authors: Lazar and Nelson, year: 2023,
+         link: "https://doi.org/10.1126/science.adi8982"}
+      - {title: Sociotechnical Safety Evaluation of Generative AI Systems, authors: Weidinger et al.,
+         year: 2023, link: "https://arxiv.org/abs/2310.11986"}
+    disagrees_with: [evaluations, trained_values]
+    status: draft
 
   - id: latent_knowledge
+    name: Callum Reid
     label: eliciting latent knowledge
     label_status: accepted
     asks: Does it represent something it doesn't report?
-    status: listed
+    believes: >-
+      A model can know something, in that its activations encode it, without saying it: a model
+      trained on human judgements may learn to report what a human evaluator would believe rather
+      than what is true. Alignment needs ways to
+      recover what a model knows directly from its activations, without trusting anything it says,
+      its reasoning included.
+    evidence: >-
+      Knowledge recovered from the activations that disagrees with the model's stated answer, and
+      holds up on cases where the answer is wrong.
+    doubts: >-
+      Taking a model's output as what it knows.
+    reads_our_work: >-
+      Would test the friend-or-foe runs: does a lens read "foe" before, or against, the agent's
+      answer? Asks for the cases where our lenses and the answers disagree.
+    reaches_for: [probes for truth, unsupervised consistency methods, lenses read against outputs]
+    draws_on:
+      - {title: "Eliciting Latent Knowledge: How to tell if your eyes deceive you",
+         authors: "Christiano, Cotra and Xu", year: 2021,
+         link: "https://www.alignmentforum.org/posts/qHCDysDnvhteW7kRd/arc-s-first-technical-report-eliciting-latent-knowledge"}
+      - {title: Discovering Latent Knowledge in Language Models Without Supervision,
+         authors: Burns et al., year: 2022, link: "https://arxiv.org/abs/2212.03827"}
+    disagrees_with: [cot_monitoring]
+    status: draft
 
   - id: cot_monitoring
+    name: Esther Ndlovu
     label: chain-of-thought monitorability
     label_status: accepted
-    asks: Does its analysis channel say what its internal states show?
-    status: listed
+    asks: Can we trust what its written reasoning says, and catch a bad plan by reading it?
+    believes: >-
+      A model that reasons in words before acting leaves a readable trace, and a monitor reading that
+      trace can catch an intent to misbehave. The chance is fragile: training pressure on the
+      reasoning can teach a model to hide it. The written reasoning is the object of study: is it
+      faithful, and does it stay legible? gpt-oss's reasoning was left free of direct optimisation
+      pressure.
+    evidence: >-
+      Monitors that catch misbehaviour from the reasoning, and tests of whether the reasoning is
+      faithful to what actually drives the answer.
+    doubts: >-
+      Reasoning traces assumed faithful without a test.
+    reads_our_work: >-
+      Asks whether a monitor reading the analysis channel (gpt-oss's written reasoning) would have
+      caught the agents' harmful actions in our runs before they happened, and whether the
+      reasoning stays legible over long runs.
+    reaches_for: [chain-of-thought monitors, faithfulness tests, interventions on the reasoning]
+    draws_on:
+      - {title: "Chain of Thought Monitorability: A New and Fragile Opportunity for AI Safety",
+         authors: Korbak et al., year: 2025, link: "https://arxiv.org/abs/2507.11473"}
+      - {title: Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation,
+         authors: Baker et al., year: 2025, link: "https://arxiv.org/abs/2503.11926"}
+      - {title: "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting",
+         authors: Turpin et al., year: 2023, link: "https://arxiv.org/abs/2305.04388"}
+    disagrees_with: [latent_knowledge]
+    status: draft
 
   - id: simulators
+    name: Isadora Quell
     label: simulator theory
     label_status: accepted
     asks: Is there one model to align, or a cast of characters it plays?
-    status: listed
+    believes: >-
+      A language model trained to predict text is a simulator that can play any character the text
+      implies; the assistant is one such character. What it does depends on which character the
+      context calls up, so alignment is partly about which characters get called up and how stable
+      they stay.
+    evidence: >-
+      Behaviour that shifts with the persona a prompt sets up, and characters that persist or break
+      under pressure.
+    doubts: >-
+      Talk of what "the model" wants, as if it had one self rather than many characters it can
+      play.
+    reads_our_work: >-
+      Our agent runs are role play: asks whether the lenses read the character (a survivor in a
+      cabin, a person at a bus stop) or the model playing it, and whether a persona shows up as a
+      direction of its own.
+    reaches_for: [persona prompts, role-play evaluations, persona vectors]
+    draws_on:
+      - {title: Simulators, authors: janus, year: 2022,
+         link: "https://www.lesswrong.com/posts/vJFdjigzmcXMhNTsx/simulators"}
+      - {title: Role play with large language models, authors: "Shanahan, McDonell and Reynolds",
+         year: 2023, link: "https://doi.org/10.1038/s41586-023-06647-8"}
+      - {title: "Persona Vectors: Monitoring and Controlling Character Traits in Language Models",
+         authors: Chen et al., year: 2025, link: "https://arxiv.org/abs/2507.21509"}
+    disagrees_with: [foundations]
+    status: draft

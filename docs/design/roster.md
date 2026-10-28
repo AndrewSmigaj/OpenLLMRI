@@ -3,7 +3,8 @@
 Related: data/institute/roster/ (the roster's files), docs/design/design.md "The AI scientists"
 (the design), docs/pages/build.py (this page)
 
-**Status:** round 1 of the brainstorm, 2026-10-28: Claude's drafts, none kept yet.
+**Status:** round 2 of the brainstorm, 2026-10-28: mechanistic interpretability's ten cards kept;
+linguistics' and alignment's cards drafted; the greeter's name still open.
 
 The institute's AI scientists, its guests and its greeter, for Andrew to brainstorm and change,
 department by department [MUD-33 to MUD-39]. The design behind them is in
@@ -25,10 +26,10 @@ department by department [MUD-33 to MUD-39]. The design behind them is in
 
 ## This round {#this-round}
 
-Round 1 (2026-10-28) has:
-- **the views for all three departments,** ten each: which to keep, cut or add;
-- **full cards for mechanistic interpretability:** whether the format, the voice and the names work,
-  before the other two departments get theirs [ORDER-25];
+Round 2 (2026-10-28) has:
+- **full cards for linguistics and alignment,** eleven each, written in the format Andrew accepted
+  for mechanistic interpretability in round 1 [ORDER-25];
+- **mechanistic interpretability's ten cards,** kept;
 - **the guests:** Andrew's three and four suggestions from Claude, each with a reason;
 - **the greeter:** its form, and its name (the question below).
 
@@ -56,6 +57,15 @@ Discordant studies has no scientists yet: they come after the conversation about
   random.
 - **simulation score:** how well an explanation of a feature predicts when it fires.
 - **the analysis channel:** gpt-oss's reasoning text before its answer.
+- **red team, trusted monitor:** people or models playing the attacker; a weaker model trusted to
+  watch a stronger one's actions.
+- **backdoor:** a behaviour planted in a model that a hidden trigger sets off.
+- **elicitation:** a real effort (prompting, tools, fine-tuning) to bring out what a model can do.
+- **weak-to-strong:** training a strong model on labels from a weaker one.
+- **constitution, deliberative alignment:** a written list of principles a model is trained to
+  follow; training a model to reason over written safety rules before answering, as gpt-oss was.
+- **the off-switch game:** a formal game asking when an AI should let a person switch it off.
+- **persona vector:** a direction in the activations tied to a character trait.
 - **Some views' names:** *probing for linguistic structure* reads grammar and meaning off the
   layers; *model organisms* are models given a flaw on purpose so it can be studied; *agent
   foundations* is theory first: what agency and goals are; *assistance games* model AI as helping
@@ -68,7 +78,12 @@ Discordant studies has no scientists yet: they come after the conversation about
 ### L40. What should the greeter be called? [Open]
 
 The greeter is an AI with a form, not called a robot [MUD-29]. Its form is drafted at the end of
-the page. A name, or a kind of name: a person's name, a title, or something that fits Scaffold
-Dynamics.
+the page. Claude's options, by kind (Claude's pick: Index):
+- guides from myth and literature: Janus, Ariadne, Virgil, Hermes;
+- from its scaffold body: Truss, Lattice, Keystone;
+- an ordinary person's name: Wren, Mara, Theo, Iris;
+- a title for the job: the Porter, the Docent, the Concierge, the Steward;
+- from the light inside it: Lumen, Lantern;
+- from the institute's own work: Index, Token, Prompt, Lens.
 
 <!-- roster -->

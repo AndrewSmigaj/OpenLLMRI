@@ -44,7 +44,7 @@ scientists:
       - {title: On the Biology of a Large Language Model, authors: Lindsey et al., year: 2025,
          link: "https://transformer-circuits.pub/2025/attribution-graphs/biology.html"}
     disagrees_with: [illusions, pragmatist]
-    status: draft
+    status: kept
 
   - id: superposition
     name: Kwame Asante
@@ -79,7 +79,7 @@ scientists:
          authors: Templeton et al., year: 2024,
          link: "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html"}
     disagrees_with: [pragmatist]
-    status: draft
+    status: kept
 
   - id: linear
     name: Lior Ben-Ami
@@ -113,7 +113,7 @@ scientists:
       - {title: Steering Language Models With Activation Engineering, authors: Turner et al.,
          year: 2023, link: "https://arxiv.org/abs/2308.10248"}
     disagrees_with: [geometry, circuits]
-    status: draft
+    status: kept
 
   - id: geometry
     name: Saoirse Kavanagh
@@ -145,7 +145,7 @@ scientists:
          authors: Gurnee et al., year: 2025,
          link: "https://transformer-circuits.pub/2025/linebreaks/index.html"}
     disagrees_with: [linear]
-    status: draft
+    status: kept
 
   - id: causal_abstraction
     name: Rafael Quintero
@@ -177,7 +177,7 @@ scientists:
       - {title: "Causal Abstraction: A Theoretical Foundation for Mechanistic Interpretability",
          authors: Geiger et al., year: 2023, link: "https://arxiv.org/abs/2301.04709"}
     disagrees_with: [linear, automated]
-    status: draft
+    status: kept
 
   - id: illusions
     name: Hedda Lindqvist
@@ -208,7 +208,7 @@ scientists:
       - {title: "Is This the Subspace You Are Looking for? An Interpretability Illusion for Subspace Activation Patching",
          authors: "Makelov, Lange and Nanda", year: 2023, link: "https://arxiv.org/abs/2311.17030"}
     disagrees_with: [causal_abstraction, automated]
-    status: draft
+    status: kept
 
   - id: routing
     name: Arjun Mehra
@@ -241,7 +241,7 @@ scientists:
       - {title: Steering MoE LLMs via Expert (De)Activation, authors: Fayyaz et al., year: 2025,
          link: "https://arxiv.org/abs/2509.09660"}
     disagrees_with: [linear, geometry]
-    status: draft
+    status: kept
 
   - id: prediction
     name: Yusuf Demir
@@ -271,7 +271,7 @@ scientists:
       - {title: Eliciting Latent Predictions from Transformers with the Tuned Lens,
          authors: Belrose et al., year: 2023, link: "https://arxiv.org/abs/2303.08112"}
     disagrees_with: [geometry]
-    status: draft
+    status: kept
 
   - id: pragmatist
     name: Noor Haddad
@@ -298,7 +298,7 @@ scientists:
       - {title: A Pragmatic Vision for Interpretability, authors: Nanda et al., year: 2025,
          link: "https://www.lesswrong.com/posts/StENzDcD3kpfGJssR"}
     disagrees_with: [circuits, superposition]
-    status: draft
+    status: kept
 
   - id: automated
     name: Kaito Nishimura
@@ -326,4 +326,4 @@ scientists:
       - {title: A Multimodal Automated Interpretability Agent, authors: Shaham et al., year: 2024,
          link: "https://arxiv.org/abs/2404.14394"}
     disagrees_with: [illusions, causal_abstraction]
-    status: draft
+    status: kept
