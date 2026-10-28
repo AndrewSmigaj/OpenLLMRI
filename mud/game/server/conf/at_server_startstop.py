@@ -48,6 +48,10 @@ def at_server_start():
         build()
     except Exception:
         logger.log_trace("at_server_start: building the institute from its layout failed")
+    # Chat channels: a channel's name is no typing shortcut (only its aliases, `pub`), so lines
+    # that start with a room's word reach the exits (typeclasses/channels.py).
+    from typeclasses.channels import drop_name_shortcuts
+    drop_name_shortcuts()
 
 
 def at_server_stop():

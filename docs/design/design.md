@@ -1146,6 +1146,10 @@ MUD for each of the app's rooms [ROOM-9].
 labels at each stage; worlds, Winter Survival the first of many; mini-worlds, a starting situation
 on a world's engine with exit conditions [MUD-16].
 
+**The chat channel** ("Public") is typed to with `pub`, never with its name, so the public
+simulation rooms' names reach their exits and the word "chat" stays free for Winter Survival
+[MUD-32].
+
 **Agent runs start in the MUD,** with `agent play`, or through Claude Code; the app analyses them
 [MUD-15]. The runner plays through a control channel, and nothing a watcher does reaches the agent
 [MUD-17].
@@ -1709,4 +1713,5 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
   - the public simulation rooms together and the same size; the simulator's jobs go to the
     simulation rooms [ROOM-22, ROOM-21];
   - the simulation rooms' commands renamed, from Claude's suggestion: `scenarios`, `play`,
-    `agent play` and `agent stop`; the earlier names were Claude's [MUD-14].
+    `agent play` and `agent stop`; the earlier names were Claude's [MUD-14];
+  - the chat channel typed to with `pub` only, keeping "chat" free for Winter Survival [MUD-32].

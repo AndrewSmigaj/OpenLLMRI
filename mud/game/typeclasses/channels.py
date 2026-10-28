@@ -115,4 +115,24 @@ class Channel(DefaultChannel):
 
     """
 
-    pass
+    def post_join_channel(self, joiner, **kwargs):
+        """A joiner gets typing shortcuts for the channel's aliases only (`pub` for the Public
+        channel), never for its name. A line that starts with a room's word (`public simulation
+        room 1`) or a world's verb must reach the exits and the world, not the chat. `channel
+        <name> = <message>` still works by name."""
+        for alias in self.aliases.all():
+            self.add_user_channel_alias(joiner, alias.lower(), **kwargs)
+
+
+def drop_name_shortcuts():
+    """Members who joined a channel before (until 2026-10-27) also got its name as a typing
+    shortcut, as stock Evennia gives it; take that one away and keep the aliases' shortcuts. Run at
+    every server start; it changes nothing when no such shortcut is left."""
+    from evennia.comms.models import ChannelDB
+
+    for channel in ChannelDB.objects.all():
+        name = channel.key.lower()
+        if name in (alias.lower() for alias in channel.aliases.all()):
+            continue
+        for member in channel.subscriptions.all():
+            channel.remove_user_channel_alias(member, name)

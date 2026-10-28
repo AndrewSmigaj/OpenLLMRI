@@ -3201,6 +3201,17 @@ requirements:
   source: L31; L38
   from: []
   section: design.md#rooms
+- id: MUD-32
+  text: >-
+    The chat channel is typed to with its short name, `pub`, not with its name, so a line that
+    starts with "public" goes to the room it names; the word "chat" stays free for what players
+    type in Winter Survival.
+  status: decided
+  built: yes
+  dates: [2026-10-27]
+  source: message
+  from: []
+  section: design.md#mud
 
 # ---- DATA: data and records ----
 - id: DATA-1

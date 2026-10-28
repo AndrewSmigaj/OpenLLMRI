@@ -579,12 +579,19 @@ What changes or goes, each on purpose:
   `scenarios` lists the sets, or one set's scenarios; `play` plays one yourself; `agent play` and
   `agent stop` start and stop the agent's run. The room's class and command set are now called
   `SimulationRoom` and `SimulationCharacterCmdSet`;
+- **a bug found in the live walk, fixed:** Evennia's chat channel, "Public", which every player
+  joins, made its name a typing shortcut, so typing `public simulation room 1` posted to the chat
+  instead of walking there. The tests had missed it because their players weren't in the chat.
+  Andrew chose to keep the chat with `pub` as its only shortcut, keeping "chat" free for Winter
+  Survival [MUD-32]; a test now types as a player in the chat does. The rule holds for every
+  channel, so the admins' MudInfo channel, which has no short name, is now reached with
+  `channel mudinfo = …`;
 - the database on this machine was saved before the first start, then carried over as planned:
   Evennia logged once that the hub's old room class was gone, then the hub became the entrance hall
   and the simulator public simulation room 1; a second start changed nothing;
-- tests: the MUD's institute tests went from 12 to 23, and the watching and lab tests were moved to
+- tests: the MUD's institute tests went from 12 to 24, and the watching and lab tests were moved to
   the new rooms; the backend gained 2 tests (the preset check and the studies' departments), and the
-  app gained 5 (following the character, and the map's stairs line). In all: the MUD's 124
+  app gained 5 (following the character, and the map's stairs line). In all: the MUD's 125
   integration tests and its gates, the backend's 304 tests, and the app's 92, with lint, the type
   checks and the build;
 - a guest's walk in the browser, with no console errors (screenshots in `.playwright-mcp/newapp/`,
@@ -1102,7 +1109,7 @@ The plan's own decisions, by date. The design's decisions are in its
   Andrew then had the work pushed, and let step 2, the shell, begin; once it was built, he let
   step 3, the MUD's rooms, begin. He then chose new names for the simulation rooms' commands from
   Claude's suggestion (`scenarios`, `play`, `agent play`), the earlier ones being Claude's
-  [MUD-14].
+  [MUD-14], and kept the chat channel with `pub` only [MUD-32].
 
 ## Risks {#risks}
 

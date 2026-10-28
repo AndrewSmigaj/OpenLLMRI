@@ -169,6 +169,38 @@ class TestInstitute(EvenniaTest):
                 "lounge, central corridor, and stairs") in _texts(self._run("look", self.char2)), \
             "the exits in the file's order, the stairs last"
 
+    def _shortcuts(self, line, char):
+        """What a connected player's shortcuts (nicks, a chat channel's among them) turn a typed line
+        into. Evennia applies them where typed text arrives, before any command, and includes the
+        account's only while the character is connected (server/inputfuncs.py, NickHandler)."""
+        with mock.patch.object(type(char), "has_account", new_callable=mock.PropertyMock, return_value=True):
+            return char.nicks.nickreplace(line, categories=("inputline",), include_account=True)
+
+    def _typed(self, line, char):
+        """A line as a connected player types it: its shortcuts first, then the command."""
+        return self._run(self._shortcuts(line, char), char)
+
+    def test_the_chat_keeps_pub_and_never_catches_a_room_name(self):
+        """Players are in the Public chat channel. Stock Evennia made the channel's name a typing
+        shortcut too, so `public sim 1` went to the chat instead of through the exit."""
+        from evennia.utils import create
+        from typeclasses.channels import drop_name_shortcuts
+        chat = create.create_channel("Public", aliases=["pub"], typeclass="typeclasses.channels.Channel")
+        self.char2.move_to(self.hall, quiet=True)
+        chat.connect(self.char2.account)
+        assert self._shortcuts("pub hello", self.char2) == "@channel public = hello"
+        self._typed("public sim 1", self.char2)
+        assert self.char2.location == self.sim, "a channel's name is no shortcut"
+
+        self.char2.move_to(self.hall, quiet=True)
+        chat.add_user_channel_alias(self.char2.account, "public")  # as for a player who joined before
+        self._typed("public sim 1", self.char2)
+        assert self.char2.location == self.hall, "the old shortcut takes the line to the chat"
+        drop_name_shortcuts()
+        self._typed("public sim 1", self.char2)
+        assert self.char2.location == self.sim
+        assert self._shortcuts("pub hello", self.char2) == "@channel public = hello"
+
     def test_each_department_room_has_a_board_listing_its_studies(self):
         boards = {i: [o for o in r.contents if type(o).__name__ == "StudyBoard"] for i, r in self.rooms.items()}
         departments = {r["id"] for r in self.layout["rooms"] if r.get("opens") == "department"}

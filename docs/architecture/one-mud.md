@@ -137,6 +137,11 @@ every earlier commit.
     browse; researchers play and run agents. Andrew chose these names on 2026-10-27, from Claude's
     suggestion; they were `simulator`, `simulate` and `agent run`.
 - **Guests** (`connect guest`) are visitors and arrive in the entrance hall.
+- **The chat channel** ("Public", Evennia's default) is typed to with its alias, `pub`. Stock
+  Evennia also makes a channel's name a typing shortcut, applied to every typed line before any
+  command, so `public simulation room 1` went to the chat; the project's `Channel` gives shortcuts
+  for aliases only, and every start removes name shortcuts that members got before
+  (`typeclasses/channels.py`, MUD-32).
 - **Watching.** In any institute room, `watch <name>` follows a character into each scenario
   instance it loads and back out; `unwatch` returns to where watching started. In a scenario's room a
   watcher can look, examine and list the actions, and reads every line the player types. It can't
