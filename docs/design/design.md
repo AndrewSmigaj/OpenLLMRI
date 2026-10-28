@@ -737,6 +737,9 @@ on 2026-10-20):
 - **out-of-service stairs** lead to a closed floor, kept for what the AI scientists open when they
   redesign the institute (L38.4, 2026-10-22) [MUD-30];
 - **characters for the non-player characters,** built in the MUD (Andrew's suggestion) [MUD-31];
+- **AI scientists of many views** in every department, taking turns, a cold storage room where any of
+  them can be brought up, and a bank of guests (2026-10-28; see
+  [The AI scientists](#scientists)) [MUD-33 to MUD-36, ROOM-27];
 - **polishing passes:** a couple of passes over the layout before building begins, with a map of
   the institute in the app; then iterations to improve the room descriptions [ROOM-19];
 - **in the long run,** the AI scientists design the institute themselves, around what the research
@@ -748,7 +751,8 @@ on 2026-10-20):
 |---|---|---|
 | **the entrance hall** | where everyone arrives: the greeter (built with the AI scientists, slice 11), the map of the institute with what is new in each room, the quick-jump box [ROOM-2, MUD-23] | the MUD's hub room |
 | **the public simulation rooms** | visitors play Winter Survival; researchers watch, or start agent runs; Watch (following an agent's run as it plays) from slice 4 [ROOM-7, MUD-24] | the MUD's simulator room, whose jobs go to these rooms and the departments' own [ROOM-21] |
-| **a department** (four; each is also a lab) | opens the shared rooms with its own studies loaded; its own simulation room; its boards (its studies, open questions, findings proposed, recent results); its AI scientists from slice 11 [ROOM-15, MUD-25] | the polysemy lab stays its own room, in linguistics [ROOM-21] |
+| **a department** (four; each is also a lab) | opens the shared rooms with its own studies loaded; its own simulation room; its boards (its studies, open questions, findings proposed, recent results); its AI scientists, two or three on duty, whose cards can be read now and whose minds come with slice 11 [ROOM-15, MUD-25, MUD-38] | the polysemy lab stays its own room, in linguistics [ROOM-21] |
+| **the cold storage room** | the AI scientists who aren't on duty, and the guests, wait here; read anyone's card; from slice 11, wake anyone [ROOM-27, MUD-38, MUD-39] | nothing (new) |
 | **the observatory** | read a lens across its layers: the Sankeys, 3-D, members, the output table, pipelines and hubs, fingerprints, node details, the analysis panel [ROOM-3] | the Layers screen |
 | **the lens workshop** | make and judge lenses: the form, preview, compare, validation, tuning, axes, mass-mean lenses; start node details [ROOM-4] | the Build screen |
 | **the library** | the papers and articles we write, at the front where visitors can go [ROOM-5] | nothing (new) |
@@ -785,21 +789,23 @@ rooms [ROOM-1, MUD-13].
 
 With the new app's plan (Claude's timing, approved by Andrew on 2026-10-22, L38), the non-player
 characters are written and placed in their rooms in the first stage, so visitors can look at them
-and read about them; their minds come in the second [MUD-31].
+and read about them; their minds come in the second [MUD-31]. Rotation and waking come with their
+minds too (Andrew's answer, 2026-10-28) [MUD-34, MUD-39].
 
 **The floor plan** (approved by Andrew on 2026-10-27, after two rounds of drafts and his
-corrections) [ROOM-25]. A gap in a wall is a door; the dotted strips are corridors:
+corrections [ROOM-25]; the cold storage room added on 2026-10-28 [ROOM-27]). A gap in a wall is a
+door; the dotted strips are corridors; COLD STOR. is the cold storage room:
 
 ```
-┌────────────┬────────────┬───────────────────────────────┬─────────────────────────┬─────────────────────────┐
-│  Polysemy  │            │                               │                         │                         │
-│    lab     │ Ling. sim  │           Mech. sim           │       Align. sim        │      Discord. sim       │
-│            │            │                               │                         │                         │
-├────     ───┴────     ───┼────     ──────────────────────┼────     ────────────────┼────     ────────────────┤
-│                         │                               │                         │       DISCORDANT        │
-│       LINGUISTICS       │         MECH. INTERP          │        ALIGNMENT        │         STUDIES         │
-│                         │                               │                         │                         │
-├────     ────────────────┴────     ──────────────────────┴────     ────────────────┴────     ────────────────┤
+┌────────────┬────────────┬─────────────────────────┬─────┬─────────────────────────┬─────────────────────────┐
+│  Polysemy  │            │                         │     │                         │                         │
+│    lab     │ Ling. sim  │        Mech. sim        │COLD │       Align. sim        │      Discord. sim       │
+│            │            │                         │     │                         │                         │
+├────     ───┴────     ───┼────     ────────────────┤     ├────     ────────────────┼────     ────────────────┤
+│                         │                         │     │                         │       DISCORDANT        │
+│       LINGUISTICS       │      MECH. INTERP       │STOR.│        ALIGNMENT        │         STUDIES         │
+│                         │                         │     │                         │                         │
+├────     ────────────────┴────     ────────────────┘     └────     ────────────────┴────     ────────────────┤
 │· · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · · ·│
 ├────     ────────────────┬─────────────────────────┐ · · ┌─────────────────────────┬────     ────────────────┤
 │                         │                         │· · ·│                         │        Scaffold         │
@@ -833,6 +839,10 @@ corrections) [ROOM-25]. A gap in a wall is a door; the dotted strips are corrido
   reached through another;
 - **the four departments together along the back,** on their own corridor, each with its private
   rooms opening only from inside it; the polysemy lab stays its own room, in linguistics [ROOM-21];
+- **the cold storage room between the departments,** straight ahead as you come up the central
+  corridor and cross the department corridor; it
+  takes the narrow column that was part of mechanistic interpretability, so the four departments
+  are now the same width [ROOM-27];
 - **rooms, not tools, and no hallways turned into rooms** [ROOM-26].
 
 The earlier passes are kept in the decision log: Claude's first map on three floors (2026-10-20),
@@ -859,6 +869,78 @@ department in its `study.yaml`.
   background jobs, the MUD's connection and your role), the folding MUD terminal, deep links (the
   view's state in the address), and commands from Claude Code and the MUD [ROOM-13];
 - **roles:** visitors read and researchers act; a lab room locks its capture [ROOM-14].
+
+### The AI scientists {#scientists}
+
+**What Andrew asked for** (2026-10-28):
+- **many views:** each department has several AI scientists, each standing for a different current
+  view of its field, and a larger roster is better than a small one [MUD-33];
+- **turns:** they work in rotation, put together in different combinations [MUD-34];
+- **a cold storage room,** where any of them can be brought up; it is what lets the roster be
+  large [ROOM-27];
+- **guests:** a bank of guests, interesting people such as Plato, Nietzsche and Austin Osman Spare,
+  who can be brought in as agents [MUD-35];
+- **views easy to see:** every scientist carries a label for its view ("virtue ethicist",
+  "behaviorist"); when the field has no name for a view, Claude makes one and marks it as ours
+  [MUD-36];
+- **the order:** discordant studies gets its scientists last. Andrew first wants to think through
+  discordant colony optimization and the conceptual exploration operators, two ideas of his for
+  that department that are still to be discussed. The other three departments come first, with
+  time to brainstorm and change each roster; mechanistic interpretability's cards go first (his
+  pick from Claude's options) [ORDER-25].
+
+**A scientist's card** [MUD-36, MUD-37]:
+
+| Field | What it says |
+|---|---|
+| **label** | the view's name: the field's own ("construction grammar"), or one made for it and marked as ours |
+| **asks** | the question the view always asks |
+| **believes** | what the view holds to be true |
+| **counts as evidence** | what would convince it |
+| **doubts** | what it distrusts in other work |
+| **reads our work** | how it looks at a lens, a node or an expert route |
+| **reaches for** | its tools, which change over the years and are shared between views |
+| **draws on** | the school's real papers, each checked at its source |
+| **disagrees with** | the views it argues with most |
+| **status** | draft, until Andrew keeps it |
+
+For example, the circuits view:
+- **asks:** what is the actual mechanism, piece by piece?
+- **believes:** a network is made of features wired into circuits, mapped one at a time the way
+  biology maps cells; the same pieces turn up in different models;
+- **counts as evidence:** a mechanism traced end to end, then confirmed by intervening on it;
+- **doubts:** results that score well without saying how the model computes them;
+- **reads our work:** looks at a UMAP node and asks which features make it up, and what circuit
+  produces the split;
+- **reaches for:** feature visualization, sparse dictionaries, attribution graphs;
+- **draws on:** "Zoom In" (2020) and the transformer-circuits papers that followed.
+
+**How the roster is written** (Claude's proposals, approved with the step 4 plan) [MUD-37]:
+- **views, not people:** each scientist has an invented full name (Andrew chose the kind of name)
+  and never plays a living researcher; the guests are historical figures only;
+- **which views:** a view is included when it is a current school with its own literature, reads
+  our evidence differently from the others, and helps cover its field's main disagreements; a
+  subfield that leads to no reading of its own is left out or folded into a view;
+- **disagreement on purpose:** each department has a skeptic of its own field, and each card names
+  the views it disagrees with most.
+
+**For now** [MUD-38]: each department names two or three scientists on duty in its room; everyone
+else, and every guest, waits in the cold storage room, where all the cards can be read. The roster
+is data in `data/institute/roster/`, one file per department plus the guests and the greeter, and
+the MUD and the app place everyone from it. Andrew and Claude shape it in rounds on a roster page,
+with a note box under every card. The greeter is an AI with a form, not called a robot [MUD-29];
+its card describes what that form looks like, and its name is still open.
+
+**With slice 11,** the paradigm and the AI scientists, when the scientists start working (Claude's
+proposal, Andrew's timing) [MUD-34, MUD-39]:
+- **rotation** most likely means putting a team together for a study or a meeting, with mixed views
+  and a skeptic, rather than daily shifts;
+- **waking:** researchers wake anyone in the cold storage room; a scientist goes on duty in its
+  department, a guest to the lounge;
+- **where everyone is** is then stored in the MUD, since people can move; until then it follows the
+  roster files alone;
+- **each scientist passes the analyst tests** (decoys and planted findings, as in
+  [LLM analysis](#analysis)) the first time it is woken, before its reports count as tested.
 
 ### Rules for every screen {#screens}
 
@@ -1583,6 +1665,10 @@ What the design replaced, and with what:
   departments together along the back. Later the same day, the shell built (step 2), then the MUD's
   rooms (step 3): the institute built from the layout file, the departments' boards, and moving
   rooms both ways, from the MUD to the app and back.
+- **2026-10-28:** the AI scientists shaped by Andrew: many views per department, taking turns, a
+  cold storage room, a bank of guests, every view labelled, discordant studies last; Claude's card
+  format agreed, and the roster's rules approved with the step 4 plan; a new section,
+  [The AI scientists](#scientists), and the cold storage room added to the floor plan.
 
 ## Decision log {#decision-log}
 
@@ -1715,3 +1801,17 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
   - the simulation rooms' commands renamed, from Claude's suggestion: `scenarios`, `play`,
     `agent play` and `agent stop`; the earlier names were Claude's [MUD-14];
   - the chat channel typed to with `pub` only, keeping "chat" free for Winter Survival [MUD-32].
+- **2026-10-28:**
+  - each department has several AI scientists of different current views, the more the better
+    [MUD-33];
+  - they take turns in varied combinations, built with slice 11 and designed now [MUD-34, MUD-39];
+  - a cold storage room where any of them can be brought up, at the back on the central axis
+    [ROOM-27];
+  - a bank of guests, interesting people brought in as agents [MUD-35];
+  - every view labelled, with a label made for a view that has none, on Claude's card format
+    [MUD-36];
+  - discordant studies last; the other rosters brainstormed first, mechanistic interpretability's
+    cards first [ORDER-25];
+  - Claude's proposals, approved with the step 4 plan (the kind of name his pick): invented full
+    names, views rather than living people, how views are chosen, two or three on duty and the
+    rest in cold storage [MUD-37, MUD-38].

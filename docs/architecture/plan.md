@@ -22,7 +22,14 @@ median over the layers of 0.02 and 0.05 AMI on the tank and calibration sets, an
 single words and the animals. The steps are under
 [Work that needs no model](plan.md#phase-model-free).
 
-**Now (2026-10-27): the new app; step 4, the characters, is next.** Andrew approved the new
+**Now (2026-10-28): the new app's step 4, the AI scientists.** Andrew reshaped the step: each
+department has scientists of many views, taking turns, with a cold storage room where any of them can be
+brought up, and a bank of guests. The roster is drafted by Claude and brainstormed
+with him department by department, mechanistic interpretability first; discordant studies comes
+last. The step is under [The new app](plan.md#the-new-app), and the design under
+[The AI scientists](design.md#scientists) [MUD-33 to MUD-39, ROOM-27, ORDER-25].
+
+**Before that (2026-10-27): steps 1 to 3 of the new app.** Andrew approved the new
 app's plan (L38) on 2026-10-22, and work started at once. His review of the two documents goes on
 alongside [ORDER-24]. Step 1 is done. After two rounds of drafts and his corrections, Andrew
 approved the institute's floor plan on 2026-10-27 [ROOM-25]. It is one floor: the visitors' rooms
@@ -63,7 +70,7 @@ studies; the reworked cards are L35.1 to L35.4 [LENS-49, LENS-50, APP-35].
 |---|---|---|
 | 1 | Finish the work that needs no model | done 2026-10-20: attention's test, and the four re-scores written up |
 | 2 | The two documents | done; Andrew's review through the boxes goes on alongside the new app (L38.1) |
-| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 to 3 done 2026-10-27: the floor plan approved and drawn, the shell, and the MUD's rooms; step 4, the characters, next |
+| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 to 3 done 2026-10-27: the floor plan approved and drawn, the shell, and the MUD's rooms; step 4, the AI scientists, under way since 2026-10-28 |
 | 4 | Slice 2, capture and jobs | needs the GPU |
 | 5 | Slice 3, the builder for sentence sets and scenarios | |
 | 6 | Slice 4, agents in scenarios | |
@@ -79,6 +86,8 @@ in detail here when it is reached [DOC-9]; the phases below hold the plans.
 capture work.
 
 **What needs Andrew:**
+- **the roster's brainstorm rounds,** on the roster page and in chat, once the first drafts are
+  ready;
 - **L35,** attention in the analysis, reworked into four parts after his questions and a test:
   among [the design's decisions](design.md#decisions-needed);
 - the two documents' review, section by section, through the boxes under each section.
@@ -378,7 +387,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 1 | The layout and the map | the layout file, from Claude's [first map](design.md#rooms) and the answers to L38.2 to L38.4; the map drawn from it in the app's first page; a couple of polishing passes with Andrew over the map [ROOM-16, ROOM-19]. **Done 2026-10-27** (below) |
 | 2 | The shell | a page per room; design tokens; the control set; carried over from today's app: the top bar, the folding terminal, what is on screen kept in the page's address (so a link reopens it) and the live updates from the backend; the quick-jump box; the entrance hall with its map. **Done 2026-10-27** (below) |
 | 3 | The MUD's rooms | the institute rebuilt from the layout file: every room with a first description, its exits and its boards, the lounge and the meeting room included, and the stairs from the entrance hall (L38.4); the polysemy lab kept as its own room, in linguistics [ROOM-21]; a new message from the app that moves the player's character, so that walking in the MUD changes the app's room and choosing a room in the app moves the character; the MUD's integration tests [ROOM-9, ROOM-18]. **Done 2026-10-27** (below) |
-| 4 | The characters | a character written for each non-player character (the greeter, an AI with a form, L38.3; each department's AI scientists), each placed in its room as a character visitors can look at and read about; their minds come with slice 11 [MUD-31, ROOM-18] |
+| 4 | The characters | a character written for each non-player character (the greeter, an AI with a form, L38.3; each department's AI scientists), each placed in its room as a character visitors can look at and read about; their minds come with slice 11 [MUD-31, ROOM-18]. Reshaped by Andrew on 2026-10-28: a roster of scientists of many views, brainstormed with him department by department, and a cold storage room (below) [MUD-33 to MUD-38, ROOM-27, ORDER-25] |
 | 5 | The studies room | every study from `GET /api/studies`, with its question, sets, captures, lenses, findings, ledger, status, showcase and department [STUDY-3, STUDY-4, ROOM-17] |
 | 6 | The observatory | everything in Layers, laid out with folding panels and the details panel; if Andrew approves L35.1 and L35.2, attention's write as a lens source with its Sankey as the attention row, and brought by attention on the expert node cards [ROOM-3, LENS-55, LENS-56, APP-37] |
 | 7 | The lens workshop | everything in Build [ROOM-4] |
@@ -603,6 +612,30 @@ What changes or goes, each on purpose:
   - the jump box moved the character to Linguistics, whose board listed its four studies;
   - on Layers the page stayed put, apart from the polysemy lab's preset.
 
+**Step 4, the AI scientists, in detail** (approved by Andrew on 2026-10-28, with his answers to four
+questions; the design is in [The AI scientists](design.md#scientists)):
+
+| # | Part | Ends with |
+|---|---|---|
+| 0 | The record | his decisions and the plan's proposals in the requirements and both documents [MUD-33 to MUD-39, ROOM-27, ORDER-25] |
+| 1 | First drafts | the views for linguistics, mechanistic interpretability and alignment (8 to 10 each, one line each: the label and the question it asks); full cards for mechanistic interpretability; the greeter; the guest bank (Andrew's three, plus a few suggestions with reasons); every reference checked at its source; an independent audit of each card; a readability review |
+| 2 | The roster page | a private page built from `data/institute/roster/` by `docs/pages/build.py`: a summary table per department, then a section per card, each with a note box |
+| 3 | Brainstorm rounds | round 1 settles the lists, the card format, the voice and the names; then the other two departments' cards; as many rounds as Andrew wants, each card marked kept when he settles it |
+| 4 | Placing them | the cold storage room in the layout file; the roster served by the backend with its checks; the scientists in the MUD (on duty in their department, the rest in cold storage, `look` showing the card); the cards in the app (the cold storage room's page with a search, the department pages, the greeter in the hall). Starts once round 1 has settled the format |
+| 5 | The walk | a live check as a guest and in the app, with screenshots; then Andrew's walk |
+| 6 | Discordant studies | when Andrew is ready: first a conversation on discordant colony optimization and the conceptual exploration operators, then its own roster file |
+
+- **The roster is data,** like the layout file: one file per department, the guests and the
+  greeter, read by the backend (which checks it), the MUD and the app. Who is where follows the
+  files alone, so the MUD and the app can't disagree. The layout's placeholder `characters` entries
+  go; the roster replaces them [MUD-38].
+- **Rotation and waking are designed now and built with slice 11** (Andrew's answer): until the
+  scientists can work, rotating one or waking one would only move a figure that can't do anything,
+  and what rotation is for depends on that work [MUD-34, MUD-39].
+- **How sure:** the cards' accuracy is 85% until every reference is checked at its source and the
+  audit is done (95% after); the rest rests on patterns already built (the layout file, the study
+  boards, the page builder's boxes), at 90 to 95%.
+
 **Tests:** the carried-over unit tests keep passing; a test that the layout file is whole (every
 room reachable, every exit with its way back, every study's department a room that exists); new
 unit tests for the map, for how the quick-jump box reads a command, and for the room pages; a
@@ -694,7 +727,10 @@ Each is planned in detail here when it is reached [DOC-9].
   - the map, with links, votes, consolidators and a strength on every finding
     [ATLAS-5 to ATLAS-7];
   - evidence packets for the AI scientists; the Ideas workspace [APP-8];
-  - the scientists' and researchers' rooms [MUD-12, MUD-13]; monitoring [GOAL-3].
+  - the scientists' and researchers' rooms [MUD-12, MUD-13]; monitoring [GOAL-3];
+  - the scientists' rotation (as proposed: teams for a study or a meeting, mixed views and a
+    skeptic) and waking from the cold storage room; each scientist passes the analyst tests the
+    first time it is woken [MUD-34, MUD-39].
 - **Later:** the Mudlet package [GOAL-9], the lab guide in the MUD [LLM-16], a mini-world builder
   [BUILD-7], and hosting Scaffold Dynamics before other researchers are invited [MUD-20].
 
@@ -1110,6 +1146,11 @@ The plan's own decisions, by date. The design's decisions are in its
   step 3, the MUD's rooms, begin. He then chose new names for the simulation rooms' commands from
   Claude's suggestion (`scenarios`, `play`, `agent play`), the earlier ones being Claude's
   [MUD-14], and kept the chat channel with `pub` only [MUD-32].
+- **2026-10-28:** step 4 reshaped and approved: AI scientists of many views in each department,
+  taking turns, a cold storage room, a bank of guests, every view labelled; discordant studies
+  last; the roster brainstormed department by department, mechanistic interpretability first;
+  rotation and waking with slice 11; the cold storage room at the back on the central axis;
+  invented full names [MUD-33 to MUD-39, ROOM-27, ORDER-25].
 
 ## Risks {#risks}
 

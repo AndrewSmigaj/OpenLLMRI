@@ -3212,6 +3212,93 @@ requirements:
   source: message
   from: []
   section: design.md#mud
+- id: MUD-33
+  text: >-
+    Each department has several AI scientists, each standing for a different current view or
+    paradigm of its field, and a larger roster is preferred to a smaller one.
+  status: decided
+  built: no
+  dates: [2026-10-28]
+  source: message
+  from: []
+  section: design.md#scientists
+- id: MUD-34
+  text: >-
+    The scientists take turns: they are scheduled in rotation and put together in different
+    combinations (several linguists working in turn, for example). Asked when, Andrew chose to
+    build the rotation with slice 11, when the scientists can work, and to design it now.
+  status: decided
+  built: no
+  dates: [2026-10-28]
+  source: message; the step 4 plan
+  from: []
+  section: design.md#scientists
+- id: MUD-35
+  text: >-
+    Besides the scientists, the institute keeps a bank of guests, interesting people such as Plato,
+    Nietzsche and Austin Osman Spare (whom Andrew finds unexpectedly relevant to LLMs), who can be
+    brought in as agents.
+  status: decided
+  built: no
+  dates: [2026-10-28]
+  source: message
+  from: []
+  section: design.md#scientists
+- id: MUD-36
+  text: >-
+    Every scientist's view is easy to see: each carries a short label for it, like "virtue
+    ethicist" or "behaviorist", and a view the field has no accepted name for gets a label made for
+    it. Each scientist's card gives the label, the question the view always asks, what it believes,
+    what it counts as evidence, what it doubts, the tools it reaches for and the work it draws on
+    (Claude's format, which Andrew agreed to).
+  status: decided
+  built: no
+  dates: [2026-10-28]
+  source: message
+  from: []
+  section: design.md#scientists
+- id: MUD-37
+  text: >-
+    How the roster is written (Claude's proposals, approved with the step 4 plan). Each scientist
+    is built around a school of thought and has an invented full name (Andrew chose the kind of
+    name), so no scientist plays a living researcher; the guest bank holds historical figures only.
+    A view is included when it is a current school with its own literature, reads our evidence
+    differently from the others, and helps cover its field's main disagreements. Each department
+    has a skeptic of its own field. Each card also says how the view reads our work and which views
+    it disagrees with most, lists real references checked at their source, and says "draft" until
+    Andrew keeps it. A label Claude makes for a view the field hasn't named is marked as ours.
+  status: proposed
+  built: no
+  dates: [2026-10-28]
+  source: the step 4 plan
+  from: []
+  section: design.md#scientists
+- id: MUD-38
+  text: >-
+    Until rotation is built, each department names two or three scientists on duty in its room;
+    everyone else, and every guest, waits in the cold storage room, where their cards can be read.
+    The roster is data, one file per department plus the guests and the greeter, from which the
+    MUD and the app place everyone (Claude's proposal, approved with the step 4 plan).
+  status: proposed
+  built: no
+  dates: [2026-10-28]
+  source: the step 4 plan
+  from: []
+  section: design.md#scientists
+- id: MUD-39
+  text: >-
+    Rotation and waking, as designed for slice 11 (Claude's proposal): rotation most likely means
+    putting a team together for a study or a meeting, with mixed views and a skeptic, rather than
+    daily shifts; researchers wake anyone in the cold storage room, a scientist going on duty in
+    its department and a guest to the lounge. Once people can move,
+    where each one is gets stored in the MUD, no longer read from the roster files. Each scientist
+    passes the analyst tests the first time it is woken, before its reports count as tested.
+  status: proposed
+  built: no
+  dates: [2026-10-28]
+  source: Claude
+  from: []
+  section: design.md#scientists
 
 # ---- DATA: data and records ----
 - id: DATA-1
@@ -4025,6 +4112,18 @@ requirements:
   source: L38.1
   from: []
   section: plan.md#the-new-app
+- id: ORDER-25
+  text: >-
+    The department of discordant studies gets its scientists last, after Andrew has thought through
+    discordant colony optimization and the conceptual exploration operators, which work differently.
+    The other three departments' rosters come first, with time to brainstorm and change each one,
+    mechanistic interpretability's full cards first (Andrew's pick).
+  status: decided
+  built: no
+  dates: [2026-10-28]
+  source: message; the step 4 plan
+  from: []
+  section: plan.md#the-new-app
 # ---- Claude's final read of 2026-10-07, and the open question ----
 - id: DOC-17
   text: >-
@@ -4363,6 +4462,19 @@ requirements:
   built: partly
   dates: [2026-10-27]
   source: message; the calibration lab by Claude
+  from: []
+  section: design.md#rooms
+- id: ROOM-27
+  text: >-
+    A cold storage room for the AI scientists, where any of them can be brought up; it is what lets
+    the roster be large. It sits at the back of the building, on the line from the entrance:
+    straight ahead as you come up the central corridor and cross the department corridor. It takes
+    the narrow column that was part of the mechanistic interpretability department and its
+    simulation room, which become as wide as the other departments (the place is Claude's proposal, which Andrew chose).
+  status: decided
+  built: no
+  dates: [2026-10-28]
+  source: message; the step 4 plan
   from: []
   section: design.md#rooms
 
