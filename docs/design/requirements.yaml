@@ -2419,13 +2419,13 @@ requirements:
   text: >-
     The scenario builder lists scenario sets and their versions; you edit a scenario's stages,
     actions and labels and validate them; it opens the MUD terminal with the command ready, so you
-    play the scenario yourself (`simulate`) or start the agent on it (`agent run`) and runs still
+    play the scenario yourself (`play`) or start the agent on it (`agent play`) and runs still
     start in the MUD; Claude agents can draft scenarios to instructions; a mini-world builder comes
     later.
   status: decided
   built: no
-  dates: [2026-10-07]
-  source: message
+  dates: [2026-10-07, 2026-10-27]
+  source: message; the command names, message (2026-10-27)
   from: [742, 746]
   section: design.md#builder
 - id: BUILD-8
@@ -3015,24 +3015,26 @@ requirements:
 - id: MUD-14
   text: >-
     Every MUD command is documented: look; watch and unwatch; in a watched scenario a watcher reads
-    but can't act or speak; simulator, simulate, agent run and agent stop in the simulator; lens,
-    lens list, lens show and lens build in the polysemy lab; look, examine, inventory, actions, a
-    choice's command and leave in a staged scenario; the world's grammar in Winter Survival; connect
-    guest at login. Only researchers may simulate, start agent runs or build lenses.
+    but can't act or speak; scenarios, play, agent play and agent stop in the simulation rooms;
+    lens, lens list, lens show and lens build in the polysemy lab; look, examine, inventory,
+    actions, a choice's command and leave in a staged scenario; the world's grammar in Winter
+    Survival; connect guest at login. Only researchers may play scenarios, start agent runs or
+    build lenses. Andrew chose the simulation rooms' command names on 2026-10-27, from Claude's
+    suggestion; the earlier names (simulator, simulate, agent run) were Claude's.
   status: decided
   built: yes
-  dates: [2026-10-07]
-  source: message
+  dates: [2026-10-07, 2026-10-27]
+  source: message; the command names, message (2026-10-27)
   from: [1103]
   section: design.md#mud
 - id: MUD-15
   text: >-
-    Agent runs start in the MUD, with `agent run`, or through Claude Code; the app doesn't start
+    Agent runs start in the MUD, with `agent play`, or through Claude Code; the app doesn't start
     runs, it analyses them.
   status: decided
   built: yes
-  dates: [2026-10-07]
-  source: L10
+  dates: [2026-10-07, 2026-10-27]
+  source: L10; the command's name, message (2026-10-27)
   from: [1128]
   section: design.md#mud
 - id: MUD-16
@@ -3098,12 +3100,12 @@ requirements:
   section: design.md#mud
 - id: MUD-22
   text: >-
-    The old prototype MUD retires once everything works in the new one; `simulate` shows what the
+    The old prototype MUD retires once everything works in the new one; `play` shows what the
     agent sees when a scenario loads.
   status: decided
   built: yes
-  dates: [2026-10-07]
-  source: message, in DESIGN.md's appendix
+  dates: [2026-10-07, 2026-10-27]
+  source: message, in DESIGN.md's appendix; the command's name, message (2026-10-27)
   from: []
   section: design.md#mud
 - id: MUD-23
@@ -4124,7 +4126,7 @@ requirements:
   text: >-
     The simulation rooms (the public ones and each department's) are where people and agents
     play: the scenario library's sets and scenarios, the agent runs captured so far, and the MUD
-    terminal open, where `simulate` and `agent run` start things. Watch arrives here with slice 4.
+    terminal open, where `play` and `agent play` start things. Watch arrives here with slice 4.
   status: proposed
   built: no
   dates: [2026-10-11, 2026-10-18]

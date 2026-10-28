@@ -129,12 +129,13 @@ every earlier commit.
     command lists, shows and builds the capture's lenses through the backend (section 6), with
     the preset's `lens_defaults` for a build; everyone lists and shows, researchers build;
   - **the simulation rooms** (`simulation`; the three public ones and each department's):
-    `simulator` lists the library's sets, or one set's scenarios;
-    `simulate <set>[/<subset>] [<scenario>]` loads a staged scenario and shows what the agent sees at
+    `scenarios` lists the library's sets, or one set's scenarios;
+    `play <set>[/<subset>] [<scenario>]` loads a staged scenario and shows what the agent sees at
     its start, the room, the inventory and the choices (`leave` comes back); or it enters a world
-    through its package's `build.start_room()`. `agent run <set>[/<subset>] [<scenario>]` asks
+    through its package's `build.start_room()`. `agent play <set>[/<subset>] [<scenario>]` asks
     the backend to play scenarios with the model, and `agent stop` stops it (section 6). Visitors
-    browse; researchers load and run agents.
+    browse; researchers play and run agents. Andrew chose these names on 2026-10-27, from Claude's
+    suggestion; they were `simulator`, `simulate` and `agent run`.
 - **Guests** (`connect guest`) are visitors and arrive in the entrance hall.
 - **Watching.** In any institute room, `watch <name>` follows a character into each scenario
   instance it loads and back out; `unwatch` returns to where watching started. In a scenario's room a
@@ -143,7 +144,7 @@ every earlier commit.
   room would reach the player's observation, an agent's prompt. Following into a world waits for a
   world observer mode.
 - **A world's own rules hold inside that world only.** For Winter Survival: the taught grammar, the
-  world's feedback, never a menu. The simulation rooms' `simulator` is a menu on purpose.
+  world's feedback, never a menu. The simulation rooms' `scenarios` is a menu on purpose.
 - **Characters cross areas,** so a world's body state applies only inside it.
 - **The engine's gates** (pure core, no raw writes, no raw output, doc consistency) cover the world
   code they were written for. The institute and staged code have their own tests.
@@ -236,7 +237,7 @@ labels}], {}]`. A load is silent apart from `stage_entered`; the runner decides 
 
 The simulator's console command calls the same function a person uses.
 
-**The other direction:** the simulator's `agent` command calls the backend's HTTP API
+**The other direction:** the simulation rooms' `agent` command calls the backend's HTTP API
 (`/api/agent/start`, `/api/agent/stop`; `BACKEND_URL`, the host as seen from the MUD's container),
 off the server's thread. The backend still owns the GPU and refuses a second run. The lab's `lens`
 command does the same: it reads the capture's lenses (`/api/sessions/<id>/lenses`), sends `build`

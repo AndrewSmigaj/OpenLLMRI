@@ -1,1 +1,2 @@
-"""The institute's rooms (rooms.py): the hub, the labs and the simulator. Built by world/institute/build.py."""
+"""The institute's rooms (rooms.py) and the departments' boards (objects.py), built from the layout file by
+world/institute/build.py."""

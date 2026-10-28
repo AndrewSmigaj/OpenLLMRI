@@ -2,9 +2,9 @@
 
 One fresh StagedRoom per load. The previous instance is deleted at the next load, or when the player
 ends the scenario — never inside the action that ends it, so no move text reaches the reply to that
-action. Moves are silent (no announcements, no arrival look: the runner and the simulator decide what
+action. Moves are silent (no announcements, no arrival look: the runner and `play` decide what
 the player reads next) but run the rooms' enter and leave hooks, so an institute room the player
-leaves or returns to tells the app. The simulator's command and the backend's control channel
+leaves or returns to tells the app. The simulation rooms' `play` and the backend's control channel
 (server/conf/inputfuncs.py) both call these functions.
 """
 from __future__ import annotations

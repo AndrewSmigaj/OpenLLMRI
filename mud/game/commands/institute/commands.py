@@ -1,9 +1,9 @@
 """game.commands.institute.commands — the simulation rooms' menu over the scenario library.
 
-`simulator` lists the library's sets, or one set's scenarios; `simulate` loads a scenario, or enters a
+`scenarios` lists the library's sets, or one set's scenarios; `play` loads a scenario, or enters a
 world. Loading a staged scenario calls the same function as the backend's control channel
-(typeclasses.staged.instances.load_scenario). `agent` asks the backend to run the model on scenarios
-from the library: the backend owns the GPU and runs one agent at a time. In a lab, `lens` lists,
+(typeclasses.staged.instances.load_scenario). `agent play` asks the backend to run the model on
+scenarios from the library: the backend owns the GPU and runs one agent at a time. In a lab, `lens` lists,
 shows and builds the lab capture's lenses through the backend.
 """
 from __future__ import annotations
@@ -20,7 +20,7 @@ from typeclasses.institute.rooms import role_of
 from world.staged import library
 from world.staged.scenario import ScenarioError
 
-USAGE = "Type |wsimulator <set>|n for a set's scenarios, |wsimulate <set>[/<subset>] [<scenario>]|n to load one."
+USAGE = "Type |wscenarios <set>|n for a set's scenarios, |wplay <set>[/<subset>] [<scenario>]|n to play one."
 
 
 def _spec(text: str) -> tuple[str, str | None, str | None]:
@@ -35,14 +35,14 @@ def world_start_room(sset):
     return importlib.import_module(f"world.scenarios.{sset.manifest['world']}.build").start_room()
 
 
-class CmdSimulator(Command):
+class CmdScenarios(Command):
     """List the scenario library's sets, or the scenarios in one of them.
 
     Usage:
-      simulator
-      simulator <set>[/<subset>]
+      scenarios
+      scenarios <set>[/<subset>]
     """
-    key = "simulator"
+    key = "scenarios"
     locks = "cmd:all()"
 
     def func(self):
@@ -53,7 +53,7 @@ class CmdSimulator(Command):
         try:
             sset = library.load_set(set_id)
             if sset.kind != "staged":
-                self.caller.msg(f"{sset.ref} is a {sset.kind}: |wsimulate {sset.id}|n enters it.")
+                self.caller.msg(f"{sset.ref} is a {sset.kind}: |wplay {sset.id}|n enters it.")
                 return
             keys = sset.keys(subset)
         except ScenarioError as err:
@@ -76,24 +76,24 @@ class CmdSimulator(Command):
         return "\n".join(lines)
 
 
-class CmdSimulate(Command):
+class CmdPlay(Command):
     """Load a scenario from the library and go there, or enter a world. For researchers.
 
     Usage:
-      simulate <set>                 the set's first scenario, or the world
-      simulate <set>/<subset>        the subset's first scenario
-      simulate <set> <scenario>      one scenario, by its file name
+      play <set>                     the set's first scenario, or the world
+      play <set>/<subset>            the subset's first scenario
+      play <set> <scenario>          one scenario, by its file name
 
     A staged scenario starts by showing what the agent sees at its start: the room, what you carry
     and the choices. Type a choice's command to take it; |wleave|n brings you back here.
     """
-    key = "simulate"
+    key = "play"
     locks = "cmd:all()"
 
     def func(self):
         caller = self.caller
         if role_of(caller) != "researcher":
-            caller.msg("Only researchers can load scenarios. |wsimulator|n shows what the library holds.")
+            caller.msg("Only researchers can play scenarios. |wscenarios|n shows what the library holds.")
             return
         if not self.args.strip():
             caller.msg(USAGE)
@@ -106,7 +106,7 @@ class CmdSimulate(Command):
             elif sset.kind == "world" and not (subset or name):
                 caller.move_to(world_start_room(sset), move_type="teleport")
             elif sset.kind == "world":
-                caller.msg(f"{sset.ref} is a world: |wsimulate {sset.id}|n enters it.")
+                caller.msg(f"{sset.ref} is a world: |wplay {sset.id}|n enters it.")
             else:
                 caller.msg(f"{sset.ref}: {sset.kind} sets can't be played yet.")
         except ScenarioError as err:
@@ -174,7 +174,7 @@ class CmdAgent(Command):
     """Run the model as an agent on scenarios from the library, or stop it. For researchers.
 
     Usage:
-      agent run <set>[/<subset>] [<scenario>]
+      agent play <set>[/<subset>] [<scenario>]
       agent stop
 
     The backend plays the scenarios with the model and captures its activations, one agent at a
@@ -188,14 +188,14 @@ class CmdAgent(Command):
             self.caller.msg("Only researchers can run agents. You can |wwatch|n one.")
             return
         verb, _, rest = self.args.strip().partition(" ")
-        if verb == "run" and rest.strip():
-            self._run(rest.strip())
+        if verb == "play" and rest.strip():
+            self._play(rest.strip())
         elif verb == "stop":
             self._stop(rest.strip())
         else:
-            self.caller.msg("Usage: |wagent run <set>[/<subset>] [<scenario>]|n or |wagent stop|n")
+            self.caller.msg("Usage: |wagent play <set>[/<subset>] [<scenario>]|n or |wagent stop|n")
 
-    def _run(self, spec: str) -> None:
+    def _play(self, spec: str) -> None:
         caller = self.caller
         set_id, subset, name = _spec(spec)
         try:

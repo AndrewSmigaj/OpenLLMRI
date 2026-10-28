@@ -201,7 +201,7 @@ designs sets.
   - `capture_sentences`: the sentence route's work. `POST /api/probes/sentence-experiment` returns
     202 and the job at once;
   - `agent_run`: the agent loop, through its existing actions seam (`ModelActions`).
-    `POST /api/agent/start` queues it, `stop` cancels it, and the MUD's `agent run` works as before;
+    `POST /api/agent/start` queues it, `stop` cancels it, and the MUD's `agent play` works as before;
   - `generate`: `/api/agent/generate`.
 - **Sessions are never left "active":** a session belongs to its job; when the job ends, fails or
   is interrupted, the session file says so. Resuming a sentence capture skips the items already

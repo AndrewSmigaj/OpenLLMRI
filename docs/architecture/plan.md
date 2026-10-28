@@ -572,8 +572,13 @@ What changes or goes, each on purpose:
 **Built (2026-10-27):** as planned, with these choices made on the way:
 - each room lists its exits in the file's order of doors, the stairs last, using Evennia's own
   exit order, because otherwise the hall listed its exits in no fixed order;
-- the simulation rooms keep the simulator's line under their description ("type `simulator` to see
-  them"), as the simulator room had it;
+- the simulation rooms keep the simulator's line under their description, as the simulator room
+  had it ("type `scenarios` to see them", since the rename below);
+- **the simulation rooms' commands renamed** (Andrew, the same day, from Claude's suggestion): the
+  old names were Claude's, and `simulator` named a room rather than saying it lists anything.
+  `scenarios` lists the sets, or one set's scenarios; `play` plays one yourself; `agent play` and
+  `agent stop` start and stop the agent's run. The room's class and command set are now called
+  `SimulationRoom` and `SimulationCharacterCmdSet`;
 - the database on this machine was saved before the first start, then carried over as planned:
   Evennia logged once that the hub's old room class was gone, then the hub became the entrance hall
   and the simulator public simulation room 1; a second start changed nothing;
@@ -902,7 +907,7 @@ The command channel is how Claude Code, Claude agents and the MUD steer the app 
   scenarios: `scenario` load, end and status, and the `scenario_complete` and `stage_entered`
   events, which the agent can't produce by typing [MUD-17]. The app moves its player's character
   through it too (`institute go`) [ARCH-12].
-- **Watching and roles:** `watch` and `unwatch`; guests are visitors; researchers build, simulate and
+- **Watching and roles:** `watch` and `unwatch`; guests are visitors; researchers build, play and
   run agents; `make accounts` creates the backend's agent account [MUD-14, STORY-15].
 - **Winter Survival's engine** (`game/world/sim/`) is pure Python with its own gates and test tiers,
   and its own design documents under `mud/docs/` [DOC-14].
@@ -1095,7 +1100,9 @@ The plan's own decisions, by date. The design's decisions are in its
   lens workshop by Claude); the simulator's jobs go to the simulation rooms; the library holds our papers, at
   the front; the departments together along the back [ROOM-25, ROOM-26, ROOM-5, ROOM-21, ROOM-22].
   Andrew then had the work pushed, and let step 2, the shell, begin; once it was built, he let
-  step 3, the MUD's rooms, begin.
+  step 3, the MUD's rooms, begin. He then chose new names for the simulation rooms' commands from
+  Claude's suggestion (`scenarios`, `play`, `agent play`), the earlier ones being Claude's
+  [MUD-14].
 
 ## Risks {#risks}
 

@@ -1,8 +1,8 @@
-"""Tier-2 integration: watching an agent play, guests, and running agents from the simulator.
+"""Tier-2 integration: watching an agent play, guests, and running agents from a simulation room.
 
 A watcher follows a character into each scenario instance it loads and back out; in a scenario's
 room it reads but can't act or speak (anything said there would reach the player's observation, an
-agent's prompt). Guests are visitors. The simulator's `agent` command asks the backend to run the
+agent's prompt). Guests are visitors. A simulation room's `agent play` asks the backend to run the
 model on library keys.
 """
 import os
@@ -130,7 +130,7 @@ class TestWatching(EvenniaTest):
 
 
 @mock.patch.dict(os.environ, {"SCENARIO_LIBRARY": LIBRARY, "EVENNIA_AGENT_USER": "agent"})
-class TestAgentFromTheSimulator(EvenniaTest):
+class TestAgentFromASimulationRoom(EvenniaTest):
     def setUp(self):
         super().setUp()
         from world.institute.build import build
@@ -152,7 +152,7 @@ class TestAgentFromTheSimulator(EvenniaTest):
 
     def test_agent_run_asks_the_backend_to_play_library_keys(self):
         with self._backend({"session_id": "session_x"}):
-            m = self._run("agent run fixture_set/verbs_only")
+            m = self._run("agent play fixture_set/verbs_only")
         [(path, payload)] = self.calls
         assert path == "/api/agent/start" and payload["auto_start"] is True
         assert payload["scenario_list"] == [VERBS] and payload["scenario_id"] == "fixture_set"
@@ -169,14 +169,14 @@ class TestAgentFromTheSimulator(EvenniaTest):
             self.calls.append(path)
             on_error("409 Agent loop already running for session session_y. Stop it first.")
         with mock.patch("commands.institute.commands.ask_backend", refuse):
-            m = self._run("agent run fixture_set fixture_stranger")
+            m = self._run("agent play fixture_set fixture_stranger")
         assert "already running" in _texts(m)
         with self._backend({}):
-            m = self._run("agent run fixture_set nothing_here")
+            m = self._run("agent play fixture_set nothing_here")
         assert "no scenario 'nothing_here'" in _texts(m) and self.calls == ["/api/agent/start"]
 
     def test_visitors_cannot_run_agents(self):
         self.char2.move_to(self.sim, quiet=True)
         with self._backend({}):
-            m = self._run("agent run fixture_set", self.char2)
+            m = self._run("agent play fixture_set", self.char2)
         assert "Only researchers" in _texts(m) and not self.calls

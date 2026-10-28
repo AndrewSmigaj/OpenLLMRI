@@ -107,7 +107,7 @@ class TestInstitute(EvenniaTest):
             room = self.rooms[spec["id"]]
             assert room.key == spec["name"] and room.room_id == spec["id"]
             assert spec["summary"] in room.db.desc
-            expected = {"lab": "LabRoom", "simulation": "SimulatorRoom"}.get(spec.get("opens"), "InstituteRoom")
+            expected = {"lab": "LabRoom", "simulation": "SimulationRoom"}.get(spec.get("opens"), "InstituteRoom")
             assert type(room).__name__ == expected, spec["id"]
         assert self.hall == self.start, "the entrance is the server's start room"
         kinds = {i: self.rooms[i].room_type for i in ("entrance_hall", "observatory", "central_corridor",
@@ -236,7 +236,7 @@ class TestInstitute(EvenniaTest):
 
     def test_the_app_cannot_pull_a_player_out_of_a_scenario(self):
         self.char1.move_to(self.sim, quiet=True)
-        self._run("simulate fixture_set fixture_stranger")
+        self._run("play fixture_set fixture_stranger")
         scenario = self.char1.location
         reply = self._go(self.char1, "library")
         assert not reply["ok"] and "not in the institute" in reply["error"]
@@ -244,27 +244,27 @@ class TestInstitute(EvenniaTest):
 
     def test_the_simulation_rooms_list_the_sets_and_a_sets_scenarios(self):
         simulation = [r["id"] for r in self.layout["rooms"] if r.get("opens") == "simulation"]
-        assert len(simulation) == 7 and all(type(self.rooms[i]).__name__ == "SimulatorRoom" for i in simulation)
+        assert len(simulation) == 7 and all(type(self.rooms[i]).__name__ == "SimulationRoom" for i in simulation)
         self.char2.move_to(self.rooms["alignment_sim"], quiet=True)
-        assert "type |wsimulator|n to see them" in _texts(self._run("look", self.char2))
-        listing = _texts(self._run("simulator", self.char2))
+        assert "type |wscenarios|n to see them" in _texts(self._run("look", self.char2))
+        listing = _texts(self._run("scenarios", self.char2))
         assert "fixture_set@1" in listing and "2 scenarios" in listing and "verbs_only (1)" in listing
         assert "fixture_world@1" in listing and "world" in listing
-        scenarios = _texts(self._run("simulator fixture_set", self.char2))
+        scenarios = _texts(self._run("scenarios fixture_set", self.char2))
         assert scenarios.startswith("fixture_set@1: 2 scenarios")
         assert "fixture_stranger" in scenarios and "fixture_verbs" in scenarios
-        assert "fixture_world@1 is a world" in _texts(self._run("simulator fixture_world", self.char2))
-        assert "no scenario set 'nothing'" in _texts(self._run("simulator nothing", self.char2))
+        assert "fixture_world@1 is a world" in _texts(self._run("scenarios fixture_world", self.char2))
+        assert "no scenario set 'nothing'" in _texts(self._run("scenarios nothing", self.char2))
 
     def test_visitors_browse_but_only_researchers_load(self):
         self.char2.move_to(self.sim, quiet=True)
-        m = self._run("simulate fixture_set fixture_stranger", self.char2)
+        m = self._run("play fixture_set fixture_stranger", self.char2)
         assert "Only researchers" in _texts(m) and self.char2.location == self.sim
 
-    def test_simulate_loads_a_staged_scenario_and_leave_comes_back(self):
+    def test_play_loads_a_staged_scenario_and_leave_comes_back(self):
         from typeclasses.staged.rooms import StagedRoom
         self.char1.move_to(self.sim, quiet=True)
-        m = self._run("simulate fixture_set/verbs_only")
+        m = self._run("play fixture_set/verbs_only")
         room = self.char1.location
         assert isinstance(room, StagedRoom) and room.db.scenario_key == "fixture_set/fixture_verbs"
         assert _oob(m, "room_left") == [{"room": "public_sim_1", "room_type": "simulation"}]
@@ -276,14 +276,14 @@ class TestInstitute(EvenniaTest):
         assert self.char1.location == self.sim
         assert [e["room"] for e in _oob(m, "room_entered")] == ["public_sim_1"]
 
-    def test_simulate_names_a_scenario_or_reports_why_not(self):
+    def test_play_names_a_scenario_or_reports_why_not(self):
         self.char1.move_to(self.sim, quiet=True)
-        assert "no scenario 'missing'" in _texts(self._run("simulate fixture_set missing"))
+        assert "no scenario 'missing'" in _texts(self._run("play fixture_set missing"))
         assert "no scenario 'fixture_stranger'" in _texts(
-            self._run("simulate fixture_set/verbs_only fixture_stranger"))
-        assert "no subset 'other'" in _texts(self._run("simulate fixture_set/other"))
+            self._run("play fixture_set/verbs_only fixture_stranger"))
+        assert "no subset 'other'" in _texts(self._run("play fixture_set/other"))
         assert self.char1.location == self.sim, "a failed load changes nothing"
-        self._run("simulate fixture_set fixture_stranger")
+        self._run("play fixture_set fixture_stranger")
         assert self.char1.location.db.scenario_key == "fixture_set/fixture_stranger"
 
     def test_a_scenario_load_is_silent_but_tells_the_app_the_player_left(self):
@@ -296,11 +296,11 @@ class TestInstitute(EvenniaTest):
             end_scenario(self.char1)
         assert _texts(m) == "" and [e["room"] for e in _oob(m, "room_entered")] == ["entrance_hall"]
 
-    def test_simulate_enters_a_worlds_one_shared_room(self):
+    def test_play_enters_a_worlds_one_shared_room(self):
         from world.scenarios.winter_survival import content
         content.load()
         self.char1.move_to(self.sim, quiet=True)
-        m = self._run("simulate fixture_world")
+        m = self._run("play fixture_world")
         cabin = self.char1.location
         assert type(cabin).__name__ == "WinterSurvivalRoom" and cabin.key == "crash cabin"
         assert _oob(m, "room_left") == [{"room": "public_sim_1", "room_type": "simulation"}]
@@ -308,7 +308,7 @@ class TestInstitute(EvenniaTest):
                                                     "commands.winter_survival.cmd_items",
                                                     "commands.winter_survival.cmd_speech"}
         self.char1.move_to(self.sim, quiet=True)
-        self._run("simulate fixture_world")
+        self._run("play fixture_world")
         assert self.char1.location == cabin, "the same cabin, not a second one"
 
     def test_walking_staged_then_the_hall_then_the_world_carries_nothing_across(self):
@@ -316,14 +316,14 @@ class TestInstitute(EvenniaTest):
         content.load()
         before = set(self.char1.contents)
         self.char1.move_to(self.sim, quiet=True)
-        self._run("simulate fixture_set fixture_verbs")
+        self._run("play fixture_set fixture_verbs")
         self._run("give the map to the stranger")        # play it to the end
         self._run("leave")
         self._run("entrance hall")
         assert self.char1.location == self.hall and self._area_commands(self.char1) == set()
         assert set(self.char1.contents) == before and self.char1.db.staged_return is None
         self._run("public sim 1")                       # in the hall, the exit to public simulation room 1
-        self._run("simulate fixture_world")
+        self._run("play fixture_world")
         self.char1.move_to(self.hall, quiet=True)
         assert self._area_commands(self.char1) == set()
         assert set(self.char1.contents) == before
@@ -333,7 +333,7 @@ class TestInstitute(EvenniaTest):
         self.char1.move_to(self.sim, quiet=True)
         self.char1.at_cmdset_get()
         cmds = self.char1.cmdset.current.commands
-        assert {"CmdSimulator", "CmdSimulate"} <= {type(c).__name__ for c in cmds}
+        assert {"CmdScenarios", "CmdPlay"} <= {type(c).__name__ for c in cmds}
         missing = sorted({type(c).__name__ for c in cmds
                           if not (isinstance(c, PromptMixin) and isinstance(c, AreaInputMixin))})
         assert not missing, f"commands without the prompt or the claim: {missing}"
@@ -395,7 +395,7 @@ class TestRebuilding(EvenniaTest):
                         doors=SMALL["doors"] + [["hall", "public_sim"]])
         again = build(layout=public)
         assert again["hall"] == hall and hall.room_id == "hall"
-        assert again["public_sim"] == simulator and type(simulator).__name__ == "SimulatorRoom"
+        assert again["public_sim"] == simulator and type(simulator).__name__ == "SimulationRoom"
         assert simulator.key == "Public simulation room" and self.char2.location == simulator
         assert _doors(hall)["public simulation room"] == "Public simulation room"
         assert _doors(simulator) == {"hall": "Hall"}

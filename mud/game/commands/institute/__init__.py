@@ -1,1 +1,1 @@
-"""The commands a character has in the institute's simulator room (cmdset.py, commands.py)."""
+"""The commands a character has in the institute's rooms (cmdset.py, commands.py)."""

@@ -94,9 +94,9 @@ class LabRoom(InstituteRoom):
                 "viz_preset": preset.get("viz_preset")}
 
 
-class SimulatorRoom(InstituteRoom):
-    """A simulation room, public or a department's: `simulator` lists the scenario library's sets,
-    `simulate` loads one, and `agent` runs the model on them (commands/institute/). A menu on purpose,
-    unlike a world's rooms."""
-    character_cmdset = "commands.institute.cmdset.SimulatorCharacterCmdSet"
-    hint = "Every scenario in the library can be played from here: type |wsimulator|n to see them."
+class SimulationRoom(InstituteRoom):
+    """A simulation room, public or a department's: `scenarios` lists the scenario library's sets,
+    `play` plays one, and `agent play` runs the model on them (commands/institute/). A menu on
+    purpose, unlike a world's rooms."""
+    character_cmdset = "commands.institute.cmdset.SimulationCharacterCmdSet"
+    hint = "Every scenario in the library can be played from here: type |wscenarios|n to see them."

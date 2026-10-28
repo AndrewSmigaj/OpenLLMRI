@@ -70,7 +70,7 @@ def build():
 
 def start_room():
     """The room a player enters the world in: the shared crash cabin, built on first use. The
-    institute's simulator calls this (`simulate winter_survival`); per-session instances come later."""
+    institute's simulation rooms call this (`play winter_survival`); per-session instances come later."""
     found = evennia.search_tag("slice", category="run_id").filter(db_typeclass_path=_ROOM).first()
     return found if found is not None else build()
 

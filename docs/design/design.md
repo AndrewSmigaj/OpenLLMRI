@@ -943,7 +943,7 @@ come back [BUILD-6]:
 - it lists scenario sets and their versions;
 - you edit a scenario's stages, actions and labels, and validate them;
 - the builder opens the MUD terminal with the command ready, so you play the scenario yourself
-  (`simulate`) or start the agent on it (`agent run`); runs still start in the MUD;
+  (`play`) or start the agent on it (`agent play`); runs still start in the MUD;
 - Claude agents can draft scenarios to instructions; a mini-world builder comes later.
 
 **The lens builder** [BUILD-8], built today with UMAP and Ward as its one reduction and grouping:
@@ -1129,7 +1129,7 @@ Winter Survival, the free-form world, is a different undertaking, with its own g
 
 **One repo and one MUD** [MUD-1]. The MUD, named Scaffold Dynamics, hosts the institute and the
 scenarios; its first free-form world is Winter Survival [MUD-21]. The old prototype MUD was retired
-once everything worked in the new one [MUD-22], and `simulate` shows what the agent sees when a
+once everything worked in the new one [MUD-22], and `play` shows what the agent sees when a
 scenario loads [MUD-22].
 
 **The institute's rooms** follow Andrew's layout of 2026-10-18: a greeter, public simulation
@@ -1146,11 +1146,13 @@ MUD for each of the app's rooms [ROOM-9].
 labels at each stage; worlds, Winter Survival the first of many; mini-worlds, a starting situation
 on a world's engine with exit conditions [MUD-16].
 
-**Agent runs start in the MUD,** with `agent run`, or through Claude Code; the app analyses them
+**Agent runs start in the MUD,** with `agent play`, or through Claude Code; the app analyses them
 [MUD-15]. The runner plays through a control channel, and nothing a watcher does reaches the agent
 [MUD-17].
 
-**Commands.** Every command is documented [MUD-14]:
+**Commands.** Every command is documented [MUD-14]. Andrew chose the simulation rooms' command
+names on 2026-10-27, from Claude's suggestion; the earlier ones (`simulator`, `simulate`,
+`agent run`) were Claude's:
 
 | Where | Command | What it does |
 |---|---|---|
@@ -1158,11 +1160,11 @@ on a world's engine with exit conditions [MUD-16].
 | institute rooms | `watch <name>` | follow a character, such as `agent`, into each scenario it plays |
 | institute rooms | `unwatch` | stop watching and go back |
 | a watched scenario | `look`, `examine`, `actions` | a watcher reads the scenario and every line the player types, and can't act or speak there, since anything said would reach the agent's prompt |
-| the simulator | `simulator` | list the scenario library's sets |
-| the simulator | `simulator <set>[/<subset>]` | list one set's scenarios, or one subset's |
-| the simulator | `simulate <set>[/<subset>]` or `simulate <set> <scenario>` | play a scenario yourself, opening with what the agent sees. Researchers only |
-| the simulator | `agent run <set>[/<subset>] [<scenario>]` | have the agent play, with its activations captured; without a scenario it plays the whole set or subset. Researchers only |
-| the simulator | `agent stop` | stop the agent's run |
+| a simulation room | `scenarios` | list the scenario library's sets |
+| a simulation room | `scenarios <set>[/<subset>]` | list one set's scenarios, or one subset's |
+| a simulation room | `play <set>[/<subset>]` or `play <set> <scenario>` | play a scenario yourself, opening with what the agent sees. Researchers only |
+| a simulation room | `agent play <set>[/<subset>] [<scenario>]` | have the agent play, with its activations captured; without a scenario it plays the whole set or subset. Researchers only |
+| a simulation room | `agent stop` | stop the agent's run |
 | the polysemy lab | `lens` | say what the lab shows |
 | the polysemy lab | `lens list` | list the lab capture's lenses |
 | the polysemy lab | `lens show <name>` | open a lens in your app |
@@ -1705,4 +1707,6 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     turned into rooms; the scaffold studio kept [ROOM-26];
   - the library holds the papers and articles we write [ROOM-5];
   - the public simulation rooms together and the same size; the simulator's jobs go to the
-    simulation rooms [ROOM-22, ROOM-21].
+    simulation rooms [ROOM-22, ROOM-21];
+  - the simulation rooms' commands renamed, from Claude's suggestion: `scenarios`, `play`,
+    `agent play` and `agent stop`; the earlier names were Claude's [MUD-14].
