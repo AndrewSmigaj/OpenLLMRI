@@ -1,10 +1,13 @@
-"""Build the two documents' web pages (DESIGN.md L24, L26; docs/architecture/plan.md "The two documents").
+"""Build the two documents' web pages (DESIGN.md L24, L26; docs/architecture/plan.md "The two documents"),
+and the institute's roster page (design.md "The AI scientists").
 
 Usage (from the repo root):
   .venv/bin/python docs/pages/build.py design <out.html> --plan-url URL
   .venv/bin/python docs/pages/build.py plan <out.html> --design-url URL
+  .venv/bin/python docs/pages/build.py roster <out.html> --design-url URL
 
-The sources are docs/design/design.md, docs/architecture/plan.md and docs/design/requirements.yaml.
+The sources are docs/design/design.md, docs/architecture/plan.md and docs/design/requirements.yaml;
+the roster page's are docs/design/roster.md and the files of data/institute/roster/.
 Each page is published privately with the `db`, `user` and `comments` (composer only) capabilities;
 the design page keeps https://claude.ai/artifact/Wi63bmMUa3NXqkUwni4CJ5. Run docs/pages/check.py first.
 
@@ -17,7 +20,9 @@ What the markdown can carry, beyond plain markdown:
 - `<!-- words: L16.1 -->`: Andrew's own words for that item, read from the page's private store
   (`words/<id>`) and shown there; nothing is shown when the store holds none;
 - `<!-- requirements -->`: the requirements list, by area;
-- a ```mermaid fence: a diagram.
+- a ```mermaid fence: a diagram;
+- `<!-- roster -->` (the roster page): every department's scientists, the guests and the greeter,
+  from data/institute/roster/, a section for each department and each card.
 Every section (## and ###, questions apart) gets a box to write in, saved to the page's store
 (`writing/<page>--<anchor>`) as you type, and a button that opens a comment on it; the last section
 collects everything written, with a button that copies it all.
@@ -34,20 +39,22 @@ import yaml
 from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCES = {"design": ROOT / "docs/design/design.md", "plan": ROOT / "docs/architecture/plan.md"}
-TITLES = {"design": "OpenLLMRI Design", "plan": "OpenLLMRI Plan"}
+SOURCES = {"design": ROOT / "docs/design/design.md", "plan": ROOT / "docs/architecture/plan.md",
+           "roster": ROOT / "docs/design/roster.md"}
+TITLES = {"design": "OpenLLMRI Design", "plan": "OpenLLMRI Plan", "roster": "Institute Roster"}
 STATUS_LABEL = {"decided": "Decided", "idea": "Andrew's idea", "view": "Andrew's view", "proposed": "Proposed",
                 "open": "Open", "built": "Built", "retired": "Retired"}
 BUILT_LABEL = {True: "built", "partly": "partly built", False: "not built yet"}
 
 parser = argparse.ArgumentParser()
-parser.add_argument("page", choices=["design", "plan"])
+parser.add_argument("page", choices=["design", "plan", "roster"])
 parser.add_argument("out")
 parser.add_argument("--design-url", default="https://claude.ai/artifact/Wi63bmMUa3NXqkUwni4CJ5")
 parser.add_argument("--plan-url", default="")
+parser.add_argument("--roster-url", default="")
 args = parser.parse_args()
 PAGE = args.page
-URLS = {"design": args.design_url, "plan": args.plan_url}
+URLS = {"design": args.design_url, "plan": args.plan_url, "roster": args.roster_url}
 
 data = yaml.safe_load((ROOT / "docs/design/requirements.yaml").read_text(encoding="utf-8"))
 REQS: Dict[str, dict] = {r["id"]: r for r in data["requirements"]}
@@ -83,6 +90,91 @@ LAYERS = 24  # L0 to L23 also name layers, so a plain number in that range never
 HEADING = re.compile(r"^(#{1,4}) (.+?)(?: \{#([a-z0-9-]+)\})?\s*$")
 OPTION = re.compile(r"^- (\( \)|\[ \]) (.+)$")
 lines = SOURCES[PAGE].read_text(encoding="utf-8").split("\n")
+
+
+# ---- The roster page: its marker becomes a section for each department and each card ----
+def _who(people: Dict[str, dict], sid: str) -> str:
+    s = people.get(sid)
+    return f"{s.get('name') or sid} ({s['label']})" if s else sid
+
+
+def _references(works: List[dict]) -> List[str]:
+    out = []
+    for w in works:
+        title = f"[{w['title']}]({w['link']})" if w.get("link") else w["title"]
+        out.append(f"  - {title}" + "".join(f", {w[k]}" for k in ("authors", "year") if w.get(k)))
+    return out
+
+
+def _card(s: dict, anchor: str, people: Dict[str, dict]) -> List[str]:
+    label = "our label" if s["label_status"] == "ours" else "the field's own name for the view"
+    out = [f"### {s['name']}: {s['label']} {{#{anchor}}}", "", f"*{label} · {s['status']}*", "",
+           f"**Asks:** {s['asks']}", "",
+           f"- **Believes:** {s['believes']}", f"- **Counts as evidence:** {s['evidence']}",
+           f"- **Doubts:** {s['doubts']}", f"- **Reads our work:** {s['reads_our_work']}",
+           f"- **Reaches for:** {', '.join(s['reaches_for'])}", "- **Draws on:**", *_references(s["draws_on"])]
+    if s.get("disagrees_with"):
+        out.append(f"- **Disagrees most with:** {', '.join(_who(people, i) for i in s['disagrees_with'])}")
+    return out + [""]
+
+
+def roster_markdown() -> List[str]:
+    """The roster's sections: departments with full cards first, then those whose views are only
+    listed, then those with no scientists yet; the guests; the greeter."""
+    root = ROOT / "data/institute/roster"
+    layout = yaml.safe_load((ROOT / "data/institute/layout.yaml").read_text(encoding="utf-8"))
+    names = {d["id"]: d["name"] for d in layout["departments"]}
+    files = {p.stem: yaml.safe_load(p.read_text(encoding="utf-8")) or {} for p in sorted(root.glob("*.yaml"))}
+    departments = [files[d] for d in names if d in files]
+    people = {s["id"]: s for d in departments for s in d.get("scientists", [])}
+    out: List[str] = []
+    for d in sorted(departments, key=lambda d: all(s["status"] == "listed" for s in d["scientists"])):
+        did, carded = d["department"], [s for s in d["scientists"] if s["status"] != "listed"]
+        anchor = did.replace("_", "-")
+        out += [f"## {names[did]} {{#{anchor}}}", ""]
+        if carded:
+            out += [f"**On duty in the department's room:** {', '.join(_who(people, i) for i in d.get('on_duty', []))}."
+                    " Everyone else waits in the cold storage room.", ""]
+        else:
+            out += ["The views only, for now: each one's label and the question it asks. Names and full cards come"
+                    " after the first round.", ""]
+        out += ["| Scientist | View | Asks | Status |", "|---|---|---|---|"]
+        out += [f"| {s.get('name') or '—'} | {s['label']}{' (our label)' if s['label_status'] == 'ours' else ''}"
+                f" | {s['asks']} | {s['status']} |" for s in d["scientists"]]
+        out.append("")
+        for s in carded:
+            out += _card(s, f"{anchor}-{s['id'].replace('_', '-')}", people)
+    for did in (d for d in names if d not in files):
+        out += [f"## {names[did]} {{#{did.replace('_', '-')}}}", "",
+                "No scientists yet: this department's roster comes last, after the conversation it needs"
+                " [ORDER-25].", ""]
+    guests = files.get("guests", {}).get("guests", [])
+    if guests:
+        out += ["## Guests {#guests}", "",
+                "People from history, never living ones, who can be brought in as agents once the scientists'"
+                " minds come [MUD-35]. Until then they wait in the cold storage room.", "",
+                "| Guest | Lived | View | Asks | Suggested by |", "|---|---|---|---|---|"]
+        out += [f"| {g['name']} | {g['lived']} | {g['label']} | {g['asks']} | {g['suggested_by'].capitalize()} |"
+                for g in guests]
+        out.append("")
+        for g in guests:
+            label = "our label" if g["label_status"] == "ours" else "the usual name for the view"
+            out += [f"### {g['name']}: {g['label']} {{#guest-{g['id']}}}", "",
+                    f"*{label} · {g['status']} · suggested by {g['suggested_by'].capitalize()}*", "",
+                    f"**Asks:** {g['asks']}", "", f"- **Believes:** {g['believes']}",
+                    f"- **Why here:** {g['why_here']}", "- **Draws on:**", *_references(g["draws_on"]), ""]
+    greeter = files.get("greeter")
+    if greeter:
+        out += ["## The greeter {#greeter}", "",
+                f"*{greeter['status']} · its name: {greeter.get('name') or 'still open'}*", "",
+                "- **Stands in:** the entrance hall" if greeter["room"] == "entrance_hall" else f"- **Stands in:** {greeter['room']}",
+                f"- **Its form:** {greeter['form']}", f"- **What it does:** {greeter['does']}", ""]
+    return out
+
+
+if PAGE == "roster":
+    at = lines.index("<!-- roster -->")
+    lines = lines[:at] + roster_markdown() + lines[at + 1:]
 
 # A box goes at the end of every section that isn't a question: just before the next heading.
 NO_BOX = {"decisions-needed"}  # its questions carry their own notes
@@ -262,7 +354,7 @@ body = re.sub(r'<pre><code class="language-mermaid">(.*?)</code></pre>', r'<pre 
 body = re.sub(r"<p>BOXBLOCK:([a-z0-9-]+)</p>", lambda m: box_html(m.group(1)), body)
 
 body = re.sub(r"\s*WORDSBLOCK:(\S+?)(?=<|\s|$)", lambda m: f'<span class="words" data-words="{html.escape(m.group(1))}" hidden></span>', body)
-body = re.sub(r'href="(design|plan)\.md#([a-z0-9-]+)"', lambda m: f'href="{page_link(m.group(1), m.group(2))}"', body)
+body = re.sub(r'href="(design|plan|roster)\.md#([a-z0-9-]+)"', lambda m: f'href="{page_link(m.group(1), m.group(2))}"', body)
 body = body.replace("<table>", '<div class="table-wrap"><table>').replace("</table>", "</table></div>")
 body = body.replace("<p>REQUIREMENTSBLOCK</p>", requirements_html())  # after the wrapping: its tables come wrapped
 # Citations become chips, outside code and preformatted blocks.

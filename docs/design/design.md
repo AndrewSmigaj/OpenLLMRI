@@ -927,8 +927,9 @@ For example, the circuits view:
 **For now** [MUD-38]: each department names two or three scientists on duty in its room; everyone
 else, and every guest, waits in the cold storage room, where all the cards can be read. The roster
 is data in `data/institute/roster/`, one file per department plus the guests and the greeter, and
-the MUD and the app place everyone from it. Andrew and Claude shape it in rounds on a roster page,
-with a note box under every card. The greeter is an AI with a form, not called a robot [MUD-29];
+the MUD and the app place everyone from it. Andrew and Claude shape it in rounds on
+[the roster page](https://claude.ai/artifact/Agx6rp7J6eJGgCDaxw2nfg), with a note box under every
+card. The greeter is an AI with a form, not called a robot [MUD-29];
 its card describes what that form looks like, and its name is still open.
 
 **With slice 11,** the paradigm and the AI scientists, when the scientists start working (Claude's

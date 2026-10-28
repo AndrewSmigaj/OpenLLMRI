@@ -33,7 +33,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 REQUIREMENTS = ROOT / "docs/design/requirements.yaml"
-DOCUMENTS = {"design.md": ROOT / "docs/design/design.md", "plan.md": ROOT / "docs/architecture/plan.md"}
+DOCUMENTS = {"design.md": ROOT / "docs/design/design.md", "plan.md": ROOT / "docs/architecture/plan.md",
+             "roster.md": ROOT / "docs/design/roster.md"}  # the roster page's own text; its cards are data
 FIELDS = {"id", "text", "status", "dates", "source", "from", "section"}
 STATUSES = {"decided", "idea", "view", "proposed", "open", "built", "retired"}
 MARK = re.compile(r"\[(?:Decided|Andrew's\s+idea|Andrew's\s+view|Built|Proposed|Open|approved)\b")
@@ -41,7 +42,7 @@ TABLE_MARK = re.compile(r"^\|.*\|\s*Decided\b")  # a status cell in a table, as 
 ID = r"[A-Z]+-\d+"
 CITE_ITEM = rf"{ID}(?: to {ID})?"  # one id, or a range of one area's ids
 CITATION = re.compile(rf"\[({CITE_ITEM}(?:,\s*{CITE_ITEM})*)\]")
-LINK = re.compile(r"\]\((design\.md|plan\.md)#([a-z0-9-]+)\)")
+LINK = re.compile(r"\]\((design\.md|plan\.md|roster\.md)#([a-z0-9-]+)\)")
 RETIRED_SECTION = re.compile(r"^#+ .*(Rejected and retired|Decision log)", re.I)  # history
 # Wording the design has retired, with what replaced it. Matched as whole words, any case.
 RETIRED_WORDING: Dict[str, str] = {

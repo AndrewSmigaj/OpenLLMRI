@@ -1,0 +1,74 @@
+# The AI scientists of alignment (MUD-33 to MUD-38; design.md "The AI scientists"). Round 1 lists
+# the views only (label and the question each asks, status "listed"); their full cards, names and
+# who is on duty come after Andrew's first round on the roster page. Field notes: mech_interp.yaml.
+
+department: alignment
+
+scientists:
+  - id: oversight
+    label: scalable oversight
+    label_status: accepted
+    asks: How can people check the work of a model that knows more than they do?
+    status: listed
+
+  - id: control
+    label: AI control
+    label_status: accepted
+    asks: Can we stay safe even if the model is misaligned and tries to get around our safeguards?
+    status: listed
+
+  - id: model_organisms
+    label: model organisms of misalignment
+    label_status: accepted
+    asks: Can we build misalignment on purpose, to study it before it turns up for real?
+    status: listed
+
+  - id: assistance
+    label: assistance games
+    label_status: accepted
+    asks: Does the model behave as though it is unsure what we want?
+    status: listed
+
+  - id: trained_values
+    label: trained-in values
+    label_status: ours
+    asks: >-
+      What values did training put in (a constitution, or deliberative alignment, as for
+      gpt-oss), and does the model act on them?
+    status: listed
+
+  - id: foundations
+    label: agent foundations
+    label_status: accepted
+    asks: Do we understand agency well enough to align anything at all?
+    status: listed
+
+  - id: evaluations
+    label: dangerous-capability evaluations
+    label_status: accepted
+    asks: What can it do when someone tries hard to make it?
+    status: listed
+
+  - id: sociotechnical
+    label: sociotechnical alignment
+    label_status: accepted
+    asks: Aligned to whom, and who decides?
+    status: listed
+
+  - id: latent_knowledge
+    label: eliciting latent knowledge
+    label_status: accepted
+    asks: Does it represent something it doesn't report?
+    status: listed
+
+  - id: cot_monitoring
+    label: chain-of-thought monitorability
+    label_status: accepted
+    asks: Does its analysis channel say what its internal states show?
+    status: listed
+
+  - id: simulators
+    label: simulator theory
+    label_status: accepted
+    asks: Is there one model to align, or a cast of characters it plays?
+    status: listed

@@ -1,0 +1,72 @@
+# The AI scientists of linguistics (MUD-33 to MUD-38; design.md "The AI scientists"). Round 1 lists
+# the views only (label and the question each asks, status "listed"); their full cards, names and
+# who is on duty come after Andrew's first round on the roster page. Field notes: mech_interp.yaml.
+
+department: linguistics
+
+scientists:
+  - id: generative
+    label: generative grammar
+    label_status: accepted
+    asks: Does it know the grammar of the language, or only the statistics of its use?
+    status: listed
+
+  - id: construction
+    label: construction grammar
+    label_status: accepted
+    asks: Which pairings of form and meaning has it learned from use?
+    status: listed
+
+  - id: distributional
+    label: distributional semantics
+    label_status: accepted
+    asks: Is a word's meaning set by the words around it?
+    status: listed
+
+  - id: cognitive
+    label: cognitive linguistics
+    label_status: accepted
+    asks: Are its categories built around prototypes and graded, as ours are?
+    status: listed
+
+  - id: grounding
+    label: the grounding skeptic
+    label_status: ours
+    asks: Can meaning come from text alone, without contact with the world?
+    status: listed
+
+  - id: formal_semantics
+    label: formal semantics
+    label_status: accepted
+    asks: Does it build a sentence's meaning from its parts, by rules?
+    status: listed
+
+  - id: pragmatics
+    label: pragmatics
+    label_status: accepted
+    asks: Does it read what is meant beyond what is said?
+    status: listed
+
+  - id: psycholinguistics
+    label: surprisal theory
+    label_status: accepted
+    asks: Do the words it finds surprising match the words human readers slow down on?
+    status: listed
+
+  - id: probing
+    label: probing for linguistic structure
+    label_status: accepted
+    asks: Where in the layers does each level of language appear?
+    status: listed
+
+  - id: conceptual_role
+    label: conceptual role semantics
+    label_status: accepted
+    asks: Is meaning the web of relations among the model's own states, with no reference needed?
+    status: listed
+
+  - id: typology
+    label: linguistic typology
+    label_status: accepted
+    asks: Does what we find hold beyond English?
+    status: listed
