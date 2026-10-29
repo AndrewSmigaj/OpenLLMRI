@@ -3112,7 +3112,7 @@ requirements:
   text: >-
     Users and guests are greeted by an AI when they arrive at the institute.
   status: decided
-  built: no
+  built: partly
   dates: [2026-10-18]
   source: L30
   from: []
@@ -3196,7 +3196,7 @@ requirements:
     written and placed in their rooms with the new app, their minds coming with slice 11 (the
     timing is Claude's, approved with the new app's plan, L38).
   status: decided
-  built: partly
+  built: yes
   dates: [2026-10-20, 2026-10-22]
   source: L31; L38
   from: []
@@ -3217,7 +3217,7 @@ requirements:
     Each department has several AI scientists, each standing for a different current view or
     paradigm of its field, and a larger roster is preferred to a smaller one.
   status: decided
-  built: no
+  built: partly
   dates: [2026-10-28]
   source: message
   from: []
@@ -3239,7 +3239,7 @@ requirements:
     Nietzsche and Austin Osman Spare (whom Andrew finds unexpectedly relevant to LLMs), who can be
     brought in as agents.
   status: decided
-  built: no
+  built: partly
   dates: [2026-10-28]
   source: message
   from: []
@@ -3252,7 +3252,7 @@ requirements:
     what it counts as evidence, what it doubts, the tools it reaches for and the work it draws on
     (Claude's format, which Andrew agreed to).
   status: decided
-  built: no
+  built: yes
   dates: [2026-10-28]
   source: message
   from: []
@@ -3268,7 +3268,7 @@ requirements:
     it disagrees with most, lists real references checked at their source, and says "draft" until
     Andrew keeps it. A label Claude makes for a view the field hasn't named is marked as ours.
   status: proposed
-  built: no
+  built: yes
   dates: [2026-10-28]
   source: the step 4 plan
   from: []
@@ -3280,7 +3280,7 @@ requirements:
     The roster is data, one file per department plus the guests and the greeter, from which the
     MUD and the app place everyone (Claude's proposal, approved with the step 4 plan).
   status: proposed
-  built: no
+  built: yes
   dates: [2026-10-28]
   source: the step 4 plan
   from: []
@@ -4472,7 +4472,7 @@ requirements:
     the narrow column that was part of the mechanistic interpretability department and its
     simulation room, which become as wide as the other departments (the place is Claude's proposal, which Andrew chose).
   status: decided
-  built: no
+  built: partly
   dates: [2026-10-28]
   source: message; the step 4 plan
   from: []

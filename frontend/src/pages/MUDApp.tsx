@@ -12,6 +12,7 @@ import { apiClient } from '../api/client'
 import type { ConnectionStatus, SendOOB } from '../hooks/useEvennia'
 import { useAppEvents, type ShowView } from '../hooks/useAppEvents'
 import { useInstituteLayout } from '../hooks/useInstituteLayout'
+import { useInstituteRoster } from '../hooks/useInstituteRoster'
 import { DEFAULT_VIEW, useViewState, viewQuery, type ViewState } from '../hooks/useViewState'
 import type { RoomContext, RoomEnteredPayload } from '../types/evennia'
 import type { LensSummary } from '../types/lens'
@@ -43,6 +44,7 @@ export default function MUDApp() {
   }, [navigate])
   const events = useAppEvents(show)
   const institute = useInstituteLayout(events.open)
+  const roster = useInstituteRoster(events.open)
   const layout = institute.report?.layout ?? null
 
   const enter = useCallback((next: RoomContext | null) => {
@@ -95,7 +97,7 @@ export default function MUDApp() {
     })
   }, [navigate, dock, show, enter, goTo, layout])
 
-  const context: ShellContext = { room, events, institute }
+  const context: ShellContext = { room, events, institute, roster }
   return (
     <div className="h-screen flex flex-col bg-gray-100">
       <TopBar view={view} update={update} room={room} mudStatus={mudStatus} events={events} layout={layout} />

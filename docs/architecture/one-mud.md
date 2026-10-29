@@ -123,6 +123,18 @@ every earlier commit.
     the hall and is locked until a floor above exists;
   - **each department's own room** has a board: `look board` lists the studies whose `study.yaml`
     names the department (`docs/studies/`, mounted read-only), read at every look;
+  - **the institute's people** (the greeter, the AI scientists and the guests) are residents placed
+    from the roster, `data/institute/roster/` (one file per department, `guests.yaml` and
+    `greeter.yaml`), beside the layout file and carried by its mount. The rule, which the backend also
+    serves to the app (`GET /api/institute/roster`, its `where`): the greeter in its room; each
+    department's scientists on duty in the department's own room; every other scientist with a card,
+    and every guest, in the cold storage room. A view only listed so far is nobody yet. A resident is
+    an object, not a character: `look <name>` (or its id or its view's label) reads its card, it
+    can't be taken, and a room lists its residents with their views ("Here: Ines Varga
+    (circuits)"; the cold storage room lists them by department). The build places them after the
+    rooms and brings them in step with the files; a roster that can't be read is logged and the
+    build goes on. Rotation and waking come with the scientists' minds (slice 11), and then the MUD
+    becomes the record of where everyone is;
   - **a lab** (`micro_world`, the app's name for a room that fixes the session shown) adds its preset
     from `data/labs/<name>.yaml`: `session_id`, `clustering_schema` and `viz_preset`, read on every
     entry. The polysemy lab shows `tank_polysemy_k6_n20` of `session_1434a9be`. Its `lens`

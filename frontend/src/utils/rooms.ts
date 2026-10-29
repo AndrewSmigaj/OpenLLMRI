@@ -27,7 +27,7 @@ export const roomLocation = (id: string, search: string) => ({ pathname: roomPat
 export const APP_ROOM_NAMES: Record<AppRoom, string> = {
   entrance: 'the entrance hall', simulation: 'a simulation room', department: 'a department', lab: 'a lab',
   observatory: 'the observatory', workshop: 'the lens workshop', library: 'the library',
-  studies: 'the studies room', meeting: 'the meeting room',
+  studies: 'the studies room', meeting: 'the meeting room', cold_storage: 'the cold storage room',
 }
 
 // Rooms whose pages are placeholders: what builds each, and which of today's views does its job

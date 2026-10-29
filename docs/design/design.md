@@ -932,6 +932,13 @@ the MUD and the app place everyone from it. Andrew and Claude shape it in rounds
 card. The greeter is an AI with a form, not called a robot [MUD-29];
 its card describes what that form looks like, and its name is still open.
 
+**Built (2026-10-28)** [MUD-31, MUD-36 to MUD-38, ROOM-27]: the cold storage room on the floor plan; the
+roster served by the backend with where everyone stands; in the MUD, the scientists, guests and greeter
+as residents whose cards `look` reads, listed in each room with their views; in the app, the cards in
+the cold storage room (with a search), a department's scientists on duty in its room, and the greeter
+in the entrance hall. Mechanistic interpretability's ten cards are kept; linguistics' and alignment's
+are drafts; the greeter's name is still open.
+
 **With slice 11,** the paradigm and the AI scientists, when the scientists start working (Claude's
 proposal, Andrew's timing) [MUD-34, MUD-39]:
 - **rotation** most likely means putting a team together for a study or a meeting, with mixed views

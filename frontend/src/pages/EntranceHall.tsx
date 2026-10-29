@@ -3,12 +3,14 @@
 // reopens it; "Go in" or a double click opens a room's page.
 import { useRef } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import type { InstituteLayout, InstituteRoom } from '../types/institute'
+import type { InstituteLayout, InstituteRoom, RosterReport } from '../types/institute'
 import { dataJson, download } from '../utils/exportFigure'
 import { findRoom, hasPage, roomLocation } from '../utils/rooms'
 import { Button } from '../components/controls'
 import FloorPlan from '../components/institute/FloorPlan'
+import ResidentCard from '../components/institute/ResidentCard'
 import RoomDetails from '../components/institute/RoomDetails'
+import { people, peopleIn } from '../utils/roster'
 
 const LAYOUT_FILE = 'data/institute/layout.yaml'
 
@@ -17,12 +19,21 @@ function recipe(layout: InstituteLayout) {
            exported: new Date().toISOString(), link: window.location.href }
 }
 
-export default function EntranceHall({ layout, problems }: { layout: InstituteLayout; problems: string[] }) {
+interface EntranceHallProps {
+  layout: InstituteLayout
+  problems: string[]
+  roomId: string // the hall's own id, for who stands in it
+  roster: RosterReport | null
+}
+
+export default function EntranceHall({ layout, problems, roomId, roster }: EntranceHallProps) {
   const [params, setParams] = useSearchParams()
   const { search } = useLocation()
   const navigate = useNavigate()
   const svgRef = useRef<SVGSVGElement | null>(null)
   const picked = findRoom(layout, params.get('pick') ?? '')
+  const everyone = new Map(people(roster).map(p => [p.id, p]))
+  const inHall = peopleIn(roster, roomId)
 
   const choose = (room: InstituteRoom) => {
     const next = new URLSearchParams(params)
@@ -60,7 +71,13 @@ export default function EntranceHall({ layout, problems }: { layout: InstituteLa
         <FloorPlan layout={layout} selected={picked?.id ?? ''} choose={choose} enter={enter} svgRef={svgRef} />
       </section>
       <aside className="w-80 shrink-0 overflow-auto border-l border-line bg-panel p-4" aria-label="The room chosen">
-        <RoomDetails layout={layout} room={picked} enter={enter} />
+        <RoomDetails layout={layout} room={picked} here={picked ? peopleIn(roster, picked.id) : []} enter={enter} />
+        {inHall.length > 0 && (
+          <section className="mt-4 space-y-2 border-t border-line pt-3" aria-label="In the hall">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-faint">In the hall</h2>
+            {inHall.map(p => <ResidentCard key={p.id} person={p} others={everyone} />)}
+          </section>
+        )}
       </aside>
     </div>
   )

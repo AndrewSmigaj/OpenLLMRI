@@ -31,6 +31,7 @@ export const KIND_ACCENTS: Partial<Record<AppRoom, Accent>> = {
   workshop: { strong: '#0f766e', soft: '#f0fdfa' },
   studies: { strong: '#155e75', soft: '#ecfeff' },
   meeting: { strong: '#57534e', soft: '#f5f5f4' },
+  cold_storage: { strong: '#0369a1', soft: '#f0f9ff' },
 }
 
 export function departmentAccent(layout: InstituteLayout, department: string): Accent {

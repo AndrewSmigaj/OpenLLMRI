@@ -2,17 +2,11 @@
 // backend/src/services/institute.py holds the rules a whole layout keeps).
 
 export type AppRoom = 'entrance' | 'simulation' | 'department' | 'lab' | 'observatory' | 'workshop'
-  | 'library' | 'studies' | 'meeting'
+  | 'library' | 'studies' | 'meeting' | 'cold_storage'
 
 export interface InstituteDepartment {
   id: string
   name: string
-}
-
-export interface InstituteCharacter {
-  id: string
-  name: string
-  note: string
 }
 
 export interface InstituteRoom {
@@ -26,7 +20,6 @@ export interface InstituteRoom {
   notes: string[]
   stairs: string | null // what the room's out-of-service stairs say (MUD-30)
   preset: string | null // a lab's view: data/labs/<preset>.yaml
-  characters: InstituteCharacter[]
 }
 
 export interface InstituteLayout {
@@ -42,6 +35,77 @@ export interface InstituteLayout {
 
 export interface InstituteLayoutReport {
   layout: InstituteLayout | null
+  problems: string[]
+  error: string | null
+}
+
+// The institute's roster as GET /api/institute/roster serves it (data/institute/roster/;
+// backend/src/services/roster.py holds its rules and where everyone stands).
+
+export type LabelStatus = 'accepted' | 'ours' // the field's own name for the view, or one Claude made
+export type CardStatus = 'draft' | 'kept'
+
+export interface Reference {
+  title: string
+  authors: string
+  year: number | string
+  link: string
+}
+
+export interface Scientist {
+  id: string
+  name: string | null
+  label: string
+  label_status: LabelStatus
+  asks: string
+  believes: string
+  evidence: string // what the view counts as evidence
+  doubts: string
+  reads_our_work: string
+  reaches_for: string[]
+  draws_on: Reference[]
+  disagrees_with: string[]
+  status: 'listed' | CardStatus // listed: only the label and the question so far
+}
+
+export interface DepartmentRoster {
+  department: string
+  on_duty: string[]
+  scientists: Scientist[]
+}
+
+export interface Guest {
+  id: string
+  name: string
+  lived: string
+  label: string
+  label_status: LabelStatus
+  asks: string
+  believes: string
+  why_here: string
+  draws_on: Reference[]
+  suggested_by: 'andrew' | 'claude'
+  status: CardStatus
+}
+
+export interface Greeter {
+  id: string
+  name: string | null // still open
+  room: string
+  form: string
+  does: string
+  status: CardStatus
+}
+
+export interface Roster {
+  departments: DepartmentRoster[]
+  guests: Guest[]
+  greeter: Greeter | null
+}
+
+export interface RosterReport {
+  roster: Roster | null
+  where: Record<string, string> // person id -> the room they stand in
   problems: string[]
   error: string | null
 }

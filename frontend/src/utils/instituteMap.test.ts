@@ -3,7 +3,7 @@ import type { InstituteLayout, InstituteRoom } from '../types/institute'
 import { DOOR, FILLS, PAD, SCALE, floorPlan, mergeWalls, roomFill, visitorRooms, wrapWords } from './instituteMap'
 
 const room = (id: string, area: InstituteRoom['area'], extra: Partial<InstituteRoom> = {}): InstituteRoom => ({
-  id, name: id, area, summary: '', opens: null, department: null, corridor: false, notes: [], stairs: null, preset: null, characters: [], ...extra,
+  id, name: id, area, summary: '', opens: null, department: null, corridor: false, notes: [], stairs: null, preset: null, ...extra,
 })
 
 // Two columns by three rows: a department and its simulation room at the back, a corridor, and the

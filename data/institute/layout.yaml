@@ -7,7 +7,8 @@
 # so the building is one rectangle. `doors` lists the pairs of rooms joined by a door, and every door
 # sits in a wall the two rooms share. A department's other rooms open only from inside it.
 # `stairs` says what the out-of-service stairs from a room say (MUD-30); `preset` names a lab's
-# view in data/labs/.
+# view in data/labs/. Who stands in which room (the greeter, the AI scientists, the guests) is the
+# roster's business: data/institute/roster/.
 
 version: 2
 title: The institute
@@ -15,7 +16,8 @@ about: >-
   Visitors' rooms at the front: the entrance hall, the three public simulation rooms together on
   its left, the library on its right, and the lounge just behind it. The shared research rooms are
   in the middle, around a short central corridor. The four departments sit together along the
-  back, on their own corridor, each with its private rooms behind it.
+  back, on their own corridor, each with its private rooms behind it, and the cold storage room in
+  the middle of them, straight ahead from the central corridor.
 
 grid:
   columns: [6, 6, 6, 6, 2.4, 6, 6, 6, 6]
@@ -41,10 +43,6 @@ rooms:
     opens: entrance
     summary: Where everyone arrives, with the greeter, the map of the institute and the quick-jump box.
     stairs: The stairs up are out of service; the floor above is closed.
-    characters:
-      - id: greeter
-        name: The greeter
-        note: An AI with a form, who meets visitors and points them to the rooms. Its mind comes with the AI scientists (slice 11).
   - id: public_sim_1
     name: Public simulation room 1
     area: [0, 5, 2, 5]
@@ -113,10 +111,6 @@ rooms:
     department: linguistics
     opens: department
     summary: The linguistics department, with its studies, its boards and its AI scientists.
-    characters:
-      - id: linguistics_scientists
-        name: The linguistics AI scientists
-        note: Written with the new app (step 4); their minds come with slice 11.
   - id: polysemy_lab
     name: Polysemy lab
     area: [0, 0, 0, 0]
@@ -132,30 +126,29 @@ rooms:
     summary: The department's own simulation room.
   - id: mech_interp
     name: General mechanistic interpretability
-    area: [2, 1, 4, 1]
+    area: [2, 1, 3, 1]
     department: mech_interp
     opens: department
     summary: The department of general mechanistic interpretability, with its studies, its boards and its AI scientists.
-    characters:
-      - id: mech_interp_scientists
-        name: The mechanistic interpretability AI scientists
-        note: Written with the new app (step 4); their minds come with slice 11.
   - id: mech_interp_sim
     name: Mechanistic interpretability simulation room
-    area: [2, 0, 4, 0]
+    area: [2, 0, 3, 0]
     department: mech_interp
     opens: simulation
     summary: The department's own simulation room.
+  - id: cold_storage
+    name: Cold storage room
+    area: [4, 0, 4, 1]
+    opens: cold_storage
+    summary: >-
+      The AI scientists who aren't on duty, and the guests, wait here; anyone's card can be read.
+      Waking them comes with their minds (slice 11).
   - id: alignment
     name: Alignment
     area: [5, 1, 6, 1]
     department: alignment
     opens: department
     summary: The alignment department, with its studies, its boards and its AI scientists.
-    characters:
-      - id: alignment_scientists
-        name: The alignment AI scientists
-        note: Written with the new app (step 4); their minds come with slice 11.
   - id: alignment_sim
     name: Alignment simulation room
     area: [5, 0, 6, 0]
@@ -168,10 +161,6 @@ rooms:
     department: discordant
     opens: department
     summary: The department of discordant studies, with its studies, its boards and its AI scientists.
-    characters:
-      - id: discordant_scientists
-        name: The discordant studies AI scientists
-        note: Written with the new app (step 4); their minds come with slice 11.
   - id: discordant_sim
     name: Discordant studies simulation room
     area: [7, 0, 8, 0]
@@ -199,6 +188,7 @@ doors:
   - [department_corridor, mech_interp]
   - [department_corridor, alignment]
   - [department_corridor, discordant]
+  - [department_corridor, cold_storage]
   # inside the departments
   - [linguistics, polysemy_lab]
   - [linguistics, linguistics_sim]

@@ -16,7 +16,14 @@ A roster is sound when (`problems`):
 - every "disagrees with" names another scientist with a full card;
 - a department with full cards puts two or three of them on duty, and a department with none puts
   nobody on duty;
-- the greeter stands in a room of the layout.
+- the greeter stands in a room of the layout, and the layout has a cold storage room for everyone
+  who isn't on duty.
+
+Where everyone stands (`placement`), until rotation and waking come with slice 11 (MUD-38, MUD-39):
+the greeter in its room; each department's scientists on duty in the department's own room; every
+other scientist with a card, and every guest, in the cold storage room. A view only listed so far is
+nobody yet, and stands nowhere. The MUD places its residents by the same rule
+(mud/game/world/institute/residents.py).
 """
 
 from __future__ import annotations
@@ -135,6 +142,30 @@ def load_roster(root: Optional[Path] = None) -> Roster:
     return roster
 
 
+def cold_storage(layout: Layout) -> Optional[str]:
+    """The id of the layout's cold storage room, if it has one."""
+    return next((r.id for r in layout.rooms if r.opens == "cold_storage"), None)
+
+
+def placement(roster: Roster, layout: Layout) -> Dict[str, str]:
+    """Where everyone stands: person id -> room id. Nobody is placed in a room the layout lacks."""
+    rooms = {r.id for r in layout.rooms}
+    own = {r.department: r.id for r in layout.rooms if r.opens == "department" and r.department}
+    storage = cold_storage(layout)
+    where: Dict[str, str] = {}
+    if roster.greeter is not None and roster.greeter.room in rooms:
+        where[roster.greeter.id] = roster.greeter.room
+    for department in roster.departments:
+        for s in department.scientists:
+            room = own.get(department.department) if s.id in department.on_duty else storage
+            if s.has_card and room is not None:
+                where[s.id] = room
+    for g in roster.guests:
+        if storage is not None:
+            where[g.id] = storage
+    return where
+
+
 def _duplicates(ids: List[str]) -> List[str]:
     return sorted({i for i in ids if ids.count(i) > 1})
 
@@ -175,6 +206,9 @@ def problems(roster: Roster, layout: Layout) -> List[str]:
     found += [f"{g.id}: draws on no work" for g in roster.guests if not g.draws_on]
     if roster.greeter is not None and roster.greeter.room not in {r.id for r in layout.rooms}:
         found.append(f"the greeter stands in no room {roster.greeter.room!r}")
+    waiting = [s for d in roster.departments for s in d.scientists if s.has_card and s.id not in d.on_duty]
+    if (waiting or roster.guests) and cold_storage(layout) is None:
+        found.append("the layout has no cold storage room for those not on duty")
     return found
 
 
@@ -184,5 +218,6 @@ def roster_report(root: Optional[Path] = None, layout_path: Optional[Path] = Non
         roster = load_roster(root)
         layout = load_layout(layout_path)
     except (OSError, yaml.YAMLError, ValidationError, TypeError, RosterError) as error:
-        return {"roster": None, "problems": [], "error": str(error)}
-    return {"roster": roster.model_dump(), "problems": problems(roster, layout), "error": None}
+        return {"roster": None, "where": {}, "problems": [], "error": str(error)}
+    return {"roster": roster.model_dump(), "where": placement(roster, layout), "problems": problems(roster, layout),
+            "error": None}

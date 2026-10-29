@@ -28,3 +28,10 @@ def lab_presets_root() -> Path:
 def studies_root() -> Path:
     """The studies, one folder each with its study.yaml: docs/studies/<id>/."""
     return _path("STUDIES", "docs", "studies")
+
+
+def roster_root() -> Path:
+    """The institute's roster (MUD-38): one file per department, the guests and the greeter. It sits
+    beside the layout file, so the layout's mount carries it."""
+    value = os.environ.get("INSTITUTE_ROSTER")
+    return Path(value) if value else layout_path().parent / "roster"

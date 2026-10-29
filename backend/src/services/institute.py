@@ -14,7 +14,8 @@ and a room wide. A layout is whole when (`problems`):
 - a lab's preset (its view in the app) is a file in `data/labs/`.
 
 A room may also have `stairs`: what its out-of-service stairs say (MUD-30). The MUD makes them a
-locked way up, and the map shows the sentence with the room's notes.
+locked way up, and the map shows the sentence with the room's notes. Who stands in which room is the
+roster's business (services/roster.py).
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from api.config import PROJECT_ROOT
 
 AppRoom = Literal["entrance", "simulation", "department", "lab", "observatory", "workshop", "library",
-                  "studies", "meeting"]
+                  "studies", "meeting", "cold_storage"]
 Cell = Tuple[int, int]  # (column, row), rows counted from the back of the building
 
 
@@ -44,13 +45,6 @@ class Department(BaseModel):
     name: str
 
 
-class Character(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    id: str
-    name: str
-    note: str = ""
-
-
 class Room(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: str
@@ -63,7 +57,6 @@ class Room(BaseModel):
     notes: List[str] = Field(default_factory=list)  # what else is there
     stairs: Optional[str] = None  # what the room's out-of-service stairs say (MUD-30)
     preset: Optional[str] = None  # a lab's view: data/labs/<preset>.yaml
-    characters: List[Character] = Field(default_factory=list)
 
     def cells(self) -> List[Cell]:
         c0, r0, c1, r1 = self.area
@@ -121,9 +114,7 @@ def problems(layout: Layout) -> List[str]:
     columns, rows = len(layout.grid.columns), len(layout.grid.rows)
     departments = {d.id for d in layout.departments}
     rooms = {r.id: r for r in layout.rooms}
-    characters = [c.id for r in layout.rooms for c in r.characters]
-    for kind, ids in (("department", [d.id for d in layout.departments]), ("room", [r.id for r in layout.rooms]),
-                      ("character", characters)):
+    for kind, ids in (("department", [d.id for d in layout.departments]), ("room", [r.id for r in layout.rooms])):
         found += [f"two {kind}s share the id {i!r}" for i in _duplicates(ids)]
 
     seen: Dict[Cell, str] = {}

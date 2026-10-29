@@ -1,14 +1,17 @@
-"""The institute's roster: the repo's roster is sound, each way a roster can break is reported, and
-a file that can't be read is reported, not raised."""
+"""The institute's roster: the repo's roster is sound, each way a roster can break is reported, a
+file that can't be read is reported, not raised, and GET /api/institute/roster serves it."""
 
 from pathlib import Path
 from typing import Any, Dict, List
 
 import pytest
 import yaml  # type: ignore[import-untyped]
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 
+from api.routers import institute
 from services.institute import load_layout
-from services.roster import Roster, RosterError, load_roster, problems, roster_report
+from services.roster import Roster, RosterError, load_roster, placement, problems, roster_report
 
 LAYOUT = load_layout()
 
@@ -93,3 +96,31 @@ def test_a_broken_file_is_reported_not_raised(tmp_path: Path) -> None:
     (tmp_path / "guests.yaml").write_text("guests: [{id: plato}]")
     report = roster_report(tmp_path)
     assert report["roster"] is None and report["error"]
+
+
+def test_the_endpoint_serves_the_roster() -> None:
+    app = FastAPI()
+    app.include_router(institute.router, prefix="/api")
+    answer = TestClient(app).get("/api/institute/roster")
+    assert answer.status_code == 200
+    body = answer.json()
+    assert body["error"] is None and body["problems"] == []
+    assert {d["department"] for d in body["roster"]["departments"]} >= {"mech_interp", "linguistics", "alignment"}
+    assert body["where"]["greeter"] == "entrance_hall" and body["where"]["circuits"] == "mech_interp"
+
+
+def test_everyone_stands_on_duty_in_their_department_or_in_cold_storage() -> None:
+    listed = {"id": "x", "label": "a view", "label_status": "accepted", "asks": "Why?", "status": "listed"}
+    found = roster(SOUND + [listed], ["a", "b"], guests=[{
+        "id": "plato", "name": "Plato", "lived": "long ago", "label": "Forms", "label_status": "accepted",
+        "asks": "?", "believes": "b", "why_here": "w", "draws_on": [{"title": "Republic", "year": "c. 375 BC"}],
+        "suggested_by": "andrew", "status": "draft"}],
+        greeter={"id": "greeter", "room": "entrance_hall", "form": "f", "does": "d", "status": "draft"})
+    assert placement(found, LAYOUT) == {"greeter": "entrance_hall", "a": "mech_interp", "b": "mech_interp",
+                                        "c": "cold_storage", "plato": "cold_storage"}  # the listed view stands nowhere
+
+
+def test_a_layout_without_cold_storage_is_reported() -> None:
+    no_storage = LAYOUT.model_copy(update={"rooms": [r for r in LAYOUT.rooms if r.opens != "cold_storage"]})
+    assert "the layout has no cold storage room for those not on duty" in problems(roster(SOUND, ["a", "b"]), no_storage)
+    assert "c" not in placement(roster(SOUND, ["a", "b"]), no_storage)

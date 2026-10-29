@@ -1,16 +1,20 @@
 // A room chosen on the map: what it is for, the way in when it has a page, the rooms its doors open
-// onto, its notes and who is in it.
+// onto, its notes and who is in it (from the roster).
 import type { InstituteLayout, InstituteRoom } from '../../types/institute'
 import { APP_ROOM_NAMES, hasPage } from '../../utils/rooms'
+import { personLine, type Person } from '../../utils/roster'
 import { Button } from '../controls'
+
+const LISTED = 6 // the most names listed; a fuller room says how many more
 
 interface RoomDetailsProps {
   layout: InstituteLayout
   room: InstituteRoom | null
+  here: Person[] // who stands in the chosen room
   enter: (room: InstituteRoom) => void
 }
 
-export default function RoomDetails({ layout, room, enter }: RoomDetailsProps) {
+export default function RoomDetails({ layout, room, here, enter }: RoomDetailsProps) {
   if (!room) {
     return (
       <p className="text-sm text-ink-muted">
@@ -43,11 +47,12 @@ export default function RoomDetails({ layout, room, enter }: RoomDetailsProps) {
           {doors.map(id => <li key={id}>{name(id)}</li>)}
         </ul>
       </div>
-      {room.characters.length > 0 && (
+      {here.length > 0 && (
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-faint">Who is here</h3>
-          <ul className="mt-1 space-y-1">
-            {room.characters.map(c => <li key={c.id}><span className="font-medium">{c.name}:</span> {c.note}</li>)}
+          <ul className="mt-1 space-y-0.5">
+            {here.slice(0, LISTED).map(p => <li key={p.id}>{personLine(p)}</li>)}
+            {here.length > LISTED && <li className="text-ink-muted">and {here.length - LISTED} more; go in to read their cards</li>}
           </ul>
         </div>
       )}

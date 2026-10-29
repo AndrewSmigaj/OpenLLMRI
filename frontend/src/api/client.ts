@@ -14,7 +14,7 @@ import type {
   LayerPreview, LensAxes, LensReading, LensRoutes, LensTrajectory, PreviewBody, ReadBody, TuneBody, Validation,
 } from '../types/lens';
 import type { AnalystTests, Card, QuestionAnswer } from '../types/cards';
-import type { InstituteLayoutReport } from '../types/institute';
+import type { InstituteLayoutReport, RosterReport } from '../types/institute';
 
 export const API_BASE_URL = 'http://localhost:8000/api';
 
@@ -413,10 +413,14 @@ class ConceptMriApiClient {
     return this.request('/analysts/tests', { method: 'POST', body: JSON.stringify({ session_id: sessionId, name }) });
   }
 
-  // --- The institute (data/institute/layout.yaml) ---
+  // --- The institute (data/institute/layout.yaml, data/institute/roster/) ---
 
   async getInstituteLayout(): Promise<InstituteLayoutReport> {
     return this.request<InstituteLayoutReport>('/institute/layout');
+  }
+
+  async getInstituteRoster(): Promise<RosterReport> {
+    return this.request<RosterReport>('/institute/roster');
   }
 
   // --- Background jobs ---

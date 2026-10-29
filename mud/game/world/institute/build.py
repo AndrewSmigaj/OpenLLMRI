@@ -1,6 +1,7 @@
 """world.institute.build — the institute, built from its layout file (data/institute/layout.yaml;
 ROOM-16): a room for each room in the file, an exit each way for each door, a board in each
-department's own room, and the out-of-service stairs.
+department's own room, and the out-of-service stairs; then its people, placed from the roster
+(world/institute/residents.py).
 
 Running it again brings the MUD in step with the file and changes nothing else. Rooms are found by
 their id (a tag), so a renamed room is renamed and keeps what is in it; a door taken out of the file
@@ -21,6 +22,7 @@ from evennia.utils import logger
 
 from typeclasses.institute.rooms import CATEGORY
 from world.institute.paths import layout_path
+from world.institute.residents import place
 
 ROOM = "typeclasses.institute.rooms.InstituteRoom"
 KINDS = {"lab": "typeclasses.institute.rooms.LabRoom",  # the room classes by the kind of room
@@ -207,4 +209,5 @@ def build(start=None, layout: dict | None = None) -> dict:
     for room in institute - set(rooms.values()):
         logger.log_warn(f"institute: {room.key} ({room.dbref}) isn't in the layout; left as it is")
         _doors(room, "?", rooms, [], names, institute)
+    place(rooms, layout)
     return rooms

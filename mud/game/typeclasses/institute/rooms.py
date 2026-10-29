@@ -11,9 +11,13 @@ and `visitor` otherwise.
 """
 from __future__ import annotations
 
+from collections import defaultdict
+
 import yaml
 from evennia.utils import logger
+from evennia.utils.utils import iter_to_str
 
+from typeclasses.institute.residents import is_resident
 from typeclasses.rooms import Room
 from world.institute.paths import lab_presets_root
 
@@ -49,6 +53,38 @@ class InstituteRoom(Room):
     def get_display_desc(self, looker, **kwargs):
         desc = super().get_display_desc(looker, **kwargs)
         return f"{desc}\n{self.hint}" if self.hint else desc
+
+    def get_display_characters(self, looker, **kwargs):
+        """The players, then the residents with their views (MUD-36): "Here: Ines Varga (circuits), …".
+        The cold storage room lists its residents by department, the guests last."""
+        players = super().get_display_characters(looker, **kwargs)
+        residents = [o for o in self.filter_visible(self.contents_get(content_type="object"), looker, **kwargs)
+                     if is_resident(o)]
+        if not residents:
+            return players
+        if self.db.kind == "cold_storage":
+            groups = defaultdict(list)
+            for r in residents:
+                groups[r.db.group or ""].append(r.line())
+            order = sorted(g for g in groups if g) + ([""] if "" in groups else [])
+            block = "|wWaiting here:|n\n" + "\n".join(f"  {g or 'Guests'}: {', '.join(groups[g])}" for g in order)
+        else:
+            block = f"|wHere:|n {iter_to_str([r.line() for r in residents], endsep=', and')}"
+        return "\n".join(part for part in (players, block) if part)
+
+    def get_display_things(self, looker, **kwargs):
+        """Evennia's list of things, without the residents (they are listed with the people)."""
+        things = [o for o in self.filter_visible(self.contents_get(content_type="object"), looker, **kwargs)
+                  if not is_resident(o)]
+        grouped = defaultdict(list)
+        for thing in things:
+            grouped[thing.get_display_name(looker, **kwargs)].append(thing)
+        names = []
+        for name, group in sorted(grouped.items()):
+            singular, plural = group[0].get_numbered_name(len(group), looker, key=name)
+            names.append(singular if len(group) == 1 else plural)
+        listed = iter_to_str(names, endsep=", and")
+        return f"|wYou see:|n {listed}" if listed else ""
 
     def get_display_exits(self, looker, **kwargs):
         """The exits in the layout's order (`db.exit_order`: its doors, then the stairs), as the map

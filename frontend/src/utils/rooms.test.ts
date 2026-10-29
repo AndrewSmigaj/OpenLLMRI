@@ -5,7 +5,7 @@ import { roomFill } from './instituteMap'
 import { APP_ROOM_NAMES, NOT_BUILT, findRoom, followRoom, goFor, hasPage, pageRoom, roomLocation, roomPath } from './rooms'
 
 const room = (id: string, extra: Partial<InstituteRoom> = {}): InstituteRoom => ({
-  id, name: id, area: [0, 0, 0, 0], summary: '', opens: null, department: null, corridor: false, notes: [], stairs: null, preset: null, characters: [],
+  id, name: id, area: [0, 0, 0, 0], summary: '', opens: null, department: null, corridor: false, notes: [], stairs: null, preset: null,
   ...extra,
 })
 

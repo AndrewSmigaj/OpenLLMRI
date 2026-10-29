@@ -3,7 +3,7 @@ import type { InstituteLayout, InstituteRoom } from '../types/institute'
 import { matchRooms, readJump, suggestRooms } from './jump'
 
 const room = (id: string, name: string, extra: Partial<InstituteRoom> = {}): InstituteRoom => ({
-  id, name, area: [0, 0, 0, 0], summary: '', opens: null, department: null, corridor: false, notes: [], stairs: null, preset: null, characters: [],
+  id, name, area: [0, 0, 0, 0], summary: '', opens: null, department: null, corridor: false, notes: [], stairs: null, preset: null,
   ...extra,
 })
 
