@@ -19,6 +19,9 @@ lenses:
   - session_8f536bea/words-k8-n15-tuned
 findings:
   - docs/research/single_words.md
+showcase:
+  page: https://claude.ai/artifact/332M3bVPuYRFbwdHALUfam
+  figure: docs/studies/single_words/showcase/single_words_showcase.png
 ledger:
   - idea: A tuned UMAP lens recovers the category of a word alone, on whole held-out families.
     experiment: >

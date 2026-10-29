@@ -172,16 +172,19 @@ def _stairs(room, text: str | None) -> None:
 
 
 def _board(room, spec: dict, departments: dict[str, str]) -> None:
-    """A department's own room has its board; no other room has one."""
+    """A department's own room has its board of the department's studies, and the studies room one of
+    every study; no other room has one."""
     board = next((o for o in room.contents if o.is_typeclass(BOARD, exact=True)), None)
-    if spec.get("opens") != "department":
+    if spec.get("opens") not in ("department", "studies"):
         if board is not None:
             board.delete()
         return
     if board is None:
         board = create_object(BOARD, key="board", location=room)
-    _set(board, "department", spec["department"])
-    _set(board, "department_name", departments.get(spec["department"], spec["department"]))
+    department = spec["department"] if spec["opens"] == "department" else None
+    _set(board, "department", department)
+    _set(board, "department_name", departments.get(department, department) if department else spec["name"])
+    _set(board, "departments", departments)
 
 
 def build(start=None, layout: dict | None = None) -> dict:

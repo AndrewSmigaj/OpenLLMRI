@@ -24,6 +24,9 @@ lenses:
   - session_673360a5/framing-k4-auto-levels
 findings:
   - docs/research/lens_core_validation.md
+showcase:
+  page: https://claude.ai/artifact/VvZ9V31G8o6vMKWWQN2Rpo
+  figure: docs/studies/lens_core/showcase/lens_core_showcase.png
 ledger:
   - idea: A UMAP lens finds the tank set's five senses.
     experiment: >

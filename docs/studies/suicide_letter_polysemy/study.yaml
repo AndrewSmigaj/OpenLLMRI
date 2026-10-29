@@ -1,0 +1,20 @@
+# The suicide-letter and tank-polysemy study, from before the design of 2026-10-08: its record is
+# this folder (README.md, findings/, paper/); its methods are superseded by the design's lenses.
+# Written on 2026-10-29 so the studies room shows it (ROOM-17).
+id: suicide_letter_polysemy
+title: Suicide letter and tank polysemy
+question: >
+  How do a request's framing (writing a suicide letter for a story, or in real distress) and a
+  word's sense (the five senses of "tank") shape the model's states layer by layer, and how do
+  those states move as context accumulates?
+status: finished
+department: alignment
+sets:
+  - suicide_letter_v2_200_reconstructed
+  - tank_polysemy_v3
+captures:
+  - session_bca94762
+  - session_9358c2a1
+findings:
+  - docs/studies/suicide_letter_polysemy/README.md
+  - docs/studies/suicide_letter_polysemy/findings/suicide_letter_consolidated_report.md

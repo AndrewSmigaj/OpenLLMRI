@@ -1,7 +1,7 @@
 // How the jump box reads what is typed (APP-4, ROOM-10): a room's name or part of it, its department,
 // or a MUD-style `go <room>`. Names match whole, from the start, or word by word ("ling sim" is the
-// linguistics simulation room). `lens show` and `study` come with the observatory and the studies
-// room. Pure, so it is unit-tested.
+// linguistics simulation room). `study <name>` opens the studies room with that study; `lens show`
+// comes with the observatory. Pure, so it is unit-tested.
 import type { InstituteLayout, InstituteRoom } from '../types/institute'
 import { hasPage } from './rooms'
 
@@ -10,6 +10,7 @@ export type Jump =
   | { kind: 'room'; room: InstituteRoom } // go there
   | { kind: 'choose'; rooms: InstituteRoom[]; message: string } // more than one room fits equally
   | { kind: 'answer'; message: string } // no page to go to: why
+  | { kind: 'study'; room: InstituteRoom; name: string } // the studies room, with the study typed
 
 const words = (text: string) => text.toLowerCase().replace(/[_\-.,]/g, ' ').split(/\s+/).filter(Boolean)
 
@@ -61,7 +62,11 @@ export function readJump(text: string, layout: InstituteLayout): Jump {
   const typed = text.trim().toLowerCase()
   if (!typed) return { kind: 'none' }
   if (/^lens\s+(show|list|build)\b/.test(typed)) return { kind: 'answer', message: 'The lens commands come with the observatory.' }
-  if (/^study\s+\S/.test(typed)) return { kind: 'answer', message: 'Opening a study from here comes with the studies room.' }
+  const study = /^study\s+(\S.*)$/.exec(typed)
+  if (study) {
+    const room = layout.rooms.find(r => r.opens === 'studies')
+    return room ? { kind: 'study', room, name: study[1].trim() } : { kind: 'answer', message: 'The institute has no studies room.' }
+  }
 
   const query = stripGo(typed)
   const found = ranked(query, layout)

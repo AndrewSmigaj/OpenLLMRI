@@ -93,3 +93,37 @@ def test_the_repos_studies_load() -> None:
 
     folders = [f for f in studies_root().iterdir() if (f / "study.yaml").exists()]
     assert folders and all(load_study(f).id == f.name for f in folders)
+
+
+def test_a_study_serves_only_its_own_notes_and_its_showcase_figure(client: Any, tmp_path: Path,
+                                                                     monkeypatch: pytest.MonkeyPatch) -> None:
+    import services.studies as module
+
+    root = tmp_path / "studies"
+    (root / "shown").mkdir(parents=True)
+    (root / "shown" / "study.yaml").write_text(
+        "id: shown\ntitle: t\nquestion: q\n"
+        "findings: [docs/research/animals.md, docs/studies/animals/showcase/recipe.json]\n"
+        "showcase: {page: 'https://claude.ai/artifact/x', figure: docs/studies/animals/showcase/animals_showcase.png}\n"
+        "ledger: [{idea: i, experiment: e, finding: f, evidence: [docs/research/objects_harm.md]}]\n")
+    (root / "plain").mkdir()
+    (root / "plain" / "study.yaml").write_text(
+        "id: plain\ntitle: t\nquestion: q\nshowcase: {figure: docs/studies/plain/missing.png}\n")
+    monkeypatch.setattr(module, "studies_root", lambda: root)
+
+    notes = "/api/studies/shown/notes"
+    served = client.get(notes, params={"path": "docs/research/animals.md"})
+    assert served.status_code == 200 and served.json()["text"].startswith("#")
+    assert client.get(notes, params={"path": "docs/research/objects_harm.md"}).status_code == 200  # ledger evidence
+    for refused in ("docs/research/single_words.md",  # a note the study doesn't name
+                    "../.env", "docs/../.env",  # outside the study's notes
+                    "docs/studies/animals/showcase/recipe.json"):  # named, but not a markdown note
+        assert client.get(notes, params={"path": refused}).status_code == 404, refused
+    assert client.get("/api/studies/nothing/notes", params={"path": "docs/research/animals.md"}).status_code == 404
+
+    figure = client.get("/api/studies/shown/showcase")
+    assert figure.status_code == 200 and figure.headers["content-type"] == "image/png"
+    assert client.get("/api/studies/plain/showcase").status_code == 404
+    listed = {s["id"]: s for s in client.get("/api/studies").json()}
+    assert listed["shown"]["showcase"]["page"] == "https://claude.ai/artifact/x"
+    assert "no showcase figure docs/studies/plain/missing.png" in listed["plain"]["problems"]

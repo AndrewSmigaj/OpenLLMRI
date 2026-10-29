@@ -15,6 +15,7 @@ import type {
 } from '../types/lens';
 import type { AnalystTests, Card, QuestionAnswer } from '../types/cards';
 import type { InstituteLayoutReport, RosterReport } from '../types/institute';
+import type { StudyEntry } from '../types/studies';
 
 export const API_BASE_URL = 'http://localhost:8000/api';
 
@@ -421,6 +422,21 @@ class ConceptMriApiClient {
 
   async getInstituteRoster(): Promise<RosterReport> {
     return this.request<RosterReport>('/institute/roster');
+  }
+
+  // --- Studies (docs/studies/<id>/study.yaml) ---
+
+  async getStudies(): Promise<StudyEntry[]> {
+    return this.request<StudyEntry[]>('/studies');
+  }
+
+  // One of a study's notes: a markdown file in its findings or its ledger's evidence
+  async getStudyNote(studyId: string, path: string): Promise<{ path: string; text: string }> {
+    return this.request(`/studies/${encodeURIComponent(studyId)}/notes?path=${encodeURIComponent(path)}`);
+  }
+
+  studyShowcaseUrl(studyId: string): string {
+    return `${this.baseUrl}/studies/${encodeURIComponent(studyId)}/showcase`;
   }
 
   // --- Background jobs ---

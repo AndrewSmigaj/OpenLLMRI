@@ -38,10 +38,12 @@ describe('room pages', () => {
   })
 
   it("names every app room, and says what builds each room that isn't built yet", () => {
-    const kinds: AppRoom[] = ['entrance', 'simulation', 'department', 'lab', 'observatory', 'workshop', 'library', 'studies', 'meeting']
+    const kinds: AppRoom[] = ['entrance', 'simulation', 'department', 'lab', 'observatory', 'workshop', 'library', 'studies',
+      'meeting', 'cold_storage']
     for (const kind of kinds) expect(APP_ROOM_NAMES[kind]).toBeTruthy()
-    expect(NOT_BUILT.entrance).toBeUndefined() // built in step 2
-    for (const kind of kinds.filter(k => k !== 'entrance')) expect(NOT_BUILT[kind]?.when).toBeTruthy()
+    const built: AppRoom[] = ['entrance', 'cold_storage', 'studies'] // steps 2, 4 and 5
+    for (const kind of built) expect(NOT_BUILT[kind]).toBeUndefined()
+    for (const kind of kinds.filter(k => !built.includes(k))) expect(NOT_BUILT[kind]?.when).toBeTruthy()
   })
 })
 

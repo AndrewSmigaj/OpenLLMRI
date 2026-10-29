@@ -38,7 +38,6 @@ export interface NotBuilt {
 }
 
 export const NOT_BUILT: Partial<Record<AppRoom, NotBuilt>> = {
-  studies: { when: 'step 5 of the new app' },
   observatory: { when: 'step 6 of the new app', today: { path: '/layers', name: 'Layers' } },
   workshop: { when: 'step 7 of the new app', today: { path: '/build', name: 'Build' } },
   department: { when: 'step 8 of the new app' },

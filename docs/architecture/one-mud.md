@@ -122,7 +122,8 @@ every earlier commit.
     floor above is closed. The text comes from the layout's `stairs` field. The exit leads back to
     the hall and is locked until a floor above exists;
   - **each department's own room** has a board: `look board` lists the studies whose `study.yaml`
-    names the department (`docs/studies/`, mounted read-only), read at every look;
+    names the department (`docs/studies/`, mounted read-only), read at every look; the studies
+    room's board lists every study, by department;
   - **the institute's people** (the greeter, the AI scientists and the guests) are residents placed
     from the roster, `data/institute/roster/` (one file per department, `guests.yaml` and
     `greeter.yaml`), beside the layout file and carried by its mount. The rule, which the backend also

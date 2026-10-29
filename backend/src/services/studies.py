@@ -14,12 +14,19 @@ when that workspace is built.
     captures: [session_1434a9be]   # sessions in the lake
     lenses: [session_1434a9be/tank-k5-n15@v1]   # <session>/<lens>, with @<version> for a saved one
     findings: [docs/research/lens_core_validation.md]   # notes, from the repo root
+    showcase:                      # optional: the study's showcase page and its figure
+      page: https://claude.ai/artifact/...
+      figure: docs/studies/lens_core/showcase/lens_core_showcase.png
     ledger:                        # one line per idea, experiment and finding
       - idea: ...
         experiment: ...
         finding: ...
         status: proposed           # proposed, reviewed or retracted; Andrew reviews (DESIGN.md H)
         evidence: [docs/research/lens_core_validation.md]
+
+The studies room reads a study's notes through `note`, which serves only the markdown files the
+study names (its findings and its ledger's evidence), and its showcase figure through
+`showcase_figure`.
 """
 
 from __future__ import annotations
@@ -43,6 +50,12 @@ class LedgerLine(BaseModel):
     evidence: List[str] = Field(default_factory=list)
 
 
+class Showcase(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    page: str = ""  # the published page's address
+    figure: str = ""  # the figure, a PNG, from the repo root
+
+
 class Study(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: str
@@ -55,7 +68,12 @@ class Study(BaseModel):
     captures: List[str] = Field(default_factory=list)
     lenses: List[str] = Field(default_factory=list)
     findings: List[str] = Field(default_factory=list)
+    showcase: Optional[Showcase] = None
     ledger: List[LedgerLine] = Field(default_factory=list)
+
+    def notes(self) -> List[str]:
+        """Every file the study names: its findings, then its ledger's evidence, each once."""
+        return list(dict.fromkeys(self.findings + [path for line in self.ledger for path in line.evidence]))
 
 
 def studies_root() -> Path:
@@ -102,9 +120,38 @@ def problems(study: Study) -> List[str]:
         except (FileNotFoundError, ValueError):
             found.append(f"no capture {capture} in the lake")
     found += [f"no lens {ref}" for ref in study.lenses if not _has_lens(ref)]
-    notes = study.findings + [path for line in study.ledger for path in line.evidence]
-    found += [f"no file {path}" for path in dict.fromkeys(notes) if not (PROJECT_ROOT / path).exists()]
+    found += [f"no file {path}" for path in study.notes() if not (PROJECT_ROOT / path).exists()]
+    if study.showcase and study.showcase.figure and not (PROJECT_ROOT / study.showcase.figure).exists():
+        found.append(f"no showcase figure {study.showcase.figure}")
     return found
+
+
+def find_study(study_id: str, root: Optional[Path] = None) -> Optional[Study]:
+    """The study in `<root>/<study_id>/`, or None when there is none or its file can't be read."""
+    folder = (root or studies_root()) / study_id
+    if "/" in study_id or study_id.startswith(".") or not (folder / "study.yaml").exists():
+        return None
+    try:
+        return load_study(folder)
+    except (ValueError, ValidationError, yaml.YAMLError):
+        return None
+
+
+def note(study: Study, path: str) -> Optional[str]:
+    """The text of a markdown note the study names, or None for any other path: a path is opened only
+    when it is one of the study's own notes, so nothing else in the repo can be read through it."""
+    if path not in study.notes() or not path.endswith(".md"):
+        return None
+    file = PROJECT_ROOT / path
+    return file.read_text(encoding="utf-8") if file.is_file() else None
+
+
+def showcase_figure(study: Study) -> Optional[Path]:
+    """The study's showcase figure, when it names one that exists."""
+    if not study.showcase or not study.showcase.figure.endswith(".png"):
+        return None
+    file = PROJECT_ROOT / study.showcase.figure
+    return file if file.is_file() else None
 
 
 def list_studies(root: Optional[Path] = None) -> List[Dict[str, Any]]:

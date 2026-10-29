@@ -201,10 +201,11 @@ class TestInstitute(EvenniaTest):
         assert self.char2.location == self.sim
         assert self._shortcuts("pub hello", self.char2) == "@channel public = hello"
 
-    def test_each_department_room_has_a_board_listing_its_studies(self):
+    def test_each_department_room_and_the_studies_room_have_a_board_listing_studies(self):
         boards = {i: [o for o in r.contents if type(o).__name__ == "StudyBoard"] for i, r in self.rooms.items()}
         departments = {r["id"] for r in self.layout["rooms"] if r.get("opens") == "department"}
-        assert {i for i, b in boards.items() if b} == departments and all(len(boards[i]) == 1 for i in departments)
+        assert {i for i, b in boards.items() if b} == departments | {"studies_room"}
+        assert all(len(b) == 1 for b in boards.values() if b)
         with tempfile.TemporaryDirectory() as root:
             for sid, department, title in (("words", "linguistics", "Single words"),
                                            ("harm", "alignment", "Harmful objects"),
@@ -220,6 +221,11 @@ class TestInstitute(EvenniaTest):
                 assert "Harmful objects" not in board and "No department" not in board
                 self.char2.move_to(self.rooms["discordant"], quiet=True)
                 assert "No studies yet" in _texts(self._run("look board", self.char2))
+                self.char2.move_to(self.rooms["studies_room"], quiet=True)
+                every = _texts(self._run("look board", self.char2))
+                assert "Every study, by department" in every
+                assert every.index("Linguistics:") < every.index("Single words") < every.index("Alignment:")
+                assert every.index("Alignment:") < every.index("Harmful objects") < every.index("No department:")
         assert "board" in _texts(self._run("look", self.char2))
         self._run("get board", self.char2)
         assert self.char2 not in [b.location for b in boards["discordant"]], "a board stays on its wall"

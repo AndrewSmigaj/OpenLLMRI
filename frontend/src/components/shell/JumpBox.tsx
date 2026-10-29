@@ -6,7 +6,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { InstituteLayout, InstituteRoom } from '../../types/institute'
 import { readJump, suggestRooms } from '../../utils/jump'
-import { roomLocation } from '../../utils/rooms'
+import { roomLocation, roomPath, viewSearch } from '../../utils/rooms'
 
 export default function JumpBox({ layout }: { layout: InstituteLayout | null }) {
   const [text, setText] = useState('')
@@ -49,6 +49,13 @@ export default function JumpBox({ layout }: { layout: InstituteLayout | null }) 
     if (jump.kind === 'room') go(jump.room)
     else if (jump.kind === 'choose') { setChoices(jump.rooms); setAnswer(jump.message); setActive(-1); setOpen(true) }
     else if (jump.kind === 'answer') { setAnswer(jump.message); setOpen(false) }
+    else if (jump.kind === 'study') {
+      const query = new URLSearchParams(viewSearch(search))
+      query.set('study', jump.name)
+      navigate({ pathname: roomPath(jump.room.id), search: `?${query}` })
+      reset()
+      input.current?.blur()
+    }
   }
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {

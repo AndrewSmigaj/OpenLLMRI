@@ -82,9 +82,11 @@ describe('reading the jump box', () => {
     if (unknown.kind === 'answer') expect(unknown.message).toContain('"kitchen"')
   })
 
-  it('says lens show and study come with their rooms', () => {
+  it('opens the studies room for study <name>, and says lens show comes with its room', () => {
     expect(readJump('lens show tank-k5-n15', LAYOUT).kind).toBe('answer')
-    expect(readJump('study animals', LAYOUT).kind).toBe('answer')
+    expect(readJump('study the animal ontology', LAYOUT)).toMatchObject({ kind: 'study', name: 'the animal ontology' })
+    const study = readJump('study animals', LAYOUT)
+    expect(study.kind === 'study' && study.room.id).toBe('studies_room')
     expect(goesTo('lens workshop')).toBe('lens_workshop') // a room whose name starts with "lens" still opens
   })
 

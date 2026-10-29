@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import '../test/dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import type { InstituteLayout, InstituteRoom, RosterReport, Scientist } from '../types/institute'
+import type { Study } from '../types/studies'
+import { apiClient } from '../api/client'
 import type { ShellContext } from '../components/shell/shellContext'
 import JumpBox from '../components/shell/JumpBox'
 import RoomPage from './RoomPage'
@@ -18,7 +20,7 @@ const room = (id: string, name: string, area: InstituteRoom['area'], extra: Part
 // back, a corridor, the entrance hall beside the observatory at the front, and the lounge in the MUD
 // only
 const LAYOUT: InstituteLayout = {
-  version: 2, title: 'A small institute', about: 'For the tests.', grid: { columns: [6, 6, 6], rows: [4, 2, 4] },
+  version: 2, title: 'A small institute', about: 'For the tests.', grid: { columns: [6, 6, 6, 6], rows: [4, 2, 4] },
   departments: [{ id: 'ling', name: 'Linguistics' }], entrance: 'entrance_hall',
   rooms: [
     room('ling', 'Linguistics', [0, 0, 0, 0], { opens: 'department', department: 'ling' }),
@@ -28,6 +30,7 @@ const LAYOUT: InstituteLayout = {
     room('observatory', 'Observatory', [0, 2, 0, 2], { opens: 'observatory' }),
     room('entrance_hall', 'Entrance hall', [1, 2, 1, 2], { opens: 'entrance', stairs: 'The stairs up are closed.' }),
     room('lounge', 'Lounge', [2, 2, 2, 2]),
+    room('studies_room', 'Studies room', [3, 0, 3, 2], { opens: 'studies' }),
   ],
   doors: [['entrance_hall', 'observatory'], ['entrance_hall', 'lounge'], ['entrance_hall', 'corridor'],
     ['corridor', 'ling'], ['corridor', 'cold'], ['ling', 'polysemy_lab']],
@@ -208,5 +211,76 @@ describe("the institute's people", () => {
     expect(within(hall).getByText('name still open')).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'Linguistics' }))
     expect(screen.getByText('Bruno Ferrante (generative grammar)')).toBeTruthy()
+  })
+})
+
+const study = (id: string, title: string, department: string | null, extra: Partial<Study> = {}): Study => ({
+  id, title, question: `What does ${title.toLowerCase()} ask?`, status: 'active', started: '2026-10-09', department,
+  sets: [], captures: [], lenses: [], findings: [], showcase: null, ledger: [], problems: [], ...extra,
+})
+
+const STUDIES = [
+  study('animals', 'Animals, kinship and way of life', 'ling', {
+    sets: ['animals_kinship_v1'], captures: ['session_6e485e10'], lenses: ['session_6e485e10/animals-k8-n15@v1'],
+    findings: ['docs/research/animals.md'],
+    ledger: [{ idea: 'Neighbourhoods follow the taxonomy.', experiment: 'Ten nearest neighbours.', finding: 'They do.',
+      status: 'proposed', evidence: ['docs/research/animals.md'] }],
+  }),
+  study('friend_foe', 'Friend or foe', null, { status: 'proposed', problems: ['no set gone'] }),
+]
+
+describe('the studies room', () => {
+  afterEach(() => vi.restoreAllMocks())
+  const serve = () => {
+    vi.spyOn(apiClient, 'getStudies').mockResolvedValue(STUDIES)
+    vi.spyOn(apiClient, 'getStudyNote').mockResolvedValue({ path: 'docs/research/animals.md', text: '# Animals\n\n| a | b |\n|---|---|\n| 1 | 2 |' })
+  }
+
+  it('lists the studies by department; choosing one keeps it in the address and shows what it holds', async () => {
+    serve()
+    renderAt('/rooms/studies_room')
+    const list = await screen.findByRole('navigation', { name: 'The studies' })
+    expect(within(within(list).getByRole('region', { name: 'Linguistics' })).getByText('Animals, kinship and way of life')).toBeTruthy()
+    expect(within(list).getByRole('region', { name: 'No department' })).toBeTruthy()
+    await userEvent.click(within(list).getByText('Animals, kinship and way of life'))
+    expect(where()).toBe('/rooms/studies_room?study=animals')
+    const opened = screen.getByRole('article', { name: 'Animals, kinship and way of life' })
+    expect(within(opened).getByText('What does animals, kinship and way of life ask?')).toBeTruthy()
+    expect(within(opened).getByRole('link', { name: 'session_6e485e10/animals-k8-n15@v1' }).getAttribute('href'))
+      .toBe('/layers?session=session_6e485e10&lens=animals-k8-n15')
+    expect(within(opened).getByRole('link', { name: 'session_6e485e10' }).getAttribute('href')).toBe('/build?session=session_6e485e10')
+    expect(within(opened).getByText('Neighbourhoods follow the taxonomy.')).toBeTruthy()
+  })
+
+  it('reads a note in the room, tables included, and goes back to the study', async () => {
+    serve()
+    renderAt('/rooms/studies_room?study=animals')
+    const opened = await screen.findByRole('article', { name: 'Animals, kinship and way of life' })
+    await userEvent.click(within(within(opened).getByRole('region', { name: 'Findings' })).getByRole('button', { name: 'Read' }))
+    expect(where()).toBe('/rooms/studies_room?study=animals&note=docs%2Fresearch%2Fanimals.md')
+    expect(await screen.findByRole('heading', { name: 'Animals' })).toBeTruthy()
+    expect(screen.getByRole('table')).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'Back to the study' }))
+    expect(where()).toBe('/rooms/studies_room?study=animals')
+  })
+
+  it('narrows the list by status and search, and shows what does not resolve', async () => {
+    serve()
+    renderAt('/rooms/studies_room?study=friend_foe')
+    expect(await screen.findByText('no set gone')).toBeTruthy()
+    const list = screen.getByRole('navigation', { name: 'The studies' })
+    await userEvent.click(within(list).getByRole('button', { name: 'proposed' }))
+    expect(within(list).queryByText('Animals, kinship and way of life')).toBeNull()
+    await userEvent.click(within(list).getByRole('button', { name: 'all' }))
+    await userEvent.type(within(list).getByRole('searchbox', { name: 'Search the studies' }), 'kinship')
+    expect(within(list).queryByText('Friend or foe')).toBeNull()
+  })
+
+  it('opens a study typed in the jump box', async () => {
+    serve()
+    renderAt('/layers')
+    await userEvent.type(screen.getByRole('combobox', { name: 'Jump to a room' }), 'study kinship{Enter}')
+    expect(await screen.findByRole('article', { name: 'Animals, kinship and way of life' })).toBeTruthy()
+    expect(where()).toBe('/rooms/studies_room?study=animals') // the typed name becomes the study's id
   })
 })

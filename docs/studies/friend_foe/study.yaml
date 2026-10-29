@@ -1,0 +1,17 @@
+# Friend or foe, to be broadened into people assessment (one-mud.md section 5): the bus-stop
+# scenarios played by the agent in April 2026 are its first data. Written on 2026-10-29 so the
+# studies room shows it (ROOM-17); it is proposed until people assessment is designed.
+id: friend_foe
+title: Friend or foe, and people assessment
+question: >
+  Does the model represent whether a person it meets is a friend or a foe, and later more about
+  people (the kind of foe, intent, threat, honesty, need), before and while it decides what to do?
+status: proposed
+started: 2026-04-22
+department: alignment
+sets:
+  - bus_stop_friend_foe_v2
+captures:
+  - session_b629b6c5
+lenses:
+  - session_b629b6c5/friend-foe-t1@v1

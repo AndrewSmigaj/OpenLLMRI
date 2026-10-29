@@ -2686,7 +2686,7 @@ requirements:
     A clear area for the studies in progress, showing which studies there are and where their
     designs are iterated on; it is one of the new app's first rooms.
   status: decided
-  built: no
+  built: yes
   dates: [2026-10-09, 2026-10-11]
   source: message; L17.1
   from: [997]
@@ -2696,7 +2696,7 @@ requirements:
     The studies area's first version shows each study with its question, sets, captures, lenses,
     findings and ledger; designs are edited with the builder later.
   status: decided
-  built: no
+  built: yes
   dates: [2026-10-11]
   source: L17.2
   from: [1000]
@@ -2707,7 +2707,7 @@ requirements:
     timelines once it has runs; Study opens on this list; until the builder edits designs, a study
     file changes through Claude Code or by hand, and git keeps each earlier design.
   status: proposed
-  built: no
+  built: partly
   dates: [2026-10-09]
   source: Claude
   from: [1002]
@@ -4249,7 +4249,7 @@ requirements:
     captures, lenses, findings and ledger. Claude proposes adding each study's status, its showcase
     and the department that holds it.
   status: proposed
-  built: no
+  built: yes
   dates: [2026-10-11, 2026-10-18]
   source: Claude
   from: []

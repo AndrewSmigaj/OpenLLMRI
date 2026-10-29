@@ -1,0 +1,13 @@
+# The context-shift study (the "Unresolved" paper): its record is this folder (README.md, findings/,
+# paper/). Written on 2026-10-29 so the studies room shows it (ROOM-17); its sessions are in the
+# older C: lake, not this one, so it names no captures here.
+id: context_shift
+title: "Unresolved: semantic metastability under context shift"
+question: >
+  When accumulating context changes what a token means, how does the model's internal reading of
+  that token move, and what does the model do while the reading is unresolved?
+status: finished
+department: mech_interp
+findings:
+  - docs/studies/context_shift/README.md
+  - docs/studies/context_shift/findings/FINDINGS_FINAL.md

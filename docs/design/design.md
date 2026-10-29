@@ -1154,6 +1154,15 @@ question, sets, captures, lenses, findings and ledger; designs are edited with t
 and its runs' timelines once it has runs; until the builder edits designs, a study file changes
 through Claude Code or by hand, and git keeps each earlier design [STUDY-4].
 
+**Built (2026-10-29)** [STUDY-2, STUDY-3, ROOM-8]: the studies room lists every study by department, with a
+search and a status filter, and opens the chosen one beside the list: its question, status and
+showcase, its sets, captures (opening in Build) and lenses (opening in Layers until the
+observatory), its findings and its ledger, each note readable in the room, and anything its file
+names that doesn't resolve. The address keeps the study and the note, and `study <name>` in the
+jump box opens it. In the MUD, the studies room's board lists every study by department. The three
+studies that had no file (the context-shift paper, the suicide letter, friend or foe) got one,
+drafted by Claude. Runs' timelines wait for studies with runs [STUDY-4].
+
 **Study, the view that compares many runs of a study** [STUDY-1] (it opens from the studies room
 once a study has runs):
 - a study file sets up the view: its runs, references, lens, layer, the event to align on and how

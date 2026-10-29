@@ -19,6 +19,9 @@ lenses:
   - session_6e485e10/animals-k8-n15-tuned
 findings:
   - docs/research/animals.md
+showcase:
+  page: https://claude.ai/artifact/FfBovETJhN9NYJvxKzA9WS
+  figure: docs/studies/animals/showcase/animals_showcase.png
 ledger:
   - idea: A UMAP lens recovers an animal's group on whole held-out orders.
     experiment: >
