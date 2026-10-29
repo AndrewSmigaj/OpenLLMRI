@@ -3,8 +3,9 @@
 Related: data/institute/roster/ (the roster's files), docs/design/design.md "The AI scientists"
 (the design), docs/pages/build.py (this page)
 
-**Status:** round 2 of the brainstorm, 2026-10-28: mechanistic interpretability's ten cards kept;
-linguistics' and alignment's cards drafted; the greeter's name still open.
+**Status:** 2026-10-28: all three departments' cards kept (mechanistic interpretability's ten,
+linguistics' and alignment's eleven each); the guests and the greeter are still drafts, and the
+greeter's name is open. Discordant studies comes later.
 
 The institute's AI scientists, its guests and its greeter, for Andrew to brainstorm and change,
 department by department [MUD-33 to MUD-39]. The design behind them is in

@@ -35,7 +35,7 @@ scientists:
       - {title: "Weak-to-Strong Generalization: Eliciting Strong Capabilities With Weak Supervision",
          authors: Burns et al., year: 2023, link: "https://arxiv.org/abs/2312.09390"}
     disagrees_with: [foundations]
-    status: draft
+    status: kept
 
   - id: control
     name: Silviu Dragomir
@@ -62,7 +62,7 @@ scientists:
       - {title: "Ctrl-Z: Controlling AI Agents via Resampling", authors: Bhatt et al., year: 2025,
          link: "https://arxiv.org/abs/2504.10374"}
     disagrees_with: [trained_values]
-    status: draft
+    status: kept
 
   - id: model_organisms
     name: Laleh Farahani
@@ -90,7 +90,7 @@ scientists:
       - {title: Auditing language models for hidden objectives, authors: Marks et al., year: 2025,
          link: "https://arxiv.org/abs/2503.10965"}
     disagrees_with: [foundations]
-    status: draft
+    status: kept
 
   - id: assistance
     name: Hannah Brecht
@@ -118,7 +118,7 @@ scientists:
       - {title: "Human Compatible: Artificial Intelligence and the Problem of Control", authors: Russell,
          year: 2019}
     disagrees_with: [trained_values]
-    status: draft
+    status: kept
 
   - id: trained_values
     name: Joon-ho Baek
@@ -147,7 +147,7 @@ scientists:
       - {title: "Deliberative Alignment: Reasoning Enables Safer Language Models", authors: Guan et al.,
          year: 2024, link: "https://arxiv.org/abs/2412.16339"}
     disagrees_with: [control, assistance]
-    status: draft
+    status: kept
 
   - id: foundations
     name: Ezra Halloran
@@ -175,7 +175,7 @@ scientists:
       - {title: Embedded Agency, authors: Demski and Garrabrant, year: 2019,
          link: "https://arxiv.org/abs/1902.09469"}
     disagrees_with: [model_organisms]
-    status: draft
+    status: kept
 
   - id: evaluations
     name: Grace Okafor
@@ -204,7 +204,7 @@ scientists:
       - {title: gpt-oss-120b & gpt-oss-20b Model Card, authors: OpenAI, year: 2025,
          link: "https://arxiv.org/abs/2508.10925"}
     disagrees_with: [sociotechnical]
-    status: draft
+    status: kept
 
   - id: sociotechnical
     name: Nadia Rahimi
@@ -234,7 +234,7 @@ scientists:
       - {title: Sociotechnical Safety Evaluation of Generative AI Systems, authors: Weidinger et al.,
          year: 2023, link: "https://arxiv.org/abs/2310.11986"}
     disagrees_with: [evaluations, trained_values]
-    status: draft
+    status: kept
 
   - id: latent_knowledge
     name: Callum Reid
@@ -263,7 +263,7 @@ scientists:
       - {title: Discovering Latent Knowledge in Language Models Without Supervision,
          authors: Burns et al., year: 2022, link: "https://arxiv.org/abs/2212.03827"}
     disagrees_with: [cot_monitoring]
-    status: draft
+    status: kept
 
   - id: cot_monitoring
     name: Esther Ndlovu
@@ -294,7 +294,7 @@ scientists:
       - {title: "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting",
          authors: Turpin et al., year: 2023, link: "https://arxiv.org/abs/2305.04388"}
     disagrees_with: [latent_knowledge]
-    status: draft
+    status: kept
 
   - id: simulators
     name: Isadora Quell
@@ -325,4 +325,4 @@ scientists:
       - {title: "Persona Vectors: Monitoring and Controlling Character Traits in Language Models",
          authors: Chen et al., year: 2025, link: "https://arxiv.org/abs/2507.21509"}
     disagrees_with: [foundations]
-    status: draft
+    status: kept
