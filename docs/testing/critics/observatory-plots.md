@@ -219,3 +219,22 @@ names on the layers, the room used). All are in L42 for Andrew.
 lens and, for birds and mammals, on the animals lens; they let two newcomers find a register effect no
 report has. What holds the score down is design, not faults: blended colour, no chart that crosses
 clusters with experts, and a 3-D view with nothing to check it against. Andrew is the gate.
+
+## After the rounds: the owner's answer (2026-12-21)
+
+Andrew kept the room as built (L41), which settles the gate: he is the gate, and the scores above
+stand as the critics' reading, under the bar.
+
+He also said how the plots are meant to be read, and asked whether the critics had the data open as
+a person would [PRIN-17]. They did not. In both rounds the critic saw the storyboard's pictures
+only. Some pictures showed a node or a route selected with its Details panel, but the critic could
+not open a node of its own choosing, and only 27 of the lenses' 790 nodes had a written card, no
+route any. A person reading the room finds a branching point by eye, opens that node and reads its
+route and its cluster and expert cards; messy parts of a chart are expected, since the aim is to
+find insights and not to show everything. For this gate it bears on criteria 1 and 2 above all: a tangle in part of a chart is not
+a fault where the branching points can be found and followed up.
+
+What this changes for any later round (none is allowed for now): the critic is given the room
+itself, or pictures of the nodes it asks to open, with their cards; and the labelling
+(`docs/plans/demo-labelling.md`) comes first, so that there are cards to read.
+

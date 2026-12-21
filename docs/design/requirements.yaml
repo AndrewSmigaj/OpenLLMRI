@@ -839,6 +839,20 @@ requirements:
   source: message
   from: [257]
   section: design.md#principles
+- id: PRIN-17
+  text: >-
+    The charts show where to look, and a person does the reading: by eye one finds a point where
+    the items branch and part ways, opens that node, and reads its route and its cluster and expert
+    cards as the data in front of them calls for. No fixed set of rules is laid down for the
+    reading. Messy parts of a chart are expected: the aim is to find insights, not to make every
+    part of every chart legible. A review of the plots judges them the same way, with the nodes and
+    their cards open to the reviewer.
+  status: decided
+  built: partly
+  dates: [2026-12-21]
+  source: L42
+  from: []
+  section: design.md#principles
 
 # ---- SET: sentence sets, how they are written and audited ----
 - id: SET-1
@@ -1155,6 +1169,18 @@ requirements:
   dates: [2026-10-07]
   source: design review
   from: [375]
+  section: design.md#sets
+- id: SET-31
+  text: >-
+    The vocabulary set: a large set of single words over the parts of speech and many kinds of
+    meaning, holding only words with one clear reading. One lens is fitted on all of its words.
+    Andrew expects it to be among the most useful probes. Its size, its kinds and the labels each
+    word carries are Claude's proposal (L45).
+  status: decided
+  built: no
+  dates: [2026-12-21]
+  source: L43.1; the shape by Claude
+  from: []
   section: design.md#sets
 
 # ---- LENS: building lenses ----
@@ -1764,6 +1790,28 @@ requirements:
   source: note (design page, attention section)
   from: []
   section: design.md#attention-nodes
+- id: LENS-58
+  text: >-
+    PCA as a lens of its own, and other ways of clustering than Ward's, beside the UMAP lens: the
+    same capture read through each and shown in the same charts. Which reductions and methods come
+    first, and when, are Claude's to propose (L45.3).
+  status: decided
+  built: no
+  dates: [2026-12-21]
+  source: L43.1
+  from: []
+  section: design.md#lenses
+- id: LENS-59
+  text: >-
+    An agent such as Claude Code can tinker: whatever a person can set when building a lens (the
+    reduction, its settings per layer, the way of clustering, k), an agent can set, try and compare
+    through the same routes.
+  status: decided
+  built: partly
+  dates: [2026-12-21]
+  source: L43.1
+  from: []
+  section: design.md#lenses
 # ---- TIME: reading over time ----
 - id: TIME-1
   text: >-
@@ -2350,6 +2398,18 @@ requirements:
   source: Claude, from Andrew's idea (LENS-57)
   from: []
   section: design.md#attention-row
+- id: APP-38
+  text: >-
+    A lens's views can be narrowed to chosen values of any designed axis (one kind of word, say):
+    the charts, the 3-D view and the tables then hold only those items, while the lens stays the
+    one fitted on all its items. Asked for with the vocabulary set (SET-31). How the control sits
+    beside the legend's click (ROOM-32) is Claude's to propose.
+  status: decided
+  built: no
+  dates: [2026-12-21]
+  source: L43.1
+  from: []
+  section: design.md#layers
 
 # ---- BUILD: the builders ----
 - id: BUILD-1
@@ -2893,12 +2953,12 @@ requirements:
 - id: LLM-17
   text: >-
     On the demonstration lenses the analysts finish the labelling: every cluster and every route
-    has a name and a card that says more about it than the name does. Which routes are worth a
-    card (every one, or those above a size) is Claude's to propose.
+    has a name and a card that says more about it than the name does. A route gets a card when it
+    holds 10 items or more (LLM-19).
   status: decided
   built: partly
   dates: [2026-12-21]
-  source: message
+  source: message; L43.3
   from: []
   section: design.md#analysis
 - id: LLM-18
@@ -2907,11 +2967,25 @@ requirements:
     hubs), and a general one on the network of latent space, the clusters and the routes between
     them (its pipelines and hubs). The two are read side by side, expert routes and nodes beside
     cluster routes and nodes, so that each explains the other. The expert report exists (the
-    routes card, LLM-7); what a pipeline and a hub of clusters are is Claude's to propose.
+    routes card, LLM-7). The backend may be changed to work out the network of latent space, with
+    Claude's definitions as tried on the tank and animals lenses: a cluster pipeline is found by
+    the experts' own finder, given each item's cluster in place of its experts; cluster hubs are
+    ranked and the strongest kept.
   status: decided
   built: partly
   dates: [2026-12-21]
-  source: message
+  source: message; L43.4
+  from: []
+  section: design.md#analysis
+- id: LLM-19
+  text: >-
+    The cluster and route cards of the labelling are written by Sonnet 5.5 once it has passed the
+    analysts' test (LLM-3); if it fails, the choice of model comes back to Andrew. Every cluster
+    gets a card, and every route of 10 items or more.
+  status: decided
+  built: no
+  dates: [2026-12-21]
+  source: L43.2; L43.3
   from: []
   section: design.md#analysis
 
@@ -4171,6 +4245,17 @@ requirements:
   source: message
   from: []
   section: plan.md#the-new-app
+- id: ORDER-27
+  text: >-
+    The labelling starts with the vocabulary run on single words (SET-31): the set written and
+    audited, captured, a lens fitted on all of it, and that lens labelled. The five demonstration
+    lenses (ORDER-26) are labelled after it.
+  status: decided
+  built: no
+  dates: [2026-12-21]
+  source: L43.1
+  from: []
+  section: plan.md#the-new-app
 # ---- Claude's final read of 2026-10-07, and the open question ----
 - id: DOC-17
   text: >-
@@ -4541,26 +4626,70 @@ requirements:
     The observatory's 3-D view has the room it needs, and starts spread enough (more in height, a
     little in width), for the separate bundles that run between clusters to be told apart. The
     room's layout and the kit's controls may be reworked for this. How it is done (where the panels
-    sit, the starting spread, how the camera frames the scene) is Claude's, shown with pictures and
-    waiting for Andrew's look (L41).
+    sit, the starting spread, how the camera frames the scene) is Claude's, approved by Andrew on
+    2026-12-21 (ROOM-31).
   status: decided
   built: yes
   dates: [2026-12-21]
-  source: message; the particulars by Claude
+  source: message; the particulars by Claude; L41
   from: []
-  section: design.md#app
+  section: design.md#layers
 - id: ROOM-30
   text: >-
     The 3-D view marks where each cluster's node sits, and hovering a mark gives the node's
     description. What the description holds (the node's size, what its items are on each designed
     axis, the tokens it favours, its written report's headline) and that a click on a mark selects
-    the node are Claude's particulars (L41).
+    the node are Claude's particulars, approved by Andrew on 2026-12-21 (ROOM-31).
   status: decided
   built: yes
   dates: [2026-12-21]
-  source: message; the particulars by Claude
+  source: message; the particulars by Claude; L41
   from: []
-  section: design.md#app
+  section: design.md#layers
+- id: ROOM-31
+  text: >-
+    The observatory is kept as built: Andrew looked at it beside Layers on 2026-12-21 and approved
+    Claude's 22 particulars (how the panels fold and where the controls sit, the tables in the side
+    column, the 3-D view's spread, camera, marks and hovers, the charts shown whole, the labels
+    that give way, the selection's marks). Layers stays beside it until the old views are retired.
+  status: decided
+  built: yes
+  dates: [2026-12-21]
+  source: L41
+  from: []
+  section: design.md#layers
+- id: ROOM-32
+  text: >-
+    A click on a legend entry shows that class alone in the cluster chart, the expert chart and the
+    3-D view, with the rest greyed (Claude's recommendation, chosen by Andrew).
+  status: decided
+  built: no
+  dates: [2026-12-21]
+  source: L42.1
+  from: []
+  section: design.md#layers
+- id: ROOM-33
+  text: >-
+    The terminal is folded when the observatory opens, and one press opens it (Claude's
+    recommendation, chosen by Andrew).
+  status: decided
+  built: no
+  dates: [2026-12-21]
+  source: L42.2
+  from: []
+  section: design.md#layers
+- id: ROOM-34
+  text: >-
+    The critics' other suggestions for the observatory are Claude's to weigh against the software
+    and choose from, with the result shown to Andrew. Claude's verdicts are in the design
+    document's table (six to build now, three with the labelling, six left, of which three are
+    kept as ideas), open to his overruling (L44).
+  status: decided
+  built: no
+  dates: [2026-12-21]
+  source: L42.3; the verdicts by Claude
+  from: []
+  section: design.md#layers
 
 # ---- ARCH: architecture decisions (the plans Andrew approved, and Claude's new proposals) ----
 - id: ARCH-1

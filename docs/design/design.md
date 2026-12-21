@@ -214,200 +214,72 @@ Attention's share of a split is not on this list: it stays off the node card for
 - ( ) Keep some (say which in the note)
 - ( ) Other
 
-### L41. The observatory, beside Layers [Open]
+### L44. The critics' other suggestions: Claude's picks [Open]
 
-The observatory is built (2026-12-20) and holds everything in Layers [ROOM-3]. Layers stays beside
-it, untouched, until the old views are retired, so anything below can still be changed back.
-Pictures of both, side by side at desktop and laptop sizes, are on
-[the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU). Folding panels and the details panel were in the approved plan; eight
-particulars are Claude's [ROOM-12]:
-1. the room has a band of its colour at the top and its name in the top bar, with no header line
-   of its own;
-2. one bar (colour, legend, step) and the charts' title line, where Layers has three rows;
-3. the expert links control sits on the Experts chart's line, with a slider for how many;
-4. every panel folds to its title line (the two charts, 3-D, the tables, the details panel), and
-   what is folded is kept in the page's address;
-5. the extra colour options open under "More" and close again;
-6. the tabs can be moved between with the arrow keys;
-7. the lens's summary in the details panel folds;
-8. active controls take the room's colour.
+The choice among the critics' other suggestions was handed to Claude, to weigh each against the
+software and show the result [ROOM-34]. Each verdict, with its reason, is in the table under
+[Reading a lens across its layers](design.md#layers). In short: six small ones are built first,
+beside the two you chose (a class shown alone from the legend, and the terminal folded when the
+room opens); three come with the labelling; six are left, three of them kept as ideas. Each built
+one is shown before and after on
+[the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU). Building goes ahead in that
+order; this card is here so any pick can be overruled.
 
-Two rough edges, the same as in Layers or close to it: with the terminal open at 1600 × 900 the
-Experts chart starts below the fold until a panel is folded; and at 1280 pixels the item count beside
-the capture is shortened, to keep the room's name whole.
-
-**After Andrew's first look at the 3-D view (2026-12-21).** He usually spreads the trajectories,
-more in height and a little in width, and the view as built was too small for that: the separate
-bundles that run between clusters could not be told apart. He asked for the screen to be rearranged
-until the view can be read, with the layout and the kit's controls open to rework, and for each
-cluster to be marked in the view with its description on hover [ROOM-29, ROOM-30]. That is built as
-a try, with before and after side by side on the pictures page. What he asked for is decided; how
-it is done is Claude's, and each part below is **changed (waiting for a decision)**:
-9. the tables moved from under the 3-D view to the side column, under Details, so the left column
-   is the two charts over the 3-D view. At 1600 × 900 with the terminal open the plot is 284 pixels
-   tall where it was about 160, and the scene fills it where it took about a quarter;
-10. the view starts spread: the layers 1.5 times as far apart and each cloud 1.5 times as large
-    (both started at 1);
-11. the camera looks at the middle of what is drawn, from as close as shows all of it, and
-    follows when the spread, the layers in view or the panel's size change, keeping the angle it
-    was turned to. It follows a turn by hand too, once the turn has come to rest: seen from a new
-    side the scene sits elsewhere on the panel (added the same day, when the pictures for the
-    critics showed a turned scene running off the panel). Once it is zoomed or moved sideways by
-    hand it stays where it was put, so a closer look survives a change of spread; Fit puts it
-    back where it starts;
-12. the view's title line holds what is used most (what colours the points, spacing, scale, the
-    clusters' marks, Fit); how many trajectories, the point size and the lines are under "More";
-13. each cluster's node is marked at the centre of its members: a ring in the node's Sankey colour
-    with its short name (the mark and its hover are **new (approved)**; their look is Claude's).
-    The hover gives the node's name and size, its written report's headline (or a legacy schema's
-    description) where there is one, what its items are on the colour axis and two more, and the
-    tokens it favours where the node details are worked out, in text the size of the room's other
-    text. A click on a mark selects the node, as in the Sankey;
-14. the edges of the scene's box are no longer drawn: with the camera close they crossed the panel;
-15. the side column keeps at least 448 pixels, so the tables' tabs stay on one line; on a
-    1280-pixel window that leaves the left column 828.
-
-The simpler alternative, if the tables read badly in the narrow column: put them back under the
-3-D view, as built on 2026-12-20, and give the view its height from the charts' share.
-
-**After the critics' first round (2026-12-21).** Two critics read pictures of the room, one for the
-screen and one for what the plots show (`docs/testing/critics/observatory-ui.md` and
-`observatory-plots.md`; both scored it under the bar, and the screen's critic preferred it to the
-room of 20 December). What they found broken is mended, each part **changed (waiting for a decision)**:
-16. the two charts are given the height that shows both whole (120 pixels each at least) and the 3-D
-    view 200 at least, before the shares apply: the expert chart had been squeezed to a strip of 15
-    to 40 pixels;
-17. in the room's charts a label that would overlap another is left out (the hover names the node),
-    none is cut at the chart's edge, and the gap between nodes shrinks until a crowded column fits:
-    with 32 experts in a column the animals lens's expert chart had been a pile of names;
-18. the selected node is ringed in the room's colour and a selected band glows, so the selection can
-    be told from the rest of what it lights;
-19. in the 3-D view a lit group of more than eight paths is drawn as fine lines, where it had been a
-    solid slab; up to eight keep the heavy line over a dark edge;
-20. the 3-D view's layer names are larger, on a light plate, over the middle of their layer; with
-    more than 12 layers in view the clusters' marks go unnamed, as the flow charts' nodes do;
-21. up to six pipelines get a chip on the expert chart's line (three before), and the lens's summary
-    folds while something is selected.
-22. in the 3-D view the selection's own marks are ringed in the room's colour: a selected node's, or
-    the two ends of a selected route (after the second round).
-
-Two faults were found and mended on the way. The camera took its own glide for a move by hand when
-a second fit arrived within a second, and the scene could be left off the panel. And the charts'
-scrolling could leave the two charts on other layers than the strip and the 3-D view, when the page
-was busy during the glide to a layer (the second round's critics both saw it in one picture).
-
-**The second round** scored the screen 5.7 (5.2 before) and the plots 6.0 (5.8), with 11 of 12 key
-points read rightly again; both critics preferred the mended room, the plots critic on five criteria
-of six (the cluster chart is some 40 pixels shorter in the room now that the expert chart has its
-height). Two rounds were the limit, and neither gate passed its bar of 8. What stands between the
-room and the bar is in L42.
-
-- ( ) Keep it as built
-- ( ) Keep it, with changes (say which in the note)
+- ( ) Go with the picks
+- ( ) Change some (say which in the note)
 - ( ) Other
 
-### L42. What the critics leave for you [Open]
+### L45. The vocabulary run [Open]
 
-The critics' other points change the design, so they wait here. Each is a suggestion; the gate logs
-give the critics' reasons. The reading that prompted the first: a critic who had never seen the data
-read the tank and animals lenses correctly from the plots alone on 11 of 12 points, and found one thing
-no report has (the two leftover tank clusters lean opposite ways by register: 47% casual against 18%).
-It also took a cluster that is two-thirds fish for a pure one, because a blended colour cannot show a
-mix.
+Before the five demonstration lenses are labelled comes a run on single words: a large vocabulary
+over parts of speech and kinds of meaning, holding only words with one clear reading
+[SET-31, ORDER-27]. Its shape below is Claude's proposal. Claude writes the set in the main
+conversation, and it passes the single-word audits before any capture [SET-28, SET-30].
 
-#### L42.1. Reading a mixed cluster [Open]
+**Proposed shape:** about 3,000 words, in kinds of 50, each kind made of five families of ten (whole
+families are held out when a lens is scored):
 
-Today a bar's colour is the blend of its items' colours, and the Stripes switch shows the exact
-shares [APP-11].
+| Part of speech | Words | Kinds (examples) |
+|---|---|---|
+| nouns | 1,400 | 28: animals, plants, foods, body parts, clothing, tools, vehicles, buildings, furniture, landscape, weather, materials, professions, family, feelings, virtues and faults, sciences, arts, sports, time, measures, illnesses, and more |
+| verbs | 700 | 14: moving, making, breaking, giving and taking, saying, thinking, feeling, sensing, changing, body actions, social acts, and more |
+| adjectives | 600 | 12: size, shape, colour, texture, temperature, age, speed, character, mood, worth, difficulty, and more |
+| adverbs | 200 | 4: manner, time, place, degree |
+| function words | about 100 | pronouns, prepositions, conjunctions, determiners, auxiliaries, numbers (small, because these classes are closed) |
 
-- ( ) A click on a legend entry shows one class alone in all three views, the rest greyed (Claude's
-  recommendation)
-- ( ) Stripes on when the room opens
-- ( ) Both
-- ( ) Leave it as it is
+Every word carries its part of speech, its kind, its family, concrete or abstract, its feeling
+(good, neutral, bad) and whether it is one token or splits. A word is left out when it is common as
+two parts of speech (run, light, water) or has two common meanings (bank, spring). Verbs are given
+in their plain form, and only those that are not also common nouns.
+
+#### L45.1. How large [Open]
+
+A lens holds 4,095 items at most.
+
+- ( ) About 3,000 words (Claude's recommendation)
+- ( ) About 1,500: half the kinds, quicker to write and to check
+- ( ) About 4,000: all that one lens holds
 - ( ) Other
 
-#### L42.2. The terminal when the observatory opens [Open]
+#### L45.2. Loading the model for the capture [Open]
 
-Open, the terminal's dock takes about a quarter of a 900-pixel window from the plots.
+The capture needs gpt-oss-20b loaded: about 14 GB on the graphics card, for a few minutes with
+single words. The backend runs without it today.
 
-- ( ) Folded when the observatory opens; one press opens it (Claude's recommendation)
-- ( ) As now: open
+- ( ) Load it once the set has passed its audits, and put the backend back without the model when
+  the capture is done (Claude's recommendation)
+- ( ) Ask me first: I will say when the card is free
 - ( ) Other
 
-#### L42.3. The rest [Open]
+#### L45.3. When PCA and the other groupings get their own lenses [Open]
 
-Say in the note which you want; none is built.
-- a selected node's figures above its written report in Details (today the report comes first);
-- the 3-D view starting at the proportions of its panel, and one slider for proportion in place of
-  two that cancel when raised together;
-- at 12 and 24 layers, a row of small per-layer plots in place of one long scene;
-- the 3-D view made checkable: a view without perspective, a line on what distance means in the
-  lens's own space, raw-space agreement shown on the clusters' marks;
-- a table of clusters against experts for the selection (the side-by-side reading [LLM-18] asks for);
-- a strip over the charts: one row per class, one cell per layer, with each colouring's AMI;
-- experts coloured by how far a class is over its usual share, with the trunk hidden;
-- trust on the marks: the outline graded by how many items disagree, far-out items hatched;
-- output categories keeping one colour whatever the colour axis;
-- "Steps in view" renamed (6 steps show 7 layers); one place to set colour for the charts and the
-  3-D view; the fingerprint following the selection.
+You want PCA as a view as well, and other ways of clustering, with an agent free to try them
+[LENS-58, LENS-59]. Today PCA groupings exist only as the comparison inside a lens's validation.
+Building them as lenses that the charts can show changes the backend.
 
-Added by the second round:
-- Stripes on the bands as well as the bars, and the majority class with its share printed on a bar;
-- the cluster chart given more of the charts' height than the expert chart when a lens has many
-  clusters a layer (the animals lens has 8 to 10);
-- one hover card for the charts' bars and the 3-D view's marks (today they differ in words and facts);
-- a longer palette: with three register values and six output categories the ninth colour wraps
-  round to the first, so one red means two things;
-- the expert chart saying how much of the routing its top links leave out;
-- two colourings side by side (label beside register), to see a confound in one look.
-
-- ( ) None for now
-- ( ) Some (say which in the note)
-- ( ) Other
-
-### L43. Labelling the demonstration lenses [Open]
-
-The analysts are to name every cluster and route of the demonstration lenses with a fuller card, and
-write a network report for each chart [LLM-17, LLM-18, ORDER-26]. The plan is
-`docs/plans/demo-labelling.md`; nothing in it starts before these answers. Five lenses (tank, objects,
-onto, animals, friend/foe): 790 nodes, 27 with a card today; 2,422 routes, 1,125 of them with 10 items
-or more, none with a card.
-
-#### L43.1. How far to go first [Open]
-
-- ( ) The tank lens as a pilot (113 nodes, 179 routes; about 350 analyst calls, 2 to 3.5 million
-  tokens), then the figures back to you before the rest (Claude's recommendation)
-- ( ) All five lenses in one go (about 2,250 calls, 13 to 23 million tokens)
-- ( ) The pilot only, for now
-- ( ) Other
-
-#### L43.2. The analysts' model for the cards [Open]
-
-Only Opus 5.5 has passed the analysts' test so far.
-
-- ( ) Sonnet 5.5, once it passes the test (about 20 calls to find out; Claude's recommendation)
-- ( ) Opus 5.5: tested already, several times the cost
-- ( ) Other
-
-#### L43.3. Which routes get a card [Open]
-
-- ( ) Those of 10 items or more: 1,125 (Claude's recommendation)
-- ( ) Those of 25 or more: 721
-- ( ) Every route: 2,422
-- ( ) Other
-
-#### L43.4. The network of latent space [Open]
-
-The expert network has its pipelines and hubs; latent space has none yet. Tried without changing
-anything: the experts' own rule, fed cluster membership, finds 12 cluster pipelines in the tank lens
-(clothing 98% over 14 layers, vehicle 98% over 21) and 18 in the animals lens. Its hub rule marks too
-many clusters (26 of 115 in tank), so hubs would be ranked and the top ones kept. Building it changes
-the backend.
-
-- ( ) Go ahead: the backend may be changed for it, with the definitions as tried (Claude's
-  recommendation)
-- ( ) Not yet: cards and the expert network's report first
+- ( ) With the lens workshop, the next step on the roadmap, where lenses are built and tuned
+  (Claude's recommendation)
+- ( ) Before the vocabulary lens is labelled, so it is read through UMAP and PCA from the start
 - ( ) Other
 
 ### L25. Anything else [Open]
@@ -470,6 +342,12 @@ A short tour of what exists on 2026-10-20. Each part's section says what of it i
 10. **Design first, then build:** the design is reviewed before anything new is built [PRIN-15].
 11. **Everything records how it was made:** model, format, decoding, seed, date, carrier, scaffold
     and intervention [PRIN-16].
+12. **The charts show where to look; a person does the reading.** Someone scanning a chart sees a
+    point where the items branch and part ways, opens that node, and reads its route and its
+    cluster and expert cards in whatever way fits the data in front of them. No fixed set of rules
+    is laid down for that reading. Parts of a chart will be messy, and that is expected: the aim is
+    to find insights, not to make every part of every chart legible [PRIN-17]. A review of the
+    plots judges them the same way, with the nodes and their cards open to the reviewer.
 
 ## Sentence sets {#sets}
 
@@ -518,6 +396,13 @@ use one [SET-2].
     blunt, fire, explosive, chemical, projectile, restraint or none [SET-24]. The set holds 321
     objects rather than about 400, because single-word names of harmful things ran out [SET-25].
 
+**The vocabulary set** (decided 2026-12-21, not written yet) [SET-31]: a large set of single words
+over the parts of speech and many kinds of meaning, holding only words with one clear reading.
+Andrew expects it to be among the most useful probes. One lens is fitted on all of its words, and
+its views can be narrowed to any kind (the animals, say) while the lens stays the one fitted on
+everything [APP-38]. Its size, its kinds and the labels each word carries are Claude's proposal
+(L45).
+
 **The animal ontology.** Animals can be organized in many ways, so each animal gets a value in
 many of them, a small ontology of the animal words: the space is explored rather than fitted to one
 framing chosen in advance, and the model's states show which ways it follows most [SET-12]. In
@@ -562,6 +447,15 @@ building [LENS-1].
     projection. The classes choose the neurons, so they are chosen inside each training fold,
     judged only held out, and compared with the supervised ceiling, never with unsupervised
     groupings [LENS-6].
+- **PCA and other ways of clustering, as lenses of their own** (decided 2026-12-21, not built)
+  [LENS-58]: the same capture can be read through a PCA lens as well as a UMAP one, and grouped by
+  other methods than Ward's, each shown in the same charts. Today the PCA groupings exist only as
+  the comparison inside a lens's validation. Which reductions and methods come first, and when, are
+  Claude's to propose (L45.3).
+- **An agent can tinker** [LENS-59]: whatever a person can set when building a lens (the reduction,
+  its settings per layer, the way of clustering, k), an agent such as Claude Code can set, try and
+  compare through the same routes. The build, tune, validate and read operations already work this
+  way; each new option follows.
 
 **Choosing k per layer:**
 - **By hand or automatically:** k is set by hand, or suggested with its method named; both stay as
@@ -1199,14 +1093,103 @@ Today's Layers view [APP-18], which Claude proposes becomes the observatory [ROO
 page. Each of its panels (the cluster chart, the expert chart, the 3-D view, the tables, the details
 panel) folds to its title line and comes back, and what is folded is kept in the page's address, so
 on a laptop the room can be given to what is being read. Layers stays beside it, unchanged, until
-the old views are retired. How the panels fold and where the controls sit are Claude's particulars,
-shown beside Layers on the pictures page and waiting for Andrew's look (L41).
+the old views are retired.
 
 **Changed (2026-12-21)** [ROOM-29, ROOM-30]: after Andrew's first look, the 3-D view has about twice
 the height (the tables moved under Details in the side column), starts spread out, and is framed so
 the scene fills its panel, so the bundles between nodes can be followed. Each node is marked in it
 at the centre of its members; hovering a mark says what the node holds, and a click selects it. The
-room's 3-D chart is a new module beside the one Layers keeps. The particulars are Claude's (L41).
+room's 3-D chart is a new module beside the one Layers keeps.
+
+**Kept as built (Andrew, 2026-12-21)** [ROOM-31]: Andrew looked at the room beside Layers and kept
+it as it is, so each of Claude's particulars below is **changed (approved, 2026-12-21)**. Pictures
+of both rooms, side by side at desktop and laptop sizes, are on
+[the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU).
+1. the room has a band of its colour at the top and its name in the top bar, with no header line
+   of its own;
+2. one bar (colour, legend, step) and the charts' title line, where Layers has three rows;
+3. the expert links control sits on the Experts chart's line, with a slider for how many;
+4. every panel folds to its title line (the two charts, 3-D, the tables, the details panel), and
+   what is folded is kept in the page's address;
+5. the extra colour options open under "More" and close again;
+6. the tabs can be moved between with the arrow keys;
+7. the lens's summary in the details panel folds, and is folded while something is selected;
+8. active controls take the room's colour;
+9. the tables sit in the side column, under Details, so the left column is the two charts over the
+   3-D view;
+10. the 3-D view starts spread: the layers 1.5 times as far apart and each cloud 1.5 times as large;
+11. the camera looks at the middle of what is drawn, from as close as shows all of it, and follows
+    when the spread, the layers in view or the panel's size change, keeping the angle it was turned
+    to. It follows a turn by hand once the turn has come to rest. Once it is zoomed or moved
+    sideways by hand it stays where it was put; Fit puts it back where it starts;
+12. the view's title line holds what is used most (what colours the points, spacing, scale, the
+    clusters' marks, Fit); how many trajectories, the point size and the lines are under "More";
+13. each cluster's node is marked at the centre of its members: a ring in the node's Sankey colour
+    with its short name. The hover gives the node's name and size, its written report's headline
+    (or a legacy schema's description) where there is one, what its items are on the colour axis
+    and two more, and the tokens it favours where the node details are worked out. A click on a
+    mark selects the node, as in the Sankey;
+14. the edges of the scene's box are not drawn;
+15. the side column keeps at least 448 pixels, so the tables' tabs stay on one line; on a
+    1280-pixel window that leaves the left column 828;
+16. the two charts are given the height that shows both whole (120 pixels each at least) and the
+    3-D view 200 at least, before the shares apply;
+17. in the room's charts a label that would overlap another is left out (the hover names the
+    node), none is cut at the chart's edge, and the gap between nodes shrinks until a crowded
+    column fits;
+18. the selected node is ringed in the room's colour and a selected band glows;
+19. in the 3-D view a lit group of more than eight paths is drawn as fine lines; up to eight keep
+    the heavy line over a dark edge;
+20. the 3-D view's layer names are larger, on a light plate, over the middle of their layer; with
+    more than 12 layers in view the clusters' marks go unnamed, as the flow charts' nodes do;
+21. up to six pipelines get a chip on the expert chart's line;
+22. in the 3-D view the selection's own marks are ringed in the room's colour: a selected node's,
+    or the two ends of a selected route.
+
+One rough edge remains: at 1280 pixels the item count beside the capture is shortened, to keep the
+room's name whole.
+
+**Read by two critics (2026-12-21).** Two critics read pictures of the room over two rounds, one
+for the screen and one for what the plots show (`docs/testing/critics/observatory-ui.md` and
+`observatory-plots.md`). Neither gate passed its bar of 8: the screen scored 5.7 of 10 and the
+plots 6.0, with 11 of 12 key points read rightly from the pictures alone, and both critics
+preferred the mended room to the one before. Andrew kept the room, and said how the plots are meant
+to be read [PRIN-17]: a person finds a branching point by eye, opens that node, and reads its route
+and its cards. The critics had pictures only, and could not open a node; a later review of the plots
+would be given the room itself, or pictures of the nodes it chooses to open.
+
+**Decided 2026-12-21, not built yet:**
+- **a class shown alone** [ROOM-32]: a click on a legend entry shows that class alone in the
+  cluster chart, the expert chart and the 3-D view, with the rest greyed. A blended colour cannot
+  show a mix: a critic took a cluster that is two-thirds fish for a pure one;
+- **the terminal starts folded** when the observatory opens, and one press opens it [ROOM-33]:
+  open, its dock takes about a quarter of a 900-pixel window from the plots;
+- **views narrowed to chosen values** [APP-38]: controls that keep only the items with chosen
+  values of any designed axis (one kind of word, say) in the charts, the 3-D view and the tables,
+  while the lens stays the one fitted on all its items. Asked for with the vocabulary set
+  [SET-31]. How it sits beside the legend's click is Claude's to propose: the click greys the
+  rest, the filter leaves it out.
+
+**The critics' other suggestions** [ROOM-34]: Andrew handed the choice to Claude, to weigh each
+against the software and show him the result (L44). Claude's verdicts:
+
+| Suggestion | Verdict | Why |
+|---|---|---|
+| a selected node's figures above its written report in Details | build now | the reader opens a node to check it: its size and what it holds come first, the report after |
+| the 3-D view without perspective, and a line on what distance means there | build now | cheap, and it says what should not be over-read; without perspective, sizes and distances compare fairly |
+| "Steps in view" renamed for what it shows; the fingerprint following the selection; one colour setting for the charts and the 3-D view (colour by node stays the 3-D view's own) | build now | six steps show seven layers; two colour settings drift apart |
+| the cluster chart given the larger share of the charts' height | build now | membership is the main instrument, and the cluster chart lost some 40 pixels when the expert chart got its height |
+| a longer palette, and output categories keeping their colours whatever the colour axis | build now | with nine values the ninth wrapped round to the first colour, so one red meant two things; the first eight colours stay as they are |
+| the expert chart saying how much of the routing its top links leave out | build now | a chart that draws only part says how much |
+| a table of clusters against experts for the selection | with the labelling | it is the side-by-side reading the network reports need [LLM-18] |
+| one hover card for the charts' bars and the 3-D view's marks | with the labelling | the card's name becomes the first line of every hover |
+| a strip over the charts: a row per class, a cell per layer, with each colouring's score | with the labelling, once its measure is defined | it shows the layer where a class first gets a cluster of its own, which is where to look |
+| one slider for the 3-D view's proportions in place of two | no | height and width are spread separately by hand, and the starting spread is approved |
+| two colourings side by side | no | two axes in one colour exist already [APP-24], and a second chart would halve the room |
+| Stripes on the bands; the majority class printed on a bar | not now | the chart library draws a band in one colour or one gradient, so stripes would need a chart of our own; a class shown alone [ROOM-32] and the cards' names answer the same need first |
+| a row of small per-layer plots at 12 and 24 layers | an idea, for the lens workshop | it drops the paths between layers, which are the point of this view; a per-layer preview belongs where lenses are built |
+| experts coloured by how far a class is over its usual share, with the trunk hidden | an idea | the table of clusters against experts answers it with numbers first |
+| trust on the 3-D view's marks: the outline graded by disagreement, far-out items hatched, raw-space agreement | an idea | the cluster chart already marks disagreement [APP-27], and the screen says when a reading sits far out |
 
 Still to come here:
 - clicking a node lists the runs that pass through it, and when [APP-20];
@@ -1415,7 +1398,7 @@ budget: validated lenses and selected items first, the rest on demand [LLM-4].
 | Layers | a card for each cluster, expert, route and expert route | [LLM-5] |
 | Layers | a card for each split point: what separates the two populations | [LLM-6] |
 | Layers | a report on the pipelines and hubs (the routes card) | [LLM-7] |
-| the observatory | on the demonstration lenses, every cluster and every route named, with a card that says more; a report on the network of latent space beside the one on the expert routes, the two read side by side (decided 2026-12-21, partly built) | [LLM-17, LLM-18, ORDER-26] |
+| the observatory | on the vocabulary lens and then the five demonstration lenses, every cluster and every route of 10 items or more named, with a card that says more; a report on the network of latent space beside the one on the expert routes, the two read side by side (decided 2026-12-21, partly built) | [LLM-17 to LLM-19, ORDER-26, ORDER-27] |
 | Layers | a short note on what each layer transition changes | [LLM-8] |
 | Build | a critic for each new sentence set | [LLM-9] |
 | Build | each lens's report: its nodes, experts, pipelines and hubs, agreed by two drafts | [LLM-10, LENS-43, LENS-44] |
@@ -1425,6 +1408,18 @@ budget: validated lenses and selected items first, the rest on demand [LLM-4].
 | Atlas | reports connecting lenses, and a report for each analysed scaffold | [LLM-14] |
 | Ideas | what to probe next, from the gaps in the atlas | [LLM-15] |
 | the MUD, later | a guide in each lab who answers questions from the cards | [LLM-16] |
+
+**The labelling of the demonstration lenses** (decided 2026-12-21; the plan is
+`docs/plans/demo-labelling.md`) [LLM-17 to LLM-19, ORDER-26, ORDER-27]:
+- **the analyst:** the cards are written by Sonnet 5.5 once it has passed the analysts' test
+  [LLM-3]; if it fails, the question of the model comes back to Andrew. The reports that weigh a
+  whole lens stay with the analyst already tested, Opus 5.5;
+- **what gets a card:** every cluster, and every route of 10 items or more;
+- **the network of latent space** is worked out in the backend, with a cluster pipeline and a
+  cluster hub defined as tried on the tank and animals lenses: the experts' own finder, given each
+  item's cluster in place of its experts, and the hubs ranked with the strongest kept;
+- **the order:** the vocabulary lens first [SET-31], then the five demonstration lenses (tank,
+  objects, the animal ontology, animals, and friend or foe on an agent's ticks).
 
 ## The MUD and agents in scenarios {#mud}
 
@@ -1901,6 +1896,15 @@ What the design replaced, and with what:
   cold storage room, a bank of guests, every view labelled, discordant studies last; Claude's card
   format agreed, and the roster's rules approved with the step 4 plan; a new section,
   [The AI scientists](#scientists), and the cold storage room added to the floor plan.
+- **2026-12-20:** the observatory built, the new app's room for reading a lens across its layers,
+  beside Layers; the greeter named Index and the floor plan kept, both handed to Claude.
+- **2026-12-21:** the observatory's 3-D view given room and each cluster marked in it, after
+  Andrew's first look; the room read by two critics over two rounds and mended (neither gate passed
+  its bar). Andrew's answers to L41, L42 and L43 written in: the room kept as built; how the plots
+  are meant to be read [PRIN-17]; a class shown alone from the legend and the terminal folded on
+  opening, both to build; the critics' other suggestions handed to Claude, with its verdicts (L44);
+  the labelling approved, with a vocabulary run on single words first (L45), views narrowed by
+  category, PCA and other groupings as lenses, and an agent free to tinker.
 
 ## Decision log {#decision-log}
 
@@ -2060,7 +2064,7 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     bundles between clusters be told apart, and the room's layout and the kit's controls may be
     reworked for it [ROOM-29];
   - the 3-D view is to mark where each cluster sits and give its description on hover [ROOM-30];
-  - Claude's particulars under those, waiting for Andrew's look (L41): the tables under Details in
+  - Claude's particulars under those, approved by Andrew later the same day (L41): the tables under Details in
     the side column, the starting spread of 1.5 and 1.5, the camera framed on what is drawn and
     following the spread until it is zoomed by hand, the view's controls on its title line with the
     rest under "More", what a mark looks like and what its hover says, a click on a mark selecting
@@ -2080,3 +2084,29 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     [LLM-17, LLM-18, ORDER-26]. Which lenses count as demonstration data, which routes are worth a
     card, the model the analysts run on and the budget are Claude's to propose in a plan, for his
     go-ahead.
+  - Andrew's answers in the design page's form the same day (L41 to L43):
+    - the observatory is kept as built, so Claude's 22 particulars are approved [ROOM-31];
+    - how the plots are read, and so how they are judged: by eye a person finds where the items
+      branch, opens that node, and reads its route and its cluster and expert cards as the data in
+      front of them calls for, with no fixed rules for it; messy parts of a chart are expected,
+      because the aim is to find insights and not to show everything [PRIN-17]. He asked whether
+      the critics had the data open too: they had pictures only, which both gate logs now say;
+    - a click on a legend entry shows one class alone in all three views, the rest greyed
+      [ROOM-32], and the terminal is folded when the observatory opens [ROOM-33]; both were
+      Claude's recommendations;
+    - the critics' other suggestions are Claude's to weigh against the software and choose from,
+      with the result shown to him [ROOM-34];
+    - the labelling goes ahead (he found the card's opening question unclear, and agreed to it):
+      first a run on single words, a large vocabulary over parts of speech and kinds of meaning
+      holding only unambiguous words, which he expects to be among the most useful probes; the
+      five demonstration lenses after it [SET-31, ORDER-27];
+    - with that run: controls that narrow a view to chosen categories while the lens stays the
+      one fitted on all the words [APP-38]; PCA as a view too, and other ways of clustering
+      [LENS-58]; an agent such as Claude able to tinker with them [LENS-59];
+    - the cards on Sonnet 5.5 once it passes the analysts' test, and a card for every route of 10
+      items or more [LLM-19]; the backend may be changed for the network of latent space, with a
+      cluster pipeline and hub defined as tried [LLM-18]. These three were Claude's
+      recommendations;
+  - Claude's proposals under those, waiting for his answers (L44, L45): its verdict on each of the
+    critics' suggestions; the vocabulary set's size, kinds and labels; when the model is loaded for
+    its capture; when PCA and the other groupings become lenses.

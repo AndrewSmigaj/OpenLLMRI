@@ -175,3 +175,21 @@ cannot be told from a selected node in the 3-D view.
 What separates the room from the bar is mostly not faults now but design: where colour is set, what a
 selection shows in every panel, the 3-D view's use of its room, and the app frame's dock. Those are in
 L42 for Andrew, who is the gate.
+
+## After the rounds: the owner's answer (2026-12-21)
+
+Andrew kept the room as built (L41), which settles the gate: he is the gate, and the scores above
+stand as the critics' reading, under the bar.
+
+He also said how the plots are meant to be read, and asked whether the critics had the data open as
+a person would [PRIN-17]. They did not. In both rounds the critic saw the storyboard's pictures
+only. Some pictures showed a node or a route selected with its Details panel, but the critic could
+not open a node of its own choosing, and only 27 of the lenses' 790 nodes had a written card, no
+route any. A person reading the room finds a branching point by eye, opens that node and reads its
+route and its cluster and expert cards; messy parts of a chart are expected, since the aim is to
+find insights and not to show everything.
+
+What this changes for any later round (none is allowed for now): the critic is given the room
+itself, or pictures of the nodes it asks to open, with their cards; and the labelling
+(`docs/plans/demo-labelling.md`) comes first, so that there are cards to read.
+

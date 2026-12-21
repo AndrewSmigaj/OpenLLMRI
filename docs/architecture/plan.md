@@ -22,20 +22,34 @@ median over the layers of 0.02 and 0.05 AMI on the tank and calibration sets, an
 single words and the animals. The steps are under
 [Work that needs no model](plan.md#phase-model-free).
 
-**Now (2026-12-21): the observatory's 3-D view, after Andrew's first look.** He found the view too
+**Now (2026-12-21): Andrew's answers on the observatory and the labelling.** He kept the
+observatory as built [ROOM-31] and said how its plots are meant to be read: a person finds a
+branching point by eye, opens that node and reads its route and cards [PRIN-17]. Two changes he
+chose are to build (a class shown alone from the legend, the terminal folded on opening)
+[ROOM-32, ROOM-33], and the critics' other suggestions are Claude's to choose from and show him
+[ROOM-34]: its verdicts are in the design document (L44). The labelling goes ahead, in this order
+[ORDER-27]: a vocabulary run on single words first (a large set over parts of speech and kinds of
+meaning, unambiguous words only) [SET-31], then the five demonstration lenses; cards on Sonnet 5.5
+once it passes the analysts' test, for every cluster and every route of 10 items or more [LLM-19];
+the network of latent space built in the backend [LLM-18]. With the vocabulary run he asked for
+views narrowed by category [APP-38], PCA and other ways of clustering as lenses [LENS-58], and an
+agent free to tinker [LENS-59]. The plan is `docs/plans/demo-labelling.md`. Open for him: the
+vocabulary set's shape, loading the model for its capture, and when PCA becomes a lens (L45). The
+lens workshop (step 7) follows, and takes the new kinds of lens into its plan.
+
+**Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
-for the clusters to be marked in it, with their descriptions on hover. That is built as a try and
-waits for his look (L41); it is the last entry under step 6 in [The new app](plan.md#the-new-app).
+for the clusters to be marked in it, with their descriptions on hover. That was built as a try
+(approved later that day, L41); it is the last entry under step 6 in [The new app](plan.md#the-new-app).
 The same day he allowed two critics for the room (its screen; reading its plots:
 `docs/testing/critics/`), and decided that the analysts finish the demonstration lenses: every
 cluster and route named with a fuller card, and a network report for each chart, the two read side
-by side [LLM-17, LLM-18, ORDER-26]. That is planned in `docs/plans/demo-labelling.md` and waits for
-his go-ahead on its scope, model and budget (L43); the lens workshop (step 7) follows.
+by side [LLM-17, LLM-18, ORDER-26]. That was planned in `docs/plans/demo-labelling.md` (answered the same day, above).
 The critics ran their two rounds: the screen scored 5.2 then 5.7 of 10 and the plots 5.8 then 6.0,
 both under the bar of 8, with the mended room preferred to the one before each time; a critic new
 to the data read the tank and animals lenses rightly on 11 of 12 points from the plots alone. The
-faults they found are mended (L41, 16 to 22); what they raised that changes the design waits for
-Andrew (L42).
+faults they found are mended; what they raised that changes the design went to Andrew, whose
+answers are above.
 
 **Before that (2026-12-20): the new app's step 6, the observatory.** Steps 1 to 5 are built: the floor plan
 and its map, the shell, the MUD's rooms, the AI scientists with their cold storage room, and the
@@ -92,7 +106,7 @@ studies; the reworked cards are L35.1 to L35.4 [LENS-49, LENS-50, APP-35].
 |---|---|---|
 | 1 | Finish the work that needs no model | done 2026-10-20: attention's test, and the four re-scores written up |
 | 2 | The two documents | done; Andrew's review through the boxes goes on alongside the new app (L38.1) |
-| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 to 5 done by 2026-10-29: the floor plan and its map, the shell, the MUD's rooms, the AI scientists, the studies room; step 6, the observatory, under way since 2026-12-20 |
+| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 to 5 done by 2026-10-29: the floor plan and its map, the shell, the MUD's rooms, the AI scientists, the studies room; step 6, the observatory, built 2026-12-20 and kept as built 2026-12-21, with two approved changes and Claude's picks from the critics' suggestions to build; beside it the labelling of the demonstration lenses, starting with a vocabulary run; step 7, the lens workshop, next |
 | 4 | Slice 2, capture and jobs | needs the GPU |
 | 5 | Slice 3, the builder for sentence sets and scenarios | |
 | 6 | Slice 4, agents in scenarios | |
@@ -110,9 +124,11 @@ capture work.
 **What needs Andrew:**
 - **his look at the rooms built so far:** the shell, the studies room (with the three study files
   Claude drafted) and the observatory beside today's Layers, with pictures of both on
-  [the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU); the observatory's layout, and since
-  2026-12-21 its larger 3-D view with the clusters marked (before and after on the same page), is
-  L41 among [the design's decisions](design.md#decisions-needed);
+  [the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU); the observatory he has
+  looked at and kept (2026-12-21);
+- **L44 and L45** among [the design's decisions](design.md#decisions-needed): Claude's picks from
+  the critics' suggestions, which he can overrule; and the vocabulary run (how large, loading the
+  model for its capture, when PCA becomes a lens);
 - **the guests' cards and the greeter's,** which are still drafts on the roster page; and the
   conversation about discordant studies, when he is ready;
 - **L35,** attention in the analysis, reworked into four parts after his questions and a test:
@@ -121,9 +137,9 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-None is open on this page. The design page has two: L35, attention in the analysis, in four
-parts, and L41, the observatory's layout beside Layers, among
-[the design's decisions](design.md#decisions-needed).
+None is open on this page. The design page has three: L35, attention in the analysis, in four
+parts; L44, Claude's picks from the critics' suggestions for the observatory; and L45, the
+vocabulary run, among [the design's decisions](design.md#decisions-needed).
 
 ## How we work {#how-we-work}
 
@@ -717,7 +733,7 @@ plan the step and build it; the plan is `docs/plans/new-app-step-6.md`, its repo
   the room's accent band in place of a header, one bar in place of three rows, the links control on
   the Experts chart with a slider, the folding, the extra colours in a popover, the kit's tabs, the
   lens's summary in a folding section, and the room's accent on active controls. These particulars
-  are Claude's and wait for Andrew's look;
+  are Claude's, approved by Andrew on 2026-12-21 (L41);
 - **after Andrew's first look (2026-12-21)** [ROOM-29, ROOM-30]: the 3-D view was too small to
   follow the bundles between clusters. The left column is now the charts over the 3-D view, and the
   tables sit under Details in the side column, so the plot is about twice as tall; the view starts
@@ -730,7 +746,18 @@ plan the step and build it; the plan is `docs/plans/new-app-step-6.md`, its repo
   3-D chart for this (`components/charts/TrajectorySpace.tsx`, with the scene's arithmetic and a
   node's summary as pure, tested functions in `utils/trajectoryScene.ts` and
   `utils/nodeSummary.ts`); Layers keeps `SteppedTrajectoryPlot` until the retirement, so for now
-  two charts draw the same trajectories. The particulars wait for his look (L41);
+  two charts draw the same trajectories. Andrew approved the particulars the same day (L41)
+  [ROOM-31];
+- **after the critics' two rounds and Andrew's answers (2026-12-21):** the room is kept as built.
+  To build, in this order: a class shown alone from the legend [ROOM-32]; the terminal folded when
+  the room opens [ROOM-33]; then Claude's six picks from the critics' suggestions [ROOM-34] (a
+  node's figures above its report; the 3-D view without perspective and a line on what distance
+  means; the layers-in-view control named for what it shows, the fingerprint following the
+  selection, one colour setting; the cluster chart the taller of the two; a longer palette with
+  output categories keeping their colours; the expert chart saying what its top links leave out).
+  Three more come with the labelling (`docs/plans/demo-labelling.md`): a table of clusters against
+  experts, one hover card, and a strip of classes by layers. Views narrowed by category [APP-38]
+  come with the vocabulary run;
 - **not built:** the attention row (L35.1 and L35.2 are open), depth heatmaps and the runs through
   a node (still to come in the design).
 
@@ -1254,7 +1281,15 @@ The plan's own decisions, by date. The design's decisions are in its
   critics allowed for the observatory (its screen; reading its plots), each one agent with a
   second round when the scores are low (`docs/testing/critics/`); and the analysts to finish the
   demonstration lenses' labelling and network reports, on a plan Claude proposes
-  [LLM-17, LLM-18, ORDER-26].
+  [LLM-17, LLM-18, ORDER-26]. Later that day, his answers in the design page's form (L41 to L43): the
+  observatory kept as built [ROOM-31]; the plots read by finding a branching point and opening its
+  node, with mess elsewhere expected [PRIN-17]; a class shown alone from the legend and the
+  terminal folded on opening [ROOM-32, ROOM-33]; the critics' other suggestions left to Claude's
+  choice, shown to him [ROOM-34]; the labelling approved, a vocabulary run on single words first
+  and the five demonstration lenses after [SET-31, ORDER-27], with views narrowed by category, PCA
+  and other groupings as lenses, and an agent free to tinker [APP-38, LENS-58, LENS-59]; cards on
+  Sonnet 5.5 once tested, for routes of 10 items or more, and the backend open to change for the
+  network of latent space [LLM-19, LLM-18].
 - **2026-12-20:** the remaining steps of the new app reviewed and step 6 planned and built on
   Andrew's go-ahead, with the floor plan and the greeter's name handed to Claude: the order of
   steps 6 to 13 kept; Layers and Build frozen until the retirement; each room's step ends with its
