@@ -388,7 +388,7 @@ class ConceptMriApiClient {
   }
 
   // The current version's cards in brief
-  async listCards(sessionId: string, name: string): Promise<{ version: string; cards: { card_id: string }[] }> {
+  async listCards(sessionId: string, name: string): Promise<{ version: string; cards: { card_id: string; title?: string | null }[] }> {
     return this.request(`/sessions/${sessionId}/lenses/${encodeURIComponent(name)}/cards`);
   }
 

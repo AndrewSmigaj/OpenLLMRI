@@ -13,6 +13,7 @@ export const STRIP = 26 // pixels: a folded side panel's width
 
 interface PanelLineProps {
   name: string // what the panel is, for the buttons' labels ("Fold 3-D")
+  foldName?: string // what its fold button folds, when that is more than the panel (its whole column)
   folded?: boolean
   onFold?: (folded: boolean) => void // left out: the panel doesn't fold
   filled?: boolean
@@ -22,13 +23,13 @@ interface PanelLineProps {
   actions?: ReactNode // on the right: an export menu
 }
 
-export function PanelLine({ name, folded = false, onFold, filled = false, onFill, label, children, actions }: PanelLineProps) {
+export function PanelLine({ name, foldName = name, folded = false, onFold, filled = false, onFill, label, children, actions }: PanelLineProps) {
   return (
     <div className="flex shrink-0 items-center gap-2 overflow-hidden border-b border-line-soft bg-panel-quiet px-1.5"
       style={{ height: LINE }}>
       {onFold ? (
         <button type="button" onClick={() => onFold(!folded)} aria-expanded={!folded}
-          aria-label={`${folded ? 'Open' : 'Fold'} ${name}`} title={`${folded ? 'Open' : 'Fold'} ${name}`}
+          aria-label={`${folded ? 'Open' : 'Fold'} ${foldName}`} title={`${folded ? 'Open' : 'Fold'} ${foldName}`}
           className="flex shrink-0 items-center gap-1 rounded-control text-xs font-semibold text-ink
             focus-visible:outline-2 focus-visible:outline-focus">
           <span aria-hidden className={`inline-block text-ink-faint transition-transform ${folded ? '' : 'rotate-90'}`}>▸</span>

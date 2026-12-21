@@ -20,15 +20,15 @@ describe("folding the observatory's panels", () => {
     expect(foldPatch(shut, 'charts', false)).toEqual(OPEN)
   })
 
-  it('keeps one panel of the stack open: the charts, or the tables when the charts were what folded', () => {
-    const tablesOnly = { fold: ['clusters', 'experts'] as const, d3: false }
-    expect(foldPatch({ ...tablesOnly, fold: [...tablesOnly.fold] }, 'lower', true)).toEqual({ fold: ['lower'], d3: false })
-    const chartOnly = { fold: ['experts' as const, 'lower' as const], d3: false }
-    expect(foldPatch(chartOnly, 'clusters', true)).toEqual({ fold: ['clusters', 'experts'], d3: false })
+  it('keeps one panel of the stack open: the 3-D view when the charts were what folded, else the charts', () => {
+    const chartOnly = { fold: ['experts' as const], d3: false }
+    expect(foldPatch(chartOnly, 'clusters', true)).toEqual({ fold: ['clusters', 'experts'], d3: true })
+    expect(foldPatch({ fold: [], d3: false }, 'charts', true)).toEqual({ fold: ['clusters', 'experts'], d3: true })
     const spaceOnly = { fold: ['clusters' as const, 'experts' as const, 'lower' as const], d3: true }
     expect(foldPatch(spaceOnly, 'd3', true)).toEqual({ fold: ['lower'], d3: false })
-    expect(stackFolded({ fold: ['clusters', 'experts', 'lower'], d3: false })).toBe(true)
+    expect(stackFolded({ fold: ['clusters', 'experts'], d3: false })).toBe(true)
     expect(stackFolded({ fold: ['clusters', 'experts', 'lower', 'side'], d3: true })).toBe(false)
+    expect(stackFolded({ fold: ['clusters', 'lower'], d3: false })).toBe(false)
   })
 
   it('shows the charts when an address folds the whole stack, and leaves any other address alone', () => {
@@ -36,7 +36,8 @@ describe("folding the observatory's panels", () => {
     expect(shownFolds({ fold: ['clusters', 'experts', 'lower'], d3: true })).toEqual({ fold: ['clusters', 'experts', 'lower'], d3: true })
   })
 
-  it('folds the details panel without touching the stack', () => {
-    expect(foldPatch({ fold: ['clusters', 'experts'], d3: false }, 'side', true)).toEqual({ fold: ['clusters', 'experts', 'side'], d3: false })
+  it('folds the tables and the side column without touching the stack', () => {
+    expect(foldPatch({ fold: ['clusters', 'experts'], d3: true }, 'side', true)).toEqual({ fold: ['clusters', 'experts', 'side'], d3: true })
+    expect(foldPatch({ fold: ['experts'], d3: false }, 'lower', true)).toEqual({ fold: ['experts', 'lower'], d3: false })
   })
 })

@@ -4,7 +4,7 @@ import type * as echarts from 'echarts'
 import type { AxisControlsState } from '../hooks/useAxisControls'
 import type { LensFlowsState } from '../hooks/useLensFlows'
 import type { ViewState } from '../hooks/useViewState'
-import type { TrajectoryExport } from '../components/charts/SteppedTrajectoryPlot'
+import type { TrajectoryExport } from '../components/charts/TrajectorySpace'
 import { chartPng, chartSvg, dataJson, download, rowsCsv, sankeyRows, type ExportFormat, type Recipe } from './exportFigure'
 
 type Colours = Pick<AxisControlsState, 'input' | 'output' | 'stripes' | 'shapeAxisId'>

@@ -36,6 +36,14 @@ describe("a panel's title line", () => {
     expect(screen.queryByRole('button', { name: /Fold/ })).toBeNull() // no fold was offered
   })
 
+  it("names what its fold folds, when that is more than the panel", async () => {
+    const fold = vi.fn()
+    render(<PanelLine name="Details" foldName="Details and tables" onFold={fold} onFill={() => undefined} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Fold Details and tables' }))
+    expect(fold).toHaveBeenLastCalledWith(true)
+    expect(screen.getByRole('button', { name: 'Fill the room with Details' })).toBeTruthy() // filling is still the panel's own
+  })
+
   it('a folded side panel is a strip that opens it', async () => {
     const open = vi.fn()
     render(<SideStrip name="Details" note="L12C2" onOpen={open} />)

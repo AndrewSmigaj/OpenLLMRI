@@ -1,7 +1,8 @@
 // A lens read across all its layers (ROOM-3): the observatory's body, and the polysemy lab's when its
 // page is built. One bar (colour, legend, step), then panels that resize, fold to their title lines
-// and fill the room (ROOM-12, APP-10): the two Sankeys, the 3-D view and the tables on the left, the
-// details panel on the right. Which panels are folded, and everything else about the view, is kept in
+// and fill the room (ROOM-12, APP-10): the pictures on the left (the two Sankeys over the 3-D view,
+// which gets the larger share, ROOM-29), and what is read beside them on the right (the details of the
+// selection over the tables). Which panels are folded, and everything else about the view, is kept in
 // the address.
 import type * as echarts from 'echarts'
 import { useMemo } from 'react'
@@ -14,13 +15,15 @@ import type { ExportFormat } from '../../utils/exportFigure'
 import { exportFlows, exportTrajectories, type FlowKind } from '../../utils/readingExport'
 import { chartsFolded, foldPatch, shownFolds, type ReadingPanel } from '../../utils/readingFolds'
 import { nameOf } from '../../utils/readingNames'
-import type { TrajectoryExport } from '../charts/SteppedTrajectoryPlot'
+import type { TrajectoryExport } from '../charts/TrajectorySpace'
 import { FoldStack, STRIP, SideStrip } from '../rooms/panels'
-import DetailsSide from './DetailsSide'
+import DetailsSide, { SIDE } from './DetailsSide'
 import FlowsPanel, { FLOWS_FOLDED } from './FlowsPanel'
 import SpacePanel from './SpacePanel'
 import TablesPanel from './TablesPanel'
 import ViewBar from './ViewBar'
+
+const SIDE_MIN = 448 // pixels: the side column at its narrowest, where the tables' tabs still fit on their line
 
 interface ReadingViewProps {
   view: ViewState
@@ -75,7 +78,8 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
   // A panel that fills the room is open, whatever the address says of its fold
   const space3d = (
     <SpacePanel space={space} layers={data.layersInView} axis={axes.input.axis} shapeValues={axes.shapeAxis?.values}
-      lit={light.litSet} showRead={!!data.reading} onPick={probeId => lists.pick(probeId, '')} onExport={spaceOut}
+      lit={light.litSet} showRead={!!data.reading} onPick={probeId => lists.pick(probeId, '')}
+      onPickNode={sel => update({ sel: view.sel === sel ? '' : sel })} onExport={spaceOut}
       folded={!folds.d3 && !filled('d3')} onFold={filled('d3') ? undefined : fold('d3')}
       filled={filled('d3')} onFill={fill('d3')} />
   )
@@ -101,17 +105,23 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
     <div className="flex h-full min-w-0 flex-col">
       {bar}
       <FoldStack orientation="vertical" className="min-h-0 flex-1" panels={[
-        { id: 'charts', share: 42, minSize: 150, folded: chartsFolded(folds), onFold: fold('charts'), foldedSize: FLOWS_FOLDED, children: flows },
-        { id: 'd3', share: 36, minSize: 110, folded: !folds.d3, onFold: fold('d3'), children: space3d },
-        { id: 'lower', share: 22, minSize: 90, folded: folded('lower'), onFold: fold('lower'), children: tables },
+        { id: 'charts', share: 47, minSize: 150, folded: chartsFolded(folds), onFold: fold('charts'), foldedSize: FLOWS_FOLDED, children: flows },
+        { id: 'd3', share: 53, minSize: 110, folded: !folds.d3, onFold: fold('d3'), children: space3d },
       ]} />
     </div>
   )
+  const beside = (
+    <FoldStack orientation="vertical" className="h-full" panels={[
+      { id: 'details', share: 58, minSize: 120, children: side },
+      { id: 'lower', share: 42, minSize: 90, folded: folded('lower'), onFold: fold('lower'), children: tables },
+    ]} />
+  )
   return (
     <FoldStack orientation="horizontal" className="h-full" panels={[
-      { id: 'main', share: 74, minSize: 480, children: main },
-      { id: 'side', share: 26, minSize: 220, folded: folded('side'), onFold: fold('side'), foldedSize: STRIP,
-        children: folded('side') ? <SideStrip name="Details" note={nameOf(lists.selection)} onOpen={() => fold('side')(false)} /> : side },
+      { id: 'main', share: 72, minSize: 480, children: main },
+      { id: 'side', share: 28, minSize: SIDE_MIN, folded: folded('side'), onFold: fold('side'), foldedSize: STRIP,
+        children: folded('side')
+          ? <SideStrip name={SIDE} note={nameOf(lists.selection)} onOpen={() => fold('side')(false)} /> : beside },
     ]} />
   )
 }

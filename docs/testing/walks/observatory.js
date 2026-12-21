@@ -60,7 +60,39 @@ async (page) => {
   const radio = name => page.getByRole('radio', { name, exact: true })
   const tab = name => page.getByRole('tab', { name, exact: true })
   const tables = () => page.locator('[data-panel][id="lower"]')
-  const side = () => page.locator('[data-panel][id="side"]')
+  const side = () => page.locator('[data-panel][id="details"]') // the details, over the tables in the side column
+  const space = () => page.locator('[data-panel][id="d3"]')
+  // What a hover in the 3-D view says: an item's or a node's lines, or nothing over empty room
+  const tipAt = async (x, y) => {
+    await page.mouse.move(x, y)
+    await page.waitForTimeout(20)
+    return page.evaluate(() => [...document.querySelectorAll('div')].filter(d => d.style.position === 'absolute'
+      && d.style.display !== 'none' && /Click to (select the node|light its path)/.test(d.innerText)).map(d => d.innerText)[0] ?? null)
+  }
+  // The 3-D view's camera, as its JSON export's recipe states it
+  const cameraNow = async () => {
+    const saved = page.waitForEvent('download', { timeout: 8000 })
+    await space().getByRole('button', { name: 'Export ▾' }).click()
+    await page.getByRole('button', { name: 'JSON data' }).click()
+    const stream = await (await saved).createReadStream()
+    const chunks = []
+    for await (const chunk of stream) chunks.push(chunk)
+    return JSON.parse(Buffer.concat(chunks).toString('utf8')).recipe.camera
+  }
+  // The chart answers a hover a moment late, so a quick scan can read the point before. This finds
+  // where the hover that starts with `id` really is, near (x, y), and leaves the mouse on it
+  const settleOn = async (id, x, y, step, away) => {
+    for (const dx of [0, -step, step, -2 * step]) {
+      await page.mouse.move(away.x, away.y)
+      await page.waitForTimeout(150)
+      await page.mouse.move(x + dx - 1, y)
+      await page.waitForTimeout(80)
+      await page.mouse.move(x + dx, y)
+      await page.waitForTimeout(350)
+      if (((await tipAt(x + dx, y)) || '').startsWith(`${id} `)) return { x: x + dx, y }
+    }
+    throw new Error(`the hover of ${id} was not found again near where it was met`)
+  }
   // a request the backend refused is logged by the browser as an error too; those are listed apart
   const real = list => list.filter(text => !text.startsWith('Failed to load resource'))
   const check = async (size, line, run) => {
@@ -159,7 +191,7 @@ async (page) => {
       await shot(size, 'room-stripes')
       await page.getByRole('switch', { name: 'Stripes' }).click()
       await address('stripes', null)
-      await page.getByRole('button', { name: 'More ▾' }).click()
+      await page.getByRole('button', { name: 'More colour settings' }).click()
       await page.getByRole('combobox', { name: 'Second axis', exact: true }).selectOption({ index: 1 })
       await until(() => param('color2') !== null, 'the second axis is not in the address')
       await seen(page.locator('table').filter({ hasText: '↓' }), 'no square legend for two axes')
@@ -233,18 +265,144 @@ async (page) => {
       await address('tab', null)
     })
 
-    await check(size, 'the 3-D view: sample size, colour by node or axis, spacing, scale, points, lines, fit', async () => {
-      const space = page.locator('[data-panel][id="d3"]')
-      await seen(space.locator('canvas'), 'the 3-D view is not drawn')
-      await space.getByRole('slider', { name: 'Trajectories' }).focus()
-      await page.keyboard.press('Home')
-      await seen(space.getByText(/^10 \/ 499$/), 'the sample size did not change')
-      await page.keyboard.press('End')
-      await seen(space.getByText(/^499 \/ 499$/), 'the sample size did not come back')
+    await check(size, "the 3-D view: colour by node or axis, spacing, scale, the clusters' marks, fit; under More the sample size, points, lines", async () => {
+      await seen(space().locator('canvas'), 'the 3-D view is not drawn')
       await radio('label').click()
       await radio('node').click()
-      for (const control of ['Spacing', 'Scale', 'Points', 'Lines']) await seen(space.getByText(control, { exact: true }), `no ${control}`)
-      await space.getByRole('button', { name: 'Fit' }).click()
+      const spacing = space().getByRole('slider', { name: 'Spacing' })
+      const before = await spacing.getAttribute('aria-valuenow')
+      await spacing.focus()
+      await page.keyboard.press('ArrowRight')
+      await until(async () => (await spacing.getAttribute('aria-valuenow')) !== before, 'the spacing did not change')
+      await page.keyboard.press('ArrowLeft')
+      await until(async () => (await spacing.getAttribute('aria-valuenow')) === before, 'the spacing did not come back')
+      await seen(space().getByRole('slider', { name: 'Scale' }), 'no scale')
+      const marks = space().getByRole('switch', { name: 'Clusters' })
+      await marks.click()
+      await until(async () => (await marks.getAttribute('aria-checked')) === 'false', "the clusters' marks did not turn off")
+      await marks.click()
+      await until(async () => (await marks.getAttribute('aria-checked')) === 'true', "the clusters' marks did not come back")
+      await space().getByRole('button', { name: 'More settings of the 3-D view' }).click()
+      await page.getByRole('slider', { name: 'Trajectories' }).focus()
+      await page.keyboard.press('Home')
+      await seen(page.getByText(/^10 \/ 499$/), 'the sample size did not change')
+      await page.keyboard.press('End')
+      await seen(page.getByText(/^499 \/ 499$/), 'the sample size did not come back')
+      await seen(page.getByRole('slider', { name: 'Points' }), 'no point size')
+      await seen(page.getByRole('switch', { name: 'Lines' }), 'no lines switch')
+      await page.waitForTimeout(300)
+      await shot(size, 'room-3d-more')
+      await page.keyboard.press('Escape')
+      await gone(page.getByRole('slider', { name: 'Trajectories' }), 'More did not close')
+      await space().getByRole('button', { name: 'Fit' }).click()
+      expect(await page.getByRole('button', { name: 'Fold 3-D' }).locator('..').evaluate(line => line.scrollWidth <= line.clientWidth),
+        "the 3-D panel's controls don't fit on its line")
+    })
+
+    await check(size, "the 3-D view fills its panel; a cluster's mark says what its node holds, and a click selects the node", async () => {
+      await open(TANK)
+      await still(space())
+      await page.waitForTimeout(1500)
+      const box = await space().locator('canvas').last().boundingBox()
+      // hover the panel on a grid: where anything is drawn, and the first cluster's mark met
+      let [left, right, top, bottom, mark] = [Infinity, -Infinity, Infinity, -Infinity, null]
+      for (let y = box.y + 8; y < box.y + box.height - 4; y += 16) {
+        for (let x = box.x + 8; x < box.x + box.width - 4; x += 16) {
+          const tip = await tipAt(x, y)
+          if (!tip) continue
+          [left, right, top, bottom] = [Math.min(left, x), Math.max(right, x), Math.min(top, y), Math.max(bottom, y)]
+          if (!mark && /Click to select the node/.test(tip)) mark = { x, y, tip }
+        }
+      }
+      const [wide, tall] = [(right - left) / box.width, (bottom - top) / box.height]
+      expect(wide >= 0.75 || tall >= 0.75, `the scene takes ${Math.round(100 * wide)}% of the panel's width and ${Math.round(100 * tall)}% of its height`)
+      expect(wide >= 0.5 && tall >= 0.5, `the scene takes ${Math.round(100 * wide)}% of the panel's width and ${Math.round(100 * tall)}% of its height`)
+      expect(mark, "no cluster's mark was met")
+      expect(/^L\d+C\d+ · \d+ items? \(\d+% of the lens\)/.test(mark.tip), `a mark's hover starts: ${mark.tip.slice(0, 60)}`)
+      expect(/label: /.test(mark.tip), "a mark's hover doesn't say what the node holds")
+      const id = mark.tip.split(' · ')[0]
+      const at = await settleOn(id, mark.x, mark.y, 16, { x: box.x + 4, y: box.y + 4 })
+      await shot(size, 'room-cluster-hover')
+      await page.mouse.click(at.x, at.y)
+      await until(() => param('sel') === id, () => `a click on ${id}'s mark left sel at ${param('sel')}`)
+      await seen(side().getByText(`Report on ${param('sel')}`), "no report offered on the mark's node")
+      await page.mouse.move(box.x + 4, box.y + 4)
+      await page.waitForTimeout(700)
+      await shot(size, 'room-cluster-picked')
+    })
+
+    await check(size, 'the camera follows a change of spread, a zoom by hand stays until Fit, and a turn is kept', async () => {
+      await open(TANK)
+      await still(space())
+      await page.waitForTimeout(1500)
+      const box = await space().locator('canvas').last().boundingBox()
+      const spacing = space().getByRole('slider', { name: 'Spacing' })
+      const spread = async presses => {
+        await spacing.focus()
+        for (let i = 0; i < presses; i++) await page.keyboard.press('ArrowRight')
+        await page.waitForTimeout(900)
+      }
+      const start = await cameraNow()
+      expect(start && start.distance > 0, "the export's recipe has no camera")
+      await spread(3)
+      const followed = await cameraNow()
+      expect(followed.distance > start.distance * 1.02, `a wider spread left the camera at ${followed.distance} (it was at ${start.distance})`)
+      await page.mouse.move(box.x + box.width * 0.62, box.y + box.height * 0.5)
+      for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, -120); await page.waitForTimeout(80) }
+      await page.waitForTimeout(800)
+      const zoomed = await cameraNow()
+      expect(zoomed.distance < followed.distance * 0.9, `the wheel left the camera at ${zoomed.distance}`)
+      await spread(3)
+      const held = await cameraNow()
+      expect(Math.abs(held.distance - zoomed.distance) < 0.01 * zoomed.distance, `a zoom by hand (${zoomed.distance}) became ${held.distance} when the spread changed`)
+      await page.mouse.move(box.x + 4, box.y + 4)
+      await page.waitForTimeout(300)
+      await shot(size, 'room-3d-zoomed')
+      await space().getByRole('button', { name: 'Fit' }).click()
+      await page.waitForTimeout(900)
+      const fitted = await cameraNow()
+      expect(fitted.distance > followed.distance * 1.02, `Fit left the camera at ${fitted.distance}`)
+      expect(Math.abs(fitted.alpha - start.alpha) < 0.5 && Math.abs(fitted.beta - start.beta) < 0.5, 'Fit did not put the camera back at its angle')
+      // a turn by hand, then a wider spread: the angle is kept
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height - 12)
+      await page.mouse.down()
+      await page.mouse.move(box.x + box.width / 2 + 45, box.y + box.height - 12 - 25, { steps: 8 })
+      await page.mouse.up()
+      await page.waitForTimeout(1200) // the turn glides to a stop
+      const turned = await cameraNow()
+      expect(Math.abs(turned.beta - fitted.beta) > 2, 'a drag did not turn the camera')
+      await spread(2)
+      const after = await cameraNow()
+      expect(Math.abs(after.beta - turned.beta) < 0.5 && Math.abs(after.alpha - turned.alpha) < 0.5,
+        `a wider spread moved the camera's angle from ${turned.alpha}, ${turned.beta} to ${after.alpha}, ${after.beta}`)
+      expect(Math.abs(after.distance - turned.distance) > 0.001 * turned.distance, 'the camera did not follow the spread after a turn')
+      await page.mouse.move(box.x + 4, box.y + 4)
+      await page.waitForTimeout(300)
+      await shot(size, 'room-3d-turned')
+    })
+
+    await check(size, "a cluster with a written report gives the report's headline on hover", async () => {
+      const listed = await (await page.request.get('http://localhost:8000/api/sessions/session_1434a9be/lenses/tank-k5-n15/cards')).json()
+      const headlines = new Map(listed.cards.filter(card => /^L\d+C\d+$/.test(card.card_id) && card.title).map(card => [card.card_id, card.title]))
+      expect(headlines.size > 0, 'the lens has no node with a written report')
+      await open(`${TANK}&layer=10`) // layers 10 to 15: the nodes of L12 and L13 have reports
+      await still(space())
+      await page.waitForTimeout(1500)
+      const box = await space().locator('canvas').last().boundingBox()
+      let met = null
+      // a step fine enough that no mark falls between two points
+      scan: for (let y = box.y + 6; y < box.y + box.height - 4; y += 9) {
+        for (let x = box.x + 6; x < box.x + box.width - 4; x += 9) {
+          const tip = await tipAt(x, y)
+          const id = tip && /Click to select the node/.test(tip) ? tip.split(' · ')[0] : null
+          if (id && headlines.has(id)) { met = { x, y, id, lines: tip.split('\n') }; break scan }
+        }
+      }
+      expect(met, 'no mark of a node with a written report was met')
+      expect(met.lines[1] === headlines.get(met.id), `${met.id}'s hover says "${met.lines[1]}" under its name, not "${headlines.get(met.id)}"`)
+      await settleOn(met.id, met.x, met.y, 9, { x: box.x + 4, y: box.y + 4 })
+      await shot(size, 'room-cluster-headline')
+      await page.mouse.move(box.x + 4, box.y + 4)
     })
 
     await check(size, 'every panel folds to its title line, in the address, and the open ones share the room', async () => {
@@ -252,7 +410,7 @@ async (page) => {
       // quick clicks, one after the other: none may undo another
       await page.getByRole('button', { name: 'Fold 3-D' }).click()
       await page.getByRole('button', { name: 'Fold the tables' }).click()
-      await page.getByRole('button', { name: 'Fold Details' }).click()
+      await page.getByRole('button', { name: 'Fold Details and tables' }).click()
       await address('d3', '0')
       await address('fold', 'lower side')
       await until(async () => (await page.locator('[data-panel][id="charts"]').boundingBox()).width > size.width - 60,
@@ -263,11 +421,15 @@ async (page) => {
       await address('fold', 'experts lower side')
       await page.waitForTimeout(700)
       await shot(size, 'room-clusters-only')
-      await page.getByRole('button', { name: 'Fold Clusters' }).click() // the last one open: the tables open in its place
-      await address('fold', 'clusters experts side')
-      await page.getByRole('button', { name: 'Open Details' }).click()
-      await page.getByRole('button', { name: 'Open Clusters' }).click()
-      await page.getByRole('button', { name: 'Open Experts' }).click()
+      await page.getByRole('button', { name: 'Fold Clusters' }).click() // the last one open: the 3-D view opens in its place
+      await address('fold', 'clusters experts lower side')
+      await address('d3', null)
+      await seen(space().locator('canvas'), 'the 3-D view did not open in the place of the charts')
+      await page.getByRole('button', { name: 'Fold 3-D' }).click() // and the charts open in the place of the 3-D view
+      await address('fold', 'lower side')
+      await address('d3', '0')
+      await page.getByRole('button', { name: 'Open Details and tables' }).click()
+      await page.getByRole('button', { name: 'Open the tables' }).click()
       await page.getByRole('button', { name: 'Open 3-D' }).click()
       await address('fold', null)
       await address('d3', null)
@@ -277,16 +439,26 @@ async (page) => {
     await check(size, 'a divider dragged to the edge folds its panel, in the address', async () => {
       await still(tables())
       const lower = await tables().boundingBox()
-      await page.mouse.move(lower.x + 300, lower.y - 2)
+      await page.mouse.move(lower.x + lower.width / 2, lower.y - 2)
       await page.mouse.down()
-      await page.mouse.move(lower.x + 300, lower.y + lower.height - 4, { steps: 12 })
+      await page.mouse.move(lower.x + lower.width / 2, lower.y + lower.height - 4, { steps: 12 })
       await page.mouse.up()
       await address('fold', 'lower')
       await page.getByRole('button', { name: 'Open the tables' }).click()
       await address('fold', null)
+      // the 3-D view's, to the bottom of the stack
+      await still(space())
+      const d3 = await space().boundingBox()
+      await page.mouse.move(d3.x + d3.width / 2, d3.y - 2)
+      await page.mouse.down()
+      await page.mouse.move(d3.x + d3.width / 2, d3.y + d3.height - 4, { steps: 12 })
+      await page.mouse.up()
+      await address('d3', '0')
+      await page.getByRole('button', { name: 'Open 3-D' }).click()
+      await address('d3', null)
     })
 
-    await check(size, 'an address with everything folded still shows the charts', async () => {
+    await check(size, 'an address with the charts and the 3-D view folded still shows the charts', async () => {
       await open(`${TANK}&d3=0&fold=clusters+experts+lower`)
       await seen(page.getByRole('button', { name: 'Fold Clusters' }), 'the charts are folded')
       await seen(page.getByRole('button', { name: 'Open the tables' }), 'the tables are not folded')
@@ -299,6 +471,7 @@ async (page) => {
         await address('fill', key)
         await page.waitForTimeout(500)
         if (key === 'charts') await shot(size, 'room-charts-filled')
+        if (key === 'd3') { await page.waitForTimeout(1500); await shot(size, 'room-3d-filled') }
         await page.getByRole('button', { name: 'Back to the layout' }).click()
         await address('fill', null)
       }
@@ -401,7 +574,7 @@ async (page) => {
       await address('fold', 'lower side')
       await address('d3', '0')
       expect(path() === '/rooms/observatory', `a show from the room opened ${path()}`)
-      await seen(page.getByRole('button', { name: 'Open Details' }), 'the details panel is not folded')
+      await seen(page.getByRole('button', { name: 'Open Details and tables' }), 'the side column is not folded')
       await page.goto(`${APP}/layers?${TANK}`)
       await page.waitForTimeout(2500)
       await show({ session: 'session_1434a9be', lens: 'tank-k5-n15', sel: 'L5C1' })

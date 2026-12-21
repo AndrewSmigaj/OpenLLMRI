@@ -27,7 +27,7 @@ export function Segmented<T extends string | number>({ label, value, choices, on
   const [shown, change] = useOptimisticValue<T | null, T>(value, onChange)
   return (
     <span className="inline-flex items-center gap-1">
-      <span id={id} className={hideLabel ? 'sr-only' : 'text-[11px] text-ink-muted select-none'}>{label}</span>
+      <span id={id} className={hideLabel ? 'sr-only' : 'whitespace-nowrap text-[11px] text-ink-muted select-none'}>{label}</span>
       <ToggleGroup.Root type="single" aria-labelledby={id} disabled={disabled} value={shown === null ? '' : String(shown)}
         onValueChange={next => {
           const chosen = choices.find(c => String(c.value) === next)

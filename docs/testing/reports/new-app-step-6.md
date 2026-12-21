@@ -121,15 +121,100 @@ until the other side has it.
   component tests of their own: they wrap components that draw on a canvas or fetch, and the walk
   covers them in a real browser.
 
+## Addendum, 2026-12-21: the 3-D view after the first look
+
+Andrew found the observatory's 3-D view too small to follow the bundles between clusters, and asked
+for the screen to be rearranged around it and for the clusters to be marked in it, with their
+descriptions on hover (ROOM-29, ROOM-30). Built as a try the same day; the plan's "After the first
+look" section has the original beside the try, the check decisions and how sure. Nothing is pushed.
+
+**What changed.** The left column is the charts over the 3-D view, and the tables sit under Details
+in the side column: at 1600 × 900 with the terminal open the plot is 1148 × 284 pixels where it was
+about 1180 × 160, and at 1280 × 800 it is 828 × 235. The scene starts spread (spacing and scale
+1.5) and the camera looks at the middle of what is drawn from as close as shows all of it. The room
+has its own 3-D chart (`components/charts/TrajectorySpace.tsx`); Layers and its chart are not
+touched. Each node is marked at the centre of its members; a mark's hover says what the node holds,
+and a click selects it. The view's controls are the kit's, on its title line and under "More".
+
+**Check decisions, as carried out.**
+
+| Step | Decision | Carried out |
+|---|---|---|
+| The scene's arithmetic | `unit` | 13 tests: a node's centre, where a point lands in the scene, the camera's distance against known shapes and with every point checked inside the panel, the look-at point for a turned camera (balanced on the panel, the outermost point at its edge), a camera held by hand |
+| A node's summary | `unit` | 4 tests |
+| The 3-D chart | `e2e`, `capture (for the owner)` | the walk's four new lines; pictures before and after |
+| The panel's line, the kit | `unit` in jsdom | 7 tests for the panel with the chart replaced; one each for a popover naming its trigger and a title line that folds its whole column |
+| The layout and the fold rule | `unit`, `e2e` | the fold rule's tests rewritten; the walk folds by toggle, by dragging (the tables' divider and the 3-D view's) and by the address |
+| Records and pictures | `none (documents)` | the pages' check and the near-quote scan |
+
+**What ran, with results.**
+
+- **Frontend:** `tsc -b` clean; `eslint src` clean; vitest, 27 files, **179 tests, all pass** (153
+  before); `npm run build` succeeds.
+- **Backend:** not run: no backend file changed (the cards list already carried each card's title).
+- **The walk** (`docs/testing/walks/observatory.js`, run four times in full while the view was worked on): the last run, **64 lines, all pass**, with no console
+  error (58 lines before; one request is refused in the room as it is in Layers).
+  New lines, at both sizes: the 3-D view's controls on its line and under "More", with the line
+  fitting its panel; what is drawn spans at least three quarters of the panel one way and half the
+  other, a mark's hover names its node, its size and what it holds, and a click on the mark selects
+  that node; the camera follows a wider spread, keeps a wheel zoom through a change of spread,
+  comes back on Fit at its starting angle, and keeps a turn made by hand (read from the camera in
+  the 3-D export's recipe); the mark of a node with a written report gives the report's headline,
+  compared with the backend's list. The fold lines now cover the new rule (the 3-D view opens when
+  the charts fold, and the other way round) and both dividers.
+- **The MUD's gate before the commit** (`make -C mud verify`, though no MUD file changed): its
+  lints, the content check (0 errors, 2 warnings), the probes (290 passing, none failing) and its
+  pure tests pass; started briefly, its telnet port answered; its containers were stopped after.
+
+**What the walk and the look found, and what was done.**
+
+1. **The camera fitted to the scene's box left the plot half empty** on a wide panel: the box's
+   near corners decide, and nothing is drawn there. It is fitted to the drawn points.
+2. **The chart library threw on every frame** with the box's lines hidden (200 console errors in
+   one look). The lines are kept and drawn clear.
+3. **The tables' tabs wrapped** in a narrow side column. Tabs and control labels stay on one line,
+   and the side column keeps 448 pixels.
+4. **Two buttons named "More"** on one screen. A popover's label now names its trigger.
+5. **A hover box in the chart's default size hid a third of the scene.** It uses the room's text
+   size.
+6. **A favoured token was listed twice** (with and without its leading space). Listed once.
+7. **A spread changed after zooming in threw the zoom away.** A camera zoomed or moved by hand
+   stays until Fit.
+8. **After a turn the scene was whole but small and to one side.** The camera's look-at point is
+   worked out with its distance.
+9. **An export's recipe stated the camera of the last redraw,** not the one in the picture (so in
+   Layers too). The room's chart reads it when the export is made; Layers is left as it is.
+10. **The walk read a hover one step late** (the chart answers a moment after the mouse), so its
+    picture and its click could miss the mark. It settles on the mark first, and the click must
+    select the node the hover named.
+
+**What was NOT tested, and why.**
+
+- **Whether the bundles can now be told apart,** by anyone but Claude. That is Andrew's judgment;
+  the starting spread is a guess from his description. No critic round ran (it needs helper
+  agents).
+- **The framing after a turn** was seen in one picture, not measured by the walk; the arithmetic
+  is unit-tested for a turned camera.
+- **The Output and Pipes and hubs tables in the narrow column** were checked for their contents by
+  the walk and seen in pictures, not judged for comfort; the alternative is in L41.
+- **A lens with thousands of items, or 24 layers of marks:** seen once at 24 layers (the marks'
+  names crowd each other; the switch turns them off). How long the framing takes on a large lens
+  was not measured.
+- **The legacy schema's written descriptions in the hover:** the walk opens a legacy schema but
+  does not hover its marks; the line is covered by the summary's unit tests.
+- **Anything that needs the model,** as before; and the MUD live, which this change does not touch.
+
 ## For Andrew
 
 - **His look** at the observatory beside Layers, on the pictures page: eight things differ, listed
   in the plan and on the page. They are Claude's particulars and wait for his decision (L41 on the
   design page).
 - **Known rough edges:** by default, at 1600 × 900 with the terminal open, the Experts chart is cut
-  off below the Clusters chart, as it is in Layers; folding 3-D or the tables shows both. The bar
-  takes two lines when the legend is long, three with the step's note beside it. The sliders inside the 3-D view keep their old look
-  beside the kit's slider.
+  off below the Clusters chart, as it is in Layers; folding 3-D shows both. The bar
+  takes two lines when the legend is long, three with the step's note beside it. (Since
+  2026-12-21 the 3-D view's sliders are the kit's.)
+- **Since 2026-12-21:** his look at the 3-D view before and after, at the top of the pictures page:
+  seven more particulars are Claude's, with the simpler alternative (L41).
 - **A skill file needs one line** (Claude does not change skills without his yes): the app skill's
   table says `workspace` is `layers` or `build`; it now also takes `observatory`, and a view may
   carry `fold`.

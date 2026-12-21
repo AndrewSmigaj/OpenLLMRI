@@ -1,4 +1,5 @@
-// The observatory's details panel (ROOM-12): beside the charts, whatever is selected. From the top:
+// The observatory's details panel (ROOM-12): beside the charts, over the tables, whatever is
+// selected. Its line folds the whole side column, the tables with it. From the top:
 // what the lens is (a section that folds), the LLM report on the selection (on the lens when nothing
 // is selected), the selection's card (with a lens node's details, an item's path, or a legacy
 // schema's written description), and a legacy schema's reports.
@@ -17,6 +18,8 @@ import ItemPath from '../layers/ItemPath'
 import LegacyReports from '../layers/LegacyReports'
 import NodeDetails from '../layers/NodeDetails'
 import { PanelLine } from '../rooms/panels'
+
+export const SIDE = 'Details and tables' // the side column, as its fold names it
 
 interface DetailsSideProps {
   view: ViewState
@@ -43,7 +46,7 @@ export default function DetailsSide({ view, update, data, light, lists, visitor,
   )
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel">
-      <PanelLine name="Details" folded={false} onFold={onFold} filled={filled} onFill={onFill}>
+      <PanelLine name="Details" foldName={SIDE} folded={false} onFold={onFold} filled={filled} onFill={onFill}>
         <span className="min-w-0 truncate text-[11px] text-ink-muted">{selectionName || (shownProbe ? 'one item' : 'the lens')}</span>
       </PanelLine>
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overflow-x-hidden p-2">

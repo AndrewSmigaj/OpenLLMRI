@@ -145,4 +145,14 @@ describe('the control kit', () => {
     await userEvent.keyboard('{Escape}')
     expect(screen.queryByText('two running')).toBeNull()
   })
+
+  it("a popover's label names its trigger, so two triggers with the same words are told apart", async () => {
+    render(<>
+      <Popover trigger={<Button>More ▾</Button>} label="More colour settings">the colours</Popover>
+      <Popover trigger={<Button>More ▾</Button>} label="More settings of the 3-D view">the scene</Popover>
+    </>)
+    await userEvent.click(screen.getByRole('button', { name: 'More settings of the 3-D view' }))
+    expect(screen.getByRole('dialog', { name: 'More settings of the 3-D view' })).toBeTruthy()
+    expect(screen.queryByText('the colours')).toBeNull()
+  })
 })

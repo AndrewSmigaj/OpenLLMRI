@@ -22,7 +22,12 @@ median over the layers of 0.02 and 0.05 AMI on the tank and calibration sets, an
 single words and the animals. The steps are under
 [Work that needs no model](plan.md#phase-model-free).
 
-**Now (2026-12-20): the new app's step 6, the observatory.** Steps 1 to 5 are built: the floor plan
+**Now (2026-12-21): the observatory's 3-D view, after Andrew's first look.** He found the view too
+small to follow the bundles between clusters, and asked for the room to be rearranged around it and
+for the clusters to be marked in it, with their descriptions on hover. That is built as a try and
+waits for his look (L41); it is the last entry under step 6 in [The new app](plan.md#the-new-app).
+
+**Before that (2026-12-20): the new app's step 6, the observatory.** Steps 1 to 5 are built: the floor plan
 and its map, the shell, the MUD's rooms, the AI scientists with their cold storage room, and the
 studies room. Step 6 moves everything in today's Layers view into the observatory's room. Andrew
 asked for it to be planned and built without waiting for him, and handed Claude two decisions: what
@@ -95,8 +100,9 @@ capture work.
 **What needs Andrew:**
 - **his look at the rooms built so far:** the shell, the studies room (with the three study files
   Claude drafted) and the observatory beside today's Layers, with pictures of both on
-  [the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU); the observatory's layout is L41 among
-  [the design's decisions](design.md#decisions-needed);
+  [the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU); the observatory's layout, and since
+  2026-12-21 its larger 3-D view with the clusters marked (before and after on the same page), is
+  L41 among [the design's decisions](design.md#decisions-needed);
 - **the guests' cards and the greeter's,** which are still drafts on the roster page; and the
   conversation about discordant studies, when he is ready;
 - **L35,** attention in the analysis, reworked into four parts after his questions and a test:
@@ -702,6 +708,19 @@ plan the step and build it; the plan is `docs/plans/new-app-step-6.md`, its repo
   the Experts chart with a slider, the folding, the extra colours in a popover, the kit's tabs, the
   lens's summary in a folding section, and the room's accent on active controls. These particulars
   are Claude's and wait for Andrew's look;
+- **after Andrew's first look (2026-12-21)** [ROOM-29, ROOM-30]: the 3-D view was too small to
+  follow the bundles between clusters. The left column is now the charts over the 3-D view, and the
+  tables sit under Details in the side column, so the plot is about twice as tall; the view starts
+  spread (spacing and scale 1.5) and its camera looks at the middle of what is drawn from as
+  close as shows all of it, again after the spread, the layers in view or the panel's size change,
+  unless it was zoomed by hand;
+  each node is marked at the centre of its members, with what it holds on hover and a click
+  selecting it. An export's recipe now states the camera as it is when the export is made (in
+  Layers it states the camera of the last redraw). The room has its own
+  3-D chart for this (`components/charts/TrajectorySpace.tsx`, with the scene's arithmetic and a
+  node's summary as pure, tested functions in `utils/trajectoryScene.ts` and
+  `utils/nodeSummary.ts`); Layers keeps `SteppedTrajectoryPlot` until the retirement, so for now
+  two charts draw the same trajectories. The particulars wait for his look (L41);
 - **not built:** the attention row (L35.1 and L35.2 are open), depth heatmaps and the runs through
   a node (still to come in the design).
 
@@ -1219,6 +1238,9 @@ The plan's own decisions, by date. The design's decisions are in its
   last; the roster brainstormed department by department, mechanistic interpretability first;
   rotation and waking with slice 11; the cold storage room at the back on the central axis;
   invented full names [MUD-33 to MUD-39, ROOM-27, ORDER-25].
+- **2026-12-21:** the observatory's 3-D view given the room and the starting spread to tell the
+  bundles between clusters apart, and its clusters marked with their descriptions on hover; the
+  layout and the kit's controls open to rework for it [ROOM-29, ROOM-30].
 - **2026-12-20:** the remaining steps of the new app reviewed and step 6 planned and built on
   Andrew's go-ahead, with the floor plan and the greeter's name handed to Claude: the order of
   steps 6 to 13 kept; Layers and Build frozen until the retirement; each room's step ends with its

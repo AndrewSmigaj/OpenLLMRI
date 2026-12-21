@@ -236,6 +236,37 @@ Two rough edges, the same as in Layers or close to it: with the terminal open at
 Experts chart starts below the fold until a panel is folded; and at 1280 pixels the item count beside
 the capture is shortened, to keep the room's name whole.
 
+**After Andrew's first look at the 3-D view (2026-12-21).** He usually spreads the trajectories,
+more in height and a little in width, and the view as built was too small for that: the separate
+bundles that run between clusters could not be told apart. He asked for the screen to be rearranged
+until the view can be read, with the layout and the kit's controls open to rework, and for each
+cluster to be marked in the view with its description on hover [ROOM-29, ROOM-30]. That is built as
+a try, with before and after side by side on the pictures page. What he asked for is decided; how
+it is done is Claude's, and each part below is **changed (waiting for a decision)**:
+9. the tables moved from under the 3-D view to the side column, under Details, so the left column
+   is the two charts over the 3-D view. At 1600 × 900 with the terminal open the plot is 284 pixels
+   tall where it was about 160, and the scene fills it where it took about a quarter;
+10. the view starts spread: the layers 1.5 times as far apart and each cloud 1.5 times as large
+    (both started at 1);
+11. the camera looks at the middle of what is drawn, from as close as shows all of it, and
+    follows when the spread, the layers in view or the panel's size change, keeping the angle it
+    was turned to. Once it is zoomed or moved sideways by hand it stays where it was put, so a
+    closer look survives a change of spread; Fit puts it back where it starts;
+12. the view's title line holds what is used most (what colours the points, spacing, scale, the
+    clusters' marks, Fit); how many trajectories, the point size and the lines are under "More";
+13. each cluster's node is marked at the centre of its members: a ring in the node's Sankey colour
+    with its short name (the mark and its hover are **new (approved)**; their look is Claude's).
+    The hover gives the node's name and size, its written report's headline (or a legacy schema's
+    description) where there is one, what its items are on the colour axis and two more, and the
+    tokens it favours where the node details are worked out, in text the size of the room's other
+    text. A click on a mark selects the node, as in the Sankey;
+14. the edges of the scene's box are no longer drawn: with the camera close they crossed the panel;
+15. the side column keeps at least 448 pixels, so the tables' tabs stay on one line; on a
+    1280-pixel window that leaves the left column 828.
+
+The simpler alternative, if the tables read badly in the narrow column: put them back under the
+3-D view, as built on 2026-12-20, and give the view its height from the charts' share.
+
 - ( ) Keep it as built
 - ( ) Keep it, with changes (say which in the note)
 - ( ) Other
@@ -1031,6 +1062,12 @@ panel) folds to its title line and comes back, and what is folded is kept in the
 on a laptop the room can be given to what is being read. Layers stays beside it, unchanged, until
 the old views are retired. How the panels fold and where the controls sit are Claude's particulars,
 shown beside Layers on the pictures page and waiting for Andrew's look (L41).
+
+**Changed (2026-12-21)** [ROOM-29, ROOM-30]: after Andrew's first look, the 3-D view has about twice
+the height (the tables moved under Details in the side column), starts spread out, and is framed so
+the scene fills its panel, so the bundles between nodes can be followed. Each node is marked in it
+at the centre of its members; hovering a mark says what the node holds, and a click selects it. The
+room's 3-D chart is a new module beside the one Layers keeps. The particulars are Claude's (L41).
 
 Still to come here:
 - clicking a node lists the runs that pass through it, and when [APP-20];
@@ -1878,3 +1915,13 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
   - the observatory built on the go-ahead to plan the step and build it; how its panels fold and where its
     controls sit are Claude's particulars, waiting for Andrew's look beside Layers
     [ROOM-3, ROOM-12].
+- **2026-12-21:**
+  - the observatory's 3-D view is to have the room and the starting spread that let the separate
+    bundles between clusters be told apart, and the room's layout and the kit's controls may be
+    reworked for it [ROOM-29];
+  - the 3-D view is to mark where each cluster sits and give its description on hover [ROOM-30];
+  - Claude's particulars under those, waiting for Andrew's look (L41): the tables under Details in
+    the side column, the starting spread of 1.5 and 1.5, the camera framed on what is drawn and
+    following the spread until it is zoomed by hand, the view's controls on its title line with the
+    rest under "More", what a mark looks like and what its hover says, a click on a mark selecting
+    the node.

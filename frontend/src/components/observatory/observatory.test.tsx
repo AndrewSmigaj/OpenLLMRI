@@ -115,7 +115,7 @@ describe("the observatory's bar", () => {
   it('keeps the rest of the colour settings behind More, closed with Escape', async () => {
     render(<ViewBar axes={AXES} answers={[]} steps={null} visitor={false} />)
     expect(screen.queryByRole('combobox', { name: 'Second axis' })).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: 'More ▾' }))
+    await userEvent.click(screen.getByRole('button', { name: 'More colour settings' }))
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Second axis' }), 'register')
     expect(AXES.setSecondAxisId).toHaveBeenLastCalledWith('register')
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Shape axis of the 3-D view' }), 'label')
@@ -128,7 +128,7 @@ describe("the observatory's bar", () => {
     render(<ViewBar axes={AXES} answers={[]} steps={null} visitor />)
     expect(screen.getByRole('combobox', { name: 'Colour' }).hasAttribute('disabled')).toBe(true)
     expect(screen.getByRole('switch', { name: 'Stripes' }).hasAttribute('disabled')).toBe(true)
-    expect(screen.getByRole('button', { name: 'More ▾' }).hasAttribute('disabled')).toBe(true)
+    expect(screen.getByRole('button', { name: 'More colour settings' }).hasAttribute('disabled')).toBe(true)
   })
 
   it('chooses the step the selection lights, and offers to read a step the lens was not built on', async () => {

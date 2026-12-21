@@ -4488,8 +4488,6 @@ requirements:
   source: message; the step 4 plan
   from: []
   section: design.md#rooms
-
-# ---- ARCH: architecture decisions (the plans Andrew approved, and Claude's new proposals) ----
 - id: ROOM-28
   text: >-
     From 2026-12-20 the institute's floor plan is Claude's to decide and adjust as rooms are built:
@@ -4502,6 +4500,33 @@ requirements:
   source: message
   from: []
   section: design.md#rooms
+- id: ROOM-29
+  text: >-
+    The observatory's 3-D view has the room it needs, and starts spread enough (more in height, a
+    little in width), for the separate bundles that run between clusters to be told apart. The
+    room's layout and the kit's controls may be reworked for this. How it is done (where the panels
+    sit, the starting spread, how the camera frames the scene) is Claude's, shown with pictures and
+    waiting for Andrew's look (L41).
+  status: decided
+  built: yes
+  dates: [2026-12-21]
+  source: message; the particulars by Claude
+  from: []
+  section: design.md#app
+- id: ROOM-30
+  text: >-
+    The 3-D view marks where each cluster's node sits, and hovering a mark gives the node's
+    description. What the description holds (the node's size, what its items are on each designed
+    axis, the tokens it favours, its written report's headline) and that a click on a mark selects
+    the node are Claude's particulars (L41).
+  status: decided
+  built: yes
+  dates: [2026-12-21]
+  source: message; the particulars by Claude
+  from: []
+  section: design.md#app
+
+# ---- ARCH: architecture decisions (the plans Andrew approved, and Claude's new proposals) ----
 - id: ARCH-1
   text: >-
     One repo on WSL's own disk holds the backend, the app, the MUD, the libraries and the records;

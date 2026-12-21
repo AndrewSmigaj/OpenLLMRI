@@ -1,12 +1,13 @@
 // The observatory's 3-D view (DESIGN.md E5): the items' trajectories through the lens's own space
-// over the layers in view, with what the selection lights and a read step's items. Its controls sit
-// on its line: how many trajectories are drawn, and what colours them.
+// over the layers in view, with each node marked, what the selection lights and a read step's
+// items. Its controls sit on its line: what colours the points, how far the scene is spread (the
+// layers apart, the clouds' size), the nodes' marks and the camera's reset; the rest is under "More".
 import { useRef } from 'react'
 import type { ReadingSpace, SpaceColour } from '../../hooks/useReadingSpace'
 import type { ExportFormat } from '../../utils/exportFigure'
-import SteppedTrajectoryPlot, { type TrajectoryExport } from '../charts/SteppedTrajectoryPlot'
+import TrajectorySpace, { type TrajectoryExport } from '../charts/TrajectorySpace'
 import ExportMenu from '../common/ExportMenu'
-import { Segmented, Slider } from '../controls'
+import { Button, Popover, Segmented, Slider, Toggle } from '../controls'
 import { PanelLine } from '../rooms/panels'
 
 interface SpacePanelProps {
@@ -21,34 +22,61 @@ interface SpacePanelProps {
   filled: boolean
   onFill: () => void
   onPick: (probeId: string) => void
+  onPickNode: (nodeId: string) => void
   onExport: (format: ExportFormat, handle: TrajectoryExport) => void
 }
 
+const tenths = (value: number) => value.toFixed(1)
+
 export default function SpacePanel({ space, layers, axis, shapeValues, lit, showRead, folded, onFold, filled, onFill, onPick,
-                                     onExport }: SpacePanelProps) {
+                                     onPickNode, onExport }: SpacePanelProps) {
   const handle = useRef<TrajectoryExport | null>(null)
-  const { trajectory, sampleSize } = space
+  const { trajectory, sampleSize, settings, change } = space
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel">
       <PanelLine name="3-D" folded={folded} onFold={onFold} filled={filled} onFill={onFill}
         actions={<ExportMenu formats={['png', 'csv', 'json']} onExport={format => { if (handle.current) onExport(format, handle.current) }} />}>
-        {sampleSize > 0 && (
-          <span title="How many items to draw; the lit ones always are">
-            <Slider label="Trajectories" value={space.shown} min={Math.min(10, sampleSize)} max={sampleSize}
-              onValueChange={space.setShown} format={shown => `${shown} / ${sampleSize}`} />
-          </span>
-        )}
         <Segmented<SpaceColour> label="Colour by" value={space.colour} onChange={space.setColour}
           choices={[{ value: 'node', label: 'node' }, { value: 'axis', label: axis }]} />
-        <span className="shrink-0 text-[11px] text-ink-faint">layers {layers[0]}–{layers[layers.length - 1]}</span>
-        <span className="min-w-0 flex-1 truncate text-[11px] text-ink-faint" title={space.frameNote}>{space.frameNote}</span>
+        <span className="shrink-0" title="The gap between layers, as a factor on the gap that keeps clouds apart">
+          <Slider size="narrow" label="Spacing" value={settings.spacing} min={1} max={5} step={0.1} format={tenths}
+            onValueChange={spacing => change({ spacing })} />
+        </span>
+        <span className="shrink-0" title="Each cloud's size, the same on all three axes, so its shape holds">
+          <Slider size="narrow" label="Scale" value={settings.scale} min={0.5} max={3} step={0.1} format={tenths}
+            onValueChange={scale => change({ scale })} />
+        </span>
+        <span className="shrink-0" title="Mark each cluster's node at the centre of its members; hover a mark for what the node holds">
+          <Toggle label="Clusters" checked={settings.marks} onCheckedChange={marks => change({ marks })} />
+        </span>
+        <Button look="quiet" onClick={space.refit} title="Put the camera back where it starts">Fit</Button>
+        <Popover label="More settings of the 3-D view" trigger={<Button>More ▾</Button>}>
+          <div className="w-80 max-w-[90vw] space-y-2">
+            {sampleSize > 0 && (
+              <div title="How many items to draw; the lit ones always are">
+                <Slider label="Trajectories" value={space.shown} min={Math.min(10, sampleSize)} max={sampleSize}
+                  onValueChange={space.setShown} format={shown => `${shown} / ${sampleSize}`} />
+              </div>
+            )}
+            <div>
+              <Slider label="Points" value={settings.pointSize} min={1} max={10} step={0.5} format={tenths}
+                onValueChange={pointSize => change({ pointSize })} />
+            </div>
+            <Toggle label="Lines" checked={settings.lines} onCheckedChange={lines => change({ lines })} />
+            <p className="border-t border-line pt-1.5 text-[11px] text-ink-muted">{space.frameNote}</p>
+          </div>
+        </Popover>
+        <span className="min-w-0 flex-1 truncate text-[11px] text-ink-faint" title={space.frameNote}>
+          layers {layers[0]}–{layers[layers.length - 1]} · {space.frameNote}
+        </span>
       </PanelLine>
       {!folded && (
-        <div className="min-h-0 flex-1 px-2 pb-1">
+        <div className="min-h-0 flex-1">
           {trajectory.data && layers.length >= 1 ? (
-            <SteppedTrajectoryPlot data={trajectory.data} layers={layers} colourOf={space.colourOf} groupOf={space.groupOf}
-              nodeOf={space.nodeOf} shapeOf={space.shapeOf} shapeValues={shapeValues} sampleSize={space.shown}
-              lit={lit} showRead={showRead} onPick={onPick} onExportable={made => { handle.current = made }} />
+            <TrajectorySpace data={trajectory.data} layers={layers} settings={settings} fit={space.fit}
+              colourOf={space.colourOf} groupOf={space.groupOf} nodeOf={space.nodeOf} markOf={space.markOf}
+              shapeOf={space.shapeOf} shapeValues={shapeValues} sampleSize={space.shown}
+              lit={lit} showRead={showRead} onPick={onPick} onPickNode={onPickNode} onExportable={made => { handle.current = made }} />
           ) : (
             <p className="p-2 text-xs text-ink-muted">
               {trajectory.missing ? 'This schema was built before its 3-D points were kept.'

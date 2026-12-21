@@ -181,6 +181,60 @@ The report says what was not tested and why.
   as approved.
 - **WAY-22:** live checks with guest or throwaway accounts.
 
+## After the first look: the 3-D view (2026-12-21)
+
+**What Andrew asked.** He usually spreads the trajectories, more in height and a little in width,
+and the 3-D view as built was too small for that: the separate bundles between clusters could not
+be told apart. The screen may be rearranged for it, and the kit's controls reworked. The view should
+also mark where each cluster sits, with its description on hover [ROOM-29, ROOM-30]. His message was
+the go-ahead to try it; the particulars below are Claude's and wait for his look (L41).
+
+**The original and the try.** Pictures of both are in `screens/new-app/observatory/before-3d/` and
+`screens/new-app/observatory/new/`, and side by side on the pictures page.
+
+| | As built on 2026-12-20 (the 3-D chart as in Layers) | The try | Status |
+|---|---|---|---|
+| Where the view sits | left column: charts, 3-D, tables; the plot about 160 pixels tall at 1600 × 900 | left column: charts over 3-D; the tables under Details in the side column; the plot 284 pixels tall | changed (waiting for a decision) |
+| How it starts | spacing 1, scale 1; a fixed camera distance, the scene taking about a quarter of the plot | spacing 1.5, scale 1.5; the camera looking at the middle of what is drawn, from as close as shows all of it | changed (waiting for a decision) |
+| When the spread or the panel changes | the camera stays, so a wider spread runs off the plot until Fit | the camera follows to show everything, at the angle it was turned to; once zoomed or moved sideways by hand it stays where it was put, until Fit | changed (waiting for a decision) |
+| Controls | a row inside the plot (spacing, scale, points, lines, fit), in the browser's own look; the sample size on the title line | on the title line: colour by, spacing, scale, clusters, Fit; under "More": trajectories, points, lines. All the kit's controls | changed (waiting for a decision) |
+| Clusters | not marked | a ring in the node's Sankey colour at the centre of its members, with its short name; hover: name, size, the report's headline or a legacy description, what it holds on three axes, the tokens it favours; a click selects the node | new (approved); the look and the hover's lines are Claude's |
+| The scene's box | its floor and edges drawn | not drawn | changed (waiting for a decision) |
+| Side column | at least 220 pixels, 26% of the room | at least 448, 28% of the room, so the tables' tabs stay on one line | changed (waiting for a decision) |
+
+Nothing is removed: every control of the 3-D view is still there, and Layers and its chart
+(`SteppedTrajectoryPlot`) are not touched.
+
+**Steps, each with its check.**
+
+| Step | Check decision |
+|---|---|
+| The scene's arithmetic as pure functions: where a node's centre is, where a data point lands in the scene, where the camera looks and how far back it stands (`utils/trajectoryScene.ts`) | `unit`: the projection is read from the library's source, so known shapes have known answers |
+| A node's summary lines (`utils/nodeSummary.ts`) | `unit` |
+| The room's 3-D chart, controlled by its panel (`components/charts/TrajectorySpace.tsx`) | `e2e` by the walk (a canvas: no jsdom test); `capture (for the owner)` |
+| The panel's title line and "More" (`components/observatory/SpacePanel.tsx`), the kit's narrow slider and a popover naming its trigger | `unit` in jsdom, with the chart replaced |
+| The layout: tables under Details; which panel opens when the left column's last one folds (`utils/readingFolds.ts`, `ReadingView.tsx`) | `unit` for the rule; `e2e` by the walk (toggle, drag, address) |
+| The camera's rules: it follows a spread, a zoom by hand stays until Fit, a turn is kept | `unit` for the rule; `e2e` by the walk, read from the export's recipe |
+| The walk's lines for the view: it fills its panel, a mark's hover, a click selects, a report's headline | `e2e` |
+| Records and pictures | `none (documents)`: the pages' check and the near-quote scan |
+
+**How sure.**
+
+| Claim | Rests on | How sure, and what would raise it |
+|---|---|---|
+| The scene fills its panel at the start, at any spread, window size and angle | the camera's look-at point and distance worked out with the library's own projection, read at source (claygl's perspective camera, echarts-gl's orbit control and its box mapping) and unit-tested, a turned camera included; the walk measures what is drawn against the panel at both sizes, at the starting angle | 92%. After a turn the framing was seen by eye, in one picture, not measured |
+| The camera never fights the hand | the rule is one pure function with tests; the walk zooms, spreads, fits and turns, reading the camera from the export's recipe | 90% |
+| The bundles between clusters can now be told apart | Claude's eye on the tank lens, in the pictures | 70%: it is Andrew's judgment. The starting spread (1.5 and 1.5) is a guess from his description; his own usual settings would replace it |
+| A mark sits where its node is | the mean of its members' drawn points, the same points the trajectories use; unit-tested | 93% |
+| The hover says what the node holds | the summary is a pure function with tests; the walk reads a mark's hover, and a report's headline against the backend's list | 92% |
+| The tables read well enough in the side column | pictures of all four tabs at both sizes | 75%: Andrew's look. The alternative (tables back under the 3-D view) is recorded in L41 |
+| Nothing else in the room changed | the walk's earlier lines, run again | 93% |
+| The design stays maintainable | the arithmetic and the summary are pure and tested; the chart holds no settings of its own; the panel owns the controls. Known smell, with its end date: two charts draw the same trajectories until Layers is retired (step 13) | 87% |
+
+**Not in this change:** Layers and its 3-D chart; the Experts chart's place below the fold on a
+short window (as before); line shapes and other visual channels [APP-22]; the runs through a node
+[APP-20]; the skills and settings files; pushing.
+
 ## Not in this plan
 
 The attention row; depth heatmaps and the runs through a node (listed as still to come); the lab's
