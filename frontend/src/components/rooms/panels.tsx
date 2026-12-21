@@ -58,6 +58,7 @@ export interface StackPanel {
   id: string
   share: number // its size when open, relative to the stack's other panels, until a divider is dragged
   minSize: number // pixels, open: dragged smaller than this, a folding panel snaps shut
+  least?: number // pixels, open: what the panel is given at least when the stack is laid out, while there is room
   folded?: boolean
   onFold?: (folded: boolean) => void // left out: the panel doesn't fold
   foldedSize?: number // pixels, folded: the title line, or a side panel's strip
@@ -84,7 +85,7 @@ export function FoldStack({ orientation, panels, className }: FoldStackProps) {
   const along = (orientation === 'vertical' ? box.height : box.width) - DIVIDER * (panels.length - 1)
   const dragged = useRef<Record<string, number>>({}) // each open panel's share, as the dividers left it
   const shares = () => panels.map(p => ({ id: p.id, folded: !!p.folded, foldedSize: p.foldedSize ?? LINE,
-    share: dragged.current[p.id] ?? p.share }))
+    share: dragged.current[p.id] ?? p.share, least: p.least }))
   const folds = panels.map(p => (p.folded ? p.id : '')).join(' ')
 
   // The page's state leads: lay the stack out again when a panel folds or opens, or the room resizes

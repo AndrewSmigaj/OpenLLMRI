@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Point3 } from './trajectory3d'
-import { fitDistance, frameScene, heldByHand, nodeCentres, scenePoint } from './trajectoryScene'
+import { fitDistance, frameScene, heldByHand, nodeCentres, scenePoint, turnedSince } from './trajectoryScene'
 
 describe("the 3-D view's node centres", () => {
   it("puts each node at the mean of its members' points, layer by layer", () => {
@@ -144,5 +144,21 @@ describe('a camera held by hand', () => {
   it('is never one before the camera was first placed', () => {
     expect(heldByHand(undefined, placed)).toBe(false)
     expect(heldByHand({ distance: 180 }, null)).toBe(false)
+  })
+})
+
+describe('a camera turned by hand', () => {
+  const angles = { alpha: 20, beta: 0 }
+
+  it('is one whose angle differs from where it was placed by half a degree or more', () => {
+    expect(turnedSince({ alpha: 20, beta: 0 }, angles)).toBe(false)
+    expect(turnedSince({ alpha: 20.2, beta: -0.3 }, angles)).toBe(false) // the last of a glide
+    expect(turnedSince({ alpha: 20, beta: 35 }, angles)).toBe(true)
+    expect(turnedSince({ alpha: 48, beta: 0 }, angles)).toBe(true)
+  })
+
+  it('is never one before the camera was first placed', () => {
+    expect(turnedSince(undefined, angles)).toBe(false)
+    expect(turnedSince({ alpha: 48, beta: 10 }, null)).toBe(false)
   })
 })

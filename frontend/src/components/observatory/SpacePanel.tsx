@@ -16,6 +16,7 @@ interface SpacePanelProps {
   axis: string // the colour axis's name
   shapeValues?: string[]
   lit: Set<string>
+  selected?: ReadonlySet<string> // the nodes the selection is, ringed among the marks
   showRead: boolean // a step read through the lens is shown
   folded: boolean
   onFold?: (folded: boolean) => void
@@ -28,7 +29,7 @@ interface SpacePanelProps {
 
 const tenths = (value: number) => value.toFixed(1)
 
-export default function SpacePanel({ space, layers, axis, shapeValues, lit, showRead, folded, onFold, filled, onFill, onPick,
+export default function SpacePanel({ space, layers, axis, shapeValues, lit, selected, showRead, folded, onFold, filled, onFill, onPick,
                                      onPickNode, onExport }: SpacePanelProps) {
   const handle = useRef<TrajectoryExport | null>(null)
   const { trajectory, sampleSize, settings, change } = space
@@ -76,7 +77,7 @@ export default function SpacePanel({ space, layers, axis, shapeValues, lit, show
             <TrajectorySpace data={trajectory.data} layers={layers} settings={settings} fit={space.fit}
               colourOf={space.colourOf} groupOf={space.groupOf} nodeOf={space.nodeOf} markOf={space.markOf}
               shapeOf={space.shapeOf} shapeValues={shapeValues} sampleSize={space.shown}
-              lit={lit} showRead={showRead} onPick={onPick} onPickNode={onPickNode} onExportable={made => { handle.current = made }} />
+              lit={lit} selected={selected} showRead={showRead} onPick={onPick} onPickNode={onPickNode} onExportable={made => { handle.current = made }} />
           ) : (
             <p className="p-2 text-xs text-ink-muted">
               {trajectory.missing ? 'This schema was built before its 3-D points were kept.'

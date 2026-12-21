@@ -33,9 +33,31 @@ export interface SankeyOptionInput {
   lit?: Lit | null;
   // Nodes and links only read items take (utils/lighting ghostFlows), drawn grey and dashed
   ghosts?: Lit | null;
+  // The node (its id) or the link ("source>target") the selection is, marked apart from the rest of
+  // what the selection lights
+  selected?: string;
+  // Labels that would overlap are left out (the hover still names the node), the series keeps
+  // clear of the chart's top and bottom so a label at the edge isn't cut, and with the chart's
+  // `height` given the gap between nodes shrinks until a crowded column fits
+  tidy?: boolean;
+  height?: number;
 }
 
 const GHOST = '#9ca3af';
+// The selected node's ring and the selected link's glow: the kit's accent, which no palette colour is
+export const SELECTED = '#4338ca';
+const EDGE = 10; // pixels kept clear above and below a tidy series
+const NODE_GAP = 8; // pixels between a column's nodes
+const LABEL_LINE = 13; // pixels: a tidy label's line height
+
+// The gap between nodes that leaves a column of `most` nodes at least three quarters of the chart's
+// height for the nodes themselves. With more gaps than height the layout has nothing left to draw
+// them with; and one scale serves every column, so what the fullest column loses to gaps, the
+// others leave empty
+export function nodeGapFor(height: number | undefined, most: number): number {
+  if (!height || most < 2) return NODE_GAP;
+  return Math.max(1, Math.min(NODE_GAP, Math.floor((height - 2 * EDGE) / (4 * (most - 1)))));
+}
 
 // A faded node's and a faded link's opacity while something is lit
 export const FADED_NODE = 0.2;
@@ -70,7 +92,7 @@ export function topLinks(links: SankeyLink[], n: number, lit?: Lit | null): Sank
   return kept;
 }
 
-export function sankeyOption({ nodes, links, colours, nodeWidth, left, right, showLabels, outlined, lit, ghosts }: SankeyOptionInput): echarts.EChartsOption {
+export function sankeyOption({ nodes, links, colours, nodeWidth, left, right, showLabels, outlined, lit, ghosts, selected, tidy, height }: SankeyOptionInput): echarts.EChartsOption {
   const { input, output, stripes } = colours;
 
   // Compute depth offset for proper column placement
@@ -95,6 +117,7 @@ export function sankeyOption({ nodes, links, colours, nodeWidth, left, right, sh
       : distColor(countsOf(link), input);
 
   const lighting = lit && lit.total > 0 ? lit : null;
+  const boxStyle = `max-width: 300px;${tidy ? ' white-space: normal;' : ''}`; // a tidy chart's hover wraps inside its box
   const sankeyNodes = nodes.map(node => ({
     id: node.id,
     name: node.name,
@@ -104,6 +127,7 @@ export function sankeyOption({ nodes, links, colours, nodeWidth, left, right, sh
       color: nodeColor(node),
       ...(outlined?.[node.id] ? { borderColor: '#111827', borderWidth: 2 } : {}),
       ...(lighting ? { opacity: lighting.nodes[node.id] ? 1 : FADED_NODE } : {}),
+      ...(selected === node.id ? { borderColor: SELECTED, borderWidth: 3, shadowColor: SELECTED, shadowBlur: 6, opacity: 1 } : {}),
     },
   }));
 
@@ -120,6 +144,10 @@ export function sankeyOption({ nodes, links, colours, nodeWidth, left, right, sh
     },
   }));
 
+  const perColumn = new Map<number, number>();
+  for (const node of [...sankeyNodes, ...ghostNodes]) perColumn.set(node.depth, (perColumn.get(node.depth) ?? 0) + 1);
+  const nodeGap = tidy ? nodeGapFor(height, Math.max(0, ...perColumn.values())) : NODE_GAP;
+
   const maxLinkValue = Math.max(...links.map(l => l.value));
   const sankeyLinks = links.map(link => {
     const { opacity, lineWidth } = trafficStyle(link.value, maxLinkValue);
@@ -131,6 +159,7 @@ export function sankeyOption({ nodes, links, colours, nodeWidth, left, right, sh
       lineStyle: {
         color: linkColor(link), width: lineWidth, curveness: 0.3,
         opacity: lighting ? (count ? litOpacity(count, lighting.total) : FADED_LINK) : opacity,
+        ...(selected === linkKey(link.source, link.target) ? { opacity: 1, shadowColor: SELECTED, shadowBlur: 8 } : {}),
       },
     };
   });
@@ -158,7 +187,7 @@ export function sankeyOption({ nodes, links, colours, nodeWidth, left, right, sh
           const id = isNode ? String(item.name) : linkKey(String(item.source), String(item.target));
           const litCount = lighting?.[isNode ? 'nodes' : 'links'][id];
           return `
-            <div style="max-width: 300px;">
+            <div style="${boxStyle}">
               <strong>${isNode ? item.name : `${item.source} → ${item.target}`}</strong><br/>
               <hr style="margin: 4px 0;"/>
               Only read items take this: ${ghost} of the ${ghosts?.total ?? 0} read; no lens item does<br/>
@@ -174,7 +203,7 @@ export function sankeyOption({ nodes, links, colours, nodeWidth, left, right, sh
           if (isOutputNode(node.name)) {
             const category = stripOutputPrefix(node.name);
             return `
-              <div style="max-width: 300px;">
+              <div style="${boxStyle}">
                 <strong>${OUTPUT_NODE_PREFIX}${category}</strong><br/>
                 <hr style="margin: 4px 0;"/>
                 Probes: ${node.token_count}<br/>
@@ -185,7 +214,7 @@ export function sankeyOption({ nodes, links, colours, nodeWidth, left, right, sh
           }
 
           return `
-            <div style="max-width: 300px;">
+            <div style="${boxStyle}">
               <strong>${node.name}</strong><br/>
               <hr style="margin: 4px 0;"/>
               ${/^L\d+C\d+$/.test(node.id) ? 'Cluster' : 'Expert'}: ${node.expert_id}<br/>
@@ -200,7 +229,7 @@ export function sankeyOption({ nodes, links, colours, nodeWidth, left, right, sh
           const link = links.find(l => l.source === item.source && l.target === item.target);
           if (!link) return '';
           return `
-            <div style="max-width: 300px;">
+            <div style="${boxStyle}">
               <strong>Route</strong><br/>
               <hr style="margin: 4px 0;"/>
               ${link.source} → ${link.target}<br/>
@@ -226,17 +255,21 @@ export function sankeyOption({ nodes, links, colours, nodeWidth, left, right, sh
       data: [...sankeyNodes, ...ghostNodes],
       links: [...sankeyLinks, ...ghostLinks],
       nodeAlign: 'justify',
-      nodeGap: 8,
+      nodeGap,
       nodeWidth,
       layoutIterations: 0,
       left,
       right,
-      top: '2%',
-      bottom: '2%',
+      top: tidy ? EDGE : '2%',
+      bottom: tidy ? EDGE : '2%',
+      ...(tidy ? { labelLayout: { hideOverlap: true } } : {}),
       label: {
         show: showLabels,
         position: 'right',
         fontSize: 11,
+        // a stated line height: left to itself the library measures one from a glyph that not every
+        // browser has, and labels it takes for shorter than they are aren't kept apart
+        ...(tidy ? { lineHeight: LABEL_LINE } : {}),
         color: '#1f2937',
         // The output column shows its categories without the "Generated:" prefix
         formatter: (params) => stripOutputPrefix(params.name || '')

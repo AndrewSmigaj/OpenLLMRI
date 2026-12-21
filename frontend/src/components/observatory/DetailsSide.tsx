@@ -51,7 +51,8 @@ export default function DetailsSide({ view, update, data, light, lists, visitor,
       </PanelLine>
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overflow-x-hidden p-2">
         {context.summary && (
-          <FoldingPanel title="This lens"><SchemaSummary schema={context.summary} /></FoldingPanel>
+          // open while the panel is about the lens; with something selected it folds, leaving the room to the selection
+          <FoldingPanel key={view.sel ? 'summary-folded' : 'summary-open'} title="This lens" defaultOpen={!view.sel}><SchemaSummary schema={context.summary} /></FoldingPanel>
         )}
         {reportId && reportOn(reportId, `${reportTitle(reportId, selectionName)}${/r\d$/.test(reportId) ? ` at rank ${view.rank}` : ''}`)}
         {reportId && splitId && reportOn(splitId, `Where ${selectionName}'s items part ways`)}

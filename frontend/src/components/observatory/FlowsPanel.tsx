@@ -23,8 +23,12 @@ import { LINE, PanelLine } from '../rooms/panels'
 const CHART_HEADER = 24
 const LAYER_HEADER = 20
 const GAP = 8
-const MIN_CHART = 160
+const MIN_CHART = 120
 export const FLOWS_FOLDED = LINE + 2 * CHART_HEADER + 2 // pixels: the panel with both charts folded
+// The panel's height at which both charts are in view whole, at their smallest, without scrolling; and
+// what one of them folded takes off it
+export const FLOWS_LEAST = LINE + LAYER_HEADER + 2 * CHART_HEADER + GAP + 2 * MIN_CHART + 2
+export const FLOWS_ONE_CHART = GAP + MIN_CHART
 
 export type Chart = 'clusters' | 'experts'
 const KIND: Record<Chart, FlowKind> = { clusters: 'cluster', experts: 'expert' }
@@ -82,6 +86,7 @@ export default function FlowsPanel({ cluster, expert, view, update, colours, out
   const charts = useRef<Record<FlowKind, echarts.ECharts | null>>({ cluster: null, expert: null })
   const fromScroll = useRef<number | null>(null) // the layer the user's own scrolling last set
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const now = useRef({ layer: view.layer, spacing: 1 }) // as of the latest draw, for a handler that runs later
 
   const columns = columnsOf(cluster.routes ?? expert.routes)
   const steps = stepsInView(columns.length, view.zoom)
@@ -93,6 +98,7 @@ export default function FlowsPanel({ cluster, expert, view, update, colours, out
   const height = Math.max(MIN_CHART, Math.floor(room / Math.max(1, open)))
   const geometry = { width, height, left: LEFT, right: RIGHT, nodeWidth, showLabels: view.zoom <= 12 }
   const first = Math.min(view.layer, lastFirst(columns.length, steps))
+  now.current = { layer: view.layer, spacing }
 
   // The address's first layer brings that column into view, unless the user's scrolling set it
   useEffect(() => {
@@ -105,13 +111,17 @@ export default function FlowsPanel({ cluster, expert, view, update, colours, out
     element.scrollTo({ left: first * spacing, behavior: 'smooth' })
   }, [first, spacing, view.layer, box.width])
 
+  // Once the scrolling rests, the layer at the left edge becomes the first layer in view. Read when the
+  // timer runs, not when it was set: a glide to a layer passes through others, and a busy page can let
+  // the timer run half-way, so a position or a layer remembered from an earlier draw would be kept
   const onScroll = () => {
-    const element = scroller.current
-    if (!element || open === 0) return
-    const layer = Math.round(element.scrollLeft / spacing)
+    if (!scroller.current || open === 0) return
     if (timer.current) clearTimeout(timer.current)
     timer.current = setTimeout(() => {
-      if (layer === view.layer) return
+      const element = scroller.current
+      if (!element) return
+      const layer = Math.round(element.scrollLeft / now.current.spacing)
+      if (layer === now.current.layer) return
       fromScroll.current = layer
       update({ layer }, { replace: true })
     }, 150)
@@ -193,13 +203,13 @@ export default function FlowsPanel({ cluster, expert, view, update, colours, out
           ) : undefined)}
           {!folded.clusters && (cluster.routes
             ? <AllLayerSankeyView routes={cluster.routes} geometry={geometry} colours={colours} outlined={outlined} lit={lit.cluster}
-                ghosts={ghosts.cluster} onSelect={select} onChartReady={chart => { charts.current.cluster = chart }} />
+                ghosts={ghosts.cluster} selected={view.sel} tidy onSelect={select} onChartReady={chart => { charts.current.cluster = chart }} />
             : <Status state={cluster} height={height} />)}
           {open === 2 && <div style={{ height: GAP }} />}
           {header('Experts', 'experts', expertControls)}
           {!folded.experts && (expert.routes
             ? <AllLayerSankeyView routes={expert.routes} geometry={geometry} colours={colours} top={view.top} keepOrder lit={lit.expert}
-                ghosts={ghosts.expert} onSelect={select} onChartReady={chart => { charts.current.expert = chart }} />
+                ghosts={ghosts.expert} selected={view.sel} tidy onSelect={select} onChartReady={chart => { charts.current.expert = chart }} />
             : <Status state={expert} height={height} />)}
         </div>
       </div>

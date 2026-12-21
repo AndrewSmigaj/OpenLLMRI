@@ -18,11 +18,13 @@ import { nameOf } from '../../utils/readingNames'
 import type { TrajectoryExport } from '../charts/TrajectorySpace'
 import { FoldStack, STRIP, SideStrip } from '../rooms/panels'
 import DetailsSide, { SIDE } from './DetailsSide'
-import FlowsPanel, { FLOWS_FOLDED } from './FlowsPanel'
+import FlowsPanel, { FLOWS_FOLDED, FLOWS_LEAST, FLOWS_ONE_CHART } from './FlowsPanel'
 import SpacePanel from './SpacePanel'
 import TablesPanel from './TablesPanel'
 import ViewBar from './ViewBar'
 
+const PIPELINE_CHIPS = 6 // the strongest pipelines offered as chips on the expert chart's header
+const SPACE_LEAST = 200 // pixels: the 3-D view's height at least, while the stack has the room
 const SIDE_MIN = 448 // pixels: the side column at its narrowest, where the tables' tabs still fit on their line
 
 interface ReadingViewProps {
@@ -54,7 +56,9 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
 
   const colours = useMemo(() => ({ input: axes.input, output: axes.output, stripes: axes.stripes }),
     [axes.input, axes.output, axes.stripes])
-  const pipelines = useMemo(() => (light.pipelines ?? []).slice(0, 3).map(p => ({ id: p.id, members: p.members,
+  // The nodes a selection is: a node itself, or a route's two ends (an item or a pipeline names none)
+  const ringed = useMemo(() => new Set(view.sel && !view.sel.includes(':') ? view.sel.split('>') : []), [view.sel])
+  const pipelines = useMemo(() => (light.pipelines ?? []).slice(0, PIPELINE_CHIPS).map(p => ({ id: p.id, members: p.members,
     title: `${p.id}: L${p.layers[0]}–L${p.layers[p.layers.length - 1]}, ${p.members} members` })), [light.pipelines])
   const flowsOut = (kind: FlowKind, format: ExportFormat, chart: echarts.ECharts | null) =>
     exportFlows(view, axes, kind, kind === 'cluster' ? data.cluster : data.expert, format, chart)
@@ -78,7 +82,7 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
   // A panel that fills the room is open, whatever the address says of its fold
   const space3d = (
     <SpacePanel space={space} layers={data.layersInView} axis={axes.input.axis} shapeValues={axes.shapeAxis?.values}
-      lit={light.litSet} showRead={!!data.reading} onPick={probeId => lists.pick(probeId, '')}
+      lit={light.litSet} selected={ringed} showRead={!!data.reading} onPick={probeId => lists.pick(probeId, '')}
       onPickNode={sel => update({ sel: view.sel === sel ? '' : sel })} onExport={spaceOut}
       folded={!folds.d3 && !filled('d3')} onFold={filled('d3') ? undefined : fold('d3')}
       filled={filled('d3')} onFill={fill('d3')} />
@@ -105,8 +109,10 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
     <div className="flex h-full min-w-0 flex-col">
       {bar}
       <FoldStack orientation="vertical" className="min-h-0 flex-1" panels={[
-        { id: 'charts', share: 47, minSize: 150, folded: chartsFolded(folds), onFold: fold('charts'), foldedSize: FLOWS_FOLDED, children: flows },
-        { id: 'd3', share: 53, minSize: 110, folded: !folds.d3, onFold: fold('d3'), children: space3d },
+        // the charts are given the height that shows each open one whole; the 3-D view takes the rest
+        { id: 'charts', share: 47, minSize: 150, least: FLOWS_LEAST - (folded('clusters') || folded('experts') ? FLOWS_ONE_CHART : 0),
+          folded: chartsFolded(folds), onFold: fold('charts'), foldedSize: FLOWS_FOLDED, children: flows },
+        { id: 'd3', share: 53, minSize: 110, least: SPACE_LEAST, folded: !folds.d3, onFold: fold('d3'), children: space3d },
       ]} />
     </div>
   )

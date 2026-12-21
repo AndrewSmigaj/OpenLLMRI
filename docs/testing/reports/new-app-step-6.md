@@ -215,6 +215,13 @@ and a click selects it. The view's controls are the kit's, on its title line and
   2026-12-21 the 3-D view's sliders are the kit's.)
 - **Since 2026-12-21:** his look at the 3-D view before and after, at the top of the pictures page:
   seven more particulars are Claude's, with the simpler alternative (L41).
+- **Since the critics' first round (2026-12-21):** the rough edge above is mended (the room's two
+  charts keep the height that shows both whole, with the terminal open and at 1280 wide), with seven
+  more particulars of Claude's (L41, 16 to 22). What the critics raised beyond faults waits in L42.
+  After two rounds the gates stand at 5.7 (the screen) and 6.0 (the plots) against a bar of 8:
+  not passed, and Andrew's to judge (`docs/testing/critics/observatory-ui.md`, `observatory-plots.md`).
+  Checks on the final code: 185 unit tests, types, lint, the build; the walk, now 68 lines with two
+  added for the round's fixes, all passing at both sizes with no console error; the MUD's static gate.
 - **A skill file needs one line** (Claude does not change skills without his yes): the app skill's
   table says `workspace` is `layers` or `build`; it now also takes `observatory`, and a view may
   carry `fold`.

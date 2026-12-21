@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { SankeyLink, SankeyNode } from '../../types/api'
 import { clusterPath, litFlows, litItems } from '../../utils/lighting'
-import { FADED_LINK, FADED_NODE, nodeFill, sankeyOption, topLinks, type SankeyColours } from './sankeyOption'
+import { FADED_LINK, FADED_NODE, SELECTED, nodeFill, nodeGapFor, sankeyOption, topLinks, type SankeyColours } from './sankeyOption'
 
 // Three items over two layers: a and b take L0C0 → L1C0, c takes L0C1 → L1C1
 const node = (id: string, layer: number, count: number): SankeyNode =>
@@ -52,5 +52,29 @@ describe('sankeyOption', () => {
     for (const node of nodes) {
       expect(drawn.data.find(n => n.id === node.id)?.itemStyle.color).toBe(nodeFill(node, colours))
     }
+  })
+
+  it('marks the selected node, or the selected link, apart from what it lights', () => {
+    const lit = litFlows(['a', 'b'], clusterPath(assignments, [0, 1]))
+    const node = seriesOf(sankeyOption({ nodes, links, colours, ...layout, lit, selected: 'L1C0' })) as unknown as
+      { data: { id: string; itemStyle: { borderColor?: string } }[]; links: { source: string; lineStyle: { shadowColor?: string } }[] }
+    expect(node.data.filter(n => n.itemStyle.borderColor === SELECTED).map(n => n.id)).toEqual(['L1C0'])
+    expect(node.links.some(l => l.lineStyle.shadowColor)).toBe(false)
+    const band = seriesOf(sankeyOption({ nodes, links, colours, ...layout, lit, selected: 'L0C0>L1C0' })) as unknown as typeof node
+    expect(band.links.filter(l => l.lineStyle.shadowColor === SELECTED).map(l => l.source)).toEqual(['L0C0'])
+    expect(band.data.some(n => n.itemStyle.borderColor === SELECTED)).toBe(false)
+  })
+
+  it('a tidy chart leaves out overlapping labels and shrinks the gap until a crowded column fits', () => {
+    const plain = (sankeyOption({ nodes, links, colours, ...layout }).series as Record<string, unknown>[])[0]
+    expect(plain.nodeGap).toBe(8)
+    expect(plain.labelLayout).toBeUndefined()
+    const tidy = (sankeyOption({ nodes, links, colours, ...layout, tidy: true, height: 120 }).series as Record<string, unknown>[])[0]
+    expect(tidy.labelLayout).toEqual({ hideOverlap: true })
+    expect(tidy.nodeGap).toBe(8) // two nodes in a column: room to spare
+    expect(nodeGapFor(120, 32)).toBe(1) // 32 experts in 120 pixels: the gaps give way, not the nodes
+    expect(nodeGapFor(400, 10)).toBe(8)
+    expect(nodeGapFor(340, 20)).toBe(4) // a crowded column in a tall chart: finer gaps, so sparser columns fill more of it
+    expect(nodeGapFor(undefined, 32)).toBe(8)
   })
 })

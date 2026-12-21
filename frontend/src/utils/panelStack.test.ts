@@ -22,6 +22,23 @@ describe('a stack of folding panels', () => {
     expect(one.charts).toBeCloseTo(90)
   })
 
+  it('gives a panel its size at least while there is room, and the rest to the others', () => {
+    const stack = [{ id: 'charts', folded: false, foldedSize: 26, share: 47, least: 344 }, { id: 'd3', folded: false, foldedSize: 26, share: 53, least: 200 }]
+    const tight = stackLayout(stack, 577) // 47% would be 271 pixels: the charts take their 344
+    expect(tight.charts * 577 / 100).toBeCloseTo(344)
+    expect(tight.d3 * 577 / 100).toBeCloseTo(233)
+    const roomy = stackLayout(stack, 1000) // both shares are above what they are given at least
+    expect(roomy.charts).toBeCloseTo(47)
+    expect(roomy.d3).toBeCloseTo(53)
+  })
+
+  it('falls back to plain shares when the stack is too short for every panel\'s least', () => {
+    const stack = [{ id: 'charts', folded: false, foldedSize: 26, share: 47, least: 344 }, { id: 'd3', folded: false, foldedSize: 26, share: 53, least: 200 }]
+    const short = stackLayout(stack, 460)
+    expect(short.charts).toBeCloseTo(47)
+    expect(short.d3).toBeCloseTo(53)
+  })
+
   it('has nothing to say before the stack is measured, and leaves room unused when all are folded', () => {
     expect(stackLayout(stack([]), 0)).toEqual({})
     expect(total(stackLayout(stack(['charts', 'd3', 'lower']), 512))).toBeCloseTo(25)

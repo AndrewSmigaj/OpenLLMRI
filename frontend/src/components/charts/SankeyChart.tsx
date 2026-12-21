@@ -24,6 +24,9 @@ interface SankeyChartProps {
   lit?: Lit | null;
   // Nodes and links only read items take, drawn grey and dashed (utils/lighting ghostFlows)
   ghosts?: Lit | null;
+  // The selected node's id or link ("source>target"), marked apart; and tidy labels (sankeyOption)
+  selected?: string;
+  tidy?: boolean;
   // The ECharts instance once it exists (null when it goes), for exports
   onChartReady?: (chart: echarts.ECharts | null) => void;
 }
@@ -43,6 +46,8 @@ const SankeyChart: React.FC<SankeyChartProps> = ({
   outlined,
   lit,
   ghosts,
+  selected,
+  tidy,
   onChartReady,
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
@@ -135,9 +140,9 @@ const SankeyChart: React.FC<SankeyChartProps> = ({
     if (!chartInstance.current) return;
 
     chartInstance.current.setOption(sankeyOption({
-      nodes, links, colours, nodeWidth: nodeWidthProp, left, right, showLabels, outlined, lit, ghosts,
+      nodes, links, colours, nodeWidth: nodeWidthProp, left, right, showLabels, outlined, lit, ghosts, selected, tidy, height,
     }));
-  }, [nodes, links, colours, left, right, showLabels, nodeWidthProp, outlined, lit, ghosts]);
+  }, [nodes, links, colours, left, right, showLabels, nodeWidthProp, outlined, lit, ghosts, selected, tidy, height]);
 
   return (
     <div

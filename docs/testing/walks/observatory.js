@@ -248,6 +248,40 @@ async (page) => {
       await shot(size, 'room-pipeline')
     })
 
+    await check(size, 'after a pipeline is pressed, the charts rest on the layers the address names', async () => {
+      await open(`${TANK}&layer=10&tab=routes`)
+      await page.getByRole('button', { name: 'P2', exact: true }).first().click()
+      await address('sel', 'pipe:P2')
+      await page.waitForTimeout(1500)
+      const first = await page.evaluate(() => {
+        const scroller = document.querySelector('[data-panel][id="charts"] .overflow-auto')
+        const [a, b] = scroller.querySelectorAll('.sticky span') // the layer header's first two names
+        return Math.round(scroller.scrollLeft / (b.offsetLeft - a.offsetLeft))
+      })
+      if (String(first) !== param('layer')) throw new Error(`the charts rest on layer ${first}; the address says ${param('layer')}`)
+    })
+
+    await check(size, "the selection's own marks are ringed in the 3-D view: a node's, a route's two ends", async () => {
+      // read from the chart itself (the dev server's own copy of the chart library names the instance)
+      const ringed = () => page.evaluate(async () => {
+        const url = performance.getEntriesByType('resource').map(entry => entry.name).find(name => /deps\/echarts\.js/.test(name))
+        const echarts = await import(/* @vite-ignore */ url)
+        const box = [...document.querySelectorAll('[data-panel][id="d3"] div')].find(div => echarts.getInstanceByDom(div))
+        const marks = box && (echarts.getInstanceByDom(box).getOption().series ?? []).find(series => series.name === 'selected nodes')
+        return marks ? marks.data.map(mark => mark.value[3]).sort().join(' ') : 'not drawn yet'
+      })
+      let last = ''
+      const ringedIs = (want, when) => until(async () => (last = await ringed()) === want, () => `${when}, ringed: "${last}", not "${want}"`, 8000)
+      await open(`${TANK}&layer=10`)
+      await ringedIs('', 'with nothing selected')
+      await open(`${TANK}&layer=10&sel=L13C3`)
+      await ringedIs('L13C3', 'a node selected')
+      await open(`${TANK}&layer=10&sel=${encodeURIComponent('L13C1>L14C2')}`)
+      await ringedIs('L13C1 L14C2', 'a route selected')
+      await page.waitForTimeout(1200)
+      await shot(size, 'room-route-ringed')
+    })
+
     await check(size, "Output: the contingency table with χ² and Cramér's V", async () => {
       await tab('Output').click()
       await address('tab', 'output')
@@ -371,6 +405,8 @@ async (page) => {
       await page.waitForTimeout(1200) // the turn glides to a stop
       const turned = await cameraNow()
       expect(Math.abs(turned.beta - fitted.beta) > 2, 'a drag did not turn the camera')
+      // seen from a new side the scene sits elsewhere on the panel: the camera has followed the turn
+      expect(Math.abs(turned.distance - fitted.distance) > 0.001 * fitted.distance, 'the camera did not frame the scene again after a turn')
       await spread(2)
       const after = await cameraNow()
       expect(Math.abs(after.beta - turned.beta) < 0.5 && Math.abs(after.alpha - turned.alpha) < 0.5,
@@ -470,7 +506,7 @@ async (page) => {
         await page.getByRole('button', { name: `Fill the room with ${name}` }).click()
         await address('fill', key)
         await page.waitForTimeout(500)
-        if (key === 'charts') await shot(size, 'room-charts-filled')
+        if (key === 'charts') { await page.waitForTimeout(1500); await shot(size, 'room-charts-filled') } // the charts redraw at their new width
         if (key === 'd3') { await page.waitForTimeout(1500); await shot(size, 'room-3d-filled') }
         await page.getByRole('button', { name: 'Back to the layout' }).click()
         await address('fill', null)

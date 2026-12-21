@@ -2890,6 +2890,30 @@ requirements:
   source: L12
   from: [1073]
   section: design.md#mud
+- id: LLM-17
+  text: >-
+    On the demonstration lenses the analysts finish the labelling: every cluster and every route
+    has a name and a card that says more about it than the name does. Which routes are worth a
+    card (every one, or those above a size) is Claude's to propose.
+  status: decided
+  built: partly
+  dates: [2026-12-21]
+  source: message
+  from: []
+  section: design.md#analysis
+- id: LLM-18
+  text: >-
+    Each chart has its network report: one on the network of expert routes (its pipelines and
+    hubs), and a general one on the network of latent space, the clusters and the routes between
+    them (its pipelines and hubs). The two are read side by side, expert routes and nodes beside
+    cluster routes and nodes, so that each explains the other. The expert report exists (the
+    routes card, LLM-7); what a pipeline and a hub of clusters are is Claude's to propose.
+  status: decided
+  built: partly
+  dates: [2026-12-21]
+  source: message
+  from: []
+  section: design.md#analysis
 
 # ---- MUD: the MUD and agents in scenarios ----
 - id: MUD-1
@@ -4133,6 +4157,18 @@ requirements:
   built: no
   dates: [2026-10-28]
   source: message; the step 4 plan
+  from: []
+  section: plan.md#the-new-app
+- id: ORDER-26
+  text: >-
+    The demonstration lenses get their full labelling and their network reports (LLM-17, LLM-18)
+    so that the software can be shown with them. Which lenses those are is Claude's to propose:
+    the four saved in the repo (tank, objects, onto, animals) and the friend-or-foe lens on an
+    agent's ticks.
+  status: decided
+  built: no
+  dates: [2026-12-21]
+  source: message
   from: []
   section: plan.md#the-new-app
 # ---- Claude's final read of 2026-10-07, and the open question ----

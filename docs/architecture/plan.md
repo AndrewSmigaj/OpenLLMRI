@@ -26,6 +26,16 @@ single words and the animals. The steps are under
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
 for the clusters to be marked in it, with their descriptions on hover. That is built as a try and
 waits for his look (L41); it is the last entry under step 6 in [The new app](plan.md#the-new-app).
+The same day he allowed two critics for the room (its screen; reading its plots:
+`docs/testing/critics/`), and decided that the analysts finish the demonstration lenses: every
+cluster and route named with a fuller card, and a network report for each chart, the two read side
+by side [LLM-17, LLM-18, ORDER-26]. That is planned in `docs/plans/demo-labelling.md` and waits for
+his go-ahead on its scope, model and budget (L43); the lens workshop (step 7) follows.
+The critics ran their two rounds: the screen scored 5.2 then 5.7 of 10 and the plots 5.8 then 6.0,
+both under the bar of 8, with the mended room preferred to the one before each time; a critic new
+to the data read the tank and animals lenses rightly on 11 of 12 points from the plots alone. The
+faults they found are mended (L41, 16 to 22); what they raised that changes the design waits for
+Andrew (L42).
 
 **Before that (2026-12-20): the new app's step 6, the observatory.** Steps 1 to 5 are built: the floor plan
 and its map, the shell, the MUD's rooms, the AI scientists with their cold storage room, and the
@@ -1240,7 +1250,11 @@ The plan's own decisions, by date. The design's decisions are in its
   invented full names [MUD-33 to MUD-39, ROOM-27, ORDER-25].
 - **2026-12-21:** the observatory's 3-D view given the room and the starting spread to tell the
   bundles between clusters apart, and its clusters marked with their descriptions on hover; the
-  layout and the kit's controls open to rework for it [ROOM-29, ROOM-30].
+  layout and the kit's controls open to rework for it [ROOM-29, ROOM-30]. The same day: two
+  critics allowed for the observatory (its screen; reading its plots), each one agent with a
+  second round when the scores are low (`docs/testing/critics/`); and the analysts to finish the
+  demonstration lenses' labelling and network reports, on a plan Claude proposes
+  [LLM-17, LLM-18, ORDER-26].
 - **2026-12-20:** the remaining steps of the new app reviewed and step 6 planned and built on
   Andrew's go-ahead, with the floor plan and the greeter's name handed to Claude: the order of
   steps 6 to 13 kept; Layers and Build frozen until the retirement; each room's step ends with its

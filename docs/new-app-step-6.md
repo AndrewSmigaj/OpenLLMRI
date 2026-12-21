@@ -74,3 +74,35 @@ look-at point is worked out with its distance; and an export's recipe stated the
 last redraw, so the room's chart reads it when the export is made. The walk gained four lines (the
 view fills its panel with a mark's hover and click, the camera's rules, a report's headline) and
 was run again at both sizes.
+
+**After the critics' first round (2026-12-21).** Andrew allowed a critic for the room's screen and one
+for reading its plots, each with a second round when the scores are low (`docs/testing/critics/`).
+Their pictures come from a storyboard (`docs/testing/walks/observatory-storyboard.js`): states a user
+reaches by hand, each looked at before a critic sees it. Round one scored the screen 5.2 and the plots
+5.8 of 10, both under the bar of 8; the plots critic read the two lenses rightly on 11 of 12 key points.
+Mended from what they found, and checked against the code first: the two charts keep the height that
+shows both whole (`panelStack.ts` gives a panel a least size while the stack has the room); the room's
+flow charts leave out a label that would overlap, keep clear of their edges and shrink the gap between
+nodes until a crowded column fits (options on the shared Sankey that Layers does not turn on); the
+selected node or band is marked; a lit group in the 3-D view is drawn as fine lines; the view's layer
+names read; six pipeline chips; the lens's summary folds under a selection. Found on the way: the
+camera took its own glide for a move by hand when a second fit arrived within a second, and stopped
+following (it now counts as held only after a press or a scroll on the chart); the chart library sizes
+a label from a glyph the test browser lacks, so the room's labels state their line height; the first
+storyboard clicked a heading where it meant a sentence, lit the trunk pipeline, and chose a route with
+its node's own members. What the critics raised that changes the design waits for Andrew (L42).
+
+**The critics' second round (2026-12-21).** Fresh critics on the mended room and the corrected
+storyboard, with round one's checklists as questions and round one's pictures beside the new ones,
+unlabeled. The screen: 5.7 (was 5.2), 22 of 42 questions closed, the mended room preferred on all six
+criteria. The plots: 6.0 (was 5.8), 11 of 12 key points again, 17 of 34 questions closed, the mended
+room preferred on five of six. Neither passed the bar of 8 and two rounds were the limit; what
+remains is design, and waits for Andrew (L42). Both critics caught one more real fault, older than
+the day's changes: the flow charts' scroll handler compared against the layer of an earlier draw, so
+a busy page could leave the charts on other layers than the strip and the 3-D view. Mended, with
+three smaller points (the selection's rings in the 3-D view, a hover that ran past its box, the
+lens's summary folding for a pipeline too) and finer gaps in a crowded chart. The walk gained two
+lines for the round's fixes (after a pipeline is pressed the charts rest on the layers the address
+names; the selection's own marks are ringed in the 3-D view) and passed all 68 lines on the final
+code, at 1600 × 900 and 1280 × 800, with 185 unit tests, types, lint and the build.
+

@@ -170,3 +170,11 @@ export function heldByHand(camera: { distance?: number; center?: number[] } | un
   const moved = (camera.center ?? placed.centre).some((part, i) => Math.abs(part - placed.centre[i]) > slack)
   return moved || Math.abs(camera.distance - placed.distance) > slack
 }
+
+// Whether the camera was turned since it was last placed at `angles`: by half a degree or more, so
+// the last of a turn's glide doesn't count. A scene seen from a new side sits elsewhere on the
+// panel, and the camera follows it there.
+export function turnedSince(camera: Partial<CameraAngles> | undefined, angles: CameraAngles | null): boolean {
+  if (!angles || camera?.alpha === undefined || camera.beta === undefined) return false
+  return Math.abs(camera.alpha - angles.alpha) >= 0.5 || Math.abs(camera.beta - angles.beta) >= 0.5
+}

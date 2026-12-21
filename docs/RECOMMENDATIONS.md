@@ -870,3 +870,29 @@ again, and the attention-and-experts study; the findings notes say what changed.
   lens at 14 layers; it is 15 (corrected). The single words' first count of tuned against untuned
   treated differences within 0.005 as level (10 better, 12 worse, 2 level), unlike the other
   notes; counted exactly it is 12 and 12 (corrected in the note, its ledger and its showcase).
+
+## 2026-12-21 — The observatory read by two critics
+
+Two critics read pictures of the observatory for two rounds each, one for the screen and one for
+what the plots show (`docs/testing/critics/`). Neither had seen the data.
+
+- **What it showed about the instrument:** from the plots alone a newcomer read the tank lens
+  rightly on every key point in both rounds (which sense gets a cluster of its own and where, the
+  sense-blind trunk expert, clothing's side pipeline), and the animals lens in part. The plots work
+  where clusters are pure and fail where they are mixed: a blended colour cannot show a mix, so a
+  cluster that is two-thirds fish was read as pure, and three animal classes could not be found.
+- **A finding for the studies, from a critic's reading, checked against the counts:** the two
+  leftover mid-layer clusters of the tank lens lean opposite ways by register (L10C1 47% casual and
+  7% technical; L10C3 18% and 46%; the set is 26% and 27%), the same at L12 and L14. Where sense
+  does not decide, register does. No report has it; a register-controlled look belongs to the
+  polysemy study.
+- **For his rulings, as cards on the design page:** L41 (22 particulars of the room), L42 (what the
+  critics raised that changes the design), L43 (labelling the demonstration lenses: scope, the
+  analysts' model, which routes, and the backend change the latent-space network needs).
+- **Suggestions, not built** (the three the critics pressed hardest, all in L42): make-up shown
+  without a click (Stripes from the start, on bands too; a class lit from the legend; the majority
+  label on a bar); one view that crosses clusters with experts; the 3-D view given a scale, a flat
+  view and the room it has.
+- **Found on the way, mended:** the camera took its own glide for a move by hand; the flow charts
+  could rest on other layers than the layer strip and the 3-D view. Open: with three values on the
+  colour axis and six output categories the palette's ninth colour wraps to the first.
