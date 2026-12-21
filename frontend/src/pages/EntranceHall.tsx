@@ -1,6 +1,7 @@
 // The entrance hall's body (ROOM-2): the map of the institute, as drawn in the new app's step 1, beside
 // the details of the room chosen on it. The room chosen is kept in the address (`pick`), so a link
-// reopens it; "Go in" or a double click opens a room's page.
+// reopens it; "Go in" or a double click opens a room's page. The map fits the window, in width and in
+// height.
 import { useRef } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { InstituteLayout, InstituteRoom, RosterReport } from '../types/institute'
@@ -52,7 +53,7 @@ export default function EntranceHall({ layout, problems, roomId, roster }: Entra
 
   return (
     <div className="flex h-full min-h-0">
-      <section className="flex-1 min-w-0 overflow-auto p-4" aria-label="Map of the institute">
+      <section className="flex min-w-0 flex-1 flex-col overflow-auto p-4" aria-label="Map of the institute">
         <div className="mb-2 flex flex-wrap items-baseline gap-3">
           <h2 className="text-base font-semibold text-ink">{layout.title || 'The institute'}</h2>
           <span className="text-xs text-ink-muted">Drawn from <code>{LAYOUT_FILE}</code></span>
@@ -68,7 +69,10 @@ export default function EntranceHall({ layout, problems, roomId, roster }: Entra
             <ul className="list-disc pl-5">{problems.map(p => <li key={p}>{p}</li>)}</ul>
           </div>
         )}
-        <FloorPlan layout={layout} selected={picked?.id ?? ''} choose={choose} enter={enter} svgRef={svgRef} />
+        {/* the map takes the room left over, so the whole building shows without scrolling */}
+        <div className="min-h-80 flex-1">
+          <FloorPlan layout={layout} selected={picked?.id ?? ''} choose={choose} enter={enter} svgRef={svgRef} />
+        </div>
       </section>
       <aside className="w-80 shrink-0 overflow-auto border-l border-line bg-panel p-4" aria-label="The room chosen">
         <RoomDetails layout={layout} room={picked} here={picked ? peopleIn(roster, picked.id) : []} enter={enter} />

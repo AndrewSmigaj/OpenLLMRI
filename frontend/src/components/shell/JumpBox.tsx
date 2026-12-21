@@ -1,12 +1,14 @@
-// The jump box (APP-4, ROOM-10): type a room's name, or `go <room>`, and go there. Ctrl+K (⌘K) reaches
-// it from anywhere. Suggestions follow the typing and are chosen with the arrow keys and Enter; Enter
+// The jump box (APP-4, ROOM-10): type a room's name, or `go <room>`, and go there; `study <name>` and
+// `lens show <name>` open a study and a lens. Ctrl+K (⌘K) reaches it from anywhere. Suggestions follow the typing and are chosen with the arrow keys and Enter; Enter
 // on the text itself reads it (utils/jump.ts), which also answers for names it can't open. Built to
 // the ARIA combobox pattern, so it reads as one to screen readers.
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { InstituteLayout, InstituteRoom } from '../../types/institute'
-import { readJump, suggestRooms } from '../../utils/jump'
-import { roomLocation, roomPath, viewSearch } from '../../utils/rooms'
+import { apiClient } from '../../api/client'
+import { parseView, viewQuery } from '../../hooks/useViewState'
+import { findLens, readJump, suggestRooms } from '../../utils/jump'
+import { observatoryPath, roomLocation, roomPath, viewSearch } from '../../utils/rooms'
 
 export default function JumpBox({ layout }: { layout: InstituteLayout | null }) {
   const [text, setText] = useState('')
@@ -42,6 +44,21 @@ export default function JumpBox({ layout }: { layout: InstituteLayout | null }) 
     input.current?.blur()
   }
 
+  // `lens show <name>`: that lens of the chosen capture, in the observatory; `lens`: what there is
+  const openLens = (name: string) => {
+    const view = parseView(new URLSearchParams(search))
+    if (!view.session) { setAnswer('Choose a capture in the top bar first: lenses belong to a capture.'); setOpen(false); return }
+    setAnswer('Looking…')
+    apiClient.listLenses(view.session).then(lenses => {
+      const found = findLens(name, lenses)
+      if ('message' in found) { setAnswer(found.message); return }
+      const next = { ...view, lens: found.lens.name, legacy: !!found.lens.legacy, sel: '', step: null }
+      navigate({ pathname: observatoryPath(layout), search: `?${viewQuery(next)}` })
+      reset()
+      input.current?.blur()
+    }).catch(() => setAnswer("The capture's lenses didn't load."))
+  }
+
   const submit = () => {
     if (!layout) return
     if (shown && active >= 0) { go(options[active]); return }
@@ -49,6 +66,7 @@ export default function JumpBox({ layout }: { layout: InstituteLayout | null }) 
     if (jump.kind === 'room') go(jump.room)
     else if (jump.kind === 'choose') { setChoices(jump.rooms); setAnswer(jump.message); setActive(-1); setOpen(true) }
     else if (jump.kind === 'answer') { setAnswer(jump.message); setOpen(false) }
+    else if (jump.kind === 'lens') openLens(jump.name)
     else if (jump.kind === 'study') {
       const query = new URLSearchParams(viewSearch(search))
       query.set('study', jump.name)

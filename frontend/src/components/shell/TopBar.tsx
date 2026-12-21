@@ -1,5 +1,6 @@
 // The bar across the top (ROOM-13): the page (Layers, Build, or the institute's rooms with the room
-// you're in), the jump box, the capture and lens where a page reads them, background jobs, and the
+// you're in), the jump box, the capture and lens where a page reads them (the observatory, and Layers
+// and Build until they retire), background jobs, and the
 // MUD's connection with the viewer's role. Visitors only look; a lab room locks its capture.
 import { NavLink, useLocation } from 'react-router-dom'
 import type { RoomContext } from '../../types/evennia'
@@ -8,7 +9,7 @@ import type { ConnectionStatus } from '../../hooks/useEvennia'
 import type { UpdateView, ViewState } from '../../hooks/useViewState'
 import type { AppEvents } from '../../hooks/useAppEvents'
 import { activeJobs } from '../../utils/jobs'
-import { HALL_PATH, findRoom, viewSearch } from '../../utils/rooms'
+import { HALL_PATH, findRoom, readsLens, viewSearch } from '../../utils/rooms'
 import { accentOf } from '../../theme/accents'
 import JobsMenu from './JobsMenu'
 import JumpBox from './JumpBox'
@@ -31,7 +32,6 @@ const ROOMS = '/rooms/'
 export default function TopBar({ view, update, room, mudStatus, events, layout }: TopBarProps) {
   const { pathname, search } = useLocation()
   const inRooms = pathname.startsWith(ROOMS)
-  const readsLens = pathname === '/layers' || pathname === '/build' // no room reads a lens before the observatory
   const here = inRooms && layout ? findRoom(layout, decodeURIComponent(pathname.slice(ROOMS.length))) : null
   const visitor = room?.role === 'visitor'
   const keep = viewSearch(search) // the lens view's state, without a page's own keys
@@ -48,12 +48,13 @@ export default function TopBar({ view, update, room, mudStatus, events, layout }
       </nav>
       <JumpBox layout={layout} />
       {here && layout && (
-        <span className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-gray-800" title={here.name}>
+        // the room's name keeps its width: in a tight bar the pickers narrow and the item count shortens
+        <span className="flex max-w-64 shrink-0 items-center gap-1.5 text-xs font-medium text-gray-800" title={`${here.name}: ${here.summary}`}>
           <span aria-hidden className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: accentOf(here, layout).strong }} />
-          <span className="truncate">{here.name}</span>
+          <span className="min-w-0 truncate">{here.name}</span>
         </span>
       )}
-      {readsLens && <LensPickers view={view} update={update} visitor={visitor}
+      {readsLens(pathname, layout) && <LensPickers view={view} update={update} visitor={visitor}
         locked={room?.roomType === 'micro_world'} lensRevision={events.lensRevision} />}
       <div className="flex-1" />
       <JobsMenu jobs={activeJobs(events.jobs)} canCancel={!visitor} />

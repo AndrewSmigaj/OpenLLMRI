@@ -3,6 +3,7 @@
 export { Button } from './Button'
 export { FoldingPanel } from './FoldingPanel'
 export { Popover } from './Popover'
+export { Segmented, type Choice } from './Segmented'
 export { Slider } from './Slider'
 export { Tab, TabList, TabPanel, Tabs } from './Tabs'
 export { Toggle } from './Toggle'

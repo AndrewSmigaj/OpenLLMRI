@@ -1,9 +1,9 @@
 // The app's rooms (ROOM-1, ROOM-9): every room in the layout file that opens an app room has a page at
 // /rooms/<room id>; the lounge, the scaffold studio and the corridors are places in the MUD only.
-// Moving between rooms keeps the lens view's state in the address, so Layers and Build reopen as
-// they were left. Pure, so it is unit-tested.
+// Moving between rooms keeps the lens view's state in the address, so the observatory, Layers and
+// Build reopen as they were left. Pure, so it is unit-tested.
 import type { AppRoom, InstituteLayout, InstituteRoom } from '../types/institute'
-import { parseView, viewQuery } from '../hooks/useViewState'
+import { DEFAULT_VIEW, parseView, readFolds, viewQuery, type ViewState } from '../hooks/useViewState'
 
 export const HALL_PATH = '/rooms/entrance_hall'
 export const roomPath = (id: string) => `/rooms/${encodeURIComponent(id)}`
@@ -38,7 +38,6 @@ export interface NotBuilt {
 }
 
 export const NOT_BUILT: Partial<Record<AppRoom, NotBuilt>> = {
-  observatory: { when: 'step 6 of the new app', today: { path: '/layers', name: 'Layers' } },
   workshop: { when: 'step 7 of the new app', today: { path: '/build', name: 'Build' } },
   department: { when: 'step 8 of the new app' },
   lab: { when: 'step 8 of the new app', today: { path: '/layers', name: 'Layers' } },
@@ -51,6 +50,38 @@ export const NOT_BUILT: Partial<Record<AppRoom, NotBuilt>> = {
 export function pageRoom(pathname: string): string | null {
   const match = /^\/rooms\/([^/]+)$/.exec(pathname)
   return match ? decodeURIComponent(match[1]) : null
+}
+
+const LAYERS = '/layers'
+
+// Where a lens is read across its layers: the observatory's page (Layers, while the layout hasn't loaded)
+export function observatoryPath(layout: InstituteLayout | null): string {
+  const observatory = layout?.rooms.find(room => room.opens === 'observatory')
+  return observatory ? roomPath(observatory.id) : LAYERS
+}
+
+// Whether a page reads a capture and a lens, so the top bar shows their pickers
+export function readsLens(pathname: string, layout: InstituteLayout | null): boolean {
+  return pathname === LAYERS || pathname === '/build' || (layout !== null && pathname === observatoryPath(layout))
+}
+
+// Where a `show` command opens its view (APP-16). A command that names a workspace gets it: `build`,
+// `layers` or `observatory`. One that names none opens where the viewer is: in the observatory from a
+// room's page, in Layers from Layers or Build. A lab's page keeps Layers until the lab reads its own
+// lens: the observatory's page would walk the character out of the lab.
+export function showPath(workspace: string | undefined, pathname: string, layout: InstituteLayout | null): string {
+  if (workspace === 'build') return '/build'
+  if (workspace === 'observatory') return observatoryPath(layout)
+  if (workspace === 'layers' || !layout) return LAYERS
+  const page = pageRoom(pathname)
+  const here = page === null ? null : findRoom(layout, page)
+  return here && here.opens !== 'lab' ? observatoryPath(layout) : LAYERS
+}
+
+// The view a `show` command names, from defaults. Its values come from outside, so the folded panels
+// are read as carefully as the address's
+export function showView(state: Record<string, unknown>): ViewState {
+  return { ...DEFAULT_VIEW, ...(state as Partial<ViewState>), fold: readFolds(state.fold) }
 }
 
 // What the app does when the MUD says the character entered a room (ARCH-12, ROOM-9). While the app

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { InstituteLayout, InstituteRoom } from '../types/institute'
-import { matchRooms, readJump, suggestRooms } from './jump'
+import type { LensSummary } from '../types/lens'
+import { findLens, matchRooms, readJump, suggestRooms } from './jump'
 
 const room = (id: string, name: string, extra: Partial<InstituteRoom> = {}): InstituteRoom => ({
   id, name, area: [0, 0, 0, 0], summary: '', opens: null, department: null, corridor: false, notes: [], stairs: null, preset: null,
@@ -82,8 +83,29 @@ describe('reading the jump box', () => {
     if (unknown.kind === 'answer') expect(unknown.message).toContain('"kitchen"')
   })
 
-  it('opens the studies room for study <name>, and says lens show comes with its room', () => {
-    expect(readJump('lens show tank-k5-n15', LAYOUT).kind).toBe('answer')
+  it('reads the lens commands: show a lens by name, list them, and where lenses are built', () => {
+    expect(readJump('lens show Tank-k5-n15', LAYOUT)).toEqual({ kind: 'lens', name: 'Tank-k5-n15' }) // the name as typed
+    expect(readJump('Lens Show tank', LAYOUT)).toEqual({ kind: 'lens', name: 'tank' })
+    for (const text of ['lens', 'lens list', 'lens show']) expect(readJump(text, LAYOUT)).toEqual({ kind: 'lens', name: '' })
+    const build = readJump('lens build tank k=5', LAYOUT)
+    expect(build.kind === 'answer' && build.message).toContain('Build')
+  })
+
+  it('finds the lens a name means among a capture\'s lenses', () => {
+    const lens = (name: string, extra: Partial<LensSummary> = {}) => ({ name, kind: 'umap', legacy: false, ...extra }) as LensSummary
+    const lenses = [lens('tank-k5-n15'), lens('tank-k5-n15-tuned'), lens('lab-k4-n15'), lens('old_k6', { legacy: true }),
+      lens('axis', { kind: 'mass_mean' })]
+    expect(findLens('tank-k5-n15', lenses)).toEqual({ lens: lenses[0] }) // the name itself, though it starts another
+    expect(findLens('LAB', lenses)).toEqual({ lens: lenses[2] }) // or the only one it starts
+    expect(findLens('old', lenses)).toEqual({ lens: lenses[3] })
+    expect(findLens('tank', lenses)).toEqual({ message: '"tank" fits 2 lenses: tank-k5-n15, tank-k5-n15-tuned.' })
+    expect(findLens('axis', lenses)).toEqual({ message: 'axis is a mass-mean lens: it opens in Build.' })
+    expect(findLens('', lenses)).toEqual({ message: "This capture's lenses: tank-k5-n15, tank-k5-n15-tuned, lab-k4-n15, old_k6 (legacy)." })
+    expect(findLens('nope', lenses)).toMatchObject({ message: expect.stringContaining('No lens called "nope".') })
+    expect(findLens('', [])).toEqual({ message: 'This capture has no lenses yet.' })
+  })
+
+  it('opens the studies room for study <name>', () => {
     expect(readJump('study the animal ontology', LAYOUT)).toMatchObject({ kind: 'study', name: 'the animal ontology' })
     const study = readJump('study animals', LAYOUT)
     expect(study.kind === 'study' && study.room.id).toBe('studies_room')

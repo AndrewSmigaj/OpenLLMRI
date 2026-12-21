@@ -1,5 +1,5 @@
-// The capture and lens pickers, on the pages that read a lens (Layers and Build for now). Visitors only
-// look; a lab room locks its capture.
+// The capture and lens pickers, on the pages that read a lens (the observatory, and Layers and Build
+// until they retire). Visitors only look; a lab room locks its capture.
 import { useEffect, useState } from 'react'
 import { apiClient } from '../../api/client'
 import type { SessionListItem } from '../../types/api'
@@ -14,7 +14,11 @@ interface LensPickersProps {
   lensRevision: number // goes up with every lens change
 }
 
-const ctrl = 'px-2 py-1 text-xs border border-gray-300 rounded bg-white disabled:bg-gray-100 disabled:text-gray-400'
+const ctrl = 'w-full px-2 py-1 text-xs border border-gray-300 rounded bg-white disabled:bg-gray-100 disabled:text-gray-400'
+// A picker with its label. When the bar is tight (a room's name beside the pickers at laptop width)
+// the pickers narrow first, down to a width that still reads and no further; then the item count
+// shortens; the room's name goes last.
+const picker = 'grid shrink-[1000] items-center gap-1.5 text-xs text-gray-600'
 const lensKey = (legacy: boolean, name: string) => `${legacy ? 'legacy' : 'lens'}:${name}`
 
 export default function LensPickers({ view, update, visitor, locked, lensRevision }: LensPickersProps) {
@@ -36,7 +40,7 @@ export default function LensPickers({ view, update, visitor, locked, lensRevisio
   }, [view.session, lensRevision])
 
   const chooseSession = (session: string) => update({
-    ...DEFAULT_VIEW, session, zoom: view.zoom, tab: view.tab,
+    ...DEFAULT_VIEW, session, zoom: view.zoom, tab: view.tab, fold: view.fold,
   })
   const chooseLens = (key: string) => {
     const [kind, ...rest] = key.split(':')
@@ -48,25 +52,27 @@ export default function LensPickers({ view, update, visitor, locked, lensRevisio
 
   return (
     <>
-      <label className="flex items-center gap-1.5 text-xs text-gray-600 min-w-0">
+      <label className={`${picker} grid-cols-[auto_minmax(180px,max-content)]`}>
         Capture
         <select value={view.session} onChange={e => chooseSession(e.target.value)}
-          disabled={visitor || locked} className={`${ctrl} min-w-[180px] max-w-[260px]`}>
+          disabled={visitor || locked} className={`${ctrl} max-w-[260px]`}>
           <option value="">Choose a capture…</option>
           {sessions.filter(s => s.state === 'completed').map(s => (
             <option key={s.session_id} value={s.session_id}>{s.session_name}</option>
           ))}
         </select>
       </label>
+      {/* shortened in a tight bar; its title keeps the whole of it */}
       {session && (
-        <span className="text-xs text-gray-400 whitespace-nowrap">
+        <span className="min-w-0 shrink-[100] truncate text-xs text-gray-400"
+          title={`${session.probe_count} items${session.target_word ? ` · "${session.target_word}"` : ''}`}>
           {session.probe_count} items{session.target_word && ` · "${session.target_word}"`}
         </span>
       )}
-      <label className="flex items-center gap-1.5 text-xs text-gray-600">
+      <label className={`${picker} grid-cols-[auto_minmax(200px,max-content)]`}>
         Lens
         <select value={view.lens ? lensKey(view.legacy, view.lens) : ''} onChange={e => chooseLens(e.target.value)}
-          disabled={visitor || !view.session} className={`${ctrl} min-w-[200px] max-w-[300px]`}>
+          disabled={visitor || !view.session} className={`${ctrl} max-w-[300px]`}>
           <option value="">{lenses.length ? 'Choose a lens…' : 'No lenses yet'}</option>
           {made.length > 0 && <optgroup label="Lenses">
             {made.map(l => <option key={l.name} value={lensKey(false, l.name)}>{l.name}</option>)}

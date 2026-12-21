@@ -1,6 +1,6 @@
 // A study opened in the studies room (STUDY-3, STUDY-4, ROOM-8): its question and status, its
-// showcase, its sets, captures and lenses (a capture opens in Build, a lens in Layers until the
-// observatory is built), its findings and its ledger, each note readable here; and the references
+// showcase, its sets, captures and lenses (a capture opens in Build until the lens workshop is built, a
+// lens in the observatory), its findings and its ledger, each note readable here; and the references
 // that don't resolve. Its design changes in its file until the builder edits designs.
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
@@ -8,6 +8,7 @@ import { apiClient } from '../../api/client'
 import type { InstituteLayout } from '../../types/institute'
 import type { Study } from '../../types/studies'
 import { departmentAccent } from '../../theme/accents'
+import { observatoryPath } from '../../utils/rooms'
 import { lensParts } from '../../utils/studies'
 import { Button } from '../controls'
 
@@ -92,7 +93,7 @@ export default function StudyDetails({ study, layout, read }: StudyDetailsProps)
             <ul className="space-y-0.5">
               {study.lenses.map(ref => {
                 const { session, lens } = lensParts(ref)
-                const to = `/layers?session=${encodeURIComponent(session)}&lens=${encodeURIComponent(lens)}`
+                const to = `${observatoryPath(layout)}?session=${encodeURIComponent(session)}&lens=${encodeURIComponent(lens)}`
                 return <li key={ref}><Link className="text-focus underline" to={to}><code className="text-xs">{ref}</code></Link></li>
               })}
             </ul>

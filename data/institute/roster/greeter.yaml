@@ -1,9 +1,9 @@
 # The greeter (MUD-23, MUD-29): an AI with a form, not called a robot, who meets everyone in the
-# entrance hall. Its mind comes with the AI scientists (slice 11). Its name is still open (a
-# question for the roster's first round); its form is Claude's draft.
+# entrance hall. Its mind comes with the AI scientists (slice 11). Its name, Index, is Claude's
+# choice: Andrew handed the choice over on 2026-12-20 (L40). Its form is Claude's draft.
 
 id: greeter
-name: null
+name: Index
 room: entrance_hall
 form: >-
   A tall figure built of fine scaffolding, lit from inside, whose framework shifts a little as it

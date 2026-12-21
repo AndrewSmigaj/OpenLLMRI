@@ -1,0 +1,82 @@
+// The observatory's details panel (ROOM-12): beside the charts, whatever is selected. From the top:
+// what the lens is (a section that folds), the LLM report on the selection (on the lens when nothing
+// is selected), the selection's card (with a lens node's details, an item's path, or a legacy
+// schema's written description), and a legacy schema's reports.
+import type { ReadingData } from '../../hooks/useReadingData'
+import type { ReadingLight } from '../../hooks/useReadingLight'
+import type { ReadingLists } from '../../hooks/useReadingLists'
+import type { UpdateView, ViewState } from '../../hooks/useViewState'
+import { nameOf, reportTitle } from '../../utils/readingNames'
+import { descriptionKey } from '../../utils/selectionCard'
+import AnalysisReport from '../analysis/AnalysisReport'
+import ContextSensitiveCard from '../analysis/ContextSensitiveCard'
+import SchemaSummary from '../analysis/SchemaSummary'
+import PanelErrorBoundary from '../common/PanelErrorBoundary'
+import { FoldingPanel } from '../controls'
+import ItemPath from '../layers/ItemPath'
+import LegacyReports from '../layers/LegacyReports'
+import NodeDetails from '../layers/NodeDetails'
+import { PanelLine } from '../rooms/panels'
+
+interface DetailsSideProps {
+  view: ViewState
+  update: UpdateView
+  data: ReadingData
+  light: ReadingLight
+  lists: ReadingLists
+  visitor: boolean
+  onFold?: (folded: boolean) => void
+  filled: boolean
+  onFill: () => void
+}
+
+export default function DetailsSide({ view, update, data, light, lists, visitor, onFold, filled, onFill }: DetailsSideProps) {
+  const { context, axes, cards, reading, stepLabel } = data
+  const { card, pickedNode, shownProbe, shownRead, reportId, splitId } = lists
+  const selectionName = nameOf(lists.selection)
+  const key = card ? descriptionKey(card) : ''
+  const reportOn = (id: string, label: string) => (
+    <PanelErrorBoundary key={id} name="Report">
+      <AnalysisReport session={view.session} lens={view.lens} cardId={id} label={label}
+        listed={cards.ids ? cards.ids.has(id) : undefined} onWritten={cards.reload} disabled={visitor} />
+    </PanelErrorBoundary>
+  )
+  return (
+    <div className="flex h-full min-h-0 flex-col bg-panel">
+      <PanelLine name="Details" folded={false} onFold={onFold} filled={filled} onFill={onFill}>
+        <span className="min-w-0 truncate text-[11px] text-ink-muted">{selectionName || (shownProbe ? 'one item' : 'the lens')}</span>
+      </PanelLine>
+      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overflow-x-hidden p-2">
+        {context.summary && (
+          <FoldingPanel title="This lens"><SchemaSummary schema={context.summary} /></FoldingPanel>
+        )}
+        {reportId && reportOn(reportId, `${reportTitle(reportId, selectionName)}${/r\d$/.test(reportId) ? ` at rank ${view.rank}` : ''}`)}
+        {reportId && splitId && reportOn(splitId, `Where ${selectionName}'s items part ways`)}
+        {card ? (
+          <PanelErrorBoundary key={key} name="Details card">
+            <ContextSensitiveCard cardType={card.type} selectedData={card.data} valuesByAxis={axes.axisValues}
+              gradient={axes.gradient} elementDescription={context.descriptions[key]} clusterAssignments={lists.clusterPath}
+              legacyHint={view.legacy} onClose={() => update({ sel: '' })}>
+              {!view.legacy && pickedNode?.kind === 'cluster' && (
+                <PanelErrorBoundary name="Node details">
+                  <NodeDetails state={data.nodeDetails} layer={pickedNode.layer} node={pickedNode.index} disabled={visitor} />
+                </PanelErrorBoundary>
+              )}
+              {shownProbe && (
+                <ItemPath experts={light.maps.experts[shownProbe]} rank={view.rank} output={light.maps.outputOf?.[shownProbe]}
+                  read={reading && shownRead >= 0 ? { layers: reading.layers, nodes: reading.nodes[shownRead],
+                    shares: reading.shares[shownRead], pct: reading.pct[shownRead] } : undefined}
+                  stepLabel={stepLabel} steps={lists.runSteps} step={view.step} onStep={step => update({ step })} />
+              )}
+            </ContextSensitiveCard>
+          </PanelErrorBoundary>
+        ) : (
+          <p className="py-6 text-center text-[10px] text-ink-faint">Click a node or a flow for its details</p>
+        )}
+        <PanelErrorBoundary name="Reports">
+          <LegacyReports reports={context.reports} layer={data.layers[data.first] ?? 0} />
+        </PanelErrorBoundary>
+      </div>
+    </div>
+  )
+}

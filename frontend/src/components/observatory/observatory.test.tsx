@@ -1,0 +1,157 @@
+// @vitest-environment jsdom
+import '../../test/dom'
+import { describe, expect, it, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { AxisControlsState } from '../../hooks/useAxisControls'
+import type { LensFlowsState } from '../../hooks/useLensFlows'
+import type { StepReading } from '../../hooks/useStepReading'
+import { DEFAULT_VIEW, type ViewState } from '../../hooks/useViewState'
+import type { RouteAnalysisResponse } from '../../types/api'
+import FlowsPanel from './FlowsPanel'
+import ViewBar from './ViewBar'
+
+// jsdom has no canvas: the charts themselves are checked in the browser
+vi.mock('../charts/AllLayerSankeyView', () => ({ default: ({ top }: { top?: number | null }) => <p>a chart{top === undefined ? '' : `, links ${top ?? 'all'}`}</p> }))
+
+const routes = { nodes: [], links: [], window_layers: [0, 1, 2, 3] } as unknown as RouteAnalysisResponse
+const flows: LensFlowsState = { flows: null, routes, loading: false, error: null }
+const DARK = { cluster: null, expert: null }
+const colours = { input: { axis: 'label', values: ['a', 'b'], gradient: 'red-blue' as const }, output: null, stripes: false }
+
+function renderFlows(view: Partial<ViewState> = {}, extra: Partial<Parameters<typeof FlowsPanel>[0]> = {}) {
+  const update = vi.fn()
+  const onFold = vi.fn()
+  render(<FlowsPanel cluster={flows} expert={flows} view={{ ...DEFAULT_VIEW, session: 's1', lens: 'tank', ...view }} update={update}
+    colours={colours} lit={DARK} ghosts={DARK} pipelines={[{ id: 'P1', members: 40, title: 'P1: L2–L9, 40 members' }]}
+    folded={{ clusters: false, experts: false }} onFold={onFold} filled={false} onFill={() => undefined} visitor={false}
+    onExport={() => undefined} {...extra} />)
+  return { update, onFold }
+}
+
+describe("the observatory's charts", () => {
+  it('shows both charts, each folding to its header', async () => {
+    const { onFold } = renderFlows()
+    expect(screen.getAllByText(/^a chart/)).toHaveLength(2)
+    await userEvent.click(screen.getByRole('button', { name: 'Fold Experts' }))
+    expect(onFold).toHaveBeenLastCalledWith('experts', true)
+  })
+
+  it("keeps a folded chart's header, without its controls", async () => {
+    const { onFold } = renderFlows({}, { folded: { clusters: false, experts: true } })
+    expect(screen.getAllByText(/^a chart/)).toHaveLength(1)
+    expect(screen.queryByRole('radiogroup', { name: 'Rank' })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Open Experts' }))
+    expect(onFold).toHaveBeenLastCalledWith('experts', false)
+  })
+
+  it('sets the steps in view and the layer from the strip', async () => {
+    const { update } = renderFlows()
+    await userEvent.click(screen.getByRole('radio', { name: '12 steps in view' }))
+    expect(update).toHaveBeenLastCalledWith({ zoom: 12 })
+    const strip = screen.getByRole('navigation', { name: 'Layers' })
+    expect(strip.querySelectorAll('[aria-current]')).toHaveLength(4) // every layer is in view
+    await userEvent.click(screen.getByRole('button', { name: 'Go to L2' }))
+    expect(update).toHaveBeenLastCalledWith({ layer: 0 }) // nothing further to scroll to
+  })
+
+  it('changes the rank, ending an expert selection with it', async () => {
+    const { update } = renderFlows({ sel: 'L3E7' })
+    await userEvent.click(screen.getByRole('radio', { name: 'Rank 3' }))
+    expect(update).toHaveBeenLastCalledWith({ rank: 3, sel: '' })
+    await userEvent.click(screen.getByRole('radio', { name: 'All four ranks' }))
+    expect(update).toHaveBeenLastCalledWith({ rank: 0, sel: '' })
+  })
+
+  it('keeps a cluster selection when the rank changes, and lights a pipeline from its chip', async () => {
+    const { update } = renderFlows({ sel: 'L3C1' })
+    await userEvent.click(screen.getByRole('radio', { name: 'Rank 2' }))
+    expect(update).toHaveBeenLastCalledWith({ rank: 2 })
+    await userEvent.click(screen.getByRole('button', { name: 'P1' }))
+    expect(update).toHaveBeenLastCalledWith({ sel: 'pipe:P1' })
+  })
+
+  it('shows the strongest links or all of them; a visitor leaves that as it is', async () => {
+    const { update } = renderFlows()
+    expect(screen.getByText('a chart, links 10')).toBeTruthy()
+    await userEvent.click(screen.getByRole('radio', { name: 'all' }))
+    expect(update).toHaveBeenLastCalledWith({ top: null })
+    screen.getByRole('slider', { name: 'how many' }).focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(update).toHaveBeenLastCalledWith({ top: 11 }, { replace: true })
+  })
+
+  it('lets a visitor look at the links setting without changing it', () => {
+    renderFlows({}, { visitor: true })
+    expect(screen.getByRole('radio', { name: 'top' }).hasAttribute('disabled')).toBe(true)
+    expect(screen.getByRole('radio', { name: 'Rank 2' }).hasAttribute('disabled')).toBe(false) // looking at another rank is looking
+  })
+})
+
+const AXES = {
+  allAxes: [{ id: 'label', label: 'label', values: ['aquarium', 'vehicle'] }, { id: 'register', label: 'register', values: ['casual', 'technical'] }],
+  outputAxes: [], axisValues: {}, colorAxis: { id: 'label', label: 'label', values: ['aquarium', 'vehicle'] }, secondAxis: undefined,
+  fadeValue: '', shapeAxis: undefined, shapeAxisId: 'none', input: { axis: 'label', values: ['aquarium', 'vehicle'], gradient: 'red-blue' },
+  output: null, stripes: false, gradient: 'red-blue', outputChoice: { axis: '', axis2: 'none', gradient: 'purple-green' },
+  setColorAxisId: vi.fn(), setSecondAxisId: vi.fn(), setFadeValue: vi.fn(), setGradient: vi.fn(), setStripes: vi.fn(),
+  setShapeAxisId: vi.fn(), setOutputColorAxisId: vi.fn(), setOutputColorAxis2Id: vi.fn(), setOutputGradient: vi.fn(),
+} as unknown as AxisControlsState
+
+const reading = (extra: Partial<StepReading> = {}): StepReading => ({
+  covered: true, listed: null, reading: null, read: vi.fn(), error: null,
+  runner: { job: null, running: false, starting: false, error: null } as unknown as StepReading['runner'], ...extra,
+})
+
+describe("the observatory's bar", () => {
+  it('sets the colour axis and stripes, with the legend always on', async () => {
+    render(<ViewBar axes={AXES} answers={[]} steps={null} visitor={false} />)
+    expect(screen.getByText('aquarium')).toBeTruthy() // the legend
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Colour' }), 'register')
+    expect(AXES.setColorAxisId).toHaveBeenLastCalledWith('register')
+    await userEvent.click(screen.getByRole('switch', { name: 'Stripes' }))
+    expect(AXES.setStripes).toHaveBeenLastCalledWith(true)
+  })
+
+  it('keeps the rest of the colour settings behind More, closed with Escape', async () => {
+    render(<ViewBar axes={AXES} answers={[]} steps={null} visitor={false} />)
+    expect(screen.queryByRole('combobox', { name: 'Second axis' })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'More ▾' }))
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Second axis' }), 'register')
+    expect(AXES.setSecondAxisId).toHaveBeenLastCalledWith('register')
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Shape axis of the 3-D view' }), 'label')
+    expect(AXES.setShapeAxisId).toHaveBeenLastCalledWith('label')
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('combobox', { name: 'Second axis' })).toBeNull()
+  })
+
+  it('lets a visitor see the colours and change none', () => {
+    render(<ViewBar axes={AXES} answers={[]} steps={null} visitor />)
+    expect(screen.getByRole('combobox', { name: 'Colour' }).hasAttribute('disabled')).toBe(true)
+    expect(screen.getByRole('switch', { name: 'Stripes' }).hasAttribute('disabled')).toBe(true)
+    expect(screen.getByRole('button', { name: 'More ▾' }).hasAttribute('disabled')).toBe(true)
+  })
+
+  it('chooses the step the selection lights, and offers to read a step the lens was not built on', async () => {
+    const onStep = vi.fn()
+    const state = reading({ covered: false })
+    const { rerender } = render(<ViewBar axes={AXES} answers={[]} visitor={false}
+      steps={{ label: 'Tick', steps: [0, 1], step: null, onStep, reading: reading() }} />)
+    expect(screen.getByRole('radio', { name: 'Every tick' }).getAttribute('aria-checked')).toBe('true')
+    await userEvent.click(screen.getByRole('radio', { name: 'Tick 0' }))
+    expect(onStep).toHaveBeenLastCalledWith(0)
+    rerender(<ViewBar axes={AXES} answers={[]} visitor={false} steps={{ label: 'Tick', steps: [0, 1], step: 0, onStep, reading: state }} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Read tick 0 through this lens' }))
+    expect(state.read).toHaveBeenCalledOnce()
+    await userEvent.click(screen.getByRole('radio', { name: 'Every tick' }))
+    expect(onStep).toHaveBeenLastCalledWith(null)
+    rerender(<ViewBar axes={AXES} answers={[]} visitor steps={{ label: 'Tick', steps: [0, 1], step: 0, onStep, reading: state }} />)
+    expect(screen.getByRole('button', { name: 'Read tick 0 through this lens' }).hasAttribute('disabled')).toBe(true) // visitors start no jobs
+  })
+
+  it('says when a read step sits far out', () => {
+    const listed = { far_out: true, max_median_percentile: 91 } as StepReading['listed']
+    render(<ViewBar axes={AXES} answers={[]} visitor={false}
+      steps={{ label: 'Step', steps: [0, 1], step: 0, onStep: () => undefined, reading: reading({ covered: false, listed }) }} />)
+    expect(screen.getByText('read through the lens, far out (median at the 91st percentile)')).toBeTruthy()
+  })
+})

@@ -214,6 +214,32 @@ Attention's share of a split is not on this list: it stays off the node card for
 - ( ) Keep some (say which in the note)
 - ( ) Other
 
+### L41. The observatory, beside Layers [Open]
+
+The observatory is built (2026-12-20) and holds everything in Layers [ROOM-3]. Layers stays beside
+it, untouched, until the old views are retired, so anything below can still be changed back.
+Pictures of both, side by side at desktop and laptop sizes, are on
+[the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU). Folding panels and the details panel were in the approved plan; eight
+particulars are Claude's [ROOM-12]:
+1. the room has a band of its colour at the top and its name in the top bar, with no header line
+   of its own;
+2. one bar (colour, legend, step) and the charts' title line, where Layers has three rows;
+3. the expert links control sits on the Experts chart's line, with a slider for how many;
+4. every panel folds to its title line (the two charts, 3-D, the tables, the details panel), and
+   what is folded is kept in the page's address;
+5. the extra colour options open under "More" and close again;
+6. the tabs can be moved between with the arrow keys;
+7. the lens's summary in the details panel folds;
+8. active controls take the room's colour.
+
+Two rough edges, the same as in Layers or close to it: with the terminal open at 1600 × 900 the
+Experts chart starts below the fold until a panel is folded; and at 1280 pixels the item count beside
+the capture is shortened, to keep the room's name whole.
+
+- ( ) Keep it as built
+- ( ) Keep it, with changes (say which in the note)
+- ( ) Other
+
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -793,8 +819,11 @@ and read about them; their minds come in the second [MUD-31]. Rotation and wakin
 minds too (Andrew's answer, 2026-10-28) [MUD-34, MUD-39].
 
 **The floor plan** (approved by Andrew on 2026-10-27, after two rounds of drafts and his
-corrections [ROOM-25]; the cold storage room added on 2026-10-28 [ROOM-27]). A gap in a wall is a
-door; the dotted strips are corridors; COLD STOR. is the cold storage room:
+corrections [ROOM-25]; the cold storage room added on 2026-10-28 [ROOM-27]). On 2026-12-20 Andrew
+handed the floor plan to Claude, to decide and to adjust as rooms are built; Claude kept this plan
+as it is, and made the hall's map fit the window, so the whole building shows without scrolling
+[ROOM-28]. A gap in a wall is a door; the dotted strips are corridors; COLD STOR. is the cold
+storage room:
 
 ```
 ┌────────────┬────────────┬─────────────────────────┬─────┬─────────────────────────┬─────────────────────────┐
@@ -930,14 +959,16 @@ is data in `data/institute/roster/`, one file per department plus the guests and
 the MUD and the app place everyone from it. Andrew and Claude shape it in rounds on
 [the roster page](https://claude.ai/artifact/Agx6rp7J6eJGgCDaxw2nfg), with a note box under every
 card. The greeter is an AI with a form, not called a robot [MUD-29];
-its card describes what that form looks like, and its name is still open.
+its card describes what that form looks like. It is called Index: an index points to where things
+are, which is its job, and the word comes from the institute's own work. The name is Claude's
+choice, which Andrew handed over on 2026-12-20 [MUD-40].
 
 **Built (2026-10-28)** [MUD-31, MUD-36 to MUD-38, ROOM-27]: the cold storage room on the floor plan; the
 roster served by the backend with where everyone stands; in the MUD, the scientists, guests and greeter
 as residents whose cards `look` reads, listed in each room with their views; in the app, the cards in
 the cold storage room (with a search), a department's scientists on duty in its room, and the greeter
 in the entrance hall. Mechanistic interpretability's ten cards are kept; linguistics' and alignment's
-are drafts; the greeter's name is still open.
+are drafts; the greeter was named on 2026-12-20 [MUD-40].
 
 **With slice 11,** the paradigm and the AI scientists, when the scientists start working (Claude's
 proposal, Andrew's timing) [MUD-34, MUD-39]:
@@ -993,6 +1024,13 @@ Today's Layers view [APP-18], which Claude proposes becomes the observatory [ROO
 - **a selection lights its path:** an item, a node's members, a pipeline or one step of a run, in
   both Sankeys and in 3-D; Watch will draw a tick's path the same way [APP-30];
 - **cards with LLM-written reports** for clusters, experts, routes and expert routes [LLM-5].
+
+**Built (2026-12-20)** [ROOM-3, ROOM-12]: the observatory holds everything above, in the room's
+page. Each of its panels (the cluster chart, the expert chart, the 3-D view, the tables, the details
+panel) folds to its title line and comes back, and what is folded is kept in the page's address, so
+on a laptop the room can be given to what is being read. Layers stays beside it, unchanged, until
+the old views are retired. How the panels fold and where the controls sit are Claude's particulars,
+shown beside Layers on the pictures page and waiting for Andrew's look (L41).
 
 Still to come here:
 - clicking a node lists the runs that pass through it, and when [APP-20];
@@ -1832,3 +1870,11 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
   - Claude's proposals, approved with the step 4 plan (the kind of name his pick): invented full
     names, views rather than living people, how views are chosen, two or three on duty and the
     rest in cold storage [MUD-37, MUD-38].
+- **2026-12-20:**
+  - the greeter's name and the institute's floor plan handed to Claude, to decide by its own taste
+    [MUD-40, ROOM-28];
+  - Claude's decisions under that: the greeter is called Index; the floor plan of 2026-10-27 is
+    kept, and the hall's map fits the window [MUD-40, ROOM-28];
+  - the observatory built on the go-ahead to plan the step and build it; how its panels fold and where its
+    controls sit are Claude's particulars, waiting for Andrew's look beside Layers
+    [ROOM-3, ROOM-12].

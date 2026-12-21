@@ -3301,6 +3301,17 @@ requirements:
   section: design.md#scientists
 
 # ---- DATA: data and records ----
+- id: MUD-40
+  text: >-
+    The greeter is called Index. Andrew handed the choice of its name to Claude, who chose it from
+    the options of L40: an index points to where things are, and the word comes from the
+    institute's own work. It is one line in the greeter's roster file and can change.
+  status: decided
+  built: yes
+  dates: [2026-12-20]
+  source: message; L40
+  from: []
+  section: design.md#scientists
 - id: DATA-1
   text: >-
     The data lake: captures stay outside git; the lake on WSL's disk holds the six kept sessions
@@ -4193,8 +4204,8 @@ requirements:
     fingerprints, the analysis panel, colour, steps and exports); later the depth heatmaps and the
     runs through a node.
   status: proposed
-  built: no
-  dates: [2026-10-11]
+  built: partly
+  dates: [2026-10-11, 2026-12-20]
   source: Claude
   from: []
   section: design.md#rooms
@@ -4291,8 +4302,8 @@ requirements:
     Inside a room, controls sit in panels that fold (the basic ones open), numbers are set with
     sliders and toggles, and whatever is selected opens in a details panel beside its chart.
   status: proposed
-  built: no
-  dates: [2026-10-11]
+  built: partly
+  dates: [2026-10-11, 2026-12-20]
   source: Claude
   from: []
   section: design.md#rooms
@@ -4479,6 +4490,18 @@ requirements:
   section: design.md#rooms
 
 # ---- ARCH: architecture decisions (the plans Andrew approved, and Claude's new proposals) ----
+- id: ROOM-28
+  text: >-
+    From 2026-12-20 the institute's floor plan is Claude's to decide and adjust as rooms are built:
+    Andrew handed it over. Claude kept the plan of 2026-10-27 (ROOM-25) as it is; any later change
+    is recorded and shown on the map. The map in the entrance hall fits the window, so the whole
+    building shows without scrolling.
+  status: decided
+  built: yes
+  dates: [2026-12-20]
+  source: message
+  from: []
+  section: design.md#rooms
 - id: ARCH-1
   text: >-
     One repo on WSL's own disk holds the backend, the app, the MUD, the libraries and the records;

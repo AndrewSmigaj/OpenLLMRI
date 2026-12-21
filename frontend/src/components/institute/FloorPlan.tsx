@@ -1,5 +1,6 @@
 // The institute's floor plan (ROOM-19), drawn from data/institute/layout.yaml as a plan with walls and
-// doors. A click (or Enter) chooses a room; a double click goes into a room that has a page.
+// doors. A click (or Enter) chooses a room; a double click goes into a room that has a page. The
+// drawing fits the box it is given, keeping its shape, from the box's top left corner.
 import { useMemo } from 'react'
 import type { InstituteLayout, InstituteRoom } from '../../types/institute'
 import { DOOR, SCALE, floorPlan, roomFill, visitorRooms, wrapWords } from '../../utils/instituteMap'
@@ -19,7 +20,8 @@ export default function FloorPlan({ layout, selected, choose, enter, svgRef }: F
   const plan = useMemo(() => floorPlan(layout), [layout])
   const visitors = useMemo(() => visitorRooms(layout), [layout])
   return (
-    <svg ref={svgRef} width="100%" viewBox={`0 0 ${plan.width} ${plan.height}`} style={{ maxWidth: plan.width * 1.4 }}
+    <svg ref={svgRef} width="100%" height="100%" viewBox={`0 0 ${plan.width} ${plan.height}`}
+      preserveAspectRatio="xMinYMin meet" style={{ maxWidth: plan.width * 1.4 }}
       xmlns="http://www.w3.org/2000/svg" fontFamily="ui-sans-serif, system-ui, sans-serif" role="group"
       aria-label="Floor plan of the institute">
       <defs>

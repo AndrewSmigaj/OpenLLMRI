@@ -76,10 +76,15 @@ Discordant studies has no scientists yet: they come after the conversation about
 
 ## Decisions needed {#decisions-needed}
 
-### L40. What should the greeter be called? [Open]
+### L40. What should the greeter be called? [Decided 2026-12-20: Index]
 
 The greeter is an AI with a form, not called a robot [MUD-29]. Its form is drafted at the end of
-the page. Claude's options, by kind (Claude's pick: Index):
+the page. Andrew handed the choice to Claude on 2026-12-20, and Claude chose **Index** [MUD-40]: an
+index points to where things are, which is the greeter's job; the word comes from the institute's
+own work; and it is not a person's name, so it doesn't read as one of the scientists. Janus was the
+other natural choice, and is also the pen name of a living writer on language models, whom the
+roster would then seem to play [MUD-37]. The name is one line in
+`data/institute/roster/greeter.yaml`, and can change. The options it was chosen from, by kind:
 - guides from myth and literature: Janus, Ariadne, Virgil, Hermes;
 - from its scaffold body: Truss, Lattice, Keystone;
 - an ordinary person's name: Wren, Mara, Theo, Iris;

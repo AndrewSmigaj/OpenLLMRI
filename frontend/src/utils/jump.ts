@@ -1,8 +1,10 @@
 // How the jump box reads what is typed (APP-4, ROOM-10): a room's name or part of it, its department,
 // or a MUD-style `go <room>`. Names match whole, from the start, or word by word ("ling sim" is the
-// linguistics simulation room). `study <name>` opens the studies room with that study; `lens show`
-// comes with the observatory. Pure, so it is unit-tested.
+// linguistics simulation room). `study <name>` opens the studies room with that study; `lens show
+// <name>` opens a lens of the chosen capture in the observatory, and `lens` lists them, as the lab's
+// command does in the MUD. Pure, so it is unit-tested.
 import type { InstituteLayout, InstituteRoom } from '../types/institute'
+import type { LensSummary } from '../types/lens'
 import { hasPage } from './rooms'
 
 export type Jump =
@@ -11,6 +13,7 @@ export type Jump =
   | { kind: 'choose'; rooms: InstituteRoom[]; message: string } // more than one room fits equally
   | { kind: 'answer'; message: string } // no page to go to: why
   | { kind: 'study'; room: InstituteRoom; name: string } // the studies room, with the study typed
+  | { kind: 'lens'; name: string } // the observatory, with that lens of the chosen capture; '' lists them
 
 const words = (text: string) => text.toLowerCase().replace(/[_\-.,]/g, ' ').split(/\s+/).filter(Boolean)
 
@@ -61,7 +64,11 @@ const stripGo = (text: string) => text.trim().toLowerCase().replace(GO, '').repl
 export function readJump(text: string, layout: InstituteLayout): Jump {
   const typed = text.trim().toLowerCase()
   if (!typed) return { kind: 'none' }
-  if (/^lens\s+(show|list|build)\b/.test(typed)) return { kind: 'answer', message: 'The lens commands come with the observatory.' }
+  if (/^lens\s+build\b/.test(typed)) {
+    return { kind: 'answer', message: 'Lenses are built in Build for now; the lens workshop will take that over.' }
+  }
+  const lens = /^lens(?:\s+list|\s+show(?:\s+(\S+))?)?$/i.exec(text.trim()) // read from the text as typed: a name keeps its case
+  if (lens) return { kind: 'lens', name: lens[1] ?? '' }
   const study = /^study\s+(\S.*)$/.exec(typed)
   if (study) {
     const room = layout.rooms.find(r => r.opens === 'studies')
@@ -81,4 +88,23 @@ export function readJump(text: string, layout: InstituteLayout): Jump {
   const list = named.length > 1 ? `${named.slice(0, -1).join(', ')} and ${named[named.length - 1]}` : named[0]
   const are = named.length > 1 ? 'are places' : 'is a place'
   return { kind: 'answer', message: `${list[0].toUpperCase()}${list.slice(1)} ${are} in the MUD, with no page in the app.` }
+}
+
+// The lens a typed name means among a capture's lenses: the name itself, or the only one it starts.
+// A mass-mean lens has no nodes to read across layers, so it isn't opened here. With no name, or one
+// that fits nothing, the answer lists what the capture has.
+export function findLens(name: string, lenses: LensSummary[]): { lens: LensSummary } | { message: string } {
+  const readable = lenses.filter(l => l.legacy || l.kind === 'umap')
+  const listed = readable.length
+    ? `This capture's lenses: ${readable.map(l => (l.legacy ? `${l.name} (legacy)` : l.name)).join(', ')}.`
+    : 'This capture has no lenses yet.'
+  if (!name) return { message: listed }
+  const typed = name.toLowerCase()
+  const exact = lenses.filter(l => l.name.toLowerCase() === typed)
+  const found = exact.length ? exact : lenses.filter(l => l.name.toLowerCase().startsWith(typed))
+  const open = found.filter(l => readable.includes(l))
+  if (open.length === 1) return { lens: open[0] }
+  if (open.length > 1) return { message: `"${name}" fits ${open.length} lenses: ${open.map(l => l.name).join(', ')}.` }
+  if (found.length) return { message: `${found[0].name} is a mass-mean lens: it opens in Build.` }
+  return { message: `No lens called "${name}". ${listed}` }
 }

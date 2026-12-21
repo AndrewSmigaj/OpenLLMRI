@@ -2,7 +2,7 @@
 // terminal's dock, which stays connected while the page changes. The MUD steers the view: entering a
 // lab room opens its capture and lens, with the terminal folded, and an `app_command` from the MUD
 // shows a view. So do `show` commands on the backend's event stream (DESIGN.md E7), which also keeps
-// jobs and lenses current. The institute's layout is read once here, for the rooms and the jump box.
+// jobs and lenses current; a view opens in the observatory or in Layers, by where the viewer is. The institute's layout is read once here, for the rooms and the jump box.
 // Rooms move both ways (ARCH-12): a room page follows the character as it walks in the MUD, and
 // choosing a room page moves the character there (utils/rooms.ts: followRoom, goFor).
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -13,11 +13,12 @@ import type { ConnectionStatus, SendOOB } from '../hooks/useEvennia'
 import { useAppEvents, type ShowView } from '../hooks/useAppEvents'
 import { useInstituteLayout } from '../hooks/useInstituteLayout'
 import { useInstituteRoster } from '../hooks/useInstituteRoster'
-import { DEFAULT_VIEW, useViewState, viewQuery, type ViewState } from '../hooks/useViewState'
+import { useViewState, viewQuery } from '../hooks/useViewState'
 import type { RoomContext, RoomEnteredPayload } from '../types/evennia'
+import type { InstituteLayout } from '../types/institute'
 import type { LensSummary } from '../types/lens'
 import { presetPage, presetView } from '../utils/labPreset'
-import { followRoom, goFor, roomLocation } from '../utils/rooms'
+import { followRoom, goFor, roomLocation, showPath, showView } from '../utils/rooms'
 import TopBar from '../components/shell/TopBar'
 import TerminalDock from '../components/shell/TerminalDock'
 import type { ShellContext } from '../components/shell/shellContext'
@@ -36,16 +37,18 @@ export default function MUDApp() {
   const navigation = useRef(0) // drops a room's late reply once another room is entered
   const navigate = useNavigate()
 
-  // A `show` command: the view it names, from defaults, in the workspace it names (Layers if none)
+  const layoutRef = useRef<InstituteLayout | null>(null) // the institute, read by `show` below
+  // A `show` command: the view it names, from defaults, in the workspace it names; if it names none,
+  // where the viewer is (utils/rooms.ts: showPath)
   const show = useCallback((view: ShowView) => {
     const { workspace, ...state } = view
-    const next = { ...DEFAULT_VIEW, ...(state as Partial<ViewState>) }
-    navigate({ pathname: workspace === 'build' ? '/build' : '/layers', search: `?${viewQuery(next)}` })
+    navigate({ pathname: showPath(workspace, window.location.pathname, layoutRef.current), search: `?${viewQuery(showView(state))}` })
   }, [navigate])
   const events = useAppEvents(show)
   const institute = useInstituteLayout(events.open)
   const roster = useInstituteRoster(events.open)
   const layout = institute.report?.layout ?? null
+  useEffect(() => { layoutRef.current = layout }, [layout])
 
   const enter = useCallback((next: RoomContext | null) => {
     roomRef.current = next

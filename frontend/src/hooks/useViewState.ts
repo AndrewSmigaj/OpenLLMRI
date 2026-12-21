@@ -11,6 +11,16 @@ export const ALL_RANKS = 0 // the expert chart's weighted view of all four ranks
 export type LowerTab = 'members' | 'output' | 'routes' | 'experts'
 export const FILLS = ['charts', 'd3', 'lower', 'side'] as const
 export type Fill = typeof FILLS[number] | '' // a Layers panel filling the workspace (DESIGN.md E2)
+// The observatory's panels that fold to their title lines (ROOM-12); the 3-D view's fold is `d3`
+export const FOLDS = ['clusters', 'experts', 'lower', 'side'] as const
+export type Fold = typeof FOLDS[number]
+
+// The folded panels a value names: a list, or one string with spaces or commas between; in a fixed
+// order, anything else dropped (a command or an address may carry anything)
+export function readFolds(value: unknown): Fold[] {
+  const named = Array.isArray(value) ? value.map(String) : typeof value === 'string' ? value.split(/[\s,]+/) : []
+  return FOLDS.filter(fold => named.includes(fold))
+}
 
 export interface ViewState {
   session: string
@@ -30,11 +40,13 @@ export interface ViewState {
   tab: LowerTab
   d3: boolean // the 3-D view's panel is shown (folded when false)
   fill: Fill
+  fold: Fold[] // the observatory's folded panels
 }
 
 export const DEFAULT_VIEW: ViewState = {
   session: '', lens: '', legacy: false, layer: 0, zoom: 6, color: 'label', color2: 'none', fade: '',
   stripes: false, gradient: 'red-blue', rank: 1, top: 10, sel: '', step: null, tab: 'members', d3: true, fill: '',
+  fold: [],
 }
 
 const isZoom = (n: number): n is Zoom => (ZOOMS as readonly number[]).includes(n)
@@ -67,6 +79,7 @@ export function parseView(params: URLSearchParams): ViewState {
     tab: tab === 'output' || tab === 'routes' || tab === 'experts' ? tab : 'members',
     d3: get('d3') !== '0',
     fill: (FILLS as readonly string[]).includes(get('fill') ?? '') ? get('fill') as Fill : '',
+    fold: readFolds(get('fold')),
   }
 }
 
@@ -92,10 +105,14 @@ export function viewQuery(view: ViewState): URLSearchParams {
   put('tab', view.tab, DEFAULT_VIEW.tab)
   if (!view.d3) out.set('d3', '0')
   put('fill', view.fill, DEFAULT_VIEW.fill)
+  if (view.fold.length) out.set('fold', view.fold.join(' '))
   return out
 }
 
-export type UpdateView = (patch: Partial<ViewState>, options?: { replace?: boolean }) => void
+// A change to the view: the fields to set, or a function of the view as the address has it now (for
+// a change that depends on what is there, such as folding one more panel)
+export type ViewPatch = Partial<ViewState> | ((current: ViewState) => Partial<ViewState>)
+export type UpdateView = (patch: ViewPatch, options?: { replace?: boolean }) => void
 
 // The view and a setter that merges a patch into the URL. The setter reads the address bar at call
 // time, so consecutive or late updates (a MUD message, a finished job) compose instead of
@@ -106,7 +123,8 @@ export function useViewState(): [ViewState, UpdateView] {
   const view = useMemo(() => parseView(new URLSearchParams(search)), [search])
   const update = useCallback<UpdateView>((patch, options) => {
     const current = parseView(new URLSearchParams(window.location.search))
-    navigate({ search: `?${viewQuery({ ...current, ...patch })}` }, { replace: options?.replace ?? false })
+    const change = typeof patch === 'function' ? patch(current) : patch
+    navigate({ search: `?${viewQuery({ ...current, ...change })}` }, { replace: options?.replace ?? false })
   }, [navigate])
   return [view, update]
 }

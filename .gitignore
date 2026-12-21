@@ -147,6 +147,8 @@ venv.bak/
 
 # Playwright MCP working directory
 .playwright-mcp/
+# pictures of the app, original and new side by side (docs/plans/new-app-step-6.md)
+screens/
 
 # Stray Playwright DOM dumps
 current-state.md

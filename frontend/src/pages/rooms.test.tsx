@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '../test/dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import type { InstituteLayout, InstituteRoom, RosterReport, Scientist } from '../types/institute'
@@ -9,7 +9,14 @@ import type { Study } from '../types/studies'
 import { apiClient } from '../api/client'
 import type { ShellContext } from '../components/shell/shellContext'
 import JumpBox from '../components/shell/JumpBox'
+import type { LensSummary } from '../types/lens'
 import RoomPage from './RoomPage'
+
+// The lens's own view needs a canvas and the whole lens API; its panels are tested apart, and the
+// whole of it in the browser
+vi.mock('../components/observatory/ReadingView', () => ({
+  default: ({ view, visitor }: { view: { lens: string }; visitor: boolean }) => <p>Reading {view.lens}{visitor ? ', only looking' : ''}</p>,
+}))
 
 const room = (id: string, name: string, area: InstituteRoom['area'], extra: Partial<InstituteRoom> = {}): InstituteRoom => ({
   id, name, area, summary: `What the ${name.toLowerCase()} is for.`, opens: null, department: null, corridor: false,
@@ -108,6 +115,48 @@ describe('room pages', () => {
   it('says when the layout is still loading or failed', () => {
     renderAt('/rooms/observatory', { ...SHELL, institute: { report: null, failed: 'Error: 502' } })
     expect(screen.getByText("The institute's layout didn't load: Error: 502")).toBeTruthy()
+  })
+})
+
+describe('the observatory', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('asks for a capture, then a lens, and then reads the lens', () => {
+    const { unmount } = renderAt('/rooms/observatory')
+    expect(screen.getByRole('heading', { level: 1, name: 'Observatory' })).toBeTruthy()
+    expect(screen.getByText('Choose a capture in the top bar.')).toBeTruthy()
+    expect(screen.queryByText('Placeholder')).toBeNull()
+    unmount()
+    renderAt('/rooms/observatory?session=s1').unmount()
+    renderAt('/rooms/observatory?session=s1')
+    expect(screen.getByText(/Choose a lens in the top bar/)).toBeTruthy()
+  })
+
+  it('reads the lens in the address, and visitors only look', () => {
+    renderAt('/rooms/observatory?session=s1&lens=tank').unmount()
+    renderAt('/rooms/observatory?session=s1&lens=tank', { ...SHELL, room: { role: 'visitor', roomType: 'room', roomId: 'observatory', name: 'Observatory' } })
+    expect(screen.getByText('Reading tank, only looking')).toBeTruthy()
+  })
+
+  it('opens a lens of the chosen capture from the jump box, and lists them', async () => {
+    const lens = (name: string, extra: Partial<LensSummary> = {}) => ({ name, kind: 'umap', legacy: false, ...extra }) as LensSummary
+    const list = vi.spyOn(apiClient, 'listLenses').mockResolvedValue([lens('tank-k5-n15'), lens('old_k6', { legacy: true })])
+    renderAt('/rooms/entrance_hall?session=s1&zoom=12&sel=L3C1')
+    const box = screen.getByRole('combobox', { name: 'Jump to a room' })
+    await userEvent.type(box, 'lens{Enter}')
+    expect(await screen.findByText("This capture's lenses: tank-k5-n15, old_k6 (legacy).", { selector: 'p:not([role])' })).toBeTruthy()
+    await userEvent.clear(box)
+    await userEvent.type(box, 'lens show old{Enter}')
+    expect(await screen.findByText('Reading old_k6')).toBeTruthy()
+    expect(where()).toBe('/rooms/observatory?session=s1&lens=old_k6&legacy=1&zoom=12') // the selection belonged to the other lens
+    expect(list).toHaveBeenCalledWith('s1')
+  })
+
+  it('says a lens needs a capture first', async () => {
+    renderAt('/rooms/entrance_hall')
+    await userEvent.type(screen.getByRole('combobox'), 'lens show tank{Enter}')
+    expect(screen.getByRole('status').textContent).toContain('Choose a capture in the top bar first')
+    expect(where()).toBe('/rooms/entrance_hall')
   })
 })
 
@@ -247,7 +296,7 @@ describe('the studies room', () => {
     const opened = screen.getByRole('article', { name: 'Animals, kinship and way of life' })
     expect(within(opened).getByText('What does animals, kinship and way of life ask?')).toBeTruthy()
     expect(within(opened).getByRole('link', { name: 'session_6e485e10/animals-k8-n15@v1' }).getAttribute('href'))
-      .toBe('/layers?session=session_6e485e10&lens=animals-k8-n15')
+      .toBe('/rooms/observatory?session=session_6e485e10&lens=animals-k8-n15')
     expect(within(opened).getByRole('link', { name: 'session_6e485e10' }).getAttribute('href')).toBe('/build?session=session_6e485e10')
     expect(within(opened).getByText('Neighbourhoods follow the taxonomy.')).toBeTruthy()
   })
@@ -281,6 +330,7 @@ describe('the studies room', () => {
     renderAt('/layers')
     await userEvent.type(screen.getByRole('combobox', { name: 'Jump to a room' }), 'study kinship{Enter}')
     expect(await screen.findByRole('article', { name: 'Animals, kinship and way of life' })).toBeTruthy()
-    expect(where()).toBe('/rooms/studies_room?study=animals') // the typed name becomes the study's id
+    // the typed name becomes the study's id, once the study has opened
+    await waitFor(() => expect(where()).toBe('/rooms/studies_room?study=animals'))
   })
 })

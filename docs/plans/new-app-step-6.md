@@ -1,0 +1,188 @@
+# The new app, step 6: the observatory
+
+Related: docs/architecture/plan.md "The new app" (the roadmap and the checklist), docs/design/design.md
+"The app and its rooms" (the design), docs/new-app-step-6.md (this plan's run log)
+
+**Status:** planned and started on 2026-12-20. Andrew asked for the remaining steps to be reviewed,
+then for step 6 to be planned and built without waiting for him, and handed Claude two decisions: the
+greeter's name and the institute's floor plan.
+
+## Context
+
+Steps 1 to 5 of the new app are built: the floor plan and its map, the shell, the MUD's rooms, the AI
+scientists and the studies room. They added new things around today's app. Steps 6 and 7 are the hard
+part: they move today's two big screens, Layers and Build, into rooms without losing anything
+[APP-1, APP-5]. Step 6 is the observatory: everything in Layers, in a room, laid out with folding
+panels and the details panel [ROOM-3, ROOM-12]. Today's Layers is the specification.
+
+The attention row is not part of this plan: it waits for L35.1 and L35.2, and nothing else in step 6
+depends on them.
+
+## The remaining steps, reviewed
+
+The order of steps 6 to 13 stays as approved (L38). Four adjustments, all Claude's:
+
+1. **Layers and Build are frozen from now on.** Each stays as it is, beside its room, until the
+   retirement (step 13). The room is built from new modules and the chart code it shares with the old
+   screen; fixes go to the room only. So the original stays whole to compare against, and step 13
+   deletes whole files.
+2. **Each room's step ends with its own walk:** every line of the checklist for that room, with
+   pictures of the original and the room side by side at desktop and laptop sizes. Step 12 then walks
+   the whole app once more rather than for the first time.
+3. **One known place for pictures:** `screens/new-app/<room>/` on this machine (not tracked: pictures
+   would bloat a public repository), and a private page Andrew can open, updated at each step.
+4. **The panel mechanics built here are shared:** panels that fold to a title line, fill the room and
+   resize by dragging. The lens workshop (step 7) and the simulation rooms (step 9) use the same ones.
+
+One stale line goes: the plan's risk that the library needs the sentence-set endpoints. The library
+holds our papers and articles [ROOM-5].
+
+## Two decisions handed to Claude (2026-12-20)
+
+- **The greeter is called Index** (L40). An index points you to where things are, which is its job;
+  the word comes from the institute's own work; and it is not a person's name, so it reads as an AI
+  with a form [MUD-29] and not as one of the scientists. Janus, the doorway god, was the other
+  natural choice; it is also the pen name of a living writer on language models, and the roster never
+  plays a living researcher [MUD-37]. Status: changed (decided by Claude, as Andrew asked; easy to
+  change, it is one line in `data/institute/roster/greeter.yaml`).
+- **The floor plan stays as approved on 2026-10-27** [ROOM-25]. Looked at again with fresh eyes, it
+  holds: three bands (visitors at the front, shared research rooms in the middle, departments along
+  the back), one axis from the entrance to the cold storage room, no shared room reached through
+  another. One fault is in the drawing, not the plan: at laptop and desktop sizes the map runs off
+  the bottom of the window, cutting off the entrance hall, the room the visitor is in. The map will
+  fit the window. From now on the floor plan is Claude's to adjust as rooms are built; any change is
+  recorded and shown on the map.
+
+## The observatory: the original and the proposal
+
+**As in the original:** the two Sankeys stacked and scrolling together, the layer header, the 3-D
+view, the four tabs (members, output, pipes and hubs, fingerprints), everything in the details panel,
+the lighting of a selection, the step control and reading a step through the lens, exports, filling
+the room with one panel, dragging the dividers, the view kept in the address under the same keys,
+visitors only looking, and a failed panel staying in its panel.
+
+**Changed (the folding panels and details panel of the approved plan; the particulars are Claude's):**
+
+| # | Original | Proposal | Why |
+|---|---|---|---|
+| 1 | a screen of its own, `/layers` | the observatory's room page: a band of the room's accent colour at the top, and the room's name in the top bar with its summary as the name's tooltip (planned as a one-line header; built as the band, because the line cost 26 pixels in the app's fullest room and the top bar already names the room) | rooms are the app's places [ROOM-1, ROOM-11] |
+| 2 | three rows above the charts: a toolbar, the legend, the overview strip | one bar (colour, its legend beside it, the step) and the charts' own title line ("Steps in view" 6, 12 or 24, and the strip). The bar takes a second line when the legend is long | fewer rows; each control sits where it acts [ORDER-18] |
+| 3 | expert links (top N or all) in the toolbar, N typed | on the Experts chart's header beside the rank, N set with a slider | it acts on that chart; values set visually [APP-2] |
+| 4 | only the 3-D view can be hidden, by a toolbar button | every panel has a title line and folds to it: Clusters, Experts, 3-D, the tabs, the details panel; folded panels are kept in the address; folded panels take their title line and the open ones share the rest; one panel of the left stack always stays open (folding the last opens the charts, or the tables when the charts were what folded) | on a laptop the two Sankeys, 3-D and the tabs don't fit at once; folding gives the room to what is being read [APP-3, ROOM-12] |
+| 5 | the extra colour options in a box that stays open | the same options in a popover that closes on Escape or a click outside | the control kit's part [ARCH-11] |
+| 6 | the tabs are plain buttons | the kit's tabs, which the arrow keys move between | the kit's part |
+| 7 | the lens's summary always at the top of the details panel | the same summary in a section that folds | room for the selection |
+| 8 | active controls dark grey, the strip blue | the room's accent | one look per room |
+
+The parts inside the panels (the cards, the tables, the fingerprint grid, the report) keep their look.
+Layers stays at `/layers` unchanged, so the two can be compared until Andrew approves the retirement.
+
+**The shell, so that the room does everything Layers does:**
+- the capture and lens pickers show in the top bar on the observatory's page;
+- a `show` command opens its view where the viewer is: in the observatory when the app is on a room
+  page, in Layers when it is on Layers, Build or a lab's page (as today). `workspace: observatory`
+  always opens the room, and `workspace: layers` (what the lab's `lens show` sends) always opens
+  Layers; a command may carry `fold`;
+- the jump box takes `lens show <name>` for the chosen capture's lenses, as the lab's command does;
+- the studies room's lens links open the observatory;
+- the polysemy lab's preset still opens Layers, until the lab's own page (step 8): opening the
+  observatory from the lab would walk the character out of the lab.
+
+## Steps
+
+| # | Step | Check decision |
+|---|---|---|
+| 0 | **Records and references.** This plan and its run log; the plan document's stale lines (it still names step 4 as current); `screens/` ignored by git; pictures of today's Layers at 1600 × 900 and 1280 × 800 before anything changes | `capture (for the owner)`: the original's pictures, kept as the reference |
+| 1 | **The two decisions.** The greeter's name in the roster file; the hall's map fits the window | `unit (the roster and room tests still pass; the map's sizes)`, `capture (the hall before and after)` |
+| 2 | **Panel mechanics and the view's new key.** Panels that fold, fill and resize (`components/rooms/`), a segmented control in the kit, `fold` in the view state and in the backend's list of view keys | `unit (fold parses and round-trips; unknown ids dropped; the segmented control by keyboard; a title line's toggle)`, then a browser check that folding by the toggle, by dragging and by the address agree |
+| 3 | **The reading model.** What Layers works out in one 400-line component, as four hooks (the data, what the selection lights, the lists and the card, the 3-D view's look) and the export helpers | `unit (the pure helpers: names, export file names, the step lists)`; the behaviour is checked by step 5's walk against the original |
+| 4 | **The room.** The view bar, the flows, 3-D, tables and details panels, the reading view, the observatory's page; the room frame's accent band for a workbench room; the pickers, `show`, the jump box and the studies room's links | `unit (where show opens; lens show; the place a job is done)`, `e2e in jsdom (the page's hints; folding writes the address; a visitor's controls are off; the jump box opens a lens)` |
+| 5 | **The walk.** Every checklist line for the observatory, on three lenses (the saved tank lens; the friend/foe lens with its ticks and its reading; a legacy schema), at both sizes, with no console errors; the greeter and the room moves checked live in the MUD as a guest; pictures side by side with the original | `e2e (the walk, in a real browser against the real backend)`, `capture (for the owner)`: the owner is the gate for the look. No critic round: it needs helper agents, which are not started without Andrew's yes |
+| 6 | **Records.** Both documents, the requirements, the roster page's text; the near-quote scan and the pages' check; the three pages and the pictures page published; the report; the memory note | `none (documents)`: the pages' own check and the scan run instead |
+
+Each step ends with its check, a commit by explicit paths, and the run log ticked. Nothing is pushed.
+
+## Where the new files go
+
+```
+docs/plans/new-app-step-6.md                 this plan
+docs/new-app-step-6.md                       its run log
+docs/testing/reports/new-app-step-6.md       its report
+screens/new-app/<room>/                      pictures (not tracked)
+frontend/src/
+  pages/Observatory.tsx                      the room's body: the hints, then the reading view
+  components/observatory/
+    ReadingView.tsx                          a lens read across its layers: the panels laid out (the lab's page reuses it in step 8)
+    ViewBar.tsx                              colour, the legend, the step
+    FlowsPanel.tsx                           the two Sankeys, each folding, scrolling together
+    SpacePanel.tsx                           the 3-D view with its controls
+    TablesPanel.tsx                          the four tabs
+    DetailsSide.tsx                          the details panel
+  components/rooms/panels.tsx                a panel's title line, a stack of panels that fold to it and resize, the folded side strip
+  utils/panelStack.ts                        the stack's sizes from what is folded; what a drag folded
+  utils/readingFolds.ts                      which panels are folded, and the rule that one stays open
+  utils/readingNames.ts                      a selection's name, a report's title, ordinals
+  components/controls/Segmented.tsx          one choice among a few, on Radix
+  components/controls/useOptimisticValue.ts  what a control shows while its owner catches up
+  hooks/useReadingData.ts                    everything fetched for a lens
+  hooks/useReadingLight.ts                   what the selection lights, and the ghosts of read items
+  hooks/useReadingLists.ts                   the members' lists, the picked item, the card
+  hooks/useReadingSpace.ts                   the 3-D view's colours, sample and frame note
+  utils/readingExport.ts                     the charts' exports with their recipes
+  (tests beside each: *.test.ts, *.test.tsx, as the frontend keeps them)
+docs/testing/walks/observatory.js            the walk of step 5, as a script the Playwright tool runs again
+```
+
+Changed files: `hooks/useViewState.ts` (`fold`), `utils/rooms.ts`, `utils/jump.ts`,
+`components/shell/TopBar.tsx`, `components/shell/JumpBox.tsx`, `components/shell/LensPickers.tsx`,
+`components/rooms/RoomFrame.tsx`,
+`pages/RoomPage.tsx`, `pages/MUDApp.tsx`, `pages/EntranceHall.tsx`, `components/institute/FloorPlan.tsx`,
+`components/studies/StudyDetails.tsx`, `components/controls/index.ts`,
+`backend/src/api/routers/commands.py` (one key) and its test (the backend's list of view keys is now
+checked against the app's view state), `data/institute/roster/greeter.yaml`, `.gitignore`.
+Not touched: `pages/LayersWorkspace.tsx` and the components only it uses.
+
+## How sure
+
+As planned, and how each claim came out (the report has the detail):
+
+| Claim | Rested on | Before | After the walk |
+|---|---|---|---|
+| Nothing in Layers is lost | the checklist's lines for the observatory and the shell, walked on three lenses against the original, which stays running beside it | 90% | 95%: 58 lines pass at both sizes, with no console error and no request refused that Layers isn't. Not asserted: which pixels a selection lights (judged from pictures); the image exports' contents |
+| The hooks work out what Layers works out | the logic is moved, not rewritten; the pure parts are shared and already tested; the type checker and the hooks lint rule | 88% | 93%: the walk covers a lens with a reading, where most of the logic is |
+| Folding by toggle, by dragging and by the address stay in step | the panel library's folding, read in its notes | 80% | 93%, by another route: the library's own fold and open handed freed room to a neighbour, so the page's state leads and the stack is laid out from it (`utils/panelStack.ts`); the walk folds all three ways, with quick clicks |
+| The top bar still fits at 1,280 pixels with the room's name and both pickers | measured for Layers without the room's name | 75% | 90%: it fits on one line with nothing overlapping, once the pickers had real minimum widths; the item count is shortened there |
+| Component tests can run without a canvas | the room tests already run on jsdom | 85% | done: the charts are replaced in the tests |
+| The design is maintainable | one reading view the lab reuses; four hooks with one job each; panel mechanics shared by later rooms. Known smell, with its end date: Layers' own copy of the logic lives until step 13 | 88% | 88%: unchanged until step 7 reuses the panels without changing them |
+
+Not foreseen in the plan: the router redraws a page in a transition, so controls that wait for
+their owner lag behind the address. The kit's controls now show a change at once
+(`components/controls/useOptimisticValue.ts`), and a change to the view can be worked out from the
+address as it is (`hooks/useViewState.ts`).
+
+## Verification
+
+When the checklist is done: the frontend's whole suite, lint, the type check and the build; the
+backend's suite, ruff and mypy (one backend file changes); a full restart of the backend; the walk of
+step 5 with its pictures; the pages' check and the near-quote scan. The MUD's code doesn't change, so
+its suites aren't run; the MUD is checked live (the greeter's name, walking into the observatory).
+The report says what was not tested and why.
+
+## Decisions this plan touches
+
+- **L38** (2026-10-22): the new app's plan, room by room; this is its step 6.
+- **ROOM-3, ROOM-12, ROOM-13, APP-10 to APP-17, APP-2, APP-3:** what the observatory holds and how a
+  room is laid out. Proposed by Claude and approved with L38; built here.
+- **ORDER-6, WAY-11:** nothing is removed without a deletion list and Andrew's yes. This plan removes
+  nothing; Layers stays.
+- **L35.1, L35.2:** the attention row. Open; not built here.
+- **L40, MUD-29:** the greeter's name. Handed to Claude on 2026-12-20; decided here.
+- **ROOM-19, ROOM-25:** the floor plan and its polishing passes. Handed to Claude on 2026-12-20; kept
+  as approved.
+- **WAY-22:** live checks with guest or throwaway accounts.
+
+## Not in this plan
+
+The attention row; depth heatmaps and the runs through a node (listed as still to come); the lab's
+page (step 8); restyling the parts inside the panels; any change to Layers, Build, the MUD's code, the
+skills or the settings files; pushing.

@@ -22,12 +22,19 @@ median over the layers of 0.02 and 0.05 AMI on the tank and calibration sets, an
 single words and the animals. The steps are under
 [Work that needs no model](plan.md#phase-model-free).
 
-**Now (2026-10-28): the new app's step 4, the AI scientists.** Andrew reshaped the step: each
+**Now (2026-12-20): the new app's step 6, the observatory.** Steps 1 to 5 are built: the floor plan
+and its map, the shell, the MUD's rooms, the AI scientists with their cold storage room, and the
+studies room. Step 6 moves everything in today's Layers view into the observatory's room. Andrew
+asked for it to be planned and built without waiting for him, and handed Claude two decisions: what
+the greeter is called, and the floor plan from here on. The plan is `docs/plans/new-app-step-6.md`; the
+steps are under [The new app](plan.md#the-new-app).
+
+**Before that (2026-10-28 and 2026-10-29): steps 4 and 5.** Andrew reshaped step 4: each
 department has scientists of many views, taking turns, with a cold storage room where any of them can be
-brought up, and a bank of guests. The roster is drafted by Claude and brainstormed
-with him department by department, mechanistic interpretability first; discordant studies comes
-last. The step is under [The new app](plan.md#the-new-app), and the design under
-[The AI scientists](design.md#scientists) [MUD-33 to MUD-39, ROOM-27, ORDER-25].
+brought up, and a bank of guests. The roster was drafted by Claude and settled with him for three
+departments; discordant studies comes last. Step 5 is the studies room: every study, its notes read
+in the room. The design is under [The AI scientists](design.md#scientists)
+[MUD-33 to MUD-39, ROOM-27, ORDER-25].
 
 **Before that (2026-10-27): steps 1 to 3 of the new app.** Andrew approved the new
 app's plan (L38) on 2026-10-22, and work started at once. His review of the two documents goes on
@@ -70,7 +77,7 @@ studies; the reworked cards are L35.1 to L35.4 [LENS-49, LENS-50, APP-35].
 |---|---|---|
 | 1 | Finish the work that needs no model | done 2026-10-20: attention's test, and the four re-scores written up |
 | 2 | The two documents | done; Andrew's review through the boxes goes on alongside the new app (L38.1) |
-| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 to 3 done 2026-10-27: the floor plan approved and drawn, the shell, and the MUD's rooms; step 4, the AI scientists, under way since 2026-10-28 |
+| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 to 5 done by 2026-10-29: the floor plan and its map, the shell, the MUD's rooms, the AI scientists, the studies room; step 6, the observatory, under way since 2026-12-20 |
 | 4 | Slice 2, capture and jobs | needs the GPU |
 | 5 | Slice 3, the builder for sentence sets and scenarios | |
 | 6 | Slice 4, agents in scenarios | |
@@ -86,16 +93,21 @@ in detail here when it is reached [DOC-9]; the phases below hold the plans.
 capture work.
 
 **What needs Andrew:**
-- **the roster's brainstorm rounds,** on the roster page and in chat, once the first drafts are
-  ready;
+- **his look at the rooms built so far:** the shell, the studies room (with the three study files
+  Claude drafted) and the observatory beside today's Layers, with pictures of both on
+  [the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU); the observatory's layout is L41 among
+  [the design's decisions](design.md#decisions-needed);
+- **the guests' cards and the greeter's,** which are still drafts on the roster page; and the
+  conversation about discordant studies, when he is ready;
 - **L35,** attention in the analysis, reworked into four parts after his questions and a test:
   among [the design's decisions](design.md#decisions-needed);
 - the two documents' review, section by section, through the boxes under each section.
 
 ## Decisions needed {#decisions-needed}
 
-None is open on this page. The design page has one: L35, attention in the analysis, in four
-parts, among [the design's decisions](design.md#decisions-needed).
+None is open on this page. The design page has two: L35, attention in the analysis, in four
+parts, and L41, the observatory's layout beside Layers, among
+[the design's decisions](design.md#decisions-needed).
 
 ## How we work {#how-we-work}
 
@@ -389,7 +401,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 3 | The MUD's rooms | the institute rebuilt from the layout file: every room with a first description, its exits and its boards, the lounge and the meeting room included, and the stairs from the entrance hall (L38.4); the polysemy lab kept as its own room, in linguistics [ROOM-21]; a new message from the app that moves the player's character, so that walking in the MUD changes the app's room and choosing a room in the app moves the character; the MUD's integration tests [ROOM-9, ROOM-18]. **Done 2026-10-27** (below) |
 | 4 | The characters | a character written for each non-player character (the greeter, an AI with a form, L38.3; each department's AI scientists), each placed in its room as a character visitors can look at and read about; their minds come with slice 11 [MUD-31, ROOM-18]. Reshaped by Andrew on 2026-10-28: a roster of scientists of many views, brainstormed with him department by department, and a cold storage room (below) [MUD-33 to MUD-38, ROOM-27, ORDER-25] |
 | 5 | The studies room | every study from `GET /api/studies`, with its question, sets, captures, lenses, findings, ledger, status, showcase and department [STUDY-3, STUDY-4, ROOM-17]. **Done 2026-10-29:** list plus details, notes read in the room (`GET /api/studies/<id>/notes`, only the notes a study names), the showcase figure, `study <name>` in the jump box, a board of every study in the MUD's studies room, and study files for the three studies that had none (Andrew's answers to four questions) |
-| 6 | The observatory | everything in Layers, laid out with folding panels and the details panel; if Andrew approves L35.1 and L35.2, attention's write as a lens source with its Sankey as the attention row, and brought by attention on the expert node cards [ROOM-3, LENS-55, LENS-56, APP-37] |
+| 6 | The observatory | everything in Layers, laid out with folding panels and the details panel; if Andrew approves L35.1 and L35.2, attention's write as a lens source with its Sankey as the attention row, and brought by attention on the expert node cards [ROOM-3, LENS-55, LENS-56, APP-37]. **Built 2026-12-20** (below), waiting for Andrew's look beside Layers; the attention row waits for L35.1 and L35.2 |
 | 7 | The lens workshop | everything in Build [ROOM-4] |
 | 8 | The departments | the four department rooms, each opening the shared rooms with its own studies loaded and showing its boards; the polysemy lab stays its own room inside linguistics, with its view [ROOM-15, ROOM-17, ROOM-21] |
 | 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24] |
@@ -397,6 +409,22 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 11 | The descriptions | passes with Andrew over every room's description and every character's, in the MUD and in the app [ROOM-19] |
 | 12 | The walk | every room against the checklist in [The new app's checklist](plan.md#new-app-checklist), with screenshots at desktop and laptop sizes; then Andrew's walk |
 | 13 | The retirement | today's views and their components removed, with the deletion list and a verdict per item, for Andrew's yes [ORDER-6, WAY-11] |
+
+**The remaining steps, reviewed (2026-12-20).** The order of steps 6 to 13 stays as approved
+(L38). Four adjustments, all Claude's:
+- **Layers and Build are frozen:** each stays as it is, beside its room, until the retirement
+  (step 13). A room is built from new modules and the chart code it shares with the old screen, and
+  fixes go to the room only, so the original stays whole to compare against and step 13 deletes
+  whole files;
+- **each room's step ends with its own walk:** every line of the checklist for that room, as a
+  script kept in `docs/testing/walks/`, with pictures of the original and the room at desktop and
+  laptop sizes. Step 12 then walks the whole app once more, not for the first time;
+- **one known place for pictures:** `screens/new-app/<room>/` on this machine (not tracked:
+  pictures would bloat a public repository), and a private page Andrew can open, updated at each
+  step;
+- **the panel mechanics are shared:** a panel's title line, a stack of panels that fold to it and
+  resize, and the folded side strip (`components/rooms/panels.tsx`); the lens workshop (step 7) and
+  the simulation rooms (step 9) use the same ones.
 
 **Step 1, done (2026-10-27):**
 - **the floor plan,** `data/institute/layout.yaml`, approved by Andrew [ROOM-25]: a grid of columns
@@ -636,6 +664,47 @@ questions; the design is in [The AI scientists](design.md#scientists)):
   audit is done (95% after); the rest rests on patterns already built (the layout file, the study
   boards, the page builder's boxes), at 90 to 95%.
 
+**Step 6 in detail: the observatory** (planned and built on 2026-12-20, on Andrew's go-ahead to
+plan the step and build it; the plan is `docs/plans/new-app-step-6.md`, its report
+`docs/testing/reports/new-app-step-6.md`):
+- **the room** is the observatory's page, `/rooms/observatory`: the capture and lens pickers in the
+  top bar, then one bar (colour, its legend, the step), the two Sankeys stacked and scrolling
+  together, the 3-D view, the four tables and the details panel. It reads the same address keys as
+  Layers, so a link to one opens in the other [ROOM-3];
+- **every panel folds to its title line** (Clusters, Experts, 3-D, the tables, the details panel),
+  by its toggle or by dragging its divider to the edge; what is folded is kept in the address
+  (`fold`, and `d3` for the 3-D view as before). Folded panels take their title line and the open
+  ones share the rest; one panel of the left stack always stays open. Any panel still fills the
+  room and comes back [ROOM-12, APP-3];
+- **built from new modules,** with Layers untouched: the reading view
+  (`components/observatory/ReadingView.tsx`, which the polysemy lab's page reuses in step 8), its
+  five panels, and four hooks that hold what Layers works out in one component (the data, what a
+  selection lights, the lists and the card, the 3-D view's look). The charts, the cards and the
+  tables inside the panels are the same components Layers uses;
+- **the shell:** the pickers show on the observatory's page; a `show` command opens its view where
+  the viewer is (the observatory from a room page; Layers from Layers, Build or a lab's page),
+  `workspace: observatory` always opens the room, and a command may carry `fold`; the jump box
+  takes `lens show <name>`; the studies room's lens links open the observatory. The polysemy lab
+  keeps opening Layers until its own page (step 8). The backend's list of view keys is now checked
+  against the app's view state by a test;
+- **the control kit** gained a segmented control (one choice among a few), and its controls now
+  show a change at once and hand it to their owner in a transition
+  (`components/controls/useOptimisticValue.ts`): the router redraws a page in a transition after
+  the address changes, so a control that waited for its owner could read a second quick press
+  against the old value [ARCH-11];
+- **the walk** is a script, `docs/testing/walks/observatory.js`, run by the Playwright tool against
+  the real backend at 1600 × 900 and 1280 × 800 on three lenses (a saved lens with its validation
+  and node details, a lens on an agent's ticks with a reading of another tick, a legacy schema):
+  every checklist line for the observatory, the folds, the top bar's fit, `show` commands, the jump
+  box, the hall's map, and that the room is refused no request that Layers isn't;
+- **what differs from Layers** is listed with pictures in the step's plan and on the pictures page:
+  the room's accent band in place of a header, one bar in place of three rows, the links control on
+  the Experts chart with a slider, the folding, the extra colours in a popover, the kit's tabs, the
+  lens's summary in a folding section, and the room's accent on active controls. These particulars
+  are Claude's and wait for Andrew's look;
+- **not built:** the attention row (L35.1 and L35.2 are open), depth heatmaps and the runs through
+  a node (still to come in the design).
+
 **Tests:** the carried-over unit tests keep passing; a test that the layout file is whole (every
 room reachable, every exit with its way back, every study's department a room that exists); new
 unit tests for the map, for how the quick-jump box reads a command, and for the room pages; a
@@ -662,7 +731,6 @@ Andrew's passes, his walk passes, and the deletion list is approved and carried 
 - a full rebuild is large: it goes room by room, each usable, with review points along the way;
 - the polishing passes and description passes take Andrew's time; they come first and last, so
   nothing is built twice;
-- the library needs the sentence-set endpoints, which today always fail (on the register);
 - visual quality could disappoint: design tokens, screenshots and Andrew's walks answer it.
 
 ### Then {#then}
@@ -1151,6 +1219,10 @@ The plan's own decisions, by date. The design's decisions are in its
   last; the roster brainstormed department by department, mechanistic interpretability first;
   rotation and waking with slice 11; the cold storage room at the back on the central axis;
   invented full names [MUD-33 to MUD-39, ROOM-27, ORDER-25].
+- **2026-12-20:** the remaining steps of the new app reviewed and step 6 planned and built on
+  Andrew's go-ahead, with the floor plan and the greeter's name handed to Claude: the order of
+  steps 6 to 13 kept; Layers and Build frozen until the retirement; each room's step ends with its
+  own walk and pictures; the greeter named Index; the floor plan kept [MUD-40, ROOM-28, ROOM-3].
 
 ## Risks {#risks}
 

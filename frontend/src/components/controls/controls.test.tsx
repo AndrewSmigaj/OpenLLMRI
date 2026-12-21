@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import '../../test/dom'
-import { useState } from 'react'
+import { startTransition, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Button, FoldingPanel, Popover, Slider, Tab, TabList, TabPanel, Tabs, Toggle } from '.'
+import { Button, FoldingPanel, Popover, Segmented, Slider, Tab, TabList, TabPanel, Tabs, Toggle } from '.'
 
 describe('the control kit', () => {
   it('a button is a button, and lends its look to a link', async () => {
@@ -51,6 +51,45 @@ describe('the control kit', () => {
     expect(screen.getByText('10')).toBeTruthy()
   })
 
+  it("a control shows a change at once while its owner answers late, then the owner's value", async () => {
+    const asked: number[] = []
+    const answers: (() => void)[] = []
+    function Example() {
+      const [k, setK] = useState(5)
+      const [stripes, setStripes] = useState(false)
+      // an owner that answers later, as a value kept in the page's address does
+      const late = (set: () => void) => startTransition(async () => {
+        await new Promise<void>(answer => { answers.push(answer) })
+        startTransition(set)
+      })
+      return <>
+        <Slider label="k" value={k} min={2} max={10} onValueChange={next => { asked.push(next); late(() => setK(next)) }} />
+        <Toggle label="Stripes" checked={stripes} onCheckedChange={next => late(() => setStripes(next))} />
+        <output>{`the owner has ${k}, ${stripes ? 'on' : 'off'}`}</output>
+      </>
+    }
+    render(<Example />)
+    const thumb = screen.getByRole('slider', { name: 'k' })
+    thumb.focus()
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowLeft}')
+    expect(asked).toEqual([6, 7, 6]) // each step from where the thumb is, not from the owner's 5
+    expect(thumb.getAttribute('aria-valuenow')).toBe('6')
+    const toggle = screen.getByRole('switch', { name: 'Stripes' })
+    await userEvent.click(toggle)
+    await userEvent.click(toggle) // on and off again before the owner has answered once
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
+    expect(screen.getByText('the owner has 5, off')).toBeTruthy()
+    await act(async () => { answers.forEach(answer => answer()) })
+    expect(screen.getByText('the owner has 6, off')).toBeTruthy()
+    expect(thumb.getAttribute('aria-valuenow')).toBe('6')
+  })
+
+  it("a control goes back to its owner's value when the owner doesn't take the change", async () => {
+    render(<Segmented label="Rank" value={1} choices={[{ value: 1, label: '1' }, { value: 2, label: '2' }]} onChange={() => {}} />)
+    await userEvent.click(screen.getByRole('radio', { name: '2' }))
+    expect(screen.getByRole('radio', { name: '1' }).getAttribute('aria-checked')).toBe('true')
+  })
+
   it('tabs show the chosen panel', async () => {
     render(
       <Tabs defaultValue="members">
@@ -75,6 +114,27 @@ describe('the control kit', () => {
     expect(title.getAttribute('aria-expanded')).toBe('false')
     expect(screen.queryByText('the settings')).toBeNull()
     expect(screen.getByRole('button', { name: 'Export' })).toBeTruthy() // actions stay on the title line
+  })
+
+  it('a segmented control holds one choice, by mouse and by the arrow keys', async () => {
+    function Example() {
+      const [zoom, setZoom] = useState(6)
+      return <Segmented label="Layers in view" value={zoom} onChange={setZoom}
+        choices={[6, 12, 24].map(n => ({ value: n, label: String(n), name: `${n} layers` }))} />
+    }
+    render(<Example />)
+    const group = screen.getByRole('radiogroup', { name: 'Layers in view' })
+    const choice = (n: number) => screen.getByRole('radio', { name: `${n} layers` })
+    expect(group).toBeTruthy()
+    expect(choice(6).getAttribute('aria-checked')).toBe('true')
+    await userEvent.click(choice(24))
+    expect(choice(24).getAttribute('aria-checked')).toBe('true')
+    expect(choice(6).getAttribute('aria-checked')).toBe('false')
+    await userEvent.click(choice(24)) // pressing the chosen one again keeps it
+    expect(choice(24).getAttribute('aria-checked')).toBe('true')
+    choice(24).focus()
+    await userEvent.keyboard('{ArrowLeft}{Enter}')
+    expect(choice(12).getAttribute('aria-checked')).toBe('true')
   })
 
   it('a popover opens from its trigger and closes on Escape', async () => {

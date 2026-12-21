@@ -2,6 +2,7 @@
 lens job at once, every command is logged, events cross threads, and job changes are announced."""
 
 import asyncio
+import re
 import threading
 from pathlib import Path
 from typing import Any, List
@@ -53,6 +54,16 @@ def test_show_reaches_the_open_apps_and_build_queues_a_job(client: TestClient) -
     log = client.get("/api/commands").json()
     assert [entry["verb"] for entry in log] == ["show", "build", "build"]  # refusals before validation aren't logged
     assert log[1]["result"]["job_id"] == started.json()["job_id"] and "error" in log[2]["result"]
+
+
+def test_a_show_command_takes_the_apps_view_state_and_no_other_field() -> None:
+    """The app's view state is the contract: a field added there without being added here would be refused."""
+    source = (Path(__file__).resolve().parents[2] / "frontend/src/hooks/useViewState.ts").read_text(encoding="utf-8")
+    block = re.search(r"export interface ViewState \{(.*?)\n\}", source, re.S)
+    assert block is not None
+    fields = set(re.findall(r"^\s+(\w+)\??:", block.group(1), re.M))
+    assert "fold" in fields and len(fields) > 10
+    assert fields == commands.VIEW_KEYS - {"workspace"}
 
 
 class _Request:
