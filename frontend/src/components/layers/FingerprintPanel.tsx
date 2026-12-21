@@ -16,6 +16,7 @@ interface FingerprintPanelProps {
   legacy: boolean
   axes: Record<string, string[]> // the designed axes and their values
   selectedNode?: { layer: number; node: number } // a selected cluster node, offered as a population
+  follow?: boolean // the first population is the selected node while there is one, until another is chosen by hand
   involved?: LensRoutes['involved'] // the experts beyond chance per axis value, outlined by class
 }
 
@@ -65,8 +66,13 @@ function heatmapOption(grid: number[][], layers: number[], difference: boolean, 
   }
 }
 
-export default function FingerprintPanel({ session, lens, legacy, axes, selectedNode, involved }: FingerprintPanelProps) {
-  const [a, setA] = useState(ALL)
+export default function FingerprintPanel({ session, lens, legacy, axes, selectedNode, involved, follow }: FingerprintPanelProps) {
+  // The first population: what was chosen by hand, which holds for the selection it was chosen under;
+  // otherwise every item, or the selected node when the panel follows the selection
+  const under = selectedNode ? `L${selectedNode.layer}C${selectedNode.node}` : ''
+  const [chosen, setChosen] = useState<{ under: string; value: string } | null>(null)
+  const a = follow ? (chosen?.under === under ? chosen.value : selectedNode ? NODE : ALL) : chosen?.value ?? ALL
+  const setA = (value: string) => setChosen({ under, value })
   const [b, setB] = useState(NONE)
   const [prints, setPrints] = useState<{ a: Fingerprint | null; b: Fingerprint | null }>({ a: null, b: null })
   const [error, setError] = useState<string | null>(null)

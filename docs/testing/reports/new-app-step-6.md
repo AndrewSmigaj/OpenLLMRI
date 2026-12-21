@@ -230,6 +230,39 @@ it; the walk's `show` line does not carry it). A lens with more than eight value
 axis shown alone (the palette's wrap is one of the picks still to build). The room walked into
 through the terminal, live (the MUD was not running; the unit test covers the rule).
 
+## Addendum, 2026-12-21, night: Claude's picks from the critics' suggestions
+
+Andrew handed the choice among the critics' other suggestions to Claude, to show him the result
+(ROOM-34). Eight changes are built; each is a change to the room he kept and waits for his word
+(L44). Two verdicts changed on the way: the 3-D view without perspective (the chart library does
+not report that kind of zoom) and the longer palette (the eight colours are already at the edge of
+what can be told apart; a ninth value is grey instead).
+
+**Check decisions.** Five of the changes are rules or words that a unit test states exactly: the
+two charts' heights, the share of the routing drawn, the colour rule past the eighth colour, the
+layers control's names, the fingerprint's population (15 new tests; 205 in all). The order of the
+blocks in Details is tested with its parts stood in for. That the line fits its panel, that the
+charts are both whole and that the colours are the ones meant, only a browser shows: the walk's
+lines for the links, the layers in view and the 3-D view read the new names and readings, and the
+expert chart's line was measured at 1280 wide with six pipelines. Whether each change reads better
+is the owner's to judge, from the pairs at the top of the pictures page. No critic was run: the
+allowance is used up.
+
+**What ran.** Types, lint, 205 unit tests, the build and the MUD's static gate pass. The palette
+was measured once with the `dataviz` skill's checker, every pair: the lightness and chroma checks
+pass; the closest pair for ordinary sight is 11.7 (the teal and the green; the checker asks for
+15), and for red-blind sight 3.1 (the brown and the red). The walk, with its lines for the links, the layers
+in view and the 3-D view reading the new names and readings: all 72 lines pass at 1600 × 900 and
+1280 × 800, with no console error and no refused request.
+
+**Not tested.** A lens with more than eight values on its colour axis, in the browser: none of the
+five demonstration lenses has one, so grey past the eighth is covered by unit tests alone until
+the vocabulary set. The Layers page was looked at in one state only after the change to the shared
+colour rule (the tank lens coloured by register: its legend and output column show "vehicle" in
+grey, as the room's do); the walk's Layers lines pass. Colour-blind
+reading of the eight colours is measured, not mended: a palette that passes would change every
+colour in the app, which is his call (a suggestion in the recommendations).
+
 ## For Andrew
 
 - **His look** at the observatory beside Layers, on the pictures page: eight things differ, listed
@@ -252,6 +285,12 @@ through the terminal, live (the MUD was not running; the unit test covers the ru
   built, with seven particulars of Claude's that wait for his decision (23 to 29), the freed
   height going to the two charts among them; pictures at the top of the pictures page. The app
   skill's table of address keys needs `only` added, with the line below.
+- **Since Claude's picks (2026-12-21, night):** eight changes from the critics' suggestions are
+  built and wait for his word (L44), shown before and after at the top of the pictures page. One
+  renames a control whose name was his ("Steps in view" to "Layers in view"). One reaches the
+  Layers page: past the palette's eighth colour a value is grey, where it repeated the first
+  colour. Two verdicts changed: the 3-D view without perspective and the longer palette are not
+  built, with the reasons in the design document's table.
 - **A skill file needs one line** (Claude does not change skills without his yes): the app skill's
   table says `workspace` is `layers` or `build`; it now also takes `observatory`, and a view may
   carry `fold`.

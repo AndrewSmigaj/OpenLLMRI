@@ -113,7 +113,7 @@ async (page) => {
   await open(`${TANK}&fill=charts&layer=9`)
   await shot('06-charts-fill-layers-9-15', 'the charts filling the room, layers 9 to 15')
   await open(`${TANK}&fill=charts&zoom=12&layer=6`)
-  await shot('07-charts-fill-12-layers', 'the charts filling the room, twelve steps in view from layer 6')
+  await shot('07-charts-fill-12-layers', 'the charts filling the room, thirteen layers in view from layer 6')
   await open(`${TANK}&fill=charts&zoom=24`)
   await shot('08-charts-fill-24-layers', 'the charts filling the room, all 24 layers in view')
   await open(`${TANK}&fill=charts&color=register&layer=9`)

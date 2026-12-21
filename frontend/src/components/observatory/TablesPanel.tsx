@@ -85,7 +85,7 @@ export default function TablesPanel({ view, update, data, lists, visitor, folded
     ),
     experts: () => (
       <FingerprintPanel session={view.session} lens={view.lens} legacy={view.legacy} axes={axes.axisValues}
-        selectedNode={lists.clusterNode} involved={data.pipes.routes?.involved} />
+        selectedNode={lists.clusterNode} involved={data.pipes.routes?.involved} follow />
     ),
   }
   const open = TABS.find(t => t.id === view.tab) ?? TABS[0]

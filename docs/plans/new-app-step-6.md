@@ -235,6 +235,72 @@ Nothing is removed: every control of the 3-D view is still there, and Layers and
 short window (as before); line shapes and other visual channels [APP-22]; the runs through a node
 [APP-20]; the skills and settings files; pushing.
 
+## After the answers: Claude's picks from the critics' suggestions (2026-12-21)
+
+Andrew handed the choice among the critics' other suggestions to Claude, to weigh against the
+software and show him [ROOM-34]; the verdicts are in the design document, and L44 lets him change
+them. Six were marked to build now. Read against the code and measured before building, two of
+them changed:
+
+- **The 3-D view without perspective: not now.** The chart library reports its camera's distance
+  and centre back to the page, and the room's camera rules (a zoom by hand stays until Fit) and
+  the exports' recipes read them. Without perspective the library zooms by a size it does not
+  report (`echarts-gl`, `componentViewControlMixin.setView`). Building it means taking the zoom
+  over from the library, in the part of the room that took two rounds to get right. The line on
+  what nearness means is built; the view without perspective waits, with the small per-layer
+  plots, for the lens workshop.
+- **A longer palette: no; a ninth value is grey.** The eight colours were measured pair by pair
+  (the `dataviz` skill's checker, distances in OKLab): the closest pair for ordinary sight is the
+  teal and the green at 11.7, under the 15 the checker asks for, and for red-blind sight the
+  brown and the red at 3.1. Eight is already more than can be told apart everywhere; sixteen
+  would add colours that read as one another. So the palette stays at eight, and what was wrong
+  is mended another way: a value past the eighth is drawn in the neutral grey and told by its
+  name, where it took the first value's colour over again. Shown alone [ROOM-32], such a value is
+  drawn in colour. With eight colours an output category cannot both keep one colour whatever
+  the colour axis and stay clear of the axis's own colours (three registers and six categories
+  are nine), so that half of the suggestion is dropped: a category never takes a colour that a
+  value of the colour axis has, and its colour still follows the colour axis.
+
+**The original and the proposal.** Each is a change to the room he kept; status **changed (waiting
+for a decision)** once built, with pictures of both on the pictures page.
+
+| | The room as kept | The proposal |
+|---|---|---|
+| A selected node in Details | the written report first, then the node's card (its size, what it holds), then its details | the card's figures first, then the reports, then the node's details (neurons, tokens, routing) |
+| What nearness means in 3-D | said nowhere in view (the frame's note is cut short on the title line) | one faint line in the panel: nearness is neighbourhood in the lens's space; gaps between clusters and between layers are not measures |
+| The layers control | "Steps in view 6 · 12 · 24": six steps draw seven layers | "Layers in view 7 · 13 · all"; the address keeps `zoom` as it is |
+| The fingerprint | of every item until a population is chosen by hand | of the selected cluster's node while one is selected, every item otherwise; a choice by hand holds until the selection changes |
+| The 3-D view's colour choice | "Colour by node · label": the axis's name a second time, as if set here | "Colour by node · item": the axis is set in the bar alone |
+| The two charts' heights | equal | the cluster chart three parts in five, each 120 pixels at least |
+| The palette | eight colours: a ninth value takes the first colour again | eight still; a ninth value is grey, told by its name, and in colour when shown alone (Layers too: the rule is the shared one) |
+| Output categories' colours | one named like a value of the colour axis takes its colour; the rest take the palette's next colours, and past the eighth start again at the first, so a category could wear a value's colour | the same match by name; the rest take the palette's next colours and grey past the eighth, so a category never wears a value's colour (Layers too) |
+| The expert chart's top links | nothing says what is left out; the control's hover says "out of each expert" where the rule is per layer | the line says what share of the routing is drawn ("95% drawn"), and nothing when every link is; the hover says what the rule is. The slider beside it is the kit's narrow one, so the line fits a 1280-pixel window with six pipelines |
+
+**Check decisions.**
+
+| Step | Check |
+|---|---|
+| The order of the blocks in Details (`DetailsSide.tsx`) | `unit` in jsdom: the card before the report, the node's details after; `capture (for the owner)` |
+| The line on nearness (`SpacePanel.tsx`) | `unit`: it is in the panel; `capture` |
+| The layers control's words (`FlowsPanel.tsx`) | `unit`; the walk's zoom line reads the new names |
+| The fingerprint's population (`FingerprintPanel.tsx`, an optional prop) | `unit`: follows a selected node, returns to every item, a choice by hand holds |
+| The 3-D colour choice's words (`SpacePanel.tsx`) | `unit`; the walk's line presses the new name |
+| The charts' heights (`layerGeometry.ts`, a pure rule) | `unit`; `e2e` by the walk (both charts whole at both sizes); `capture` |
+| The palette and the output colours (`color/scheme.ts`) | `unit`: the first eight unchanged, a ninth grey and never a repeat, no output category in a colour the axis uses, a value shown alone in colour; the palette measured once with the `dataviz` skill's checker (the numbers above); `capture` |
+| The share drawn (`sankeyOption.ts`, a pure rule; `FlowsPanel.tsx`) | `unit`; `e2e` by the walk (the line names a share with top links, none with all) |
+| The whole | types, lint, unit tests, the walk at both sizes, the build, the MUD's static gate |
+
+**How sure.**
+
+| Claim | Rests on | How sure, and what would raise it |
+|---|---|---|
+| Each change does what its row says | pure rules with unit tests; the walk for what only a browser shows | 90% |
+| Layers is unchanged, but for what lies past the eighth colour | every other shared part changes behind an optional prop; the palette's eight entries are the same; the walk's Layers lines. What does change there: a ninth value, and an output category past the eighth colour, are grey where they repeated a colour (the tank lens coloured by register shows it: the output's "vehicle" was the red of "casual") | 92% |
+| Grey past the eighth is the right mend | the checker's numbers: eight is already past what can be told apart for some readers; the charts name every node, and one value can be shown alone | 80%: his eye on a lens with more than eight values (the vocabulary set will have one); narrowing the view by category [APP-38] is the fuller answer |
+| The figures-first order reads better | the critics' note and Claude's judgment | 70%: his look |
+| The cluster chart's larger share helps a lens with many clusters and does not starve the expert chart | pictures of the animals lens and of all four ranks | 80%: his look |
+| The design stays maintainable | no new state outside the address and the panel; rules are pure functions beside the ones they extend | 88% |
+
 ## Not in this plan
 
 The attention row; depth heatmaps and the runs through a node (listed as still to come); the lab's

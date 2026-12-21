@@ -26,5 +26,20 @@ export const spacingFor = (visibleWidth: number, steps: number, nodeWidth = NODE
 export const chartWidth = (columns: number, spacing: number, nodeWidth = NODE_WIDTH) =>
   LEFT + RIGHT + nodeWidth + spacing * Math.max(0, columns - 1)
 
+// The two charts' heights in a panel with `room` pixels for them. Both open, the cluster chart takes
+// three parts in five: membership is the main instrument, and a lens can hold ten clusters a layer
+// (ROOM-34). Neither is drawn under `least`; a panel too short for that scrolls.
+export const CLUSTER_SHARE = 0.6
+export function chartHeights(room: number, open: { clusters: boolean; experts: boolean },
+                             least: number): { clusters: number; experts: number } {
+  if (!(open.clusters && open.experts)) {
+    const one = Math.max(least, Math.floor(room))
+    return { clusters: one, experts: one }
+  }
+  if (room < 2 * least) return { clusters: least, experts: least }
+  const clusters = Math.min(Math.max(least, Math.floor(room * CLUSTER_SHARE)), Math.floor(room) - least)
+  return { clusters, experts: Math.floor(room) - clusters }
+}
+
 // The furthest first column, so the last steps still fill the view
 export const lastFirst = (columns: number, steps: number) => Math.max(0, columns - 1 - steps)

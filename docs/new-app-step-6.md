@@ -128,3 +128,35 @@ second each, and three loads in the browser drew in 4 to 6 seconds. A page's fir
 the 20 seconds its load gets. The second run passed all 72 lines at 1600 × 900 and 1280 × 800 with
 no console error and no refused request; 190 unit tests, types, lint, the build and the MUD's
 static gate pass.
+
+**Claude's picks from the critics' suggestions (2026-12-21, night).** Andrew handed the choice to
+Claude [ROOM-34]; the plan gained a section for them, with the room as kept beside each proposal.
+Built, each waiting for his word (L44): a selected node's figures above its reports in Details
+(`DetailsSide.tsx`: the reports are the card's children); "Layers in view 7 · 13 · all" (the
+address key `zoom` is unchanged); the cluster chart three parts in five of the two charts' height
+(`layerGeometry.ts`: `chartHeights`); the expert chart's line saying what share of the routing its
+strongest links draw (`sankeyOption.ts`: `shareDrawn`); the 3-D view's colour choice reading
+"node · item" and a faint line on what nearness means (`SpacePanel.tsx`); the fingerprint
+following the selected cluster's node (`FingerprintPanel.tsx`: an optional prop, on in the room
+only).
+
+Two verdicts changed before building. The 3-D view without perspective: the chart library does not
+report that kind of zoom, and the room's camera rules and exports read what it reports, so it
+waits for the lens workshop. The longer palette: the eight colours were measured pair by pair with
+the `dataviz` skill's checker, and the closest pairs are already under its bars (11.7 between the
+teal and the green for ordinary sight, where it asks for 15; 3.1 between the brown and the red for
+red-blind sight), so the palette stays at eight. What was wrong is mended in the shared colour rule
+(`color/scheme.ts`): a value past the eighth is grey where it took the first colour again, an
+output category never takes a colour that a value of the colour axis has, and a value with no
+colour of its own is drawn in colour when shown alone. Layers shares the rule, so the tank lens
+coloured by register changes there too (the output's "vehicle" was the red of "casual").
+
+One fault of the new work was found in the browser and mended: at 1280 wide the new reading pushed
+Export off the expert chart's line. The slider there is now the kit's narrow one, the reading is
+shorter ("95% drawn"), and the line fits with six pipelines.
+
+Checks on the final code: types, lint, 205 unit tests (15 new), the build, the MUD's static gate;
+the walk, with its lines for the links, the layers in view and the 3-D view reading the new names
+and readings, passed all 72 lines at 1600 × 900 and 1280 × 800 with no console error and no
+refused request. The pictures page has the pairs, the walk's pictures taken again.
+

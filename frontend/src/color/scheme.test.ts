@@ -23,6 +23,35 @@ describe('value colours', () => {
   })
 })
 
+describe('past the eighth colour', () => {
+  const nine = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i']
+
+  it('a ninth value is grey, never the first value over again; the first eight are as they were', () => {
+    const colours = nine.map(v => valueColor(v, nine, 'red-blue'))
+    expect(colours.slice(0, 8)).toEqual(['#e41a1c', '#377eb8', '#4daf4a', '#984ea3', '#ff7f00', '#a65628', '#f781bf', '#00aaa0'])
+    expect(colours[8]).toBe(NEUTRAL)
+    expect(new Set(colours).size).toBe(9)
+  })
+
+  it('an output category never takes a colour that a value of the colour axis has', () => {
+    const register: ColourSpec = { axis: 'register', values: ['casual', 'narrative', 'technical'], gradient: 'red-blue' }
+    const categories = ['ambiguous', 'aquarium', 'clothing', 'scuba', 'septic', 'vehicle']
+    const colours = answerColours(register, categories)
+    const taken = register.values.map(v => valueColor(v, register.values, register.gradient))
+    for (const category of categories) expect(taken).not.toContain(colours[category])
+    expect(colours.vehicle).toBe(NEUTRAL) // three values and six categories: the ninth has no colour of its own
+    expect(new Set(categories.slice(0, 5).map(c => colours[c])).size).toBe(5)
+  })
+
+  it('shown alone, a value with no colour of its own is drawn in colour, and the legend says which', () => {
+    const spec: ColourSpec = { axis: 'kind', values: nine, gradient: 'red-blue', only: 'i' }
+    expect(shownColor('i', spec)).toBe('#e41a1c')
+    expect(shownColor('a', spec)).toBe(MUTED)
+    expect(legendOf(spec).entries.find(e => e.label === 'i')?.color).toBe('#e41a1c')
+    expect(legendOf({ ...spec, only: undefined }).entries.find(e => e.label === 'i')?.color).toBe(NEUTRAL)
+  })
+})
+
 describe('one value shown alone', () => {
   const alone: ColourSpec = { axis: 'label', values: senses, gradient: 'red-blue', only: 'scuba' }
   const all: ColourSpec = { ...alone, only: undefined }

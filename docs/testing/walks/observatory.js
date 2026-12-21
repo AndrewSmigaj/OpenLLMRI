@@ -134,10 +134,14 @@ async (page) => {
       await address('rank', '0')
       await radio('Rank 1').click()
       await address('rank', null)
+      const share = page.getByText(/^\d+% drawn$/)
+      await seen(share, 'the expert chart does not say what share of the routing its strongest links draw')
       await radio('all').click()
       await address('top', 'all')
+      await until(async () => (await share.count()) === 0, 'with every link drawn the chart still names a share')
       await radio('top').click()
       await address('top', null)
+      await seen(share, 'the share drawn did not come back with the strongest links')
       await page.getByRole('slider', { name: 'how many' }).focus()
       await page.keyboard.press('ArrowRight')
       await address('top', '11')
@@ -159,8 +163,9 @@ async (page) => {
       await drawn()
     })
 
-    await check(size, 'zoom (6, 12, 24), the overview strip, the layer header, scrolling together', async () => {
-      await radio('12 steps in view').click()
+    await check(size, 'the layers in view (7, 13, all), the overview strip, the layer header, scrolling together', async () => {
+      await seen(page.getByRole('radiogroup', { name: 'Layers in view' }), 'no control for the layers in view')
+      await radio('13 layers in view').click()
       await address('zoom', '12')
       await page.getByRole('button', { name: 'Go to L9' }).click()
       await address('layer', '9')
@@ -168,11 +173,11 @@ async (page) => {
       expect(await scroller.count() === 1, 'the two charts are not in one scrolling area')
       await until(() => scroller.evaluate(e => e.scrollLeft > 0), 'the charts did not scroll to the layer')
       await seen(scroller.getByText('L12', { exact: true }), 'no layer header')
-      await radio('24 steps in view').click()
+      await radio('All layers in view').click()
       await address('zoom', '24')
       await page.waitForTimeout(700)
       await shot(size, 'room-zoom-24')
-      await radio('6 steps in view').click()
+      await radio('7 layers in view').click()
       await page.getByRole('button', { name: 'Go to L0' }).click()
       await address('layer', null)
     })
@@ -349,9 +354,10 @@ async (page) => {
       await address('tab', null)
     })
 
-    await check(size, "the 3-D view: colour by node or axis, spacing, scale, the clusters' marks, fit; under More the sample size, points, lines", async () => {
+    await check(size, "the 3-D view: colour by node or item, what nearness means, spacing, scale, the clusters' marks, fit; under More the sample size, points, lines", async () => {
       await seen(space().locator('canvas'), 'the 3-D view is not drawn')
-      await radio('label').click()
+      await seen(space().getByText(/Gaps between clusters, and between layers, are not measures/), 'the 3-D view does not say what nearness means')
+      await radio('item').click()
       await radio('node').click()
       const spacing = space().getByRole('slider', { name: 'Spacing' })
       const before = await spacing.getAttribute('aria-valuenow')

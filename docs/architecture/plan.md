@@ -28,7 +28,8 @@ branching point by eye, opens that node and reads its route and cards [PRIN-17].
 he chose are built (a class shown alone from the legend, the terminal folded on opening)
 [ROOM-32, ROOM-33], with seven particulars of Claude's that wait for his decision; the critics'
 other suggestions are Claude's to choose from and show him [ROOM-34]: its verdicts are in the
-design document (L44). The labelling goes ahead, in this order
+design document, and the first of them are built and wait for his word (L44). The labelling goes
+ahead, in this order
 [ORDER-27]: a vocabulary run on single words first (a large set over parts of speech and kinds of
 meaning, unambiguous words only) [SET-31], then the five demonstration lenses; cards on Sonnet 5.5
 once it passes the analysts' test, for every cluster and every route of 10 items or more [LLM-19];
@@ -753,15 +754,19 @@ plan the step and build it; the plan is `docs/plans/new-app-step-6.md`, its repo
   Built the same day: a class shown alone from the legend [ROOM-32] (a press on a value keeps its
   colour and greys the rest in both charts and the 3-D view, kept in the address as `only`), and
   the terminal folded when the room opens [ROOM-33] (the height it frees goes to the two charts).
-  The backend learned the one new address key, so a `show` command can carry it. Next, in this
-  order: Claude's six picks from the critics' suggestions [ROOM-34] (a
-  node's figures above its report; the 3-D view without perspective and a line on what distance
-  means; the layers-in-view control named for what it shows, the fingerprint following the
-  selection, one colour setting; the cluster chart the taller of the two; a longer palette with
-  output categories keeping their colours; the expert chart saying what its top links leave out).
-  Three more come with the labelling (`docs/plans/demo-labelling.md`): a table of clusters against
-  experts, one hover card, and a strip of classes by layers. Views narrowed by category [APP-38]
-  come with the vocabulary run;
+  The backend learned the one new address key, so a `show` command can carry it. Then Claude's
+  picks from the critics' suggestions [ROOM-34], built the same day and waiting for his word
+  (L44): a selected node's figures above its report; a line in the 3-D view on what nearness
+  means; "Layers in view 7 · 13 · all"; the fingerprint following the selected cluster's node; the
+  3-D view's colour choice reading "node · item"; the cluster chart three parts in five of the
+  charts' height; the expert chart saying what share of the routing its strongest links draw; and
+  a colour never meaning two things (past the palette's eighth colour a value is grey; the rule
+  is the one Layers shares). Two verdicts changed on reading the code and measuring: the 3-D
+  view without perspective waits for the lens workshop (the chart library does not report that
+  kind of zoom), and the palette stays at eight (its colours are already at the edge of what can
+  be told apart). Three more come with the labelling (`docs/plans/demo-labelling.md`): a table of
+  clusters against experts, one hover card, and a strip of classes by layers. Views narrowed by
+  category [APP-38] come with the vocabulary run;
 - **not built:** the attention row (L35.1 and L35.2 are open), depth heatmaps and the runs through
   a node (still to come in the design).
 

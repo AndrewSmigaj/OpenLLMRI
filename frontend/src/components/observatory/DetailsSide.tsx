@@ -1,8 +1,8 @@
 // The observatory's details panel (ROOM-12): beside the charts, over the tables, whatever is
 // selected. Its line folds the whole side column, the tables with it. From the top:
-// what the lens is (a section that folds), the LLM report on the selection (on the lens when nothing
-// is selected), the selection's card (with a lens node's details, an item's path, or a legacy
-// schema's written description), and a legacy schema's reports.
+// what the lens is (a section that folds), then the selection's card: its figures first (its size and
+// what it holds), the LLM reports on it after, then a lens node's details or an item's path, and its
+// examples (ROOM-34). With nothing selected the report is the lens's own. Last, a legacy schema's reports.
 import type { ReadingData } from '../../hooks/useReadingData'
 import type { ReadingLight } from '../../hooks/useReadingLight'
 import type { ReadingLists } from '../../hooks/useReadingLists'
@@ -44,6 +44,13 @@ export default function DetailsSide({ view, update, data, light, lists, visitor,
         listed={cards.ids ? cards.ids.has(id) : undefined} onWritten={cards.reload} disabled={visitor} />
     </PanelErrorBoundary>
   )
+  // the reports on the selection: inside its card, under the figures; on their own when there is no card
+  const reports = reportId && (
+    <>
+      {reportOn(reportId, `${reportTitle(reportId, selectionName)}${/r\d$/.test(reportId) ? ` at rank ${view.rank}` : ''}`)}
+      {splitId && reportOn(splitId, `Where ${selectionName}'s items part ways`)}
+    </>
+  )
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel">
       <PanelLine name="Details" foldName={SIDE} folded={false} onFold={onFold} filled={filled} onFill={onFill}>
@@ -54,13 +61,13 @@ export default function DetailsSide({ view, update, data, light, lists, visitor,
           // open while the panel is about the lens; with something selected it folds, leaving the room to the selection
           <FoldingPanel key={view.sel ? 'summary-folded' : 'summary-open'} title="This lens" defaultOpen={!view.sel}><SchemaSummary schema={context.summary} /></FoldingPanel>
         )}
-        {reportId && reportOn(reportId, `${reportTitle(reportId, selectionName)}${/r\d$/.test(reportId) ? ` at rank ${view.rank}` : ''}`)}
-        {reportId && splitId && reportOn(splitId, `Where ${selectionName}'s items part ways`)}
+        {!card && reports}
         {card ? (
           <PanelErrorBoundary key={key} name="Details card">
             <ContextSensitiveCard cardType={card.type} selectedData={card.data} valuesByAxis={axes.axisValues}
               gradient={axes.gradient} elementDescription={context.descriptions[key]} clusterAssignments={lists.clusterPath}
               legacyHint={view.legacy} onClose={() => update({ sel: '' })}>
+              {reports}
               {!view.legacy && pickedNode?.kind === 'cluster' && (
                 <PanelErrorBoundary name="Node details">
                   <NodeDetails state={data.nodeDetails} layer={pickedNode.layer} node={pickedNode.index} disabled={visitor} />

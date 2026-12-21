@@ -4690,10 +4690,18 @@ requirements:
   text: >-
     The critics' other suggestions for the observatory are Claude's to weigh against the software
     and choose from, with the result shown to Andrew. Claude's verdicts are in the design
-    document's table (six to build now, three with the labelling, six left, of which three are
-    kept as ideas), open to his overruling (L44).
+    document's table, open to his overruling (L44). Built 2026-12-21, each waiting for his
+    decision: a selected node's figures above its reports; a line in the 3-D view on what nearness
+    means; "Layers in view 7, 13, all"; the fingerprint following the selected cluster's node; the
+    3-D view's colour choice reading "node" or "item"; the cluster chart three parts in five of
+    the charts' height; a value past the palette's eighth colour drawn grey, never in another
+    value's colour, and an output category never in a colour the colour axis uses (the Layers
+    page shares that rule); the expert chart saying what share of the routing its strongest links
+    draw. Two verdicts changed on reading the code and measuring: the 3-D view without
+    perspective waits for the lens workshop, and the palette stays at eight. Three more come with
+    the labelling; six are left, of which three are kept as ideas.
   status: decided
-  built: no
+  built: partly
   dates: [2026-12-21]
   source: L42.3; the verdicts by Claude
   from: []

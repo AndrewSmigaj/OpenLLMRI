@@ -1,20 +1,21 @@
 // The observatory's two all-layer charts, clusters above experts, in one area that scrolls sideways
 // so their columns stay lined up (APP-11); the first layer in view is kept in the address. On the
-// panel's line: how many steps are in view, and the overview strip. Each chart folds to its header,
-// and the open ones share the panel's height. The expert chart's own controls (the rank, how many
-// links, the strongest pipelines) sit on its header.
-import { useEffect, useRef, type ReactNode } from 'react'
+// panel's line: how many layers are in view, and the overview strip. Each chart folds to its header,
+// and the open ones share the panel's height, the cluster chart taking the larger part. The expert
+// chart's own controls (the rank, how many links and what share of the routing they draw, the
+// strongest pipelines) sit on its header.
+import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import type * as echarts from 'echarts'
 import type { LensFlowsState } from '../../hooks/useLensFlows'
 import { useElementSize } from '../../hooks/useElementSize'
 import { ALL_RANKS, RANKS, ZOOMS, type UpdateView, type ViewState } from '../../hooks/useViewState'
 import type { ExportFormat } from '../../utils/exportFigure'
-import { LEFT, NODE_WIDTH, RIGHT, STRIPED_NODE_WIDTH, chartWidth, columnsOf, lastFirst, spacingFor, stepsInView } from '../../utils/layerGeometry'
+import { LEFT, NODE_WIDTH, RIGHT, STRIPED_NODE_WIDTH, chartHeights, chartWidth, columnsOf, lastFirst, spacingFor, stepsInView } from '../../utils/layerGeometry'
 import type { Lit } from '../../utils/lighting'
 import type { FlowKind } from '../../utils/readingExport'
 import { parseSelection, selectionKind } from '../../utils/selection'
 import AllLayerSankeyView from '../charts/AllLayerSankeyView'
-import type { SankeyColours } from '../charts/sankeyOption'
+import { shareDrawn, topLinks, type SankeyColours } from '../charts/sankeyOption'
 import ExportMenu from '../common/ExportMenu'
 import { Segmented, Slider } from '../controls'
 import { LayerHeader } from '../layers/LayerStrip'
@@ -95,8 +96,11 @@ export default function FlowsPanel({ cluster, expert, view, update, colours, out
   const width = chartWidth(columns.length, spacing, nodeWidth)
   const open = (folded.clusters ? 0 : 1) + (folded.experts ? 0 : 1)
   const room = box.height - LAYER_HEADER - 2 * CHART_HEADER - GAP
-  const height = Math.max(MIN_CHART, Math.floor(room / Math.max(1, open)))
-  const geometry = { width, height, left: LEFT, right: RIGHT, nodeWidth, showLabels: view.zoom <= 12 }
+  const heights = chartHeights(room, { clusters: !folded.clusters, experts: !folded.experts }, MIN_CHART)
+  const geometry = { width, left: LEFT, right: RIGHT, nodeWidth, showLabels: view.zoom <= 12 }
+  // what share of the routing the expert chart's strongest links carry, when it draws only those
+  const drawn = useMemo(() => (view.top !== null && expert.routes
+    ? shareDrawn(expert.routes.links, topLinks(expert.routes.links, view.top)) : null), [expert.routes, view.top])
   const first = Math.min(view.layer, lastFirst(columns.length, steps))
   now.current = { layer: view.layer, spacing }
 
@@ -131,7 +135,7 @@ export default function FlowsPanel({ cluster, expert, view, update, colours, out
   const header = (title: string, chart: Chart, extra?: ReactNode) => {
     const shut = folded[chart]
     return (
-      <div className="sticky left-0 z-10 flex items-center gap-3 overflow-hidden bg-panel px-1.5"
+      <div className="sticky left-0 z-10 flex items-center gap-2 overflow-hidden bg-panel px-1.5"
         style={{ height: CHART_HEADER, width: box.width || undefined }}>
         <button type="button" onClick={() => onFold(chart, !shut)} aria-expanded={!shut}
           aria-label={`${shut ? 'Open' : 'Fold'} ${title}`} title={`${shut ? 'Open' : 'Fold'} ${title}`}
@@ -160,11 +164,17 @@ export default function FlowsPanel({ cluster, expert, view, update, colours, out
             title: 'All four ranks, each expert sized by the gate weight its items give it: a pipeline shows wherever all its steps exist' }]} />
       <Segmented label="Links" value={view.top === null ? 'all' : 'top'} disabled={visitor}
         onChange={links => update({ top: links === 'all' ? null : view.top ?? 10 })}
-        choices={[{ value: 'top', label: 'top', title: 'Only the strongest links out of each expert' },
+        choices={[{ value: 'top', label: 'top', title: 'Only the strongest links leaving each layer; a selection\'s own links are always drawn' },
           { value: 'all', label: 'all', title: 'Every link' }]} />
       {view.top !== null && (
-        <Slider label="how many" value={view.top} min={1} max={100} disabled={visitor}
+        <Slider size="narrow" label="how many" value={view.top} min={1} max={100} disabled={visitor}
           onValueChange={top => update({ top }, { replace: true })} />
+      )}
+      {drawn !== null && (
+        <span className="shrink-0 text-[11px] text-ink-muted"
+          title="The share of the items' steps from one layer's expert to the next that these links carry; the rest is not drawn. Choose all to draw every link">
+          {Math.round(100 * drawn)}% drawn
+        </span>
       )}
       {pipelines.length > 0 && (
         // The strongest pipelines: choosing one lights its chain
@@ -186,8 +196,15 @@ export default function FlowsPanel({ cluster, expert, view, update, colours, out
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel">
       <PanelLine name="the charts" filled={filled} onFill={onFill}
-        label={<Segmented label="Steps in view" value={view.zoom} onChange={zoom => update({ zoom })}
-          choices={ZOOMS.map(zoom => ({ value: zoom, label: String(zoom), name: `${zoom} steps in view` }))} />}>
+        label={<Segmented label="Layers in view" value={view.zoom} onChange={zoom => update({ zoom })}
+          choices={ZOOMS.map(zoom => {
+            // zoom counts the steps from one layer to the next; a reader counts the layers they join.
+            // The widest zoom holds every layer of the model, and the output column
+            const every = zoom === ZOOMS[ZOOMS.length - 1]
+            const count = every ? 'all' : String(zoom + 1)
+            return { value: zoom, label: count, name: every ? 'All layers in view' : `${count} layers in view`,
+              title: every ? 'Every layer, and the output column where there is one' : `${count} layers side by side: ${zoom} steps from one to the next` }
+          })} />}>
         <Strip columns={columns} first={first} shown={steps + 1}
           onPick={column => update({ layer: Math.min(column, lastFirst(columns.length, steps)) })} />
       </PanelLine>
@@ -202,15 +219,15 @@ export default function FlowsPanel({ cluster, expert, view, update, colours, out
             <span className="text-[10px] text-ink-muted">outlined: nodes holding items that raw space groups differently</span>
           ) : undefined)}
           {!folded.clusters && (cluster.routes
-            ? <AllLayerSankeyView routes={cluster.routes} geometry={geometry} colours={colours} outlined={outlined} lit={lit.cluster}
+            ? <AllLayerSankeyView routes={cluster.routes} geometry={{ ...geometry, height: heights.clusters }} colours={colours} outlined={outlined} lit={lit.cluster}
                 ghosts={ghosts.cluster} selected={view.sel} tidy onSelect={select} onChartReady={chart => { charts.current.cluster = chart }} />
-            : <Status state={cluster} height={height} />)}
+            : <Status state={cluster} height={heights.clusters} />)}
           {open === 2 && <div style={{ height: GAP }} />}
           {header('Experts', 'experts', expertControls)}
           {!folded.experts && (expert.routes
-            ? <AllLayerSankeyView routes={expert.routes} geometry={geometry} colours={colours} top={view.top} keepOrder lit={lit.expert}
+            ? <AllLayerSankeyView routes={expert.routes} geometry={{ ...geometry, height: heights.experts }} colours={colours} top={view.top} keepOrder lit={lit.expert}
                 ghosts={ghosts.expert} selected={view.sel} tidy onSelect={select} onChartReady={chart => { charts.current.expert = chart }} />
-            : <Status state={expert} height={height} />)}
+            : <Status state={expert} height={heights.experts} />)}
         </div>
       </div>
     </div>

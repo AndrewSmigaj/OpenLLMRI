@@ -218,15 +218,31 @@ Attention's share of a split is not on this list: it stays off the node card for
 
 The choice among the critics' other suggestions was handed to Claude, to weigh each against the
 software and show the result [ROOM-34]. Each verdict, with its reason, is in the table under
-[Reading a lens across its layers](design.md#layers). In short: six small ones are built first,
-beside the two you chose (a class shown alone from the legend, and the terminal folded when the
-room opens); three come with the labelling; six are left, three of them kept as ideas. Each built
-one is shown before and after on
-[the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU). Building goes ahead in that
-order; this card is here so any pick can be overruled.
+[Reading a lens across its layers](design.md#layers). The first of them are built
+(2026-12-21), beside the two you chose, and each is shown before and after at the top of
+[the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU):
 
-- ( ) Go with the picks
-- ( ) Change some (say which in the note)
+- a selected node's figures above its written report in Details;
+- "Layers in view 7 · 13 · all", where the control read "Steps in view 6 · 12 · 24" (the name it
+  replaces was yours);
+- the cluster chart given three parts in five of the two charts' height;
+- the expert chart saying what share of the routing its strongest links draw ("95% drawn");
+- the 3-D view's colour choice reading "node · item", and one faint line there on what nearness
+  means;
+- the fingerprint following the selected cluster's node;
+- a colour never meaning two things: past the palette's eighth colour a value is grey, where it
+  took the first colour again (the Layers page shares this rule, so it changes there too).
+
+Two verdicts changed once the code was read and the colours measured. The 3-D view without
+perspective waits for the lens workshop: the chart library does not report that kind of zoom, and
+the room's camera rules rest on what it reports. The palette stays at eight: its colours are
+already closer than can be told apart everywhere, so a longer one would add colours that read as
+one another. Three more picks come with the labelling; six are left, three of them kept as ideas.
+Each built one is a change to the room you kept, and stays "changed (waiting for a decision)"
+until you answer here.
+
+- ( ) Keep them all
+- ( ) Take some back (say which in the note)
 - ( ) Other
 
 ### L45. The vocabulary run [Open]
@@ -1193,16 +1209,22 @@ How they are done is Claude's, seven particulars numbered on from the list above
   rest, the filter leaves it out.
 
 **The critics' other suggestions** [ROOM-34]: Andrew handed the choice to Claude, to weigh each
-against the software and show him the result (L44). Claude's verdicts:
+against the software and show him the result (L44). Claude's verdicts; "built" means built on
+2026-12-21 and **changed (waiting for a decision)**, with the room as kept and the change side by
+side on the pictures page:
 
 | Suggestion | Verdict | Why |
 |---|---|---|
-| a selected node's figures above its written report in Details | build now | the reader opens a node to check it: its size and what it holds come first, the report after |
-| the 3-D view without perspective, and a line on what distance means there | build now | cheap, and it says what should not be over-read; without perspective, sizes and distances compare fairly |
-| "Steps in view" renamed for what it shows; the fingerprint following the selection; one colour setting for the charts and the 3-D view (colour by node stays the 3-D view's own) | build now | six steps show seven layers; two colour settings drift apart |
-| the cluster chart given the larger share of the charts' height | build now | membership is the main instrument, and the cluster chart lost some 40 pixels when the expert chart got its height |
-| a longer palette, and output categories keeping their colours whatever the colour axis | build now | with nine values the ninth wrapped round to the first colour, so one red meant two things; the first eight colours stay as they are |
-| the expert chart saying how much of the routing its top links leave out | build now | a chart that draws only part says how much |
+| a selected node's figures above its written report in Details | built: the figures (size, what it holds), then the reports, then the node's details and examples | the reader opens a node to check it: its size and what it holds come first, the report after |
+| a line on what distance means in the 3-D view | built: one faint line in the panel says that near points are neighbours in the lens's space, and that gaps between clusters and between layers are not measures | it says what should not be over-read |
+| the 3-D view without perspective | not now (the verdict was "build now" until the code was read) | the chart library reports its camera's distance back to the page, and the room's camera rules and the exports rest on that; without perspective it zooms by a size it does not report, so the room would have to take the zoom over. It waits, with the small per-layer plots, for the lens workshop |
+| "Steps in view" renamed for what it shows | built: "Layers in view 7 · 13 · all"; the address keeps its key | six steps show seven layers |
+| the fingerprint following the selection | built: the selected cluster's node while one is selected, every item otherwise; a population chosen by hand holds until the selection changes | the panel answered for every item while the reader looked at one node |
+| one colour setting for the charts and the 3-D view (colour by node stays the 3-D view's own) | built: the 3-D view's choice reads "Colour by node · item"; the axis is set in the bar alone | the axis's name shown a second time read as a second setting |
+| the cluster chart given the larger share of the charts' height | built: three parts in five, neither chart under 120 pixels | membership is the main instrument, and the cluster chart lost some 40 pixels when the expert chart got its height |
+| a longer palette | no: the palette stays at eight, and a value past the eighth is grey (the verdict was "build now" until the colours were measured). Built, in the colour rule the Layers page shares | measured pair by pair, the eight are already closer than can be told apart everywhere (the teal and the green for ordinary sight, the brown and the red for red-blind sight), so more colours would read as one another. What was wrong is mended: a ninth value took the first value's colour over again, so one red meant two things; now it is grey, told by its name, and drawn in colour when shown alone [ROOM-32] |
+| output categories keeping their colours whatever the colour axis | half built: a category never takes a colour that a value of the colour axis has (grey once the eight are used). Keeping one colour whatever the axis: no | three registers and six categories are nine colours; with eight, staying clear of the axis's colours comes first |
+| the expert chart saying how much of the routing its top links leave out | built: the chart's line reads "95% drawn" beside the links control, and nothing when every link is drawn; the control's hover now states the rule as it is (the strongest links leaving each layer) | a chart that draws only part says how much |
 | a table of clusters against experts for the selection | with the labelling | it is the side-by-side reading the network reports need [LLM-18] |
 | one hover card for the charts' bars and the 3-D view's marks | with the labelling | the card's name becomes the first line of every hover |
 | a strip over the charts: a row per class, a cell per layer, with each colouring's score | with the labelling, once its measure is defined | it shows the layer where a class first gets a cluster of its own, which is where to look |

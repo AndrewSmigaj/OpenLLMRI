@@ -928,3 +928,28 @@ suggestions, and approved the labelling with a vocabulary run on single words pu
   replace the estimate with a measured figure.
 - **The graphics card was held by another project's work all session,** so the capture for the
   vocabulary run has to wait for a free slot as well as for his word.
+
+## 2026-12-21, night — Claude's picks from the critics' suggestions
+
+Eight small changes to the observatory are built and wait for Andrew's word (L44). What the work
+showed beyond them:
+
+- **The palette is at its limit, and for some readers past it.** Measured pair by pair, the teal
+  and the green are closer than the checker's bar for ordinary sight, and the brown and the red
+  are nearly one colour for red-blind sight. More colours would make this worse, so a value past
+  the eighth is now grey. **Suggestion:** when the vocabulary set arrives with dozens of kinds,
+  lean on showing one class alone and on views narrowed by category [APP-38], not on colour; and
+  consider replacing the eight with a set that passes for colour-blind readers. That changes
+  every colour in the app and in the paper's figures, so it is his decision.
+- **A reading added to a panel's line has to be measured at the laptop size.** The share drawn
+  pushed Export off the expert chart's line at 1280 wide, and no unit test could have said so.
+  The walk does not measure that line; a line for it would be cheap. **Suggestion:** one walk
+  line that checks every panel's last control is inside its panel at 1280.
+- **Two "cheap" picks were not cheap.** The 3-D view without perspective and the longer palette
+  were both marked to build before the code was read and the colours measured. Verdicts on
+  suggestions are worth a read of the code first, the same as plans.
+- **The fingerprint following the selection makes the next step obvious.** With a node selected
+  the grid is that node's; set against "every item" by hand it shows what the node's routing has
+  that the rest lacks. **Suggestion:** when a node is selected, offer "minus every item" in one
+  press. It belongs with the table of clusters against experts in the labelling plan (step A4).
+

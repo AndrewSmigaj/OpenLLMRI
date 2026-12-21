@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '../../test/dom'
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { AxisControlsState } from '../../hooks/useAxisControls'
 import type { LensFlowsState } from '../../hooks/useLensFlows'
@@ -45,10 +45,14 @@ describe("the observatory's charts", () => {
     expect(onFold).toHaveBeenLastCalledWith('experts', false)
   })
 
-  it('sets the steps in view and the layer from the strip', async () => {
+  it('sets the layers in view, named by how many layers show, and the layer from the strip', async () => {
     const { update } = renderFlows()
-    await userEvent.click(screen.getByRole('radio', { name: '12 steps in view' }))
+    expect(screen.getByRole('radiogroup', { name: 'Layers in view' })).toBeTruthy()
+    expect(screen.getByRole('radio', { name: '7 layers in view' }).getAttribute('aria-checked')).toBe('true') // six steps join seven layers
+    await userEvent.click(screen.getByRole('radio', { name: '13 layers in view' }))
     expect(update).toHaveBeenLastCalledWith({ zoom: 12 })
+    await userEvent.click(screen.getByRole('radio', { name: 'All layers in view' }))
+    expect(update).toHaveBeenLastCalledWith({ zoom: 24 })
     const strip = screen.getByRole('navigation', { name: 'Layers' })
     expect(strip.querySelectorAll('[aria-current]')).toHaveLength(4) // every layer is in view
     await userEvent.click(screen.getByRole('button', { name: 'Go to L2' }))
@@ -79,6 +83,16 @@ describe("the observatory's charts", () => {
     screen.getByRole('slider', { name: 'how many' }).focus()
     await userEvent.keyboard('{ArrowRight}')
     expect(update).toHaveBeenLastCalledWith({ top: 11 }, { replace: true })
+  })
+
+  it('says what share of the routing the strongest links draw, and nothing when every link is drawn', () => {
+    const link = (source: string, target: string, value: number) => ({ source, target, value })
+    const busy = { ...flows, routes: { ...routes, links: [link('L0E1', 'L1E1', 6), link('L0E2', 'L1E2', 2)] } as unknown as RouteAnalysisResponse }
+    renderFlows({ top: 1 }, { expert: busy })
+    expect(screen.getByText('75% drawn')).toBeTruthy()
+    cleanup()
+    renderFlows({ top: null }, { expert: busy })
+    expect(screen.queryByText(/% drawn/)).toBeNull()
   })
 
   it('lets a visitor look at the links setting without changing it', () => {

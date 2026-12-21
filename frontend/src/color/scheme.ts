@@ -4,6 +4,8 @@
 // (two axes in one colour), or fade one of its values toward grey (fade mode, the old ambiguity
 // blend). Stripes show a node's exact shares instead of a mix. One value can be shown alone (ROOM-32):
 // every other value is drawn in a pale grey, so a mix reads as how much of the one colour is left.
+// The palette has eight colours and no more: a ninth value is drawn in the neutral grey and told by
+// its name, never in another value's colour (ROOM-34).
 import { hexToOklab, mixOklab, oklabToHex, type Oklab } from './oklab'
 
 export type GradientScheme = 'red-blue' | 'yellow-cyan' | 'purple-green' | 'orange-teal' | 'pink-lime'
@@ -16,10 +18,14 @@ export const GRADIENT_SCHEMES: Record<GradientScheme, { start: string; end: stri
   'pink-lime': { start: '#ec4899', end: '#84cc16', name: 'Pink → Lime' },
 }
 
-// For axes with more than two values (ColorBrewer Set1, with teal for an eighth)
+// For axes with more than two values (ColorBrewer Set1, with teal for an eighth). Eight is the limit:
+// checked pair by pair, these already sit at the edge of what can be told apart, so a longer list
+// would only add colours that read as one another
 const CATEGORICAL = ['#e41a1c', '#377eb8', '#4daf4a', '#984ea3', '#ff7f00', '#a65628', '#f781bf', '#00aaa0']
 
-export const NEUTRAL = '#888888'
+export const NEUTRAL = '#888888' // no colour of its own: an unknown value, or one past the palette's eighth
+// The i-th colour for a value: the palette's, or the neutral grey once the palette is used up
+const categorical = (i: number) => (i >= 0 && i < CATEGORICAL.length ? CATEGORICAL[i] : NEUTRAL)
 export const MUTED = '#d6d6d6' // every value but the one shown alone
 
 export type AxisCounts = Record<string, Record<string, number>>
@@ -41,24 +47,30 @@ export function valueColor(value: string, values: string[], gradient: GradientSc
     return oklabToHex(mixOklab([{ lab: hexToOklab(g.start), weight: 1 }, { lab: hexToOklab(g.end), weight: 1 }])!)
   }
   if (values.length === 2) return i === 0 ? g.start : g.end
-  return CATEGORICAL[i % CATEGORICAL.length]
+  return categorical(i)
 }
 
-// A value's colour as a chart draws it: its own, or muted while another value is shown alone
-export const shownColor = (value: string, spec: ColourSpec): string =>
-  spec.only && value !== spec.only ? MUTED : valueColor(value, spec.values, spec.gradient)
+// A value's colour as a chart draws it: its own, or muted while another value is shown alone. The
+// one shown alone is always in colour: with no colour of its own it takes the palette's first, which
+// nothing else is using then
+export function shownColor(value: string, spec: ColourSpec): string {
+  if (spec.only && value !== spec.only) return MUTED
+  const own = valueColor(value, spec.values, spec.gradient)
+  return spec.only && own === NEUTRAL && spec.values.includes(value) ? CATEGORICAL[0] : own
+}
 
 // A distinct colour per index (nodes of one layer, for example)
 export const paletteColor = (i: number) => CATEGORICAL[((i % CATEGORICAL.length) + CATEGORICAL.length) % CATEGORICAL.length]
 
 // The output column's colours when it has no colour axis of its own: a category named like a value
 // of the colour axis takes that value's colour, and the others take the palette's next colours in
-// name order, so each category keeps one colour in every chart and layout
+// name order, so each category keeps one colour in every chart and layout. Once the palette is used
+// up a category is grey: it never takes a colour that a value of the colour axis has
 export function answerColours(input: ColourSpec, categories: string[]): Record<string, string> {
   const others = [...new Set(categories.filter(c => !input.values.includes(c)))].sort()
   return Object.fromEntries(categories.map(c => [c, input.values.includes(c)
     ? valueColor(c, input.values, input.gradient)
-    : paletteColor(input.values.length + others.indexOf(c))]))
+    : categorical(input.values.length + others.indexOf(c))]))
 }
 
 // Lightness for each value of the second axis, darker to lighter, in a range where hues stay clear
@@ -132,7 +144,10 @@ export interface Legend {
 
 // What every colour means, for the legend that is always on
 export function legendOf(spec: ColourSpec): Legend {
-  const entries = spec.values.map(v => ({ label: v, color: valueColor(v, spec.values, spec.gradient) }))
+  // every value's own colour, whatever is shown alone; the one shown alone as the charts draw it
+  const entries = spec.values.map(v => ({
+    label: v, color: v === spec.only ? shownColor(v, spec) : valueColor(v, spec.values, spec.gradient),
+  }))
   const legend: Legend = { axis: spec.axis, entries }
   if (spec.lightness) {
     const { axis, values } = spec.lightness

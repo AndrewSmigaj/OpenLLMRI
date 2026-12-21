@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { SankeyLink, SankeyNode } from '../../types/api'
 import { clusterPath, litFlows, litItems } from '../../utils/lighting'
-import { FADED_LINK, FADED_NODE, SELECTED, nodeFill, nodeGapFor, sankeyOption, topLinks, type SankeyColours } from './sankeyOption'
+import { FADED_LINK, FADED_NODE, SELECTED, nodeFill, nodeGapFor, sankeyOption, shareDrawn, topLinks, type SankeyColours } from './sankeyOption'
 
 // Three items over two layers: a and b take L0C0 → L1C0, c takes L0C1 → L1C1
 const node = (id: string, layer: number, count: number): SankeyNode =>
@@ -45,6 +45,15 @@ describe('sankeyOption', () => {
     expect(topLinks(links, 1).map(l => l.source)).toEqual(['L0C0'])
     const lit = litFlows(['c'], clusterPath(assignments, [0, 1]))
     expect(topLinks(links, 1, lit).map(l => l.source).sort()).toEqual(['L0C0', 'L0C1'])
+  })
+
+  it('says what share of the flow between layers the kept links carry, the output column apart', () => {
+    const all = [link('L0C0', 'L1C0', 6), link('L0C1', 'L1C1', 2), link('L1C0', 'L2C0', 5), link('L1C1', 'L2C1', 3),
+      link('L2C0', 'Generated:x', 8)]
+    expect(shareDrawn(all, all)).toBe(1)
+    expect(shareDrawn(all, topLinks(all, 1))).toBe(11 / 16) // 6 of 8 and 5 of 8; the link into the output is not counted
+    expect(shareDrawn([], [])).toBeNull()
+    expect(shareDrawn([link('L2C0', 'Generated:x', 8)], [])).toBeNull()
   })
 
   it("the 3-D view colours a node's points as the Sankey colours the node", () => {

@@ -1,7 +1,9 @@
 // The observatory's 3-D view (DESIGN.md E5): the items' trajectories through the lens's own space
 // over the layers in view, with each node marked, what the selection lights and a read step's
-// items. Its controls sit on its line: what colours the points, how far the scene is spread (the
-// layers apart, the clouds' size), the nodes' marks and the camera's reset; the rest is under "More".
+// items. Its controls sit on its line: whether a point takes its node's colour or its own (the axis
+// itself is set in the room's bar), how far the scene is spread (the layers apart, the clouds' size),
+// the nodes' marks and the camera's reset; the rest is under "More". A faint line says what nearness
+// means in the view, so that a gap is not read as a measure (ROOM-34).
 import { useRef } from 'react'
 import type { ReadingSpace, SpaceColour } from '../../hooks/useReadingSpace'
 import type { ExportFormat } from '../../utils/exportFigure'
@@ -28,6 +30,9 @@ interface SpacePanelProps {
 }
 
 const tenths = (value: number) => value.toFixed(1)
+// What the view can and cannot be read for: UMAP keeps neighbourhoods, not distances, and the layers
+// are set side by side by the Spacing setting
+export const NEARNESS = "Near points are neighbours in the lens's space. Gaps between clusters, and between layers, are not measures."
 
 export default function SpacePanel({ space, layers, axis, shapeValues, lit, selected, showRead, folded, onFold, filled, onFill, onPick,
                                      onPickNode, onExport }: SpacePanelProps) {
@@ -38,7 +43,8 @@ export default function SpacePanel({ space, layers, axis, shapeValues, lit, sele
       <PanelLine name="3-D" folded={folded} onFold={onFold} filled={filled} onFill={onFill}
         actions={<ExportMenu formats={['png', 'csv', 'json']} onExport={format => { if (handle.current) onExport(format, handle.current) }} />}>
         <Segmented<SpaceColour> label="Colour by" value={space.colour} onChange={space.setColour}
-          choices={[{ value: 'node', label: 'node' }, { value: 'axis', label: axis }]} />
+          choices={[{ value: 'node', label: 'node', title: "Each point in its node's colour, as the charts draw the node" },
+            { value: 'axis', label: 'item', title: `Each point in its own colour on the colour axis (${axis}), set in the bar above` }]} />
         <span className="shrink-0" title="The gap between layers, as a factor on the gap that keeps clouds apart">
           <Slider size="narrow" label="Spacing" value={settings.spacing} min={1} max={5} step={0.1} format={tenths}
             onValueChange={spacing => change({ spacing })} />
@@ -72,7 +78,7 @@ export default function SpacePanel({ space, layers, axis, shapeValues, lit, sele
         </span>
       </PanelLine>
       {!folded && (
-        <div className="min-h-0 flex-1">
+        <div className="relative min-h-0 flex-1">
           {trajectory.data && layers.length >= 1 ? (
             <TrajectorySpace data={trajectory.data} layers={layers} settings={settings} fit={space.fit}
               colourOf={space.colourOf} groupOf={space.groupOf} nodeOf={space.nodeOf} markOf={space.markOf}
@@ -83,6 +89,9 @@ export default function SpacePanel({ space, layers, axis, shapeValues, lit, sele
               {trajectory.missing ? 'This schema was built before its 3-D points were kept.'
                 : trajectory.error ?? 'Loading the 3-D view…'}
             </p>
+          )}
+          {trajectory.data && (
+            <p className="pointer-events-none absolute bottom-1 right-2 text-[10px] text-ink-faint">{NEARNESS}</p>
           )}
         </div>
       )}

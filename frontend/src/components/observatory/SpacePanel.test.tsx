@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event'
 import { DEFAULT_SPACE, type ReadingSpace } from '../../hooks/useReadingSpace'
 import type { LensTrajectory } from '../../types/lens'
 import type { SpaceSettings } from '../../utils/trajectoryScene'
-import SpacePanel from './SpacePanel'
+import SpacePanel, { NEARNESS } from './SpacePanel'
 
 // jsdom has no canvas: the chart itself is checked in the browser. Its stand-in says what it was given
 // and hands back a node's mark and a pick, as the chart does
@@ -46,6 +46,19 @@ describe("the observatory's 3-D panel", () => {
     expect(DEFAULT_SPACE.scale).toBeGreaterThan(1)
     expect(screen.getByText(`a scene: spacing ${DEFAULT_SPACE.spacing}, scale ${DEFAULT_SPACE.scale}, marks true, fit 0`)).toBeTruthy()
     expect(screen.getByText('L3C2 · 94 items / label: vehicle 84%')).toBeTruthy()
+  })
+
+  it("colours a point by its node or by its own value; the axis's name is not a second setting here", async () => {
+    const { space } = renderSpace()
+    expect(screen.queryByRole('radio', { name: 'label' })).toBeNull()
+    await userEvent.click(screen.getByRole('radio', { name: 'item' }))
+    expect(space.setColour).toHaveBeenLastCalledWith('axis')
+  })
+
+  it('says what nearness means in the view', () => {
+    renderSpace()
+    expect(screen.getByText(NEARNESS)).toBeTruthy()
+    expect(NEARNESS).toMatch(/not measures/)
   })
 
   it('spreads the scene from its line: the layers apart and the clouds larger', async () => {

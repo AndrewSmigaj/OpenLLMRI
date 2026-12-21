@@ -92,6 +92,14 @@ export function topLinks(links: SankeyLink[], n: number, lit?: Lit | null): Sank
   return kept;
 }
 
+// The share of the flow between layers that the kept links carry (the links into the output column
+// apart: they are always drawn); null when there is no flow to speak of
+export function shareDrawn(links: SankeyLink[], kept: SankeyLink[]): number | null {
+  const flow = (list: SankeyLink[]) => list.reduce((sum, link) => sum + (isOutputLink(link) ? 0 : link.value), 0);
+  const all = flow(links);
+  return all > 0 ? flow(kept) / all : null;
+}
+
 export function sankeyOption({ nodes, links, colours, nodeWidth, left, right, showLabels, outlined, lit, ghosts, selected, tidy, height }: SankeyOptionInput): echarts.EChartsOption {
   const { input, output, stripes } = colours;
 
