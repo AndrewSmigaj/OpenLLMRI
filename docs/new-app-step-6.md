@@ -106,3 +106,25 @@ lines for the round's fixes (after a pipeline is pressed the charts rest on the 
 names; the selection's own marks are ringed in the 3-D view) and passed all 68 lines on the final
 code, at 1600 × 900 and 1280 × 800, with 185 unit tests, types, lint and the build.
 
+**After Andrew's answers (2026-12-21, evening).** He kept the room as built, and chose two changes
+(ROOM-32, ROOM-33); both are built. A class shown alone: a press on a value in the legend keeps its
+colour and draws every other value in one pale grey, in both charts and the 3-D view
+(`color/scheme.ts`: `only` on the colour spec, `shownColor`); the choice is the address key `only`,
+cleared when the colour axis changes; the legend's buttons are an optional prop of the shared
+legend, so Layers is unchanged. The terminal starts folded: the room asks the shell to fold the
+dock as it opens, unless the page arrived by the character's walk in the terminal
+(`shellContext.ts`: `foldTerminal`, `Arrival`). The backend's list of address keys gained `only`
+(one word in `api/routers/commands.py`; its test compares the two lists), and the backend was
+restarted so a `show` command can carry it.
+
+The walk gained two lines for the two changes, and its first run after them failed two others at
+1600 × 900. One was real: with the terminal folded the 3-D view's panel was taller than its scene
+needs, so the scene took under half of its height. The scene is fitted to the panel's width, so the
+freed height now goes to the two charts (the left column's shares are 62 and 38, where they were 47
+and 53; a particular of Claude's, waiting for his decision). The other was the walk's own limit:
+the friend-or-foe lens's charts took over 8 seconds to draw on its first load while four heavy jobs
+of other projects ran; the backend's cold requests for that lens were then timed at under half a
+second each, and three loads in the browser drew in 4 to 6 seconds. A page's first draw now gets
+the 20 seconds its load gets. The second run passed all 72 lines at 1600 × 900 and 1280 × 800 with
+no console error and no refused request; 190 unit tests, types, lint, the build and the MUD's
+static gate pass.

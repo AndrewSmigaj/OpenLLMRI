@@ -2,7 +2,8 @@
 // for a two-valued axis, a categorical palette for more. A node or link mixes its values' colours
 // in OKLab by their shares, on any designed axis. A second axis can share the colour as lightness
 // (two axes in one colour), or fade one of its values toward grey (fade mode, the old ambiguity
-// blend). Stripes show a node's exact shares instead of a mix.
+// blend). Stripes show a node's exact shares instead of a mix. One value can be shown alone (ROOM-32):
+// every other value is drawn in a pale grey, so a mix reads as how much of the one colour is left.
 import { hexToOklab, mixOklab, oklabToHex, type Oklab } from './oklab'
 
 export type GradientScheme = 'red-blue' | 'yellow-cyan' | 'purple-green' | 'orange-teal' | 'pink-lime'
@@ -19,6 +20,7 @@ export const GRADIENT_SCHEMES: Record<GradientScheme, { start: string; end: stri
 const CATEGORICAL = ['#e41a1c', '#377eb8', '#4daf4a', '#984ea3', '#ff7f00', '#a65628', '#f781bf', '#00aaa0']
 
 export const NEUTRAL = '#888888'
+export const MUTED = '#d6d6d6' // every value but the one shown alone
 
 export type AxisCounts = Record<string, Record<string, number>>
 
@@ -28,6 +30,7 @@ export interface ColourSpec {
   gradient: GradientScheme
   lightness?: { axis: string; values: string[] } // a second axis, shown as lightness
   fade?: { axis: string; value: string; amount: number } // a value that fades its items toward grey
+  only?: string // a value of the colour axis shown alone: the others are drawn muted
 }
 
 export function valueColor(value: string, values: string[], gradient: GradientScheme): string {
@@ -40,6 +43,10 @@ export function valueColor(value: string, values: string[], gradient: GradientSc
   if (values.length === 2) return i === 0 ? g.start : g.end
   return CATEGORICAL[i % CATEGORICAL.length]
 }
+
+// A value's colour as a chart draws it: its own, or muted while another value is shown alone
+export const shownColor = (value: string, spec: ColourSpec): string =>
+  spec.only && value !== spec.only ? MUTED : valueColor(value, spec.values, spec.gradient)
 
 // A distinct colour per index (nodes of one layer, for example)
 export const paletteColor = (i: number) => CATEGORICAL[((i % CATEGORICAL.length) + CATEGORICAL.length) % CATEGORICAL.length]
@@ -69,7 +76,7 @@ const sumOf = (shares: Record<string, number>) => Object.values(shares).reduce((
 export function distColor(counts: AxisCounts, spec: ColourSpec): string {
   const shares = counts[spec.axis] ?? {}
   const hue = mixOklab(spec.values.filter(v => shares[v] > 0)
-    .map(v => ({ lab: hexToOklab(valueColor(v, spec.values, spec.gradient)), weight: shares[v] })))
+    .map(v => ({ lab: hexToOklab(shownColor(v, spec)), weight: shares[v] })))
   if (!hue) return NEUTRAL
   let lab: Oklab = hue
   if (spec.lightness) {
@@ -108,7 +115,7 @@ export function stripeStops(counts: AxisCounts, spec: ColourSpec): { offset: num
   const stops: { offset: number; color: string }[] = []
   let at = 0
   for (const v of present) {
-    const color = valueColor(v, spec.values, spec.gradient)
+    const color = shownColor(v, spec)
     stops.push({ offset: at, color })
     at += shares[v] / total
     stops.push({ offset: Math.min(1, at), color })

@@ -896,3 +896,35 @@ what the plots show (`docs/testing/critics/`). Neither had seen the data.
 - **Found on the way, mended:** the camera took its own glide for a move by hand; the flow charts
   could rest on other layers than the layer strip and the 3-D view. Open: with three values on the
   colour axis and six output categories the palette's ninth colour wraps to the first.
+
+## 2026-12-21 — Andrew's answers, and the first steps of the labelling
+
+He kept the observatory as built, chose two changes for it, handed over the critics' other
+suggestions, and approved the labelling with a vocabulary run on single words put first.
+
+- **The critics judged a stricter reading than his.** They had pictures only and could not open a
+  node; he reads by finding a branching point, opening its node and reading its cards. A later
+  review of the plots should be given the room itself, and should come after the labelling, when
+  there are cards to open. This is written into both gate logs.
+- **Sonnet 5.5 passed the analysts' test** (17 calls, about two and a half minutes): no decoy
+  called a clear pattern, every planted value named, descriptions picking a node's members at 0.90
+  on average (Opus 5.5: 0.93). Two cautions: on two of the three nodes the description did no
+  better than the majority-label baseline, and one decoy report carried a number that did not
+  trace. So the first 30 real cards are read against their packets before the rest run.
+- **A class shown alone answers the mixed-cluster problem cheaply.** One value keeps its colour
+  and the rest go pale grey, so a node's colour says how much of that class it holds, and with
+  Stripes on the share is exact. On the animals lens the fish clusters, which a critic had read as
+  pure, show their grey part at once.
+- **Suggestion: a frequency label for the vocabulary set.** How common a word is will be a strong
+  covariate for single words, as register was for the tank sentences. The repo has no word
+  frequency list; the model's own token ids are a rough stand-in. A proper list would need a
+  package added to the environment, which is his call.
+- **Suggestion: the vocabulary run is where views narrowed by category earn their place.** With
+  about 60 kinds of word, a class shown alone (greyed rest) will not be enough: the rest has to
+  leave the charts. The two controls are planned together (step A5 of the labelling plan).
+- **The cost is larger than the pilot he was first offered.** With the vocabulary lens added, the
+  cards and reports come to an estimated 20 to 36 million tokens, most of it on Sonnet. Tokens per
+  call are not recorded yet; step A3 records them, and the first 30 cards of the vocabulary lens
+  replace the estimate with a measured figure.
+- **The graphics card was held by another project's work all session,** so the capture for the
+  vocabulary run has to wait for a free slot as well as for his word.

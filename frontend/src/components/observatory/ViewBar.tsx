@@ -1,7 +1,8 @@
 // The observatory's bar: how the charts are coloured, what every colour means (the legend is always
 // on, APP-13), and which step the selection lights. In view: the colour axis, the gradient and
-// stripes. Under "More": a second axis in the same colour (as lightness, or fading one of its values
-// toward grey), the 3-D view's shape axis, and the output column's own colours.
+// stripes; a press on a value in the legend shows it alone (ROOM-32). Under "More": a second axis in
+// the same colour (as lightness, or fading one of its values toward grey), the 3-D view's shape axis,
+// and the output column's own colours.
 import type { ReactNode } from 'react'
 import { GRADIENT_SCHEMES, type GradientScheme } from '../../color/scheme'
 import type { AxisControlsState } from '../../hooks/useAxisControls'
@@ -149,7 +150,8 @@ export default function ViewBar({ axes, answers, steps, visitor }: ViewBarProps)
         </Popover>
       </span>
       <div className="min-w-0 flex-1">
-        <ColourLegend input={axes.input} output={axes.output} stripes={axes.stripes} answers={answers} />
+        <ColourLegend input={axes.input} output={axes.output} stripes={axes.stripes} answers={answers}
+          onOnly={visitor ? undefined : axes.setOnly} />
       </div>
       {steps && <Steps {...steps} disabled={visitor} />}
     </div>

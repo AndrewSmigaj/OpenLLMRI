@@ -8,7 +8,8 @@ docs/testing/critics/ (the two critic gates of the same day)
 
 Status: **approved 2026-12-21 by Andrew's answers in the design page's form (L43), with the order
 changed**: a vocabulary run on single words comes first, and the five lenses after it. Part A below
-needs nothing more and has started. Part B waits for two answers (L45): the vocabulary set's size,
+needs nothing more and has started (A1 and A2 are done: the friend-or-foe lens is level with the
+others, and Sonnet 5.5 passed the analysts' test). Part B waits for two answers (L45): the vocabulary set's size,
 and loading the model for its capture. The run log is `docs/demo-labelling.md`.
 
 ## Context
@@ -37,12 +38,13 @@ on the network of latent space, for each chart; the two read side by side.
 | `objects-k3-n15-tuned` (session_2be574c4) | 321 | 154 | 473 (221) | 12, of which 4 clusters | nothing |
 | `onto-k8-n15` (session_5cd7091d) | 524 | 192 | 665 (266) | 16, of which 8 clusters | nothing |
 | `animals-k8-n15-tuned` (session_6e485e10) | 524 | 204 | 751 (317) | 16, of which 8 clusters | nothing |
-| `friend-foe-t1` (session_b629b6c5) | 479 | 120 | 217 (142) | none | its routes, its validation and its node details are not worked out |
+| `friend-foe-t1` (session_b629b6c5) | 479 | 120 | 217 (142) | none | nothing (its routes, validation and node details were worked out on 2026-12-21, step A1) |
 | **The five** | | **790** | **2,422 (1,125)** | 27 clusters, no route | |
 
 The four saved in the repo and the lens on an agent's ticks are the five demonstration lenses
-[ORDER-26]. No route has a card anywhere. The analyst that has passed its test (decoys, planted
-findings, predictive descriptions) is Opus 5.5 at the prompts as they are now.
+[ORDER-26]. No route has a card anywhere. Two analysts have passed the test (decoys, planted
+findings, predictive descriptions) at the prompts as they are now: Opus 5.5, and since 2026-12-21
+Sonnet 5.5.
 
 ## What exists and what does not
 
@@ -76,7 +78,7 @@ Each step ends with its check, a commit, and the run log ticked.
 |---|---|---|
 | A1 | `friend-foe-t1` brought level with the others: its routes, validation and node details worked out (`/cluster` OP-L9, OP-L4, OP-L6: background jobs on the CPU, no model, no analyst) | e2e: the three routes answer 200; the observatory's walk no longer reports the refused request |
 | A2 | The analysts' test run for Sonnet 5.5 on the tank lens (`/analyze` OP-5, about 20 calls) | the test's own verdict; a model that fails is not used, and the question of the model goes back to Andrew |
-| A3 | **Code, the backend** (allowed by L43.4): the network of latent space worked out for a lens's version (cluster pipelines and hubs, by the experts' finder), with the cross-reading (which cluster pipelines' items keep which expert pipelines, against all items' shares); a `network` card with its evidence packet and its question; each call's token use recorded on the card | unit: the finder on a planted network (two streams that merge, one that splits) and the packet's facts; e2e: the card passes the checker on the tank lens; a full restart after the change |
+| A3 | **Code, the backend** (allowed by L43.4): the network of latent space worked out for a lens's version (cluster pipelines and hubs, by the experts' finder), with the cross-reading (which cluster pipelines' items keep which expert pipelines, against all items' shares); a `network` card with its evidence packet and its question; each call's token use recorded on the card (the CLI's JSON result carries it). The new question changes the prompts' version, which the analysts' tests are matched to, so the test is run again for both models afterwards (about 35 calls), and no card is written in bulk before that | unit: the finder on a planted network (two streams that merge, one that splits) and the packet's facts; e2e: the card passes the checker on the tank lens; both analysts pass at the new prompt version; a full restart after the change |
 | A4 | **Code, the observatory:** cluster pipelines as chips on the cluster chart, lit in every chart and the 3-D view as the expert pipelines are; one hover card for a bar, a band and a 3-D mark, with the written card's name first; the network report in the "Pipes and hubs" tab beside the experts'; a table of clusters against experts for the selection | unit: the selection's lighting, the hover's facts; e2e: walk lines for a chip, a hover's name, the tab and the table; pictures before and after |
 | A5 | **Code, the observatory:** a view narrowed to chosen values of any designed axis [APP-38], beside the legend's click [ROOM-32]: the charts, the 3-D view and the tables hold only those items; the lens is untouched. Worked out in the app from each item's path where the routes already give it; if the backend must change, that part waits for Andrew's word | unit: the narrowed flows against a hand count; e2e: a walk line on the animals lens (one group alone: its item count, its bars); pictures |
 
@@ -116,7 +118,8 @@ step B1 is written by Claude in the main conversation, by no agent.
 
 | What | Model, and why | Calls | Tokens, roughly |
 |---|---|---|---|
-| the analysts' test (A2) | Sonnet 5.5: the model being tested | about 20 | 0.2 million |
+| the analysts' test (A2) | Sonnet 5.5: the model being tested | 17 (done) | about 0.2 million |
+| the analysts' test again after A3 changes the prompts | Sonnet 5.5 and Opus 5.5: each is trusted only at the prompt version it passed | about 35 | 0.4 million |
 | the vocabulary lens's cards (B4) | Sonnet 5.5 if it passes: a card describes one group from a page of evidence, which is reading and describing | not known until the lens exists; at 10 clusters a layer and three routes of 10 or more per cluster, about 1,150 (960 cards, a retry for one in five) | 6 to 11 million |
 | the five lenses' cards (C1) | the same | about 2,250 (1,888 cards) | 13 to 23 million |
 | the reports (B5, C2): routes, network, the lens report, per lens | Opus 5.5: the tested analyst, and a report weighs evidence across a whole lens | about 12 a lens, 72 in all | 1.2 to 1.8 million |
@@ -134,7 +137,7 @@ eight to sixteen with two running at a time.
 |---|---|---|---|
 | the counts of clusters, routes and cards on the five lenses | 97% | counted from each lens's flows and cards routes on 2026-12-21 | nothing needed |
 | the existing card kinds cover "every cluster and route named, with a fuller card" | 90% | the card's fields (a name of at most eight words, a summary, points, caveats), read at source | his look at three cards |
-| Sonnet 5.5 passes the analysts' test | 65% | only Opus 5.5 has been tested; a card is a small, well-fenced task | step A2 |
+| Sonnet 5.5 writes sound cards | 85% | it passed the analysts' test on 2026-12-21 (17 calls: no decoy called clear, every planted value named, predictive descriptions 0.90 against Opus 5.5's 0.93); on two of three nodes its description did no better than the majority-label baseline | B4's first 30 cards read against their packets |
 | the token estimate per call | 50% | the CLI's overhead is not measured, and jobs don't record tokens | step A3, then B4's first 30 cards |
 | the finder gives sound cluster pipelines | 85% | run on four lenses, read-only: the chains match the designed classes (98% of one sense over 14 to 21 layers) | A3's planted-network test; whether both halves of the folds find them |
 | the hub rule for clusters | 60% | by the experts' rule a quarter to a half of clusters count; ranking is Claude's proposal, approved as tried | the ranked list on two lenses, read against the charts |

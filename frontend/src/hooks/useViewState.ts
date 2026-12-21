@@ -32,6 +32,7 @@ export interface ViewState {
   color2: string // a second axis shown in the same colour, or 'none'
   fade: string // with a second axis: the value it fades toward grey; '' shows it as lightness
   stripes: boolean // nodes show their exact shares as bands
+  only: string // a value of the colour axis shown alone, the others muted (ROOM-32); '' shows all
   gradient: GradientScheme
   rank: number // the expert chart's rank, 1 to 4, or 0 for all four weighted by the model's own weights
   top: number | null // links kept per layer in the expert chart; null keeps all
@@ -45,7 +46,7 @@ export interface ViewState {
 
 export const DEFAULT_VIEW: ViewState = {
   session: '', lens: '', legacy: false, layer: 0, zoom: 6, color: 'label', color2: 'none', fade: '',
-  stripes: false, gradient: 'red-blue', rank: 1, top: 10, sel: '', step: null, tab: 'members', d3: true, fill: '',
+  stripes: false, only: '', gradient: 'red-blue', rank: 1, top: 10, sel: '', step: null, tab: 'members', d3: true, fill: '',
   fold: [],
 }
 
@@ -71,6 +72,7 @@ export function parseView(params: URLSearchParams): ViewState {
     color2: get('color2') || DEFAULT_VIEW.color2,
     fade: get('fade') ?? DEFAULT_VIEW.fade,
     stripes: get('stripes') === '1',
+    only: get('only') ?? DEFAULT_VIEW.only,
     gradient: gradient && gradient in GRADIENT_SCHEMES ? gradient as GradientScheme : DEFAULT_VIEW.gradient,
     rank: int('rank', DEFAULT_VIEW.rank, n => n >= 0 && n <= 4),
     top: get('top') === 'all' ? null : int('top', DEFAULT_VIEW.top ?? 10, n => n > 0),
@@ -97,6 +99,7 @@ export function viewQuery(view: ViewState): URLSearchParams {
   put('color2', view.color2, DEFAULT_VIEW.color2)
   put('fade', view.fade, DEFAULT_VIEW.fade)
   if (view.stripes) out.set('stripes', '1')
+  put('only', view.only, DEFAULT_VIEW.only)
   put('grad', view.gradient, DEFAULT_VIEW.gradient)
   put('rank', String(view.rank), String(DEFAULT_VIEW.rank))
   put('top', show(view.top), show(DEFAULT_VIEW.top))

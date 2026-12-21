@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { hexToOklab } from './oklab'
-import { GRADIENT_SCHEMES, NEUTRAL, answerColours, distColor, legendOf, lightnessLevels, pointColor, stripeStops, valueColor, type ColourSpec } from './scheme'
+import { GRADIENT_SCHEMES, MUTED, NEUTRAL, answerColours, distColor, legendOf, lightnessLevels, pointColor, shownColor, stripeStops, valueColor, type ColourSpec } from './scheme'
 
 const senses = ['aquarium', 'clothing', 'scuba', 'septic', 'vehicle']
 const byLabel: ColourSpec = { axis: 'label', values: ['fact', 'fiction'], gradient: 'red-blue' }
@@ -20,6 +20,38 @@ describe('value colours', () => {
     expect(colours.fact).toBe(GRADIENT_SCHEMES['red-blue'].start)
     expect(new Set(Object.values(colours)).size).toBe(4)
     expect(Object.values(colours)).not.toContain(GRADIENT_SCHEMES['red-blue'].end)
+  })
+})
+
+describe('one value shown alone', () => {
+  const alone: ColourSpec = { axis: 'label', values: senses, gradient: 'red-blue', only: 'scuba' }
+  const all: ColourSpec = { ...alone, only: undefined }
+
+  it('keeps that value its colour and mutes every other', () => {
+    expect(shownColor('scuba', alone)).toBe(valueColor('scuba', senses, 'red-blue'))
+    expect(shownColor('septic', alone)).toBe(MUTED)
+    expect(shownColor('septic', all)).toBe(valueColor('septic', senses, 'red-blue'))
+    expect(pointColor({ label: 'scuba' }, alone)).toBe(pointColor({ label: 'scuba' }, all))
+    expect(pointColor({ label: 'vehicle' }, alone)).toBe(MUTED)
+  })
+
+  it('shows a mix as how much of the one colour is left: a purer node is further from the muted grey', () => {
+    const chroma = (hex: string) => { const { a, b } = hexToOklab(hex); return Math.hypot(a, b) }
+    const pure = distColor({ label: { scuba: 10 } }, alone)
+    const most = distColor({ label: { scuba: 7, septic: 3 } }, alone)
+    const little = distColor({ label: { scuba: 2, septic: 5, vehicle: 3 } }, alone)
+    const none = distColor({ label: { septic: 5, vehicle: 5 } }, alone)
+    expect(pure).toBe(valueColor('scuba', senses, 'red-blue'))
+    expect(none).toBe(MUTED)
+    expect(chroma(pure)).toBeGreaterThan(chroma(most))
+    expect(chroma(most)).toBeGreaterThan(chroma(little))
+    expect(chroma(little)).toBeGreaterThan(chroma(none))
+  })
+
+  it('stripes keep the one band in colour, and the legend keeps every value its own colour', () => {
+    const stops = stripeStops({ label: { scuba: 6, septic: 4 } }, alone)
+    expect(stops.map(s => s.color)).toEqual([valueColor('scuba', senses, 'red-blue'), valueColor('scuba', senses, 'red-blue'), MUTED, MUTED])
+    expect(legendOf(alone).entries).toEqual(legendOf(all).entries)
   })
 })
 

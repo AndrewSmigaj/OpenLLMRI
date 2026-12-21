@@ -1158,12 +1158,34 @@ to be read [PRIN-17]: a person finds a branching point by eye, opens that node, 
 and its cards. The critics had pictures only, and could not open a node; a later review of the plots
 would be given the room itself, or pictures of the nodes it chooses to open.
 
+**Built 2026-12-21, from Andrew's answers: changed (approved, 2026-12-21).**
+- **A class shown alone** [ROOM-32]: a press on a value in the legend shows that class alone in
+  the cluster chart, the expert chart and the 3-D view, with the rest greyed; a second press shows
+  every value again. A blended colour cannot show a mix: a critic took a cluster that is two-thirds
+  fish for a pure one.
+- **The terminal starts folded** when the observatory opens, and one press on its line opens it
+  [ROOM-33]: open, its dock took about a quarter of a 900-pixel window from the plots.
+
+How they are done is Claude's, seven particulars numbered on from the list above, each **changed
+(waiting for a decision)**:
+
+23. the values of the main colour axis are the legend's buttons; the second axis's values and the
+    output categories are not;
+24. the rest is drawn in one pale grey, so a mixed node's colour says how much of the class it
+    holds, and with Stripes on its band is the exact share; the second axis still shows as
+    lightness or fade;
+25. the legend keeps every value's own colour, marks the one shown alone and dims the others;
+26. the choice is kept in the page's address (`only`), so a link, a `show` command and an exported
+    figure carry it; choosing another colour axis clears it;
+27. a visitor cannot press the legend, as with the room's other controls;
+28. walked into through the terminal, the room leaves the terminal open, because it is in use;
+29. the height the folded terminal frees goes to the two charts: they take 62 parts in 100 of the
+    left column and the 3-D view 38, where it was 47 and 53. The 3-D view keeps about the height
+    it had: its scene is several times as wide as it is tall and is fitted to the panel's width,
+    so more height only added empty bands above and below it. A scene spread taller by hand gets
+    its height from the divider, or from filling the room.
+
 **Decided 2026-12-21, not built yet:**
-- **a class shown alone** [ROOM-32]: a click on a legend entry shows that class alone in the
-  cluster chart, the expert chart and the 3-D view, with the rest greyed. A blended colour cannot
-  show a mix: a critic took a cluster that is two-thirds fish for a pure one;
-- **the terminal starts folded** when the observatory opens, and one press opens it [ROOM-33]:
-  open, its dock takes about a quarter of a 900-pixel window from the plots;
 - **views narrowed to chosen values** [APP-38]: controls that keep only the items with chosen
   values of any designed axis (one kind of word, say) in the charts, the 3-D view and the tables,
   while the lens stays the one fitted on all its items. Asked for with the vocabulary set
@@ -1411,9 +1433,10 @@ budget: validated lenses and selected items first, the rest on demand [LLM-4].
 
 **The labelling of the demonstration lenses** (decided 2026-12-21; the plan is
 `docs/plans/demo-labelling.md`) [LLM-17 to LLM-19, ORDER-26, ORDER-27]:
-- **the analyst:** the cards are written by Sonnet 5.5 once it has passed the analysts' test
-  [LLM-3]; if it fails, the question of the model comes back to Andrew. The reports that weigh a
-  whole lens stay with the analyst already tested, Opus 5.5;
+- **the analyst:** the cards are written by Sonnet 5.5, which passed the analysts' test on
+  2026-12-21 [LLM-3]: no decoy called a clear pattern, every planted value named, and its
+  descriptions picked a node's members at 0.90 on average, where Opus 5.5 scored 0.93. The
+  reports that weigh a whole lens stay with Opus 5.5;
 - **what gets a card:** every cluster, and every route of 10 items or more;
 - **the network of latent space** is worked out in the backend, with a cluster pipeline and a
   cluster hub defined as tried on the tank and animals lenses: the experts' own finder, given each

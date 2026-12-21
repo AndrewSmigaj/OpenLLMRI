@@ -1,9 +1,10 @@
 // A lens read across all its layers (ROOM-3): the observatory's body, and the polysemy lab's when its
 // page is built. One bar (colour, legend, step), then panels that resize, fold to their title lines
-// and fill the room (ROOM-12, APP-10): the pictures on the left (the two Sankeys over the 3-D view,
-// which gets the larger share, ROOM-29), and what is read beside them on the right (the details of the
-// selection over the tables). Which panels are folded, and everything else about the view, is kept in
-// the address.
+// and fill the room (ROOM-12, APP-10): the pictures on the left (the two Sankeys over the 3-D view),
+// and what is read beside them on the right (the details of the selection over the tables). The 3-D
+// view's scene is as wide as its panel at the spread it starts with, so past the height that scene
+// takes the room goes to the charts (ROOM-29, ROOM-33). Which panels are folded, and everything else
+// about the view, is kept in the address.
 import type * as echarts from 'echarts'
 import { useMemo } from 'react'
 import type { Fill, Fold, UpdateView, ViewState } from '../../hooks/useViewState'
@@ -25,6 +26,11 @@ import ViewBar from './ViewBar'
 
 const PIPELINE_CHIPS = 6 // the strongest pipelines offered as chips on the expert chart's header
 const SPACE_LEAST = 200 // pixels: the 3-D view's height at least, while the stack has the room
+// The left column's shares. Layers side by side make a scene several times as wide as it is tall,
+// and the camera fits it to the panel's width, so more height than this only adds empty bands above
+// and below it; a scene spread taller by hand gets its height from the divider or from filling the room
+const CHARTS_SHARE = 62
+const SPACE_SHARE = 38
 const SIDE_MIN = 448 // pixels: the side column at its narrowest, where the tables' tabs still fit on their line
 
 interface ReadingViewProps {
@@ -110,9 +116,9 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
       {bar}
       <FoldStack orientation="vertical" className="min-h-0 flex-1" panels={[
         // the charts are given the height that shows each open one whole; the 3-D view takes the rest
-        { id: 'charts', share: 47, minSize: 150, least: FLOWS_LEAST - (folded('clusters') || folded('experts') ? FLOWS_ONE_CHART : 0),
+        { id: 'charts', share: CHARTS_SHARE, minSize: 150, least: FLOWS_LEAST - (folded('clusters') || folded('experts') ? FLOWS_ONE_CHART : 0),
           folded: chartsFolded(folds), onFold: fold('charts'), foldedSize: FLOWS_FOLDED, children: flows },
-        { id: 'd3', share: 53, minSize: 110, least: SPACE_LEAST, folded: !folds.d3, onFold: fold('d3'), children: space3d },
+        { id: 'd3', share: SPACE_SHARE, minSize: 110, least: SPACE_LEAST, folded: !folds.d3, onFold: fold('d3'), children: space3d },
       ]} />
     </div>
   )

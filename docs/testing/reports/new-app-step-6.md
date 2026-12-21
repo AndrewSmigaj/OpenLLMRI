@@ -204,6 +204,32 @@ and a click selects it. The view's controls are the kit's, on its title line and
   does not hover its marks; the line is covered by the summary's unit tests.
 - **Anything that needs the model,** as before; and the MUD live, which this change does not touch.
 
+## Addendum, 2026-12-21, evening: two changes from Andrew's answers
+
+Andrew kept the observatory as built and chose two changes: a class shown alone from the legend
+(ROOM-32) and the terminal folded when the room opens (ROOM-33). Both are built; how each is done
+is Claude's (seven particulars, 23 to 29 in the design document) and waits for his decision.
+
+**Check decisions.** The colour rule is pure and unit-tested (three tests: the one value keeps its
+colour, the others are muted in a mix and in stripes, the legend keeps true colours). The legend's
+press and the fold on opening are behaviour of one component each, unit-tested with the kit
+(a press calls the setter and a visitor has no buttons; the room folds the terminal unless the
+character walked in). That the three views really change, and that the dock really folds, only a
+browser shows: two lines in the walk read the node colours from the charts themselves and the
+dock's height. How it looks is the owner's to judge, from the pictures page.
+
+**What ran.** Types, lint, 190 unit tests, the build, the backend's test of the address keys (4
+passed), the MUD's static gate: all pass. The walk: its first run failed 2 of 72 lines at
+1600 × 900 (the 3-D scene under half its taller panel's height: a real fault of the new layout,
+mended by giving the freed height to the charts; and one page whose first draw took over 8 seconds
+on a busy machine: the walk's limit, now 20 seconds for a first draw); the second run passed all
+72 at both sizes, with no console error and no refused request.
+
+**Not tested.** A `show` command carrying `only`, end to end in the open app (the backend accepts
+it; the walk's `show` line does not carry it). A lens with more than eight values on the colour
+axis shown alone (the palette's wrap is one of the picks still to build). The room walked into
+through the terminal, live (the MUD was not running; the unit test covers the rule).
+
 ## For Andrew
 
 - **His look** at the observatory beside Layers, on the pictures page: eight things differ, listed
@@ -222,6 +248,10 @@ and a click selects it. The view's controls are the kit's, on its title line and
   not passed, and Andrew's to judge (`docs/testing/critics/observatory-ui.md`, `observatory-plots.md`).
   Checks on the final code: 185 unit tests, types, lint, the build; the walk, now 68 lines with two
   added for the round's fixes, all passing at both sizes with no console error; the MUD's static gate.
+- **Since his answers (2026-12-21, evening):** a class shown alone and the terminal folded are
+  built, with seven particulars of Claude's that wait for his decision (23 to 29), the freed
+  height going to the two charts among them; pictures at the top of the pictures page. The app
+  skill's table of address keys needs `only` added, with the line below.
 - **A skill file needs one line** (Claude does not change skills without his yes): the app skill's
   table says `workspace` is `layers` or `build`; it now also takes `observatory`, and a view may
   carry `fold`.

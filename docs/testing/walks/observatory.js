@@ -49,11 +49,12 @@ async (page) => {
   const show = view => page.request.post('http://localhost:8000/api/commands',
     { data: { verb: 'show', by: 'the-walk', view } })
   const path = () => new URL(page.url()).pathname
-  const drawn = (least = 2) => seen(page.locator('[data-panel][id="charts"] canvas'), 'the charts are not drawn', least)
+  const drawn = (least = 2, ms = 8000) => until(async () => (await page.locator('[data-panel][id="charts"] canvas').count()) >= least,
+    'the charts are not drawn', ms)
   const open = async (query, charts = 2) => {
     await page.goto(`${APP}/rooms/observatory?${query}`)
     await page.getByRole('button', { name: /Fold Clusters|Open Clusters/ }).waitFor({ timeout: 20000 })
-    await drawn(charts)
+    await drawn(charts, 20000) // a page's first draw gets the time its load gets: on a busy machine either can take many seconds
     await page.waitForTimeout(700)
   }
   const shot = (size, name) => page.screenshot({ path: `${SHOTS}/${name}-${size.name}.png` })
@@ -280,6 +281,55 @@ async (page) => {
       await ringedIs('L13C1 L14C2', 'a route selected')
       await page.waitForTimeout(1200)
       await shot(size, 'room-route-ringed')
+    })
+
+    await check(size, 'the room opens with the terminal folded, and one press opens it', async () => {
+      await open(`${TANK}&layer=10`)
+      const line = page.getByRole('button', { name: /MUD terminal/ })
+      const says = async word => new RegExp(`${word}\\s*$`).test(await line.innerText())
+      const height = async () => (await page.locator('[data-panel][id="dock"]').boundingBox()).height
+      await until(() => says('open'), 'the terminal is open when the room opens')
+      const folded = await height()
+      await line.click()
+      await until(() => says('fold'), 'a press did not open the terminal')
+      const opened = await height()
+      if (!(folded <= 30 && opened >= 120)) throw new Error(`the dock is ${folded} px folded and ${opened} px open`)
+      await line.click() // folded again, as the room opened
+      await until(() => says('open'), 'a second press did not fold the terminal')
+    })
+
+    await check(size, 'a press on a legend value shows it alone in both charts and the 3-D view; a second press shows all', async () => {
+      const MUTED = '#d6d6d6' // color/scheme.ts: every value but the one shown alone
+      // the fills the two charts draw their nodes in, and the 3-D view its cluster marks, read from the charts themselves
+      const fills = () => page.evaluate(async () => {
+        const url = performance.getEntriesByType('resource').map(entry => entry.name).find(name => /deps\/echarts\.js/.test(name))
+        const echarts = await import(/* @vite-ignore */ url)
+        const inPanel = id => [...document.querySelectorAll(`[data-panel][id="${id}"] div`)].map(div => echarts.getInstanceByDom(div)).filter(Boolean)
+        const nodes = chart => (chart?.getOption().series?.[0]?.data ?? []).map(node => String(node.itemStyle?.color))
+        const [cluster, expert] = inPanel('charts')
+        const marks = (inPanel('d3')[0]?.getOption().series ?? []).find(series => series.name === 'nodes')
+        return { cluster: nodes(cluster), expert: nodes(expert), marks: marks ? marks.data.map(mark => String(mark.itemStyle.color)) : [] }
+      })
+      await open(`${TANK}&layer=10`)
+      let before
+      await until(async () => (before = await fills()).marks.length > 0 && before.cluster.length > 0 && before.expert.length > 0, 'the charts are not drawn')
+      if ([...before.cluster, ...before.expert, ...before.marks].includes(MUTED)) throw new Error('a node is muted with every value shown')
+      const scuba = page.getByRole('button', { name: 'scuba', exact: true })
+      await scuba.click()
+      await address('only', 'scuba')
+      let alone
+      await until(async () => {
+        alone = await fills()
+        return alone.cluster.includes(MUTED) && alone.cluster.some(fill => fill !== MUTED) && alone.expert.includes(MUTED)
+          && alone.marks.join() !== before.marks.join()
+      }, () => `shown alone: ${alone.cluster.filter(fill => fill === MUTED).length} cluster nodes and ${alone.expert.filter(fill => fill === MUTED).length} expert nodes muted; the 3-D marks ${alone.marks.join() === before.marks.join() ? 'did not change' : 'changed'}`)
+      if ((await scuba.getAttribute('aria-pressed')) !== 'true') throw new Error("the legend's entry is not marked as pressed")
+      await page.waitForTimeout(1200)
+      await shot(size, 'room-one-class-alone')
+      await scuba.click()
+      await address('only', null)
+      let again
+      await until(async () => JSON.stringify(again = await fills()) === JSON.stringify(before), 'a second press did not bring every colour back')
     })
 
     await check(size, "Output: the contingency table with χ² and Cramér's V", async () => {

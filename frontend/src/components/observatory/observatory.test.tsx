@@ -93,6 +93,7 @@ const AXES = {
   outputAxes: [], axisValues: {}, colorAxis: { id: 'label', label: 'label', values: ['aquarium', 'vehicle'] }, secondAxis: undefined,
   fadeValue: '', shapeAxis: undefined, shapeAxisId: 'none', input: { axis: 'label', values: ['aquarium', 'vehicle'], gradient: 'red-blue' },
   output: null, stripes: false, gradient: 'red-blue', outputChoice: { axis: '', axis2: 'none', gradient: 'purple-green' },
+  only: '', setOnly: vi.fn(),
   setColorAxisId: vi.fn(), setSecondAxisId: vi.fn(), setFadeValue: vi.fn(), setGradient: vi.fn(), setStripes: vi.fn(),
   setShapeAxisId: vi.fn(), setOutputColorAxisId: vi.fn(), setOutputColorAxis2Id: vi.fn(), setOutputGradient: vi.fn(),
 } as unknown as AxisControlsState
@@ -112,6 +113,18 @@ describe("the observatory's bar", () => {
     expect(AXES.setStripes).toHaveBeenLastCalledWith(true)
   })
 
+  it('shows one value alone from a press on its legend entry, marking it pressed and dimming the rest', async () => {
+    const { unmount } = render(<ViewBar axes={AXES} answers={[]} steps={null} visitor={false} />)
+    expect(screen.getByRole('button', { name: 'aquarium' }).getAttribute('aria-pressed')).toBe('false')
+    await userEvent.click(screen.getByRole('button', { name: 'aquarium' }))
+    expect(AXES.setOnly).toHaveBeenLastCalledWith('aquarium')
+    unmount()
+    const alone = { ...AXES, only: 'aquarium', input: { ...AXES.input, only: 'aquarium' } } as AxisControlsState
+    render(<ViewBar axes={alone} answers={[]} steps={null} visitor={false} />)
+    expect(screen.getByRole('button', { name: 'aquarium' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: 'vehicle' }).className).toContain('opacity-45')
+  })
+
   it('keeps the rest of the colour settings behind More, closed with Escape', async () => {
     render(<ViewBar axes={AXES} answers={[]} steps={null} visitor={false} />)
     expect(screen.queryByRole('combobox', { name: 'Second axis' })).toBeNull()
@@ -129,6 +142,7 @@ describe("the observatory's bar", () => {
     expect(screen.getByRole('combobox', { name: 'Colour' }).hasAttribute('disabled')).toBe(true)
     expect(screen.getByRole('switch', { name: 'Stripes' }).hasAttribute('disabled')).toBe(true)
     expect(screen.getByRole('button', { name: 'More colour settings' }).hasAttribute('disabled')).toBe(true)
+    expect(screen.queryByRole('button', { name: 'aquarium' })).toBeNull() // the legend's values are not buttons
   })
 
   it('chooses the step the selection lights, and offers to read a step the lens was not built on', async () => {

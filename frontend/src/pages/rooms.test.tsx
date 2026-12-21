@@ -72,7 +72,7 @@ const ROSTER: RosterReport = {
 const SHELL = {
   room: null, events: { jobs: {}, lensRevision: 0, open: true },
   institute: { report: { layout: LAYOUT, problems: [], error: null }, failed: '' },
-  roster: { report: ROSTER, failed: '' },
+  roster: { report: ROSTER, failed: '' }, foldTerminal: () => {},
 } as ShellContext
 
 function Where() {
@@ -80,9 +80,10 @@ function Where() {
   return <p data-testid="where">{pathname}{search}</p>
 }
 
-function renderAt(path: string, shell: ShellContext = SHELL) {
+function renderAt(path: string, shell: ShellContext = SHELL, state?: unknown) {
+  const [pathname, search = ''] = path.split('?')
   return render(
-    <MemoryRouter initialEntries={[path]}>
+    <MemoryRouter initialEntries={[{ pathname, search: search && `?${search}`, state }]}>
       <JumpBox layout={shell.institute.report?.layout ?? null} />
       <Where />
       <Routes>
@@ -119,6 +120,16 @@ describe('room pages', () => {
 })
 
 describe('the observatory', () => {
+  it('opens with the terminal folded, unless the character walked in through the terminal', () => {
+    const foldTerminal = vi.fn()
+    renderAt('/rooms/observatory', { ...SHELL, foldTerminal }).unmount()
+    expect(foldTerminal).toHaveBeenCalledTimes(1)
+    renderAt('/rooms/observatory', { ...SHELL, foldTerminal }, { walked: true }).unmount()
+    expect(foldTerminal).toHaveBeenCalledTimes(1)
+    renderAt('/rooms/ling', { ...SHELL, foldTerminal }) // another room leaves the terminal as it is
+    expect(foldTerminal).toHaveBeenCalledTimes(1)
+  })
+
   afterEach(() => vi.restoreAllMocks())
 
   it('asks for a capture, then a lens, and then reads the lens', () => {

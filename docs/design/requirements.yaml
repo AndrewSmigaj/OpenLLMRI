@@ -2981,7 +2981,8 @@ requirements:
   text: >-
     The cluster and route cards of the labelling are written by Sonnet 5.5 once it has passed the
     analysts' test (LLM-3); if it fails, the choice of model comes back to Andrew. Every cluster
-    gets a card, and every route of 10 items or more.
+    gets a card, and every route of 10 items or more. Sonnet 5.5 passed the test on 2026-12-21, at
+    the prompts as they were then.
   status: decided
   built: no
   dates: [2026-12-21]
@@ -4661,21 +4662,28 @@ requirements:
 - id: ROOM-32
   text: >-
     A click on a legend entry shows that class alone in the cluster chart, the expert chart and the
-    3-D view, with the rest greyed (Claude's recommendation, chosen by Andrew).
+    3-D view, with the rest greyed (Claude's recommendation, chosen by Andrew). How it is done is
+    Claude's and waits for his decision: the main colour axis's values are the buttons, the rest is
+    one pale grey (so a mixed node's colour says how much of the class it holds, exactly with
+    Stripes), the legend keeps every value's colour, the choice is kept in the address, and a
+    visitor cannot press.
   status: decided
-  built: no
+  built: yes
   dates: [2026-12-21]
-  source: L42.1
+  source: L42.1; the particulars by Claude
   from: []
   section: design.md#layers
 - id: ROOM-33
   text: >-
     The terminal is folded when the observatory opens, and one press opens it (Claude's
-    recommendation, chosen by Andrew).
+    recommendation, chosen by Andrew). Two particulars are Claude's and wait for his decision:
+    walked into through the terminal, the room leaves it open; and the height the fold frees goes
+    to the two charts (62 parts in 100 of the left column, the 3-D view 38, where it was 47 and
+    53), the 3-D view keeping about the height it had.
   status: decided
-  built: no
+  built: yes
   dates: [2026-12-21]
-  source: L42.2
+  source: L42.2; the particulars by Claude
   from: []
   section: design.md#layers
 - id: ROOM-34

@@ -21,7 +21,7 @@ import { presetPage, presetView } from '../utils/labPreset'
 import { followRoom, goFor, roomLocation, showPath, showView } from '../utils/rooms'
 import TopBar from '../components/shell/TopBar'
 import TerminalDock from '../components/shell/TerminalDock'
-import type { ShellContext } from '../components/shell/shellContext'
+import type { Arrival, ShellContext } from '../components/shell/shellContext'
 
 const DOCK_LINE = 28 // pixels: the folded dock's one line
 
@@ -87,7 +87,7 @@ export default function MUDApp() {
     if (!session) {
       const { go, open } = followRoom(payload, window.location.pathname, layout)
       if (go) goTo(go)
-      if (open) navigate(roomLocation(open, window.location.search))
+      if (open) navigate(roomLocation(open, window.location.search), { state: { walked: true } satisfies Arrival })
       return
     }
     const lens = payload.viz_preset?.clustering_schema ?? payload.clustering_schema ?? ''
@@ -100,7 +100,8 @@ export default function MUDApp() {
     })
   }, [navigate, dock, show, enter, goTo, layout])
 
-  const context: ShellContext = { room, events, institute, roster }
+  const foldTerminal = useCallback(() => dock.current?.collapse(), [dock])
+  const context: ShellContext = { room, events, institute, roster, foldTerminal }
   return (
     <div className="h-screen flex flex-col bg-gray-100">
       <TopBar view={view} update={update} room={room} mudStatus={mudStatus} events={events} layout={layout} />
