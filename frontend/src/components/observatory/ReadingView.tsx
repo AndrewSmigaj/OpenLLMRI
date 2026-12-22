@@ -12,10 +12,13 @@ import { useReadingData } from '../../hooks/useReadingData'
 import { useReadingLight } from '../../hooks/useReadingLight'
 import { useReadingLists } from '../../hooks/useReadingLists'
 import { useReadingSpace } from '../../hooks/useReadingSpace'
+import { useReadingSummaries } from '../../hooks/useReadingSummaries'
 import type { ExportFormat } from '../../utils/exportFigure'
 import { exportFlows, exportTrajectories, type FlowKind } from '../../utils/readingExport'
+import { chainNodes, pipelineChips } from '../../utils/network'
 import { chartsFolded, foldPatch, shownFolds, type ReadingPanel } from '../../utils/readingFolds'
 import { nameOf } from '../../utils/readingNames'
+import { parseSelection } from '../../utils/selection'
 import type { TrajectoryExport } from '../charts/TrajectorySpace'
 import { FoldStack, STRIP, SideStrip } from '../rooms/panels'
 import DetailsSide, { SIDE } from './DetailsSide'
@@ -24,7 +27,7 @@ import SpacePanel from './SpacePanel'
 import TablesPanel from './TablesPanel'
 import ViewBar from './ViewBar'
 
-const PIPELINE_CHIPS = 6 // the strongest pipelines offered as chips on the expert chart's header
+const PIPELINE_CHIPS = 6 // the strongest pipelines offered as chips on each chart's header
 const SPACE_LEAST = 200 // pixels: the 3-D view's height at least, while the stack has the room
 // The left column's shares. Layers side by side make a scene several times as wide as it is tall,
 // and the camera fits it to the panel's width, so more height than this only adds empty bands above
@@ -43,8 +46,10 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
   const data = useReadingData(view, update)
   const light = useReadingLight(view, data)
   const lists = useReadingLists(view, update, data, light)
-  const space = useReadingSpace(view, data, light)
+  const describe = useReadingSummaries(view, data)
+  const space = useReadingSpace(view, data, light, describe)
   const { axes } = data
+  const network = data.network.network
 
   // What is folded. A change is worked out from the address as it is when the change is made, so two
   // quick ones (a click, a divider let go) don't undo each other
@@ -54,18 +59,30 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
     update(current => foldPatch(shownFolds(current), panel, on), { replace: true })
   const fill = (id: Fill) => () => update({ fill: view.fill === id ? '' : id })
   const filled = (id: Fill) => view.fill === id
-  // The tables' links to a report: it is in the details panel, which opens if it was folded
-  const showReport = (clear: boolean) => {
+  // The tables' links to a report: it is in the details panel, which opens if it was folded, and
+  // the report the link names is brought into view (the details can show two)
+  const showReport = (clear: boolean, cardId: string) => {
     update(current => ({ ...(clear ? { sel: '' } : {}), ...foldPatch(shownFolds(current), 'side', false), fill: '' }))
-    requestAnimationFrame(() => document.getElementById('analysis-report')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    requestAnimationFrame(() => {
+      const named = [...document.querySelectorAll('[data-report]')].find(report => report.getAttribute('data-report') === cardId)
+      ;(named ?? document.getElementById('analysis-report'))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
   }
 
   const colours = useMemo(() => ({ input: axes.input, output: axes.output, stripes: axes.stripes }),
     [axes.input, axes.output, axes.stripes])
-  // The nodes a selection is: a node itself, or a route's two ends (an item or a pipeline names none)
-  const ringed = useMemo(() => new Set(view.sel && !view.sel.includes(':') ? view.sel.split('>') : []), [view.sel])
-  const pipelines = useMemo(() => (light.pipelines ?? []).slice(0, PIPELINE_CHIPS).map(p => ({ id: p.id, members: p.members,
-    title: `${p.id}: L${p.layers[0]}–L${p.layers[p.layers.length - 1]}, ${p.members} members` })), [light.pipelines])
+  // The nodes a selection is: a node itself, a route's two ends, or a cluster pipeline's chain (an
+  // item or an expert pipeline names none)
+  const ringed = useMemo(() => {
+    const selection = parseSelection(view.sel)
+    if (selection?.kind === 'pipe') {
+      const pipeline = network?.pipelines.find(p => p.id === selection.id)
+      return new Set(pipeline ? chainNodes(pipeline) : [])
+    }
+    return new Set(view.sel && !view.sel.includes(':') ? view.sel.split('>') : [])
+  }, [view.sel, network])
+  const pipelines = useMemo(() => pipelineChips(light.pipelines ?? [], network, view.sel, PIPELINE_CHIPS),
+    [light.pipelines, network, view.sel])
   const flowsOut = (kind: FlowKind, format: ExportFormat, chart: echarts.ECharts | null) =>
     exportFlows(view, axes, kind, kind === 'cluster' ? data.cluster : data.expert, format, chart)
   const spaceOut = (format: ExportFormat, handle: TrajectoryExport) => exportTrajectories(format, {
@@ -81,7 +98,7 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
   )
   const flows = (
     <FlowsPanel cluster={data.cluster} expert={data.expert} view={view} update={update} colours={colours}
-      outlined={data.outlined} lit={light.lit} ghosts={light.ghosts} pipelines={pipelines} visitor={visitor}
+      outlined={data.outlined} lit={light.lit} ghosts={light.ghosts} pipelines={pipelines} describe={describe} visitor={visitor}
       folded={{ clusters: folded('clusters'), experts: folded('experts') }} onFold={(chart, on) => fold(chart)(on)}
       filled={filled('charts')} onFill={fill('charts')} onExport={flowsOut} />
   )
@@ -94,7 +111,7 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
       filled={filled('d3')} onFill={fill('d3')} />
   )
   const tables = (
-    <TablesPanel view={view} update={update} data={data} lists={lists} visitor={visitor} onReport={showReport}
+    <TablesPanel view={view} update={update} data={data} light={light} lists={lists} visitor={visitor} onReport={showReport}
       folded={folded('lower') && !filled('lower')} onFold={filled('lower') ? undefined : fold('lower')}
       filled={filled('lower')} onFill={fill('lower')} />
   )

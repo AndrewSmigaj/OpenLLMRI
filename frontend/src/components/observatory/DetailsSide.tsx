@@ -2,7 +2,8 @@
 // selected. Its line folds the whole side column, the tables with it. From the top:
 // what the lens is (a section that folds), then the selection's card: its figures first (its size and
 // what it holds), the LLM reports on it after, then a lens node's details or an item's path, and its
-// examples (ROOM-34). With nothing selected the report is the lens's own. Last, a legacy schema's reports.
+// examples (ROOM-34). With nothing selected the report is the lens's own, or its two networks' while
+// the pipes and hubs are open. Last, a legacy schema's reports.
 import type { ReadingData } from '../../hooks/useReadingData'
 import type { ReadingLight } from '../../hooks/useReadingLight'
 import type { ReadingLists } from '../../hooks/useReadingLists'
@@ -35,19 +36,22 @@ interface DetailsSideProps {
 
 export default function DetailsSide({ view, update, data, light, lists, visitor, onFold, filled, onFill }: DetailsSideProps) {
   const { context, axes, cards, reading, stepLabel } = data
-  const { card, pickedNode, shownProbe, shownRead, reportId, splitId } = lists
+  const { card, pickedNode, shownProbe, shownRead, reportIds, splitId } = lists
   const selectionName = nameOf(lists.selection)
   const key = card ? descriptionKey(card) : ''
+  // each report is marked with its card, so a link elsewhere in the room can bring the one it names into view
   const reportOn = (id: string, label: string) => (
-    <PanelErrorBoundary key={id} name="Report">
-      <AnalysisReport session={view.session} lens={view.lens} cardId={id} label={label}
-        listed={cards.ids ? cards.ids.has(id) : undefined} onWritten={cards.reload} disabled={visitor} />
-    </PanelErrorBoundary>
+    <div key={id} data-report={id}>
+      <PanelErrorBoundary name="Report">
+        <AnalysisReport session={view.session} lens={view.lens} cardId={id} label={label}
+          listed={cards.ids ? cards.ids.has(id) : undefined} onWritten={cards.reload} disabled={visitor} />
+      </PanelErrorBoundary>
+    </div>
   )
   // the reports on the selection: inside its card, under the figures; on their own when there is no card
-  const reports = reportId && (
+  const reports = reportIds.length > 0 && (
     <>
-      {reportOn(reportId, `${reportTitle(reportId, selectionName)}${/r\d$/.test(reportId) ? ` at rank ${view.rank}` : ''}`)}
+      {reportIds.map(id => reportOn(id, `${reportTitle(id, selectionName)}${/r\d$/.test(id) ? ` at rank ${view.rank}` : ''}`))}
       {splitId && reportOn(splitId, `Where ${selectionName}'s items part ways`)}
     </>
   )

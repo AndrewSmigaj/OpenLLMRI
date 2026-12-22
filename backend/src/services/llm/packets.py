@@ -566,7 +566,8 @@ def _routes_digest(p: Packet, ev: LensEvidence) -> None:
 
 
 NETWORK_PIPELINES = 8  # cluster pipelines a network packet describes, the strongest first
-NETWORK_HUBS = 8  # cluster hubs it describes: those where streams meet first, then the most sources
+NETWORK_HUBS = 8  # cluster hubs it describes: the most sources first
+NETWORK_MEETINGS = 8  # cluster meetings it describes: the larger second stream first
 NETWORK_EXPERTS = 2  # expert pipelines it reads each cluster pipeline against: the widest gaps
 
 
@@ -586,11 +587,6 @@ def _cross(ev: LensEvidence, mask: Array) -> List[tuple[str, float, float]]:
     return sorted(found, key=lambda row: -abs(row[1] - row[2]))
 
 
-def _meeting(hub: Dict[str, Any]) -> bool:
-    """Whether cluster pipelines run into the hub from two nodes or more."""
-    return len({arriving["from"] for arriving in hub["pipelines"]}) > 1
-
-
 def network_packet(ev: LensEvidence) -> Packet:
     if ev.network is None:
         raise ValueError("the network of latent space isn't worked out for this lens")
@@ -601,6 +597,7 @@ def network_packet(ev: LensEvidence) -> Packet:
     p.fact("items a cluster pipeline or hub must hold at least", network["min_items"])
     p.fact("cluster pipelines found", len(network["pipelines"]))
     p.fact("cluster hubs kept (the ones with the most sources)", len(network["hubs"]))
+    p.fact("cluster meetings (nodes that cluster pipelines run into from two nodes or more)", len(network["meetings"]))
     chains: List[str] = []
     for pipeline in network["pipelines"][:NETWORK_PIPELINES]:
         tag = pipeline["id"]
@@ -616,17 +613,22 @@ def network_packet(ev: LensEvidence) -> Packet:
         chains.append(f"{tag}: {_node_chain(pipeline)}; {'found again' if pipeline['replicated'] else 'not found again'} "
                       f"in both halves of the folds; its members' nodes before it: {before}; after it: {after}")
     p.context["cluster pipelines"] = chains or ["none: no group of items stays in the same chain of nodes for three layers"]
+    meetings: List[str] = []
+    for meeting in network["meetings"][:NETWORK_MEETINGS]:
+        tag = f"{meeting['id']} (L{meeting['layer']}C{meeting['node']})"
+        p.fact(f"{tag}: items", meeting["items"])
+        for arriving in meeting["pipelines"]:
+            p.fact(f"{tag}: members of {arriving['id']} arriving in it", arriving["items"])
+        ran = ", ".join(f"{a['id']} from L{meeting['layer'] - 1}C{a['from']}" for a in meeting["pipelines"])
+        meetings.append(f"{tag}: {ran}" + (f"; also the hub {meeting['hub']}" if meeting["hub"] else "; not among the hubs kept"))
+    p.context["cluster meetings"] = meetings or ["none: no node takes cluster pipelines from two nodes of the layer before"]
     hubs: List[str] = []
-    ranked = sorted(network["hubs"], key=lambda hub: (not _meeting(hub), -hub["sources"]))
-    for hub in ranked[:NETWORK_HUBS]:
-        name = f"L{hub['layer']}C{hub['node']}"
-        tag = f"{hub['id']} ({name})"
+    for hub in network["hubs"][:NETWORK_HUBS]:
+        tag = f"{hub['id']} (L{hub['layer']}C{hub['node']})"
         p.fact(f"{tag}: effective number of source nodes", hub["sources"])
         p.fact(f"{tag}: items", hub["items"])
-        for arriving in hub["pipelines"]:
-            p.fact(f"{tag}: members of {arriving['id']} arriving in it", arriving["items"])
         came = ", ".join(f"L{hub['layer'] - 1}C{f['node']}" for f in hub["from"])
-        ran = ", ".join(f"{a['id']} from L{hub['layer'] - 1}C{a['from']}" for a in hub["pipelines"]) or "none"
+        ran = ", ".join(a["id"] for a in hub["pipelines"]) or "none"
         hubs.append(f"{tag}: its items come from {came}; cluster pipelines running into it: {ran}")
     p.context["cluster hubs"] = hubs or ["none: at every node the items arrive from much the same node"]
     if not (ev.routes or {}).get("pipelines"):
@@ -634,8 +636,8 @@ def network_packet(ev: LensEvidence) -> Packet:
     p.context["reading these"] = [
         "a cluster pipeline that holds every value in about its usual share is a trunk, not a pattern",
         "a cluster pipeline found again in both halves of the folds is less likely to be chance",
-        "a hub that cluster pipelines run into from two nodes or more is a meeting of streams; another may only "
-        "be a layer whose nodes don't follow from the layer before",
+        "a meeting is where streams join: the merging counterpart of a split; a hub that no cluster pipeline "
+        "runs into from two nodes may only be a layer whose nodes don't follow from the layer before",
         "expert pipelines (P1, P2, ...) are chains of experts; where a cluster pipeline's members keep one far "
         "more or less often than all items do, the two networks line up"]
     return p
@@ -650,7 +652,7 @@ def _network_digest(p: Packet, ev: LensEvidence) -> None:
         return
     network = ev.network
     p.fact("cluster pipelines found", len(network["pipelines"]))
-    p.fact("cluster hubs where cluster pipelines meet from two nodes or more", sum(_meeting(hub) for hub in network["hubs"]))
+    p.fact("cluster meetings (nodes that cluster pipelines run into from two nodes or more)", len(network["meetings"]))
     lines: List[str] = []
     for pipeline in network["pipelines"][:3]:
         tag = pipeline["id"]

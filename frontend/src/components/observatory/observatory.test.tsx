@@ -23,7 +23,7 @@ function renderFlows(view: Partial<ViewState> = {}, extra: Partial<Parameters<ty
   const update = vi.fn()
   const onFold = vi.fn()
   render(<FlowsPanel cluster={flows} expert={flows} view={{ ...DEFAULT_VIEW, session: 's1', lens: 'tank', ...view }} update={update}
-    colours={colours} lit={DARK} ghosts={DARK} pipelines={[{ id: 'P1', members: 40, title: 'P1: L2–L9, 40 members' }]}
+    colours={colours} lit={DARK} ghosts={DARK} pipelines={{ cluster: [{ id: 'CP1', title: 'CP1: L3–L9, 30 members', marked: true }], expert: [{ id: 'P1', title: 'P1: L2–L9, 40 members', marked: false }] }}
     folded={{ clusters: false, experts: false }} onFold={onFold} filled={false} onFill={() => undefined} visitor={false}
     onExport={() => undefined} {...extra} />)
   return { update, onFold }
@@ -73,6 +73,19 @@ describe("the observatory's charts", () => {
     expect(update).toHaveBeenLastCalledWith({ rank: 2 })
     await userEvent.click(screen.getByRole('button', { name: 'P1' }))
     expect(update).toHaveBeenLastCalledWith({ sel: 'pipe:P1' })
+  })
+
+  it("offers each chart's pipelines on its own line, and marks a chip that lines up with the other chart's choice", async () => {
+    const { update } = renderFlows({ sel: 'pipe:P1' })
+    const chip = screen.getByRole('button', { name: 'CP1' })
+    expect(chip.getAttribute('data-marked')).toBe('true')
+    expect(chip.getAttribute('title')).toBe('CP1: L3–L9, 30 members')
+    expect(screen.getByRole('button', { name: 'P1' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: 'P1' }).hasAttribute('data-marked')).toBe(false)
+    await userEvent.click(chip)
+    expect(update).toHaveBeenLastCalledWith({ sel: 'pipe:CP1' })
+    await userEvent.click(screen.getByRole('button', { name: 'P1' })) // pressed again, it lets go
+    expect(update).toHaveBeenLastCalledWith({ sel: '' })
   })
 
   it('shows the strongest links or all of them; a visitor leaves that as it is', async () => {

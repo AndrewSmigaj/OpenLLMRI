@@ -17,6 +17,7 @@ interface FingerprintPanelProps {
   axes: Record<string, string[]> // the designed axes and their values
   selectedNode?: { layer: number; node: number } // a selected cluster node, offered as a population
   follow?: boolean // the first population is the selected node while there is one, until another is chosen by hand
+  offerEveryItem?: boolean // one press sets the first population against every item, while nothing is taken from it
   involved?: LensRoutes['involved'] // the experts beyond chance per axis value, outlined by class
 }
 
@@ -66,7 +67,7 @@ function heatmapOption(grid: number[][], layers: number[], difference: boolean, 
   }
 }
 
-export default function FingerprintPanel({ session, lens, legacy, axes, selectedNode, involved, follow }: FingerprintPanelProps) {
+export default function FingerprintPanel({ session, lens, legacy, axes, selectedNode, involved, follow, offerEveryItem }: FingerprintPanelProps) {
   // The first population: what was chosen by hand, which holds for the selection it was chosen under;
   // otherwise every item, or the selected node when the panel follows the selection
   const under = selectedNode ? `L${selectedNode.layer}C${selectedNode.node}` : ''
@@ -164,6 +165,10 @@ export default function FingerprintPanel({ session, lens, legacy, axes, selected
           {a.startsWith('axis:') && <option value={REST}>the rest (by class)</option>}
           {choices.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
         </select>
+        {offerEveryItem && a !== ALL && b === NONE && (
+          <button type="button" onClick={() => setB(ALL)} className={`${select} hover:bg-gray-50`}
+            title="Show what this population's routing has that every item's lacks">minus every item</button>
+        )}
         <ExportMenu formats={['png', 'svg', 'csv', 'json']} onExport={exportGrid} disabled={!grid} />
         <span className="text-gray-400">mean gate weight on each expert at each layer (the model's own top four; rows sum to 1)</span>
       </div>

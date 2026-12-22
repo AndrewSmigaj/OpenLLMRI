@@ -13,6 +13,11 @@ describe('card ids', () => {
     expect(cardIdFor(parseSelection('probe:p1'), 1)).toBeNull()
   })
 
+  it("opens the expert network's card for an expert pipeline, and latent space's for a cluster pipeline", () => {
+    expect(cardIdFor(parseSelection('pipe:P3'), 1)).toBe('routes')
+    expect(cardIdFor(parseSelection('pipe:CP3'), 1)).toBe('network')
+  })
+
   it('finds split points by the backend rule', () => {
     const nodes = [{ id: 'L4C0', layer: 4, index: 0, count: 40, counts: {} }]
     const link = (target: string, count: number) => ({ source: 'L4C0', target, count })

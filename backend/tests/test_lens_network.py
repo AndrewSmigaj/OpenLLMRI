@@ -1,7 +1,8 @@
 """The network of latent space (DESIGN.md C7, E8), on planted nodes: two streams that merge and one
-that splits give their pipelines with their members, and the merge is a hub that names both;
-random nodes have no pipeline; a stream's members are read against a planted expert pipeline; and
-the route serves a built lens's network."""
+that splits give their pipelines with their members, and the merge is a hub and a meeting that
+name both; an uneven merge is a meeting the hub rule misses; random nodes have no pipeline; a
+stream's members are read against a planted expert pipeline; and the route serves a built lens's
+network."""
 
 from typing import Any, List, Optional
 
@@ -56,13 +57,28 @@ def test_two_streams_that_merge_and_one_that_splits_give_their_pipelines_and_the
     assert (hub["id"], hub["layer"], hub["node"], hub["items"]) == ("CH1", MERGE, 0, A + B)
     assert abs(hub["sources"] - 2.0) < 1e-6 and {f["node"] for f in hub["from"]} == {1, 2}
     assert sorted((p["id"], p["items"], p["from"]) for p in hub["pipelines"]) == [(a["id"], A, 1), (b["id"], B, 2)]
+    # the same node is the one meeting: the split of stream c is a parting, not a meeting
+    assert [(m["id"], m["layer"], m["node"], m["items"], m["hub"]) for m in network["meetings"]] == [("CM1", MERGE, 0, A + B, "CH1")]
+    assert network["meetings"][0]["pipelines"] == hub["pipelines"]
+
+
+def test_an_uneven_merge_is_a_meeting_the_hub_rule_misses() -> None:
+    big, small = 120, 40  # three parts in four from one node: fewer than two effective sources
+    nodes = np.zeros((big + small, LAYERS), dtype=np.int16)
+    nodes[:big, :MERGE], nodes[big:, :MERGE] = 1, 2
+    network = compute_network(view(nodes))
+    assert network["hubs"] == []
+    (meeting,) = network["meetings"]
+    assert (meeting["id"], meeting["layer"], meeting["node"], meeting["items"], meeting["hub"]) == ("CM1", MERGE, 0, big + small, None)
+    assert sorted((p["items"], p["from"]) for p in meeting["pipelines"]) == [(small, 2), (big, 1)]
 
 
 def test_random_nodes_have_no_pipeline_and_a_layer_wide_node_is_one() -> None:
     rng = np.random.default_rng(1)
     assert compute_network(view(rng.integers(0, 8, size=(300, LAYERS))))["pipelines"] == []
     trunk = compute_network(view(np.zeros((120, LAYERS), dtype=int)))
-    assert [(p["members"], len(p["layers"])) for p in trunk["pipelines"]] == [(120, LAYERS)] and trunk["hubs"] == []
+    assert [(p["members"], len(p["layers"])) for p in trunk["pipelines"]] == [(120, LAYERS)]
+    assert trunk["hubs"] == [] and trunk["meetings"] == []
 
 
 def test_a_pipelines_members_are_read_against_the_expert_pipelines() -> None:

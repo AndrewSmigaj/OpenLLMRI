@@ -78,6 +78,8 @@ describe('lighting', () => {
   it("a pipeline lights its members' bundle, and its own chain in the expert chart", () => {
     expect(litItems('pipe:P1', assignments, outputOf, undefined, { P1: ['a', 'c'] })).toEqual(['a', 'c'])
     expect(litItems('pipe:P9', assignments, outputOf, undefined, { P1: ['a'] })).toEqual([])
+    // a cluster pipeline is lit the same way, from the same map of members
+    expect(litItems('pipe:CP1', assignments, outputOf, undefined, { P1: ['a'], CP1: ['b', 'c'] })).toEqual(['b', 'c'])
     const chain = chainLit({ layers: [0, 1, 2], experts: [5, 7, 7] }, 2)
     expect(chain.nodes).toEqual({ L0E5: 2, L1E7: 2, L2E7: 2 })
     expect(chain.links).toEqual({ [linkKey('L0E5', 'L1E7')]: 2, [linkKey('L1E7', 'L2E7')]: 2 })

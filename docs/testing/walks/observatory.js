@@ -70,6 +70,23 @@ async (page) => {
     return page.evaluate(() => [...document.querySelectorAll('div')].filter(d => d.style.position === 'absolute'
       && d.style.display !== 'none' && /Click to (select the node|light its path)/.test(d.innerText)).map(d => d.innerText)[0] ?? null)
   }
+  // The node a 3-D hover is of: its id line may come second, under the node's written name
+  const markId = tip => ((tip || '').split('\n').find(line => /^L\d+C\d+ · /.test(line)) || '').split(' · ')[0] || null
+  // What a hover over one of the two charts says, with its box: the summary every hover of the room gives
+  const chartTipAt = async (x, y) => {
+    await page.mouse.move(x - 1, y)
+    await page.waitForTimeout(60)
+    await page.mouse.move(x, y)
+    await page.waitForTimeout(380)
+    return page.evaluate(() => {
+      const box = [...document.querySelectorAll('body > div')].find(d => / of the lens\)| of L\d+[CE]\d+\)/.test(d.innerText || '')
+        && Number(getComputedStyle(d).opacity) > 0.5)
+      if (!box) return null
+      const frame = box.getBoundingClientRect()
+      return { lines: box.innerText.split('\n').map(line => line.trim()).filter(Boolean),
+        whole: frame.left >= 0 && frame.top >= 0 && frame.right <= window.innerWidth && frame.bottom <= window.innerHeight }
+    })
+  }
   // The 3-D view's camera, as its JSON export's recipe states it
   const cameraNow = async () => {
     const saved = page.waitForEvent('download', { timeout: 8000 })
@@ -81,7 +98,7 @@ async (page) => {
     return JSON.parse(Buffer.concat(chunks).toString('utf8')).recipe.camera
   }
   // The chart answers a hover a moment late, so a quick scan can read the point before. This finds
-  // where the hover that starts with `id` really is, near (x, y), and leaves the mouse on it
+  // where the hover of the node `id` really is, near (x, y), and leaves the mouse on it
   const settleOn = async (id, x, y, step, away) => {
     for (const dx of [0, -step, step, -2 * step]) {
       await page.mouse.move(away.x, away.y)
@@ -90,7 +107,7 @@ async (page) => {
       await page.waitForTimeout(80)
       await page.mouse.move(x + dx, y)
       await page.waitForTimeout(350)
-      if (((await tipAt(x + dx, y)) || '').startsWith(`${id} `)) return { x: x + dx, y }
+      if (markId(await tipAt(x + dx, y)) === id) return { x: x + dx, y }
     }
     throw new Error(`the hover of ${id} was not found again near where it was met`)
   }
@@ -250,8 +267,75 @@ async (page) => {
       await seen(tables().getByText(/hub/i), 'no hubs')
       await page.getByRole('button', { name: 'P1', exact: true }).first().click()
       await address('sel', 'pipe:P1')
+      await until(async () => (await radio('The expert network').getAttribute('aria-checked')) === 'true', "an expert pipeline chosen, the tab is not on the experts' network")
+      await seen(side().getByText('Report on the expert network'), "no report on the expert network for an expert pipeline")
       await page.waitForTimeout(800)
       await shot(size, 'room-pipeline')
+    })
+
+    await check(size, "a cluster pipeline's chip lights its members, rings its chain in the 3-D view and marks the expert pipeline they keep", async () => {
+      const network = await (await page.request.get('http://localhost:8000/api/sessions/session_1434a9be/lenses/tank-k5-n15/network')).json()
+      const first = network.pipelines[0]
+      const all = new Map(network.expert_pipelines.map(expert => [expert.id, expert.share]))
+      const kept = first.experts.map(expert => ({ id: expert.id, gap: expert.share - all.get(expert.id) })).sort((a, b) => b.gap - a.gap)[0]
+      expect(kept && kept.gap >= 0.15, `${first.id} keeps no expert pipeline far more than all items do: the walk needs one that does`)
+      await open(`${TANK}&layer=${first.layers[0]}`)
+      const chips = page.locator('[data-panel][id="charts"]').getByRole('button', { name: /^CP\d+$/ })
+      await seen(chips, 'no cluster pipeline chips on the cluster chart', Math.min(6, network.pipelines.length))
+      expect(await chips.count() === Math.min(6, network.pipelines.length), `${await chips.count()} cluster chips for ${network.pipelines.length} pipelines`)
+      await page.getByRole('button', { name: first.id, exact: true }).first().click()
+      await address('sel', `pipe:${first.id}`)
+      await seen(side().getByText(`cluster pipeline ${first.id}`), 'the details do not name the cluster pipeline')
+      await seen(side().getByText('Report on the network of latent space'), 'no report on the network of latent space')
+      await seen(tables().getByText(new RegExp(`Members of cluster pipeline ${first.id}`)), 'Members does not list the pipeline\'s members')
+      const marked = page.locator('[data-panel][id="charts"] button[data-marked]')
+      await seen(marked, 'no expert chip is marked')
+      expect((await marked.allInnerTexts()).join(' ') === kept.id, `marked: ${(await marked.allInnerTexts()).join(' ')}, not ${kept.id}`)
+      expect(/of all items/.test(await marked.first().getAttribute('title')), "the marked chip's hover does not give the two shares")
+      // the chain's nodes in view are ringed (the 3-D view draws the layers in view)
+      const drawnLayers = await page.evaluate(async () => {
+        const url = performance.getEntriesByType('resource').map(entry => entry.name).find(name => /deps\/echarts\.js/.test(name))
+        const echarts = await import(/* @vite-ignore */ url)
+        const box = [...document.querySelectorAll('[data-panel][id="d3"] div')].find(div => echarts.getInstanceByDom(div))
+        const marks = box && (echarts.getInstanceByDom(box).getOption().series ?? []).find(series => series.name === 'selected nodes')
+        return marks ? marks.data.map(mark => mark.value[3]) : null
+      })
+      const chain = first.layers.map((layer, i) => `L${layer}C${first.nodes[i]}`)
+      expect(drawnLayers && drawnLayers.length > 0, 'no node is ringed for the cluster pipeline')
+      expect(drawnLayers.every(id => chain.includes(id)), `ringed: ${drawnLayers.join(' ')}; the chain is ${chain.join(' ')}`)
+      await page.waitForTimeout(1200)
+      await shot(size, 'room-cluster-pipeline')
+      // an expert pipeline chosen marks the cluster pipelines that keep it
+      await page.getByRole('button', { name: kept.id, exact: true }).first().click()
+      await address('sel', `pipe:${kept.id}`)
+      await until(async () => (await marked.allInnerTexts()).includes(first.id), `${kept.id} chosen, ${first.id}'s chip is not marked`)
+    })
+
+    await check(size, "Pipes and hubs: the network of latent space beside the expert network, each with its report", async () => {
+      const network = await (await page.request.get('http://localhost:8000/api/sessions/session_1434a9be/lenses/tank-k5-n15/network')).json()
+      await open(`${TANK}&tab=routes&layer=10`)
+      await until(async () => (await radio('The network of latent space').getAttribute('aria-checked')) === 'true', 'with nothing selected the tab is not on latent space')
+      await seen(tables().getByText(/^Cluster pipelines/), 'no cluster pipelines')
+      await seen(tables().getByText(/^Meetings/), 'no meetings')
+      await seen(tables().getByText(/^Cluster hubs/), 'no cluster hubs')
+      const matrix = tables().getByRole('table', { name: 'Cluster pipelines against expert pipelines' })
+      await seen(matrix, 'no table of cluster pipelines against expert pipelines')
+      expect(await matrix.locator('tbody tr').count() === network.pipelines.length + 1, 'the table does not have a row per cluster pipeline and one for all items')
+      await seen(side().getByText('Report on the network of latent space'), "no report on the network of latent space in the details")
+      await seen(side().getByText('Report on the expert network'), "no report on the expert network in the details")
+      await page.waitForTimeout(600)
+      await shot(size, 'room-network-tab')
+      const meeting = network.meetings[0]
+      await tables().getByText(meeting.id, { exact: true }).click()
+      await address('sel', `L${meeting.layer}C${meeting.node}`)
+      await seen(side().getByText(`Report on L${meeting.layer}C${meeting.node}`), "a meeting's node has no card")
+      await tables().getByText(network.pipelines[1].id, { exact: true }).first().click()
+      await address('sel', `pipe:${network.pipelines[1].id}`)
+      await radio('The expert network').click()
+      await seen(tables().getByText(/^Pipelines \(/), "the experts' side shows no expert pipelines")
+      await seen(tables().getByText(/^Experts involved/), "the experts' side shows no experts involved")
+      expect(param('sel') === `pipe:${network.pipelines[1].id}`, 'the switch changed the selection')
+      await gone(tables().getByText(/^Meetings/), "the experts' side still shows the meetings")
     })
 
     await check(size, 'after a pipeline is pressed, the charts rest on the layers the address names', async () => {
@@ -354,6 +438,38 @@ async (page) => {
       await address('tab', null)
     })
 
+    await check(size, "clusters against experts over the fingerprint: the selection's rows beside every item, layer by layer; one press sets the fingerprint against every item", async () => {
+      await open(`${TANK}&tab=experts&layer=10&sel=L13C1`)
+      const cross = tables().getByRole('region', { name: 'Clusters against experts' })
+      await seen(cross.getByText('every item', { exact: true }), 'no row for every item')
+      const rows = () => cross.locator('tbody tr').evaluateAll(list => list.map(row => [...row.children].map(cell => cell.textContent.trim())))
+      const layerNow = () => cross.locator('[aria-live]').innerText()
+      expect(await layerNow() === 'L13', `the table opens at ${await layerNow()}, not the selection's layer`)
+      let table = await rows()
+      expect(table.length === 2 && table[1][0].startsWith('C1'), `at its own layer the node's items sit in ${table.slice(1).map(row => row[0]).join(', ')}`)
+      expect(table[0][table[0].length - 1] === '499' && table[1][table[1].length - 1] === '191', `items: ${table.map(row => row[row.length - 1]).join(', ')}`)
+      await cross.getByRole('button', { name: 'The next layer' }).click()
+      await until(async () => (await layerNow()) === 'L14', 'the next layer was not shown')
+      table = await rows()
+      expect(table.length > 2, "a layer on, the node's items still sit in one cluster")
+      expect(table.slice(1).reduce((sum, row) => sum + Number(row[row.length - 1]), 0) === 191, "the rows do not hold the node's 191 items")
+      await cross.getByRole('button', { name: /^C\d+$/ }).first().click() // a row's name selects its node
+      await until(() => /^L14C\d+$/.test(param('sel') || ''), `a row's name selected ${param('sel')}`, 4000)
+      const press = tables().getByRole('button', { name: 'minus every item' })
+      await seen(press, 'no press for the fingerprint against every item')
+      await press.click()
+      await gone(press, 'the press stayed after it was used')
+      await until(async () => (await tables().locator('select').nth(1).inputValue()) === 'all', 'the fingerprint is not set against every item')
+      await page.waitForTimeout(1200)
+      await shot(size, 'room-fingerprints-against')
+      await open(`${TANK}&tab=experts&layer=12`)
+      await seen(cross.getByText('every item', { exact: true }), 'no row for every item with nothing selected')
+      expect(await layerNow() === 'L12', `with nothing selected the table opens at ${await layerNow()}, not the first layer in view`)
+      expect((await rows()).length === 6, 'with nothing selected the table does not have a row per cluster')
+      await page.waitForTimeout(800)
+      await shot(size, 'room-fingerprints-table')
+    })
+
     await check(size, "the 3-D view: colour by node or item, what nearness means, spacing, scale, the clusters' marks, fit; under More the sample size, points, lines", async () => {
       await seen(space().locator('canvas'), 'the 3-D view is not drawn')
       await seen(space().getByText(/Gaps between clusters, and between layers, are not measures/), 'the 3-D view does not say what nearness means')
@@ -408,9 +524,9 @@ async (page) => {
       expect(wide >= 0.75 || tall >= 0.75, `the scene takes ${Math.round(100 * wide)}% of the panel's width and ${Math.round(100 * tall)}% of its height`)
       expect(wide >= 0.5 && tall >= 0.5, `the scene takes ${Math.round(100 * wide)}% of the panel's width and ${Math.round(100 * tall)}% of its height`)
       expect(mark, "no cluster's mark was met")
-      expect(/^L\d+C\d+ · \d+ items? \(\d+% of the lens\)/.test(mark.tip), `a mark's hover starts: ${mark.tip.slice(0, 60)}`)
+      expect(mark.tip.split('\n').some(line => /^L\d+C\d+ · \d+ items? \(\d+% of the lens\)/.test(line)), `a mark's hover says: ${mark.tip.slice(0, 80)}`)
       expect(/label: /.test(mark.tip), "a mark's hover doesn't say what the node holds")
-      const id = mark.tip.split(' · ')[0]
+      const id = markId(mark.tip)
       const at = await settleOn(id, mark.x, mark.y, 16, { x: box.x + 4, y: box.y + 4 })
       await shot(size, 'room-cluster-hover')
       await page.mouse.click(at.x, at.y)
@@ -486,15 +602,74 @@ async (page) => {
       scan: for (let y = box.y + 6; y < box.y + box.height - 4; y += 9) {
         for (let x = box.x + 6; x < box.x + box.width - 4; x += 9) {
           const tip = await tipAt(x, y)
-          const id = tip && /Click to select the node/.test(tip) ? tip.split(' · ')[0] : null
+          const id = tip && /Click to select the node/.test(tip) ? markId(tip) : null
           if (id && headlines.has(id)) { met = { x, y, id, lines: tip.split('\n') }; break scan }
         }
       }
       expect(met, 'no mark of a node with a written report was met')
-      expect(met.lines[1] === headlines.get(met.id), `${met.id}'s hover says "${met.lines[1]}" under its name, not "${headlines.get(met.id)}"`)
+      expect(met.lines[0] === headlines.get(met.id), `${met.id}'s hover starts with "${met.lines[0]}", not its written name "${headlines.get(met.id)}"`)
+      expect(met.lines[1].startsWith(`${met.id} · `), `${met.id}'s hover says "${met.lines[1]}" under its name, not what it is`)
       await settleOn(met.id, met.x, met.y, 9, { x: box.x + 4, y: box.y + 4 })
       await shot(size, 'room-cluster-headline')
       await page.mouse.move(box.x + 4, box.y + 4)
+
+      // the same summary on a bar and a band of each chart, its box whole inside the window
+      const charts = await page.locator('[data-panel][id="charts"] canvas').evaluateAll(list => list.map(canvas => {
+        const frame = canvas.getBoundingClientRect()
+        return { top: frame.top, height: frame.height }
+      }))
+      const panel = await page.locator('[data-panel][id="charts"]').boundingBox()
+      const found = {}
+      for (const [name, chart] of [['cluster', charts[0]], ['expert', charts[1]]]) {
+        await page.mouse.move(panel.x + 4, panel.y + 4) // the other chart's box goes before this one is read
+        await page.waitForTimeout(700)
+        for (const part of [0.5, 0.3, 0.7, 0.15, 0.85]) {
+          const y = chart.top + chart.height * part
+          for (let x = panel.x + 12; x < panel.x + panel.width - 12 && !(found[`${name} bar`] && found[`${name} band`] && (name === 'expert' || found.named)); x += 7) {
+            const tip = await chartTipAt(x, y)
+            if (!tip) continue
+            expect(tip.whole, `a hover's box passes the window's edge: ${tip.lines[0]}`)
+            const at = tip.lines.findIndex(line => / of the lens\)| of L\d+[CE]\d+\)/.test(line))
+            if (!(name === 'cluster' ? /^L\d+C/ : /^L\d+E/).test(tip.lines[at])) continue // not this chart's box
+            const kind = tip.lines[at].includes(' → ') ? 'band' : 'bar'
+            expect(tip.lines.slice(at + 1).some(line => line.startsWith('label: ')), `a ${name} ${kind}'s hover doesn't say what it holds: ${tip.lines.join(' / ')}`)
+            found[`${name} ${kind}`] = tip.lines[at]
+            if (name === 'cluster' && kind === 'bar' && at === 1) {
+              const id = tip.lines[1].split(' · ')[0]
+              expect(tip.lines[0] === headlines.get(id), `${id}'s bar says "${tip.lines[0]}" first, not its written name "${headlines.get(id)}"`)
+              if (!found.named) await shot(size, 'room-bar-hover-named')
+              found.named = id
+            }
+          }
+        }
+      }
+      await page.mouse.move(panel.x + 4, panel.y + 4)
+      for (const want of ['cluster bar', 'cluster band', 'expert bar', 'expert band', 'named']) expect(found[want], `no hover met for: ${want}`)
+      expect(/^L\d+C\d+ · \d+ items? \(\d+% of the lens\)$/.test(found['cluster bar']), `a cluster bar: ${found['cluster bar']}`)
+      expect(/^L\d+C\d+ → L\d+C\d+ · \d+ items? \(\d+% of L\d+C\d+, \d+% of L\d+C\d+\)$/.test(found['cluster band']), `a cluster band: ${found['cluster band']}`)
+      expect(/^L\d+E\d+ · \d+ items? \(\d+% of the lens\)$/.test(found['expert bar']), `an expert bar: ${found['expert bar']}`)
+      expect(/^L\d+E\d+ → L\d+E\d+ · \d+ items? /.test(found['expert band']), `an expert band: ${found['expert band']}`)
+    })
+
+    await check(size, "no control of a panel's own lines is cut at the panel's edge, with a cluster pipeline chosen and the pipes and hubs open", async () => {
+      await open(`${TANK}&tab=routes&layer=10&sel=pipe:CP1`)
+      await seen(tables().getByText(/^Cluster pipelines/), 'no cluster pipelines')
+      await page.waitForTimeout(800)
+      const cut = await page.evaluate(() => {
+        const out = []
+        for (const panel of document.querySelectorAll('[data-panel]')) {
+          const frame = panel.getBoundingClientRect()
+          for (const control of panel.querySelectorAll('button, [role=radio], [role=tab], select')) {
+            const box = control.getBoundingClientRect()
+            if (!box.width) continue
+            const scroller = control.closest('.overflow-auto, .overflow-x-auto, .overflow-y-auto')
+            if (scroller && scroller !== panel && panel.contains(scroller)) continue // inside a scrolling area: reached by scrolling
+            if (box.right > frame.right + 1 || box.left < frame.left - 1) out.push(`${panel.id}: ${(control.getAttribute('aria-label') || control.textContent).trim().slice(0, 30)}`)
+          }
+        }
+        return out
+      })
+      expect(cut.length === 0, `cut at a panel's edge: ${cut.join('; ')}`)
     })
 
     await check(size, 'every panel folds to its title line, in the address, and the open ones share the room', async () => {

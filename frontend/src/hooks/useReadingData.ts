@@ -1,6 +1,6 @@
 // Everything the observatory fetches to read one lens across its layers (ROOM-3): the cluster and
 // expert flows, the colour axes, the lens's own listing and summary, its marks, node details, pipes
-// and hubs, report cards, and the reading of a step the lens wasn't built on. Also what follows from
+// and hubs, the network of latent space, report cards, and the reading of a step the lens wasn't built on. Also what follows from
 // those alone: the layers, the columns in view and the capture's steps.
 import { useMemo, useState } from 'react'
 import type { DynamicAxis, ProbeExample } from '../types/api'
@@ -12,6 +12,7 @@ import { useLensContext } from './useLensContext'
 import { useLensDetails } from './useLensDetails'
 import { useLensFlows } from './useLensFlows'
 import { useLensMarks } from './useLensMarks'
+import { useLensNetwork } from './useLensNetwork'
 import { useLensRoutes } from './useLensRoutes'
 import { useStepReading } from './useStepReading'
 import type { UpdateView, ViewState } from './useViewState'
@@ -48,6 +49,8 @@ export function useReadingData(view: ViewState, update: UpdateView) {
     listing?.current ?? undefined, view.rank)
   // The lens's pipes and hubs (DESIGN.md C7)
   const pipes = useLensRoutes(view.session, view.lens, view.legacy, version)
+  // The network of latent space: cluster pipelines, hubs and meetings (DESIGN.md C7, E8)
+  const network = useLensNetwork(view.session, view.lens, view.legacy, version)
   const cards = useCardList(view.session, view.lens, !view.legacy)
 
   const sentences = context.details?.sentences ?? NO_SENTENCES
@@ -62,7 +65,7 @@ export function useReadingData(view: ViewState, update: UpdateView) {
 
   return {
     cluster, expert, routes, axes, context, listing, outlined, nodeDetails, stepReading, reading: stepReading.reading,
-    pipes, cards, sentences, layers, columns, answers, steps, first, layersInView, allSteps,
+    pipes, network, cards, sentences, layers, columns, answers, steps, first, layersInView, allSteps,
     stepLabel: stepLabelOf(sentences), byOutputCategory: grouping.length === 0,
   }
 }

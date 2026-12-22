@@ -27,6 +27,8 @@ interface SankeyChartProps {
   // The selected node's id or link ("source>target"), marked apart; and tidy labels (sankeyOption)
   selected?: string;
   tidy?: boolean;
+  // What a hover says of a node or a link where the page knows more than the chart (sankeyOption)
+  describe?: (kind: 'node' | 'link', id: string) => string[] | undefined;
   // The ECharts instance once it exists (null when it goes), for exports
   onChartReady?: (chart: echarts.ECharts | null) => void;
 }
@@ -48,6 +50,7 @@ const SankeyChart: React.FC<SankeyChartProps> = ({
   ghosts,
   selected,
   tidy,
+  describe,
   onChartReady,
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
@@ -139,10 +142,17 @@ const SankeyChart: React.FC<SankeyChartProps> = ({
   useEffect(() => {
     if (!chartInstance.current) return;
 
+    // A tidy chart sits in a panel that may show only part of it: its hover box is kept whole
+    // inside the window, wherever the chart's own frame ends
+    const shown = tidy ? () => {
+      const frame = chartRef.current?.getBoundingClientRect();
+      const [x, y] = [frame?.left ?? 0, frame?.top ?? 0];
+      return { left: -x, top: -y, right: window.innerWidth - x, bottom: window.innerHeight - y };
+    } : undefined;
     chartInstance.current.setOption(sankeyOption({
-      nodes, links, colours, nodeWidth: nodeWidthProp, left, right, showLabels, outlined, lit, ghosts, selected, tidy, height,
+      nodes, links, colours, nodeWidth: nodeWidthProp, left, right, showLabels, outlined, lit, ghosts, selected, tidy, height, describe, shown,
     }));
-  }, [nodes, links, colours, left, right, showLabels, nodeWidthProp, outlined, lit, ghosts, selected, tidy, height]);
+  }, [nodes, links, colours, left, right, showLabels, nodeWidthProp, outlined, lit, ghosts, selected, tidy, height, describe]);
 
   return (
     <div

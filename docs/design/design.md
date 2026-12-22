@@ -101,162 +101,64 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L35. Attention in the analysis, reworked [Open]
+### L48. Blocking attention, thought through [Open]
 
-*Rewritten on 2026-10-20, after Andrew's notes on the first version.* He doubted the first proposal
-was useful and asked whether it was a reflex. He asked what attention would add to modelling how
-the model thinks, and whether its share of a split is worth knowing; how it serves the lenses, the
-internal representations they find and the expert routes; and how it helps the two aims,
-understanding the model and scaffolding AI systems. He noted ablation and similar interventions
-as known uses of attention. If attention adds little, he asked Claude to say so rather
-than invent uses. He thought an attention Sankey over the population might be best.
-Claude's answer is the section [Attention in the analysis](design.md#attention), after a second
-round of tests. In short:
-- **attention can add one thing:** what a token takes from the rest of its input, and at which
-  layers. The lenses and the expert routes both read the token itself. A scaffold (a system
-  prompt, an instruction, earlier turns) reaches the model only through attention, so for
-  scaffolding this is the central question. In sets like the tank sentences, where the meaning sits
-  in a clue word next to the read word, it adds little;
-- **its share of a split,** on its own, says which step wrote a difference, not what caused it, and
-  it changes with the direction it is measured along. It stays off the node card for now (L33);
-- **the population Sankey, tested two ways.** Grouping items by where attention reads from follows
-  the read word's place in its sentence, not its meaning. A lens on what attention writes worked in
-  one capture of four. In the framing set, whose read word sits in a question after the sentence,
-  it beats the state lens clearly at layers 6, 14, 16, 18 and 19: by 0.08 to 0.55 with two nodes
-  (at layer 18, 0.87 against 0.32), and by 0.09 to 0.35 when each lens has its best number of
-  nodes. It also carries the sentence's scale and threat scope at layer 3, where the state lens
-  shows them only weakly (0.20 and 0.24 with two nodes). In the calibration scenes, also read from
-  a question after the text, it is ahead by more than 0.01 at one layer only (layer 19, 0.44
-  against 0.39, with each lens's best number of nodes). In friend/foe and tank it shows less than
-  the state lens;
-- **so the gain is modest and specific:** mainly for scaffold studies, and for reading expert nodes
-  that their context fills. It is not a new view of everything.
+You were unsure of this part (L35.3) and asked Claude to think about whether it is a good approach
+and what the software would use it for. Claude's answer is under
+[Blocking attention, thought through](design.md#attention-blocking) [INT-10]. In short:
 
-Four parts, each on its own card.
+- **it is a good approach for one question:** at which layers a token takes a scaffold in
+  directly. It tests a cause, which the lens on attention's write and the share brought by
+  attention cannot;
+- **it is a poor measure of how much the scaffold matters:** the token also gets the scaffold's
+  content second-hand, through the tokens in between. The plain comparison, the same input with
+  and without the scaffold, measures the whole effect and comes first;
+- **a blocked state can be one the model never makes,** so a change after blocking may be
+  breakage. A reading already says how far out each item sits from the lens's own items; a
+  blocked run would be read with that, and a result from far-out states marked;
+- **a second form is worth building with it, swapping:** the read token is given what attention
+  wrote for it in a paired run under another scaffold. The state stays one the model makes, and
+  it uses what the attention lens stores;
+- **a fact of the model it would show:** gpt-oss-20b sees its whole input only at every other
+  layer; at the others a token sees the 128 tokens before it.
 
-#### L35.1. A lens on what attention writes, as the attention row [Open]
+Nothing is built or tested for it, and it needs the model loaded.
 
-Claude's form of the third population view Andrew asked for, beside the latent-node Sankey and the
-expert-route Sankey: a lens built on attention's write at the read token (what attention adds to
-the token at each layer) instead of on the token's state. Its Sankey becomes the attention row
-under the other two, lined up with them and lit by the same selection
-[LENS-57, LENS-55, APP-37, APP-35]. It needs no new captures, and every lens tool works on it
-unchanged: tuning, validation, lit paths, node details and reports. It can pay where a token
-reads its context, such as a question after a text or a decision under a scaffold. In the tests
-it paid in one of the two captures of that kind, and in neither of the other two.
-
-When: with the observatory, the new app's room for reading a lens across its layers (today's Layers
-screen; step 6 of the new app's plan). Or later, with the scaffold studies, which are part of slice
-8 (conditions and interventions), after the Winter Survival pilot, near the end of the roadmap.
-
-- ( ) Build it with the observatory (recommended)
-- ( ) Build it later, with the scaffold studies (slice 8)
-- ( ) Don't build it
+- ( ) In slice 8 as now proposed: the plain comparison first, then blocking and swapping, each shown with how far out the changed states sit (Claude's recommendation)
+- ( ) Blocking only, as first proposed
+- ( ) Swapping only
+- ( ) Neither
 - ( ) Other
 
-#### L35.2. Brought by attention, on the expert node cards [Open]
+### L50. Where the two attention parts go in the order [Open]
 
-For each expert node: the share of its tokens whose expert would change if that layer's attention
-to their own context were taken away, beside the share for the whole layer [LENS-56]. What it is
-for (Andrew asked the same question of this part):
-- **reading an expert node:** it tells whether the node is about the word or about its
-  surroundings. Routing is mostly decided by the token itself: its own attention changes the first
-  expert for a median of 2% to 10% of items, by capture (at most 43%, at one layer). But some
-  nodes are filled by context. In the tank sentences, 48
-  of the 54 tokens in expert 5 at layer 2 got there through their own context, 33 of them from
-  vehicle sentences; without the share, that node's card would read as being about " tank";
-- **scaffold studies:** a scaffold can change which experts a deciding token uses only through such
-  nodes, so the share shows a study where to look;
-- **how it differs from the split shares kept off the node card (L33):** it counts tokens whose
-  expert actually changes, so there is no direction to choose and no random splits to compare
-  with. The recomputed routing matches the capture for at least 98.8% of items.
+You chose to build both with the observatory: the lens on what attention writes as the attention
+row, and the share brought by attention on the expert node cards (L35.1, L35.2)
+[LENS-55, LENS-56, APP-37]. The observatory's first build is done and the labelling is under way,
+so their place in the order is open. They need a plan of their own first (the backend gains a
+lens input and a share; the room gains a third row of charts), shown to you before anything is
+built. Claude's proposal is to plan and build them right after the labelling's observatory steps
+(the network shown in the room, and views narrowed by category): the room's code is then changed
+in one stretch, and it has settled before the demonstration's pictures and walk are made. The
+cost is that the vocabulary set starts later.
 
-It covers expert nodes, not the edges between them; the same count could be given for an edge's
-tokens if the nodes prove useful. It needs no new data.
-
-- ( ) Yes, with the observatory (recommended)
-- ( ) Later, with the scaffold studies (slice 8)
-- ( ) No
+- ( ) After the labelling's observatory steps, before the vocabulary set (Claude's recommendation)
+- ( ) After the vocabulary run, before the five lenses' cards
+- ( ) After the whole labelling, before the lens workshop
 - ( ) Other
 
-#### L35.3. Blocking attention, with the interventions [Open]
+### L49. The network shown in the observatory [Open]
 
-Stopping a token from reading a chosen part of its input (a scaffold, a sentence) at chosen layers,
-then reading the lenses again: Claude's form of the ablation Andrew named as a known use. The lens
-and the share above only show what attention brought in; blocking it tests whether that changes
-what the model does, and at which layers [INT-10]. It
-belongs with slice 8, conditions and interventions, which brings the ways of changing the model's
-activity during a run.
-
-- ( ) Yes, in slice 8 (recommended)
-- ( ) No
-- ( ) Other
-
-#### L35.4. What goes [Open]
-
-Claude withdrew the first proposal's parts on 2026-10-20 (listed under
-[Rejected and retired](design.md#retired)). It proposes not building them, nor the uses that
-proposal already advised against; the reasons are under
-[Where not to go](design.md#attention-not). This card asks whether any should come back:
-- the row of words (how much the token drew on each earlier word), and the heads' weights as a
-  view;
-- the words for the split card's analyst, the words that recur, and the words that pushed a token
-  toward an expert;
-- recording those word-by-word parts during capture, and running the word-by-word pass on the CPU
-  over more sentence sets;
-- single heads; attention traced back across layers; claims about causes read from any of these
-  views.
-
-Attention's share of a split is not on this list: it stays off the node card for now, as decided
-(L33).
-
-- ( ) Drop them all (recommended)
-- ( ) Keep some (say which in the note)
-- ( ) Other
-
-### L46. How the two changes you chose are done [Open]
-
-You chose two changes for the observatory: a class shown alone from the legend, and the terminal
-folded when the room opens [ROOM-32, ROOM-33]. Both are built. How they are done is Claude's, in
-seven particulars (numbers 23 to 29 under
-[Reading a lens across its layers](design.md#layers)), shown on
-[the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU):
-
-- the main colour axis's values are the legend's buttons, and the rest is drawn in one pale grey;
-- the legend keeps every value's colour, marks the one shown alone and dims the others;
-- the choice is kept in the page's address, and a visitor cannot press;
-- walked into through the terminal, the room leaves the terminal open;
-- the height the folded terminal frees goes to the two charts: they take 62 parts in 100 of the
-  left column and the 3-D view 38, where it was 47 and 53.
+The observatory now shows the network of latent space beside the expert network [ROOM-35]:
+cluster pipelines as chips on the cluster chart's line, the Pipes and hubs tab with a side for
+each network, one summary in every hover, and a table of clusters against experts over the
+fingerprint. What it shows follows your answers (L42 to L44, L47); how each is done is Claude's,
+ten particulars numbered 30 to 39 under
+[Reading a lens across its layers](design.md#layers). The room as it was and as it is are side by
+side on the pictures page.
 
 - ( ) Keep them all
 - ( ) Change some (say which in the note)
-- ( ) Other
-
-### L47. Where cluster pipelines meet [Open]
-
-The network of latent space is built in the backend as tried: cluster pipelines by the experts'
-finder, and cluster hubs as the nodes with the most sources, the strongest 15 kept [LLM-18].
-Counted on the five demonstration lenses, that hub rule keeps few of the nodes where cluster
-pipelines actually meet:
-
-| Lens | Nodes where cluster pipelines meet from two nodes or more | Of them among the hubs kept |
-|---|---|---|
-| tank | 8 | 3 |
-| objects | 3 | 0 |
-| the animal ontology | 6 | 1 |
-| animals | 0 | 0 |
-| friend or foe | 4 | 2 |
-
-The hubs with the most sources sit mostly in the early layers, where a layer's clusters do not
-follow from those of the layer before: a reshuffle, not two streams joining. Each hub now lists
-the pipelines that run into it, so the two can be told apart. Claude's suggestion is to list the
-meetings as well, whether or not the hub rule keeps them: they are the merging counterpart of the
-split points, which already have their cards.
-
-- ( ) List the meetings beside the hubs (Claude's recommendation)
-- ( ) Keep the hubs only, as tried
-- ( ) Replace the hubs with the meetings
 - ( ) Other
 
 ### L25. Anything else [Open]
@@ -547,7 +449,10 @@ involved, and its pipelines and hubs, with every number checked (see
 
 *Reworked on 2026-10-20 after Andrew's notes, and tested again. It replaces Claude's proposal of
 2026-10-19, which Claude withdrew; its parts are listed under
-[Rejected and retired](design.md#retired). The four parts have cards in L35.*
+[Rejected and retired](design.md#retired). Andrew answered its four parts on 2026-12-21 (L35.1 to
+L35.4): the lens on what attention writes and the share brought by attention are to be built with
+the observatory; the withdrawn parts stay out; and blocking attention he was unsure of, so Claude
+thought it through again (below, and L48).*
 
 **What Andrew set and asked:**
 - on 2026-10-19: attention joins the analysis as more information [LENS-49]; a row for its
@@ -578,7 +483,8 @@ proposal suggested, and one thing it adds matters:
   take from it, so only through attention. Whether a deciding token takes the scaffold in, at which
   layers, and what it brings in, are attention's questions. Whether that changes the decision needs
   an intervention: blocking the token from reading the scaffold and reading the lenses again
-  (L35.3), Claude's form of the ablation Andrew named;
+  ([thought through below](design.md#attention-blocking)), Claude's form of the ablation Andrew
+  named;
 - **its share of a split, on its own, is of little use.** It says which step wrote a difference
   into the state, not what caused it, and it changes with the direction it is measured along
   (`docs/research/attention_and_experts.md`, section 6). It stays off the node card for now
@@ -695,20 +601,72 @@ Claude's proposal [LENS-54], from the tests:
 - **attention rolled out or traced back across layers:** tested, it piles onto the first token;
 - **recording word-by-word parts during capture, and the word-by-word run on the CPU over more
   sets:** nothing kept needs them;
-- **causes from any of these readings:** blocking attention is the test of a cause (L35.3).
+- **causes from any of these readings:** blocking attention is the test of a cause
+  ([below](design.md#attention-blocking)).
+
+Andrew agreed on 2026-12-21 that all of these stay out (L35.4) [LENS-54].
 
 Attention's share of a split is not on this list: it stays off the node card for now, and the
 question returns with slices 2 and 8 (L33) [LENS-48].
 
+### Blocking attention, thought through {#attention-blocking}
+
+*Written on 2026-12-21, after Andrew's answer to L35.3: he was unsure of this part, and asked
+Claude to think about whether it is a good approach and what the software would use it for. Nothing
+here is built or tested; the question is L48.*
+
+**What it is.** At chosen layers the read token is stopped from reading a chosen part of its
+input (a scaffold, a sentence), the model runs again, and the same lens reads the token
+[INT-10]. The field calls it attention knockout.
+
+**What it can show, and what it cannot** (Claude's reasoning):
+- **it tests a cause.** The lens on attention's write and the share brought by attention say
+  what came in; neither says whether it mattered;
+- **it tests the direct path only.** The read token also gets the scaffold's content
+  second-hand, from the tokens in between that read the scaffold themselves. So a block that
+  changes nothing does not show that the scaffold did nothing. The plain comparison, the same
+  input with and without the scaffold, measures the whole effect, and has to come first: where
+  that changes nothing, there is nothing to place;
+- **a blocked state can be one the model never makes,** so a change after blocking may be
+  breakage and not the model's ordinary working. The software already has the check: a reading
+  through a lens says how far out each item sits from the lens's own items (built). A blocked
+  run is read with it, and a result that rests on far-out states is marked;
+- **the model's own layout sets where a block can matter.** gpt-oss-20b sees its whole input
+  only at every other layer: at its even layers (0, 2, up to 22) a token sees the 128 tokens
+  before it, and at its odd layers everything (read from the model's configuration on
+  2026-12-21). A scaffold further back than that reaches the read token directly at the twelve
+  odd layers only. The tool should state this, so that it is not found again as a result.
+
+**A second form, built with it: swapping.** The same items are run under two scaffolds; at one
+layer the read token is given what attention wrote for it in the other run; the lens reads it.
+The state stays one the model makes; it is the test the field trusts more (activation patching);
+and it uses what the attention lens already stores, attention's write at the read token
+[LENS-55]. It needs paired runs with the read token in the same place, which a scaffold study has
+by design.
+
+**What the software would use it for.** A scaffold study asks three things in order:
+1. does the scaffold change the read token's node, its experts or the answer: conditions, with
+   and without it (slice 8);
+2. at which layers does the token take it in directly: blocking, layer by layer, shown as a strip
+   under the charts with a cell per layer (the share of items that change node, expert or
+   answer);
+3. is what attention wrote there enough to carry the change: swapping.
+
+**Claude's view.** It is a good approach for the second question and a poor one if read as a
+measure of how much a scaffold matters. Worth building in slice 8 as steps 2 and 3, each shown
+with how far out the changed states sit. It needs the model loaded and a hook on each layer's
+attention.
+
 ### When {#attention-order}
 
 Claude's proposal [ORDER-21]:
-1. **done now, without the model:** the tests, and the findings in the study's note;
-2. **with the observatory,** the new app's room for reading a lens across its layers (step 6 of the
-   new app's plan): attention's write as a lens input, its Sankey as the row, and brought by
-   attention on the expert node cards;
-3. **slice 8, conditions and interventions** (after the Winter Survival pilot): blocking attention
-   [INT-10], and the scaffold studies that use the attention lens first.
+1. **done, without the model:** the tests, and the findings in the study's note;
+2. **with the observatory** (decided 2026-12-21, L35.1 and L35.2): attention's write as a lens
+   input, its Sankey as the row, and brought by attention on the expert node cards. Not built
+   yet; where it goes beside the labelling is L50, and it gets a plan of its own first;
+3. **slice 8, conditions and interventions** (after the Winter Survival pilot): blocking and
+   swapping attention [INT-10], if Andrew agrees (L48), and the scaffold studies that use the
+   attention lens first.
 
 ### How sure {#attention-sure}
 
@@ -719,8 +677,8 @@ it will work as written.
 |---|---|---|---|---|
 | a lens on attention's write (L35.1) | 70% | 95% | held out on four captures: useful in one (framing); in the calibration scenes, also read from a question, ahead of the state lens at one layer only; lower in friend/foe and tank. Built from stored data with the existing lens tools | a set made for it (questions about texts, scaffolds), tuning, a second random seed: the framing results swing from layer to layer (0.15 at layer 17, 0.87 at 18) |
 | brought by attention (L35.2) | 80% | 95% | the recomputed routing matches the capture for at least 98.8% of items; context-filled nodes in all seven captures; its use is in reading those nodes and in scaffold studies | more lenses, and a scaffold study |
-| blocking attention (L35.3) | 85% | 80% | a standard intervention; needs slice 8's ways of changing the model's activity | building it with slice 8 |
-| what goes (L35.4) | 90% | not applicable | the tests above | none needed |
+| blocking attention, with swapping (L48) | 75% for the question of where a scaffold gets in; low as a measure of how much it matters | 75% | a standard intervention, thought through on 2026-12-21: it tests the direct path only, and a blocked state may be one the model never makes; the far-out reading is the check. Not tried on this model | a first run on the framing set in slice 8: whether blocked states stay near the lens's own items |
+| what goes (L35.4) | 90% | not applicable | the tests above; Andrew agreed on 2026-12-21 | none needed |
 
 The weakest part is the attention lens's reach: one capture of four shows what it is for, and the
 other capture of the same shape (the calibration scenes) does not. A set built for it in the
@@ -1162,8 +1120,8 @@ would be given the room itself, or pictures of the nodes it chooses to open.
 - **The terminal starts folded** when the observatory opens, and one press on its line opens it
   [ROOM-33]: open, its dock took about a quarter of a 900-pixel window from the plots.
 
-How they are done is Claude's, seven particulars numbered on from the list above, each **changed
-(waiting for a decision)**, asked as one question (L46):
+How they are done is Claude's, seven particulars numbered on from the list above. Andrew kept
+them all on 2026-12-21 (L46), so each is **changed (approved, 2026-12-21)**:
 
 23. the values of the main colour axis are the legend's buttons; the second axis's values and the
     output categories are not;
@@ -1180,6 +1138,65 @@ How they are done is Claude's, seven particulars numbered on from the list above
     it had: its scene is several times as wide as it is tall and is fitted to the panel's width,
     so more height only added empty bands above and below it. A scene spread taller by hand gets
     its height from the divider, or from filling the room.
+
+**The network of latent space in the room** [ROOM-35, LLM-18] (built 2026-12-21, night). What
+the room shows was decided (the labelling's plan, and L47 for the meetings). How each is done is
+Claude's, ten particulars numbered on; each is **changed (waiting for a decision)** until Andrew
+answers L49:
+
+30. the cluster chart's line offers the lens's strongest cluster pipelines as chips (CP1 and on,
+    six at most), as the expert chart's line offers the expert pipelines. A press lights the
+    pipeline's members in both charts and the 3-D view, and rings its chain's nodes in the 3-D
+    view; the details name it "cluster pipeline CP1" and Members lists its members;
+31. chips that line up are ringed. With a cluster pipeline chosen, the ring is on the expert
+    pipeline its members keep most; with an expert pipeline chosen, on the cluster pipelines whose
+    members keep it. Two pipelines line up when the members' share is 15 points or more over all
+    items' share: a trunk that nearly every item keeps is not ringed. A chip's hover gives the two
+    shares;
+32. every hover gives one summary: a bar and a band of the cluster chart and of the expert chart,
+    and a mark of the 3-D view. First the written name where there is one (its report's
+    headline), in bold; then what it is and its size (`L13C1 · 191 items (38% of the lens)`; for
+    a route its two ends, its items and the share of each end they are); then what it holds on
+    the colour axis and two more axes, as shares; for a cluster node the tokens it favours; last
+    the chart's own lines (how much of it is lit, whether it is outlined). Before, the charts'
+    hovers listed counts under the id, and only the 3-D view gave a name, under the id;
+33. the charts' hover box is drawn over the page and kept whole inside the window, in the room's
+    text size. Before, a box taller than the room above its bar was cut off at the chart's top,
+    name first; that was a bug, and it is mended;
+34. the Pipes and hubs tab shows one network at a time, by a switch at its top (clusters,
+    experts). It follows the selection: a cluster pipeline, node or route shows the clusters'
+    side, an expert's the experts'. Chosen by hand it holds until the selection changes; with
+    nothing selected it shows the clusters' side, as the charts put clusters first. The experts'
+    side is the tab as it was;
+35. the clusters' side has four lists: the cluster pipelines (layers, members, the most common
+    value of the colour axis beside all items' share of it, the expert pipeline its members keep
+    most, whether it is found again, its chain); every cluster pipeline against every expert
+    pipeline, with all items' shares as the first row and a share 15 points or more over them in
+    bold; the meetings, each with the streams that run in and whether it is also a hub; the
+    cluster hubs. A pipeline's row lights it, a meeting's or a hub's row selects its node, an
+    expert pipeline's name selects it, and a second press lets go;
+36. the reports: a cluster pipeline opens the report on the network of latent space; with nothing
+    selected and the tab open, the details show both networks' reports, latent space's first.
+    The expert report's title changes with it, from "Report on pipes and hubs" to "Report on the
+    expert network", so the two tell apart. The tab's link to a report brings the report it names
+    into view; with a node or a route selected it lets the selection go first, as the Output
+    tab's link to the lens report does (before, it led to the selection's own report, a bug);
+37. the Expert fingerprints tab has, over the fingerprint, a table of clusters against experts
+    for the selection at one layer: a row per cluster the selection's items sit in, a column per
+    expert they take (eight at most, the rest under "others"), each cell the share of its row,
+    and a first row with every item's shares; a share 15 points or more over every item's is
+    marked. It opens at the selection's layer (a route: its far end) and is stepped layer by
+    layer by hand until the selection changes; with nothing selected it counts every item at the
+    first layer in view. A cluster's name (with its written name beside it) selects its node, an
+    expert's its node in the expert chart;
+38. the table counts the expert at the expert chart's rank; at the chart's "all" setting it
+    counts rank 1 and says so;
+39. one press, "minus every item", sets the fingerprint of the selected node against every
+    item's, where that took two menus.
+
+On the tank lens the room now shows, for one example, that 91% of the clothing pipeline's
+members keep one expert pipeline that 14% of all items keep: the clothing chip chosen, that
+expert pipeline's chip is ringed.
 
 **Decided 2026-12-21, not built yet:**
 - **views narrowed to chosen values** [APP-38]: controls that keep only the items with chosen
@@ -1205,8 +1222,8 @@ against the software and show him the result. He looked at the result and kept a
 | a longer palette | no: the palette stays at eight, and a value past the eighth is grey (the verdict was "build now" until the colours were measured). Built, in the colour rule the Layers page shares | measured pair by pair, the eight are already closer than can be told apart everywhere (the teal and the green for ordinary sight, the brown and the red for red-blind sight), so more colours would read as one another. What was wrong is mended: a ninth value took the first value's colour over again, so one red meant two things; now it is grey, told by its name, and drawn in colour when shown alone [ROOM-32] |
 | output categories keeping their colours whatever the colour axis | half built: a category never takes a colour that a value of the colour axis has (grey once the eight are used). Keeping one colour whatever the axis: no | three registers and six categories are nine colours; with eight, staying clear of the axis's colours comes first |
 | the expert chart saying how much of the routing its top links leave out | built: the chart's line reads "95% drawn" beside the links control, and nothing when every link is drawn; the control's hover now states the rule as it is (the strongest links leaving each layer) | a chart that draws only part says how much |
-| a table of clusters against experts for the selection | with the labelling | it is the side-by-side reading the network reports need [LLM-18] |
-| one hover card for the charts' bars and the 3-D view's marks | with the labelling | the card's name becomes the first line of every hover |
+| a table of clusters against experts for the selection | built with the network on 2026-12-21, over the fingerprint [ROOM-35]; **changed (waiting for a decision)**, L49 | it is the side-by-side reading the network reports need [LLM-18] |
+| one hover card for the charts' bars and the 3-D view's marks | built with the network on 2026-12-21 [ROOM-35]; **changed (waiting for a decision)**, L49 | the card's name becomes the first line of every hover |
 | a strip over the charts: a row per class, a cell per layer, with each colouring's score | with the labelling, once its measure is defined | it shows the layer where a class first gets a cluster of its own, which is where to look |
 | one slider for the 3-D view's proportions in place of two | no | height and width are spread separately by hand, and the starting spread is approved |
 | two colourings side by side | no | two axes in one colour exist already [APP-24], and a second chart would halve the room |
@@ -1451,8 +1468,13 @@ budget: validated lenses and selected items first, the rest on demand [LLM-4].
   - a **cluster hub** (CH1, …) is a node whose items arrive from several nodes of the layer
     before, the 15 with the most sources kept. Each lists the cluster pipelines that run into
     it, because the strongest hubs sit mostly in early layers, where a layer's nodes do not
-    follow from those before. Whether the nodes where pipelines meet get a list of their own is
-    open (L47);
+    follow from those before;
+  - a **cluster meeting** (CM1, …) is a node that cluster pipelines run into from two nodes or
+    more of the layer before, whether or not the hub rule keeps it (decided 2026-12-21, L47;
+    built the same day). The hub rule keeps few of them: 3 of 8 on the tank lens, none of 3 on
+    objects, 1 of 6 on the animal ontology, 2 of 4 on friend or foe, and the animals lens has
+    none. They are listed beside the hubs, the larger second stream first, and are the merging
+    counterpart of the split points;
   - the **cross-reading**: for each cluster pipeline, the share of its members that keep each
     expert pipeline, beside all items' share. On the tank lens 91% of the clothing pipeline's
     members keep one expert pipeline that 14% of all items keep;
@@ -1460,10 +1482,12 @@ budget: validated lenses and selected items first, the rest on demand [LLM-4].
     asked, in under half a second; the `network` card reports it, the lens report reads the two
     networks side by side, and a save's first reports include it, within the budget of calls a
     save already has;
-  - the analysts' rules changed with it, so both analysts are tested again before any card is
-    trusted; their test now includes the network of a shuffled lens and a planted cluster
-    pipeline. Each call's tokens are recorded on its card;
-  - still to come: the chips, hovers and tab that show it in the observatory;
+  - the analysts' rules changed with it (and again with the meetings), so both analysts are
+    tested again before any card is trusted; their test now includes the network of a shuffled
+    lens and a planted cluster pipeline. Each call's tokens are recorded on its card;
+  - the observatory shows it since 2026-12-21 [ROOM-35]: chips on the cluster chart's line, the
+    clusters' side of the Pipes and hubs tab, and the table of clusters against experts. The
+    reports themselves are not written yet;
 - **the order:** the vocabulary lens first [SET-31], then the five demonstration lenses (tank,
   objects, the animal ontology, animals, and friend or foe on an agent's ticks).
 
@@ -1790,7 +1814,7 @@ What the design replaced, and with what:
   the words for the split card's analyst, recurring words, the words that pushed toward an
   expert, and the word-by-word parts recorded during capture. Withdrawn by Claude on 2026-10-20,
   after Andrew's questions and the tests, in favour of a lens on what attention writes and brought
-  by attention; L35.4 asks Andrew whether any part should come back
+  by attention; Andrew agreed on 2026-12-21 that none comes back (L35.4)
   [LENS-51 to LENS-53, APP-36, DATA-14].
 - **Marking who wrote a split where both directions agree** (Claude's proposal, 2026-10-16):
   replaced by keeping the shares off the node card for now, as Andrew decided (L33)
@@ -1956,6 +1980,14 @@ What the design replaced, and with what:
   the set has passed its audits; PCA and the other groupings as lenses with the lens workshop. One
   question added for the seven particulars of the two changes he chose (L46). The network of
   latent space built in the backend, with a question on the nodes where pipelines meet (L47).
+  That night his answers to L46, L47 and L35: the seven particulars kept; the meetings listed
+  beside the hubs (built at once); the lens on what attention writes and the share brought by
+  attention to be built with the observatory; the withdrawn attention parts left out; and
+  blocking attention handed back to Claude to think through, which it did (L48). A question
+  added for where the two attention parts go in the order (L50). The network of latent space
+  shown in the observatory [ROOM-35]: chips for the cluster pipelines, a side of the Pipes and
+  hubs tab for each network, one summary in every hover, and a table of clusters against experts;
+  a question added for its ten particulars (L49).
 
 ## Decision log {#decision-log}
 
@@ -2173,5 +2205,19 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
       backend is put back without the model when the capture is done [ORDER-28];
     - PCA and the other groupings become lenses with the lens workshop, the new app's next step
       [LENS-58]. All four were Claude's recommendations;
-  - still his to decide: the seven particulars of the two changes he chose for the observatory
-    (L46), and attention in the analysis (L35).
+  - his answers in the form that night (L46, L47, L35.1 to L35.4):
+    - the seven particulars of the two changes he chose for the observatory are kept, all of
+      them [ROOM-32, ROOM-33];
+    - the nodes where cluster pipelines meet are listed beside the hubs [LLM-18]. This was
+      Claude's recommendation;
+    - the lens on what attention writes is built with the observatory, as the attention row
+      [LENS-55, LENS-57, APP-37], and so is the share brought by attention on the expert node
+      cards [LENS-56]. Both were Claude's recommendations;
+    - the parts of the first attention proposal that Claude withdrew stay out, all of them
+      [LENS-54];
+    - blocking attention: he was unsure, and asked Claude to think about whether it is a good
+      approach and what the software would use it for [INT-10]. Claude's answer is in the attention
+      section, and goes back to him as L48;
+  - still his to decide: blocking attention as thought through (L48), where the two
+    attention parts go in the order (L50), and the ten particulars of the network as the
+    observatory shows it (L49).

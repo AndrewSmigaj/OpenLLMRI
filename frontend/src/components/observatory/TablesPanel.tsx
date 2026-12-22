@@ -1,20 +1,27 @@
 // The observatory's tables, in tabs: the members of the selection, the output table, the pipes and
-// hubs, and the expert fingerprints. Only the open tab is drawn; which one is open is kept in the
-// address. Folded, the tabs stay on the panel's line, and choosing one opens the panel.
-import type { ReactNode } from 'react'
+// hubs (of the network of latent space and of the expert network, one at a time), and the expert
+// fingerprints under a table of clusters against experts. Only the open tab is drawn; which one is
+// open is kept in the address. Folded, the tabs stay on the panel's line, and choosing one opens the
+// panel.
+import { useMemo, useState, type ReactNode } from 'react'
 import { apiClient } from '../../api/client'
 import { useJobRunner } from '../../hooks/useJobRunner'
 import type { ReadingData } from '../../hooks/useReadingData'
+import type { ReadingLight } from '../../hooks/useReadingLight'
 import type { ReadingLists } from '../../hooks/useReadingLists'
 import type { LowerTab, UpdateView, ViewState } from '../../hooks/useViewState'
+import { isClusterPipe } from '../../utils/network'
 import { nameOf, reportTitle } from '../../utils/readingNames'
+import { parseNodeId, selectionKind, type Selection } from '../../utils/selection'
 import WindowAnalysis from '../analysis/WindowAnalysis'
 import PanelErrorBoundary from '../common/PanelErrorBoundary'
-import { Tab, TabList, TabPanel, Tabs } from '../controls'
+import { Segmented, Tab, TabList, TabPanel, Tabs } from '../controls'
 import FilteredWordDisplay from '../FilteredWordDisplay'
 import FingerprintPanel from '../layers/FingerprintPanel'
 import RoutesPanel from '../layers/RoutesPanel'
 import { PanelLine } from '../rooms/panels'
+import CrossTable from './CrossTable'
+import NetworkPanel from './NetworkPanel'
 
 const TABS: { id: LowerTab; label: string }[] = [
   { id: 'members', label: 'Members' },
@@ -24,28 +31,52 @@ const TABS: { id: LowerTab; label: string }[] = [
 ]
 const NO_VALUES: string[] = []
 
+// The two networks the pipes and hubs are of: latent space's (clusters) and the experts'
+type Network = 'clusters' | 'experts'
+// The network a selection belongs to: a pipeline's own, a node's or a route's chart; none for an item
+const networkOf = (selection: Selection | null): Network | null => {
+  if (!selection) return null
+  if (selection.kind === 'pipe') return isClusterPipe(selection.id) ? 'clusters' : 'experts'
+  const kind = selectionKind(selection)
+  return kind === 'cluster' ? 'clusters' : kind === 'expert' ? 'experts' : null
+}
+// The layer a selection is read at in the table of clusters against experts: a node's own, a route's
+// far end (where its items have parted)
+const layerOf = (selection: Selection | null): number | null => {
+  if (selection?.kind === 'node') return parseNodeId(selection.id)?.layer ?? null
+  if (selection?.kind === 'link') return (parseNodeId(selection.target) ?? parseNodeId(selection.source))?.layer ?? null
+  return null
+}
+
 interface TablesPanelProps {
   view: ViewState
   update: UpdateView
   data: ReadingData
+  light: ReadingLight
   lists: ReadingLists
   visitor: boolean
   folded: boolean
   onFold?: (folded: boolean) => void
   filled: boolean
   onFill: () => void
-  onReport: (clear: boolean) => void // show the report in the details panel, on the lens itself when `clear`
+  onReport: (clear: boolean, cardId: string) => void // show that card's report in the details panel, letting the selection go when `clear`
 }
 
-export default function TablesPanel({ view, update, data, lists, visitor, folded, onFold, filled, onFill, onReport }: TablesPanelProps) {
+export default function TablesPanel({ view, update, data, light, lists, visitor, folded, onFold, filled, onFill, onReport }: TablesPanelProps) {
   const { axes, context, sentences, layers, stepLabel } = data
+  // Which network's pipes and hubs are shown: the selection's own; chosen by hand, it holds until the
+  // selection changes; with neither, the clusters', as the charts put them first
+  const [network, setNetwork] = useState<{ under: string; of: Network } | null>(null)
+  const shownNetwork = network?.under === view.sel ? network.of : networkOf(lists.selection) ?? network?.of ?? 'clusters'
+  const everyItem = useMemo(() => Object.keys(data.routes?.probe_assignments ?? {}), [data.routes])
   const { listSel, listSelection, pick, members, shownProbe, pipeList, readList } = lists
   const routesJob = useJobRunner(() => undefined) // the lens event reads the routes again
   const labelValues = axes.axisValues.label ?? NO_VALUES
   const selectionName = nameOf(lists.selection)
   const target = context.details?.target_word
-  const openReport = (on: string | null, clear: boolean) => on && (
-    <button type="button" onClick={() => onReport(clear)} className="text-[11px] text-violet-700 hover:underline">
+  const select = (sel: string) => update({ sel })
+  const openReport = (on: string | null | undefined, clear: boolean) => on && (
+    <button type="button" onClick={() => onReport(clear, on)} className="text-[11px] text-violet-700 hover:underline">
       {reportTitle(on, selectionName)} ▸
     </button>
   )
@@ -54,7 +85,7 @@ export default function TablesPanel({ view, update, data, lists, visitor, folded
   const panels: Record<LowerTab, () => ReactNode> = {
     members: () => (
       <div className="space-y-1">
-        {openReport(lists.reportId, false)}
+        {openReport(lists.reportIds[0], false)}
         {pipeList && !readList
           ? <FilteredWordDisplay {...list} sentences={pipeList} heading={`Members of ${nameOf(listSelection)}`} onPick={fromList} />
           : readList
@@ -76,16 +107,36 @@ export default function TablesPanel({ view, update, data, lists, visitor, folded
       </div>
     ),
     routes: () => (
-      <RoutesPanel state={data.pipes} axis={axes.input.axis} axisValues={axes.axisValues} gradient={axes.gradient}
-        selected={view.sel} onPipeline={id => update({ sel: view.sel === `pipe:${id}` ? '' : `pipe:${id}` })}
-        onHub={(layer, expert) => update({ rank: 0, sel: `L${layer}E${expert}` })}
-        onWorkOut={() => void routesJob.start(() => apiClient.workOutRoutes(view.session, view.lens))}
-        working={routesJob.running || routesJob.starting} disabled={visitor || view.legacy}
-        report={view.legacy ? undefined : openReport('routes', false)} />
+      <div className="space-y-2">
+        <Segmented<Network> label="Network of" value={shownNetwork} onChange={of => setNetwork({ under: view.sel, of })}
+          choices={[{ value: 'clusters', label: 'clusters', name: 'The network of latent space',
+            title: 'The network of latent space: cluster pipelines, where they meet, and cluster hubs' },
+          { value: 'experts', label: 'experts', name: 'The expert network',
+            title: 'The expert network: expert pipelines, expert hubs and the experts involved in each designed value' }]} />
+        {shownNetwork === 'clusters' ? (
+          <NetworkPanel state={data.network} axis={axes.input.axis} axisValues={axes.axisValues} gradient={axes.gradient}
+            selected={view.sel} onSelect={select}
+            report={view.legacy ? undefined : openReport('network', !lists.reportIds.includes('network'))} />
+        ) : (
+          <RoutesPanel state={data.pipes} axis={axes.input.axis} axisValues={axes.axisValues} gradient={axes.gradient}
+            selected={view.sel} onPipeline={id => update({ sel: view.sel === `pipe:${id}` ? '' : `pipe:${id}` })}
+            onHub={(layer, expert) => update({ rank: 0, sel: `L${layer}E${expert}` })}
+            onWorkOut={() => void routesJob.start(() => apiClient.workOutRoutes(view.session, view.lens))}
+            working={routesJob.running || routesJob.starting} disabled={visitor || view.legacy}
+            report={view.legacy ? undefined : openReport('routes', !lists.reportIds.includes('routes'))} />
+        )}
+      </div>
     ),
     experts: () => (
-      <FingerprintPanel session={view.session} lens={view.lens} legacy={view.legacy} axes={axes.axisValues}
-        selectedNode={lists.clusterNode} involved={data.pipes.routes?.involved} follow />
+      <div className="space-y-3">
+        <CrossTable items={light.litList.length ? light.litList : everyItem} everyItem={everyItem}
+          population={light.litList.length ? `the ${light.litList.length} item${light.litList.length === 1 ? '' : 's'} of ${selectionName || 'the selection'}` : 'every item'}
+          assignments={light.maps.assignments} experts={light.maps.experts} rank={view.rank || 1} layers={layers}
+          startLayer={layerOf(lists.selection) ?? layers[data.first] ?? 0} under={view.sel} titles={data.cards.titles}
+          selected={view.sel} onSelect={select} />
+        <FingerprintPanel session={view.session} lens={view.lens} legacy={view.legacy} axes={axes.axisValues}
+          selectedNode={lists.clusterNode} involved={data.pipes.routes?.involved} follow offerEveryItem />
+      </div>
     ),
   }
   const open = TABS.find(t => t.id === view.tab) ?? TABS[0]

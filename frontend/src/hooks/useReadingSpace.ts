@@ -5,11 +5,11 @@ import { useCallback, useMemo, useState } from 'react'
 import { NEUTRAL, pointColor } from '../color/scheme'
 import { nodeFill } from '../components/charts/sankeyOption'
 import type { LensTrajectory, TrajectoryItem } from '../types/lens'
-import { nodeSummary } from '../utils/nodeSummary'
 import type { NodeMark, SpaceSettings } from '../utils/trajectoryScene'
 import { useLensTrajectory } from './useLensTrajectory'
 import type { ReadingData } from './useReadingData'
 import type { ReadingLight } from './useReadingLight'
+import type { Describe } from './useReadingSummaries'
 import type { ViewState } from './useViewState'
 
 export const DEFAULT_SAMPLE = 600 // trajectories drawn in 3-D until the slider asks for more
@@ -32,7 +32,7 @@ export function frameNoteOf(data: LensTrajectory | null, layersInView: number[])
   return `the lens's own space on its three main directions (${range}); each layer lined up with the one before`
 }
 
-export function useReadingSpace(view: ViewState, data: ReadingData, light: ReadingLight) {
+export function useReadingSpace(view: ViewState, data: ReadingData, light: ReadingLight, describe: Describe) {
   const { routes, axes, reading, stepReading } = data
   const { maps } = light
   const [maxTrajectories, setMaxTrajectories] = useState<number | null>(null) // null draws the default sample
@@ -58,27 +58,12 @@ export function useReadingSpace(view: ViewState, data: ReadingData, light: Readi
     return values[spec.axis] === undefined ? NEUTRAL : pointColor(values, spec)
   }, [colour, maps, nodeColours, axes.input])
   const groupOf = useCallback((item: TrajectoryItem) => valueOf(item, axes.input.axis) ?? '', [axes.input.axis])
-  // A node's mark: its colour in the Sankey and its summary, from what the page already holds
-  const records = useMemo(() => new Map((routes?.nodes ?? []).map(n => [n.id, n])), [routes])
-  const total = routes?.statistics.total_probes ?? 0
-  const details = data.nodeDetails.details
-  const descriptions = data.context.descriptions // a legacy schema's
-  const headlines = data.cards.titles // a lens's written reports'
+  // A node's mark: its colour in the Sankey, and the summary every hover of the room gives it
   const markOf = useCallback((layer: number, node: number): NodeMark | undefined => {
     const id = `L${layer}C${node}`
-    const record = records.get(id)
-    if (!record) return undefined
-    const worked = details?.kind === 'umap' ? details.layers[String(layer)]?.nodes[String(node)] : undefined
-    return {
-      id, colour: nodeColours[id] ?? NEUTRAL,
-      summary: nodeSummary({
-        id, count: record.token_count, total, axis: axes.input.axis,
-        counts: { ...(record.label_distribution ? { label: record.label_distribution } : {}), ...record.category_distributions },
-        tokens: worked?.logit_lens.distinctive.map(([token]) => token),
-        description: headlines?.get(id) || descriptions[`cluster-${node}-L${layer}`],
-      }),
-    }
-  }, [records, total, details, descriptions, headlines, nodeColours, axes.input.axis])
+    const summary = describe('node', id)
+    return summary && { id, colour: nodeColours[id] ?? NEUTRAL, summary }
+  }, [describe, nodeColours])
   const shapeAxisId = axes.shapeAxis?.id
   const shapeOf = useMemo(() => (shapeAxisId ? (item: TrajectoryItem) => valueOf(item, shapeAxisId) : undefined), [shapeAxisId])
 

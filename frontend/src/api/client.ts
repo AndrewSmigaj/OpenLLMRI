@@ -14,6 +14,7 @@ import type {
   LayerPreview, LensAxes, LensReading, LensRoutes, LensTrajectory, PreviewBody, ReadBody, TuneBody, Validation,
 } from '../types/lens';
 import type { AnalystTests, Card, QuestionAnswer } from '../types/cards';
+import type { LensNetwork } from '../types/network';
 import type { InstituteLayoutReport, RosterReport } from '../types/institute';
 import type { StudyEntry } from '../types/studies';
 
@@ -318,6 +319,14 @@ class ConceptMriApiClient {
     const params = new URLSearchParams({ legacy: String(legacy) });
     if (version) params.set('version', version);
     return this.request<LensRoutes>(`/sessions/${sessionId}/lenses/${encodeURIComponent(name)}/routes?${params}`);
+  }
+
+  // The network of latent space of a lens's version: its cluster pipelines, hubs and meetings, read
+  // against the expert pipelines; worked out when asked
+  async getLensNetwork(sessionId: string, name: string, legacy: boolean, version?: string): Promise<LensNetwork> {
+    const params = new URLSearchParams({ legacy: String(legacy) });
+    if (version) params.set('version', version);
+    return this.request<LensNetwork>(`/sessions/${sessionId}/lenses/${encodeURIComponent(name)}/network?${params}`);
   }
 
   async workOutRoutes(sessionId: string, name: string): Promise<{ job_id: string }> {

@@ -12,7 +12,9 @@ are done (the friend-or-foe lens is level with the others, and Sonnet 5.5 passed
 test). His answers to L45 the same day settled Part B: about 3,000 words in the shape proposed, and
 the model loaded for the capture once the set has passed its audits. What still needs his word is
 the analysts' test run again after A3 (the agents table below). A3 is planned in detail in its own
-section and was built the same evening, all but the part that starts analysts. The run log is
+section and was built the same evening, all but the part that starts analysts. His answers that
+night settled the meetings (L47) and the seven particulars (L46); A4 is planned in its own
+section and was built that night, with its ten particulars put to him as L49. The run log is
 `docs/demo-labelling.md`.
 
 ## Context
@@ -34,6 +36,8 @@ on the network of latent space, for each chart; the two read side by side.
 | how large the vocabulary set is (L45, L45.1) | about 3,000 words, in the shape proposed (kinds of 50, five families of ten) [SET-31] |
 | loading the model for its capture (L45.2) | once the set has passed its audits; the backend put back without the model when the capture is done [ORDER-28] |
 | when PCA and the other groupings become lenses (L45.3) | with the lens workshop, step 7 of the new app [LENS-58] |
+| the nodes where cluster pipelines meet (L47) | listed beside the hubs [LLM-18] |
+| the seven particulars of the two changes he chose for the room (L46) | kept, all of them [ROOM-32, ROOM-33] |
 
 ## Where the lenses stand (counted 2026-12-21)
 
@@ -197,6 +201,78 @@ them. Not in this step: anything in the app (A4), the atlas entries, a job kind.
 **PCA and other groupings as lenses** [LENS-58] are not steps of this plan: he answered that they
 come with the lens workshop (step 7), and they are planned there (L45.3).
 
+## Step A4 in detail (planned 2026-12-21, night)
+
+**His answers first** (the form, that night): the seven particulars of the two changes he chose
+are kept (L46); the nodes where cluster pipelines meet are listed beside the hubs (L47). The
+second is a backend change for the network of latent space, which L43.4 allows, and it is done
+before the room's side: `network.py` gives **cluster meetings** (CM1, CM2, …), the nodes that
+cluster pipelines run into from two nodes or more of the layer before, the larger second stream
+first; the `network` card's packet and the lens report's digest read them; the analysts'
+introduction gains one clause, so the prompts' version changes again (to `dd54d5ba812a`), which
+costs nothing because no analyst has passed since A3. Counted on the five lenses it gives 8, 3,
+6, 0 and 4 meetings, of which the hub rule keeps 3, 0, 1, 0 and 2: the figures L47 gave.
+
+**The room today beside the proposal.** Pictures of today's are in
+`screens/new-app/observatory/before-network/`; the built room's are taken by the walk.
+
+| Part | Today | Proposed |
+|---|---|---|
+| chips on a chart's line | the expert chart's line has up to six expert pipelines (P1, …); a press lights the pipeline's chain in the expert chart and its members in the cluster chart and the 3-D view | the cluster chart's line gets the same for cluster pipelines (CP1, …): a press lights its members' paths in both charts and the 3-D view, and rings its chain's nodes in the 3-D view |
+| the two networks on the chips | nothing | with a cluster pipeline chosen, the expert pipeline its members keep most is ringed among the expert chips, and its hover gives the two shares (its members', all items'); with an expert pipeline chosen, the cluster pipelines that keep it most are ringed the same way. "Most" is the widest gap over all items' share, 15 points at least |
+| a bar's hover | the bar's id, "Cluster" or "Expert" and its number, its layer, "Token Count", and its label counts | the card a 3-D mark has: the written card's name first when there is one, then the id with its items and their share of the lens, what it holds on the colour axis and two more, the tokens it favours; then the chart's own lines (how much of it is lit, whether it is outlined) |
+| a band's hover | "Route", its two ends, "Flow", and the route's signature | the same card for a route: the written card's name first, then its two ends with its items and their share of each end, and what it holds |
+| a 3-D mark's hover | the id and size first, the written name under it | the name first, as on the charts |
+| the Pipes and hubs tab | the expert pipelines, the expert hubs, the experts involved, and a link to the report on pipes and hubs | a switch at its top, clusters or experts. Clusters: the cluster pipelines, each with the expert pipeline its members keep most; a table of cluster pipelines against expert pipelines; the meetings; the cluster hubs; a link to the report on the network of latent space. Experts: as today. It opens on the side the selection belongs to, and on clusters when nothing is selected |
+| Details, with nothing selected and that tab open | the report on pipes and hubs | both reports: the network of latent space, then the expert network |
+| Details, with a cluster pipeline selected | not possible | the report on the network of latent space |
+| the Expert fingerprints tab | the fingerprint grid | above it, clusters against experts at one layer for the selection: a row per cluster the selection's items sit in, a column per expert they take, each cell the share of the row, with a first row for every item. With a node selected, one press sets the fingerprint against every item |
+
+**What is built** (the app only; the Layers page is untouched, its shared charts gain optional
+settings and nothing else):
+
+1. The network read from the backend (`useLensNetwork`, the client's call, its types).
+2. Pure functions, unit-tested (`utils/network.ts`): the expert pipeline a cluster pipeline's
+   members keep most and the cluster pipelines that keep an expert pipeline most; a pipeline's
+   chain as node ids; the table of clusters against experts for a set of items at a layer.
+3. Lighting: a cluster pipeline's members join the pipelines a selection can stand for
+   (`pipe:CP1` beside `pipe:P1`); the 3-D view rings the chain.
+4. The chips on the cluster chart's line, and the rings on both lines' chips.
+5. One summary for a node and a route (`utils/nodeSummary.ts`), used by the two charts' hovers
+   (an optional setting on the shared chart) and the 3-D marks.
+6. The tab: a `NetworkPanel` for the clusters' side, the switch, and the two reports' links.
+7. The table of clusters against experts (`CrossTable`), over the fingerprint; the one-press
+   "minus every item" (an optional setting on the shared fingerprint panel).
+8. The card ids: a cluster pipeline opens the `network` card; the report titles tell the two
+   networks apart.
+
+Not in this step: the `network` card itself (it starts an analyst, which needs Andrew's yes); the
+strip of classes by layers (its measure is not defined yet); anything on the Layers page.
+
+**Check decisions:**
+
+| Part | Check | Why |
+|---|---|---|
+| the meetings (backend) | unit: the planted merge is one meeting naming both streams and the hub; an uneven merge (120 and 40) is a meeting and no hub; none in a trunk. Live: the five lenses' counts against L47's table | a published list; the counts were already told to Andrew |
+| what a pipeline lights | unit: `litItems` gives a cluster pipeline's members; the chain's node ids | lighting the wrong items would mislead a reader |
+| the rings on the chips | unit: the pure functions against a hand count (the widest gap, the 15-point floor, none when nothing stands out) | a ring is a claim that two networks line up |
+| the hover's summary | unit: a node and a route, named and unnamed, with their shares | published numbers in a text every hover shows |
+| clusters against experts | unit: the table for a planted set of items against a hand count, with the row for every item | published numbers |
+| the room | e2e, the walk: a cluster chip pressed is in the address and lights; a bar's hover starts with the written name on a node that has one; the tab's clusters side lists pipelines and meetings and its link opens the network report; the table stands over the fingerprint with a node selected. The walk's three lines on the 3-D hover are updated for the name coming first | wiring and layout, which no unit test sees; one line that every panel's last control is inside its panel at 1280 (the lesson of the picks) |
+| the whole | the app's unit tests, its type check and build, its lint; the backend's touched test files, mypy and ruff; the MUD's gate before the commit; pictures before and after | commit tier |
+| how it reads | not judged by a critic: the allowance is used up. Andrew's look, with the particulars as a question on the design page | experience has no test; the owner is the gate |
+
+**How sure:**
+
+| Claim | How sure | Rests on | What would raise it |
+|---|---|---|---|
+| a cluster pipeline lights rightly through the existing lighting | 92% | read at source: a selection's items come from one map of pipeline members, and both charts and the 3-D view draw whatever items it gives | the unit test and the walk's line |
+| the hover can be changed without touching the Layers page | 90% | the shared chart takes its hover text from one function; an optional setting replaces it only where given; Layers gives none | the Layers page's own tests staying green |
+| the ring's rule (the widest gap, 15 points at least) marks what a reader would | 70% | on the tank lens the gaps that matter are 77 points; on friend or foe 47, 75 and 67; small gaps of a few points are common and should not be ringed. The floor is Claude's number | his look; the figure is one named constant |
+| clusters against experts at one layer answers what the critic asked | 75% | it gives, in numbers, how far an expert is over its usual share for a cluster's items; a selection that spans layers is read one layer at a time | his look; the walk's picture on a node at a branching point |
+| the tab reads well with a switch | 70% | the side column is 448 pixels at its narrowest, too narrow for the two networks side by side; stacked, the experts' part would sit far below | his look |
+| the code is maintainable and without smells | 85% | pure functions with tests; one new panel and one new table; the shared charts gain optional settings only | a read of the diff at the step's end |
+
 ## The agents this plan starts
 
 All of them are the backend's analysts: one `claude -p` call each, no tools, from an empty folder,
@@ -256,7 +332,10 @@ eight to sixteen with two running at a time.
 ## Open for Andrew
 
 1. **The analysts' test run again after A3** (the agents table's second row): Sonnet 5.5 and
-   Opus 5.5, about 40 calls, 0.45 million tokens. It starts agents, so it needs his yes.
+   Opus 5.5, about 40 calls, 0.45 million tokens. It starts agents, so it needs his yes. The
+   prompts' version to pass is now `dd54d5ba812a` (the meetings changed it again).
+2. **The ten particulars of the network as the observatory shows it** (L49 on the design page),
+   with the room before and after on the pictures page.
 
 ## Not in this plan
 

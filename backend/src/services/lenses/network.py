@@ -10,6 +10,10 @@ its experts.
   lists the cluster pipelines that run into it (a pipeline alive at the layer before, with ten of
   its members or more in the hub) and the node each comes from, which tells a meeting of streams
   from a layer whose nodes simply don't follow from the layer before.
+- A **cluster meeting** (CM1, CM2, ...) is a node that cluster pipelines run into from two nodes
+  or more of the layer before, whether or not the hub rule keeps it: the merging counterpart of a
+  split point. The hub rule misses most of them (an uneven merge of two streams has fewer than
+  two effective sources), so they are listed on their own, the larger second stream first.
 - The **cross-reading**: for each cluster pipeline, the share of its members that keep each
   expert pipeline, beside the share of all items that keep it.
 
@@ -96,24 +100,47 @@ def compute_network(view: LensView, experts: Optional[Sequence[Dict[str, Any]]] 
             "member_ids": [view.items[int(i)]["probe_id"] for i in np.flatnonzero(members)],
         })
 
+    def arriving(li: int, node: int) -> List[Dict[str, Any]]:
+        """The cluster pipelines running into a node: alive at the layer before, with ten of their
+        members or more in the node; each with the node it comes from."""
+        inside = view.nodes[:, li] == node
+        return [{"id": pipeline["id"], "items": int((inside & members).sum()), "from": nodes[lis.index(li - 1)]}
+                for pipeline, (lis, nodes, members) in zip(pipelines, found)
+                if li - 1 in lis and int((inside & members).sum()) >= MIN_ITEMS]
+
     hubs: List[Dict[str, Any]] = []
     for hub in find_hubs(grid, floor):  # the finder's "expert" is the column: here, the node
         li, node = int(hub["li"]), int(hub["expert"])
-        inside = view.nodes[:, li] == node
-        meeting = []
-        for pipeline, (lis, nodes, members) in zip(pipelines, found):
-            arrived = int((inside & members).sum())
-            if li - 1 in lis and arrived >= MIN_ITEMS:
-                meeting.append({"id": pipeline["id"], "items": arrived, "from": nodes[lis.index(li - 1)]})
         hubs.append({"id": f"CH{len(hubs) + 1}", "layer": view.layers[li], "node": node, "items": hub["items"],
                      "sources": hub["sources"],
                      "from": [{"node": f["expert"], "share": f["share"]} for f in hub["from"] if f["share"] > 0],
                      "to": [{"node": t["expert"], "share": t["share"]} for t in hub["to"] if t["share"] > 0],
-                     "pipelines": meeting})
+                     "pipelines": arriving(li, node)})
+
+    kept_as = {(hub["layer"], hub["node"]): hub["id"] for hub in hubs}
+    met: List[Dict[str, Any]] = []
+    for li in range(1, layers):
+        for node in np.unique(view.nodes[:, li]):
+            streams = arriving(li, int(node))
+            if len({stream["from"] for stream in streams}) < 2:
+                continue
+            met.append({"layer": view.layers[li], "node": int(node), "items": int((view.nodes[:, li] == node).sum()),
+                        "pipelines": streams, "hub": kept_as.get((view.layers[li], int(node)))})
+
+    def second(meeting: Dict[str, Any]) -> int:
+        """The second-largest stream into a meeting, counting the largest pipeline from each node."""
+        largest: Dict[int, int] = {}
+        for stream in meeting["pipelines"]:
+            largest[stream["from"]] = max(largest.get(stream["from"], 0), stream["items"])
+        return sorted(largest.values())[-2]
+
+    # a meeting is as strong as its second stream: the larger second stream first, then by layer
+    met.sort(key=lambda m: (-second(m), m["layer"], m["node"]))
+    meetings = [{"id": f"CM{i + 1}", **meeting} for i, meeting in enumerate(met)]
 
     return {"format_version": FORMAT_VERSION, "version": view.version, "n_items": n, "layers": view.layers,
             "min_items": floor, "base": makeup(view.items, axes, np.ones(n, dtype=bool)),
-            "pipelines": pipelines, "hubs": hubs,
+            "pipelines": pipelines, "hubs": hubs, "meetings": meetings,
             "expert_pipelines": [{"id": pid, "members": int(mask.sum()), "share": round(float(mask.mean()), 3)}
                                  for pid, mask in kept],
             "rules": {"min_share": MIN_SHARE, "min_items": MIN_ITEMS, "min_length": MIN_LENGTH,

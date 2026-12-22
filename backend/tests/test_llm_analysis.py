@@ -299,7 +299,7 @@ def test_a_planted_pipeline_is_named_and_a_shuffled_lens_routes_are_no_pattern(c
 
 def _with_network(ev: Any) -> Any:
     """The evidence with a network holding one cluster pipeline over the first half of its items,
-    and a hub that it runs into."""
+    a hub that it runs into, and a meeting of it with a second stream at a node the hubs leave out."""
     import dataclasses
 
     ids = [item["probe_id"] for item in ev.view.items]
@@ -308,7 +308,10 @@ def _with_network(ev: Any) -> Any:
     hub = {"id": "CH1", "layer": 1, "node": 1, "items": 30, "sources": 2.0, "to": [],
            "from": [{"node": 0, "share": 0.5}, {"node": 1, "share": 0.5}],
            "pipelines": [{"id": "CP1", "items": 12, "from": 0}]}
-    network = {"n_items": len(ids), "min_items": 10, "pipelines": [pipeline], "hubs": [hub], "expert_pipelines": []}
+    meeting = {"id": "CM1", "layer": 2, "node": 0, "items": 31, "hub": None,
+               "pipelines": [{"id": "CP1", "items": 14, "from": 1}, {"id": "CP2", "items": 11, "from": 2}]}
+    network = {"n_items": len(ids), "min_items": 10, "pipelines": [pipeline], "hubs": [hub], "meetings": [meeting],
+               "expert_pipelines": []}
     return dataclasses.replace(ev, network=network)
 
 
@@ -331,16 +334,20 @@ def test_the_network_packet_reads_cluster_pipelines_against_expert_pipelines(cli
     # the planted expert pipeline holds the same first half of the items: all of CP1's members, half of all items
     assert facts["CP1: share of its members keeping expert pipeline P1"] == 1
     assert facts["CP1: share of all items keeping expert pipeline P1"] == 0.5
-    assert facts["CH1 (L1C1): members of CP1 arriving in it"] == 12 and facts["CH1 (L1C1): items"] == 30
+    assert facts["CH1 (L1C1): effective number of source nodes"] == 2.0 and facts["CH1 (L1C1): items"] == 30
+    assert facts["cluster meetings (nodes that cluster pipelines run into from two nodes or more)"] == 1
+    assert facts["CM1 (L2C0): members of CP1 arriving in it"] == 14 and facts["CM1 (L2C0): members of CP2 arriving in it"] == 11
+    assert facts["CM1 (L2C0): items"] == 31
     assert "CP1: L0C0 > L1C1 > L2C0; found again" in packet["context"]["cluster pipelines"][0]
+    assert packet["context"]["cluster meetings"] == ["CM1 (L2C0): CP1 from L1C1, CP2 from L1C2; not among the hubs kept"]
     assert packet["context"]["cluster hubs"] == [
-        "CH1 (L1C1): its items come from L0C0, L0C1; cluster pipelines running into it: CP1 from L0C0"]
+        "CH1 (L1C1): its items come from L0C0, L0C1; cluster pipelines running into it: CP1"]
     card = write_card(_card_runner(lambda p, v: f"The lens holds {v} items [F1]." if QUESTIONS["network"] in p else "?"),
                       packet, Budget(2))
     assert card and card["check"]["passed"] and card["kind"] == "network"
     digest = {f["what"]: f["value"] for f in lens_packet(ev).as_dict()["facts"]}
     assert digest["cluster pipelines found"] == 1 and digest["CP1: share of its members keeping expert pipeline P1"] == 1
-    assert digest["cluster hubs where cluster pipelines meet from two nodes or more"] == 0  # one pipeline is no meeting
+    assert digest["cluster meetings (nodes that cluster pipelines run into from two nodes or more)"] == 1
     with pytest.raises(ValueError, match="network"):
         build_packet(dataclasses.replace(ev, network=None), "network")
 

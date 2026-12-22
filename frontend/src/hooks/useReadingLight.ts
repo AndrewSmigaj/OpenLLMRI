@@ -1,6 +1,6 @@
 // What a selection lights in the observatory (DESIGN.md E5): its items' paths in both charts over
-// faded flows, the chain of a chosen pipeline, and, while a step is read through the lens, the paths
-// only the read items take (drawn as ghosts).
+// faded flows, the chain of a chosen expert pipeline, a chosen cluster pipeline's members, and, while
+// a step is read through the lens, the paths only the read items take (drawn as ghosts).
 import { useMemo } from 'react'
 import type { RouteAnalysisResponse } from '../types/api'
 import { atStep, chainLit, clusterPath, expertPath, ghostFlows, linkKey, litFlows, litItems, placesOf, readMaps,
@@ -30,9 +30,12 @@ export function useReadingLight(view: ViewState, data: ReadingData) {
     }
   }, [reading, routes, expertRoutes, sentences, byOutputCategory])
 
-  // A pipeline lights its members, and its own chain
+  // A pipeline lights its members: an expert pipeline (P1) its own chain in the expert chart too, a
+  // cluster pipeline (CP1) its members' paths in both charts
   const pipelines = data.pipes.routes?.pipelines
-  const pipeMembers = useMemo(() => Object.fromEntries((pipelines ?? []).map(p => [p.id, p.member_ids])), [pipelines])
+  const clusterPipelines = data.network.network?.pipelines
+  const pipeMembers = useMemo(() => Object.fromEntries([...(pipelines ?? []), ...(clusterPipelines ?? [])].map(p => [p.id, p.member_ids])),
+    [pipelines, clusterPipelines])
   // With a step chosen, the selection's items at that step (an item stands for its run's item there)
   const litList = useMemo(() => atStep(litItems(view.sel, maps.assignments, maps.outputOf, maps.experts, pipeMembers),
     view.sel, view.step, maps.places), [view.sel, view.step, maps, pipeMembers])
@@ -50,7 +53,7 @@ export function useReadingLight(view: ViewState, data: ReadingData) {
   }, [maps, routes, expertRoutes, layers])
   const litSet = useMemo(() => new Set(litList), [litList])
 
-  return { maps, pipelines, pipeMembers, litList, litSet, lit, ghosts }
+  return { maps, pipelines, clusterPipelines, pipeMembers, litList, litSet, lit, ghosts }
 }
 
 export type ReadingLight = ReturnType<typeof useReadingLight>

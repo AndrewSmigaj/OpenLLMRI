@@ -1737,23 +1737,25 @@ requirements:
   replaced_by: [LENS-56]
 - id: LENS-54
   text: >-
-    Not done with attention (Claude's proposal, for Andrew's answer: L35.4): rows of words (how much
+    Not done with attention (Claude's proposal; Andrew agreed on 2026-12-21 that all of it stays
+    out, L35.4): rows of words (how much
     the token drew on each earlier word) and the heads' weights as a view; words for the split
     card's analyst, recurring words and the words that pushed toward an expert; recording
     word-by-word parts during capture, and the CPU pass on more sets; single heads; attention rolled
     out or traced back across layers; claims about causes from any of these readings (blocking
     attention is the test, INT-10). Attention's share of a split is not on the list: it stays off
     the node card for now (LENS-48).
-  status: proposed
+  status: decided
   built: no
-  dates: [2026-10-19, 2026-10-20]
-  source: Claude
+  dates: [2026-10-19, 2026-10-20, 2026-12-21]
+  source: Claude; L35.4
   from: []
   section: design.md#attention
 - id: LENS-55
   text: >-
-    A lens on what attention writes (Claude's form of Andrew's idea LENS-57, for his answer:
-    L35.1): attention's write at the read token (the layer's output minus its input minus the
+    A lens on what attention writes (Claude's form of Andrew's idea LENS-57; he chose on
+    2026-12-21 to build it with the observatory, L35.1; where it goes in the order is L50):
+    attention's write at the read token (the layer's output minus its input minus the
     experts' write; at layer 0, minus the word's starting vector) is another input a lens can be
     built on, beside the token's state and the experts' write, and its Sankey is the third
     population view. It is worked out from what every capture stores, and every lens tool works on
@@ -1764,32 +1766,34 @@ requirements:
     captures, held out: in the framing set it beats the state lens clearly at five layers (by 0.08
     to 0.55 with two nodes, 0.09 to 0.35 with each lens's best number); in the calibration scenes
     by more than 0.01 at one layer only; in friend/foe and tank it shows less.
-  status: proposed
+  status: decided
   built: no
-  dates: [2026-10-20]
-  source: Claude, from Andrew's idea (LENS-57)
+  dates: [2026-10-20, 2026-12-21]
+  source: Claude, from Andrew's idea (LENS-57); L35.1
   from: []
   section: design.md#attention-nodes
 - id: LENS-56
   text: >-
-    Brought by attention on the expert node cards (Claude's proposal, kept from the first one, for
-    Andrew's answer: L35.2): the share of an expert node's tokens whose expert would be another if
+    Brought by attention on the expert node cards (Claude's proposal, kept from the first one;
+    Andrew chose on 2026-12-21 to build it with the observatory, L35.2; where it goes in the order
+    is L50): the share of an expert node's tokens whose expert would be another if
     that layer's attention output were replaced by its mean over the lens's items, beside the
     layer's share; worked out on the CPU from what captures store and the router's weights.
-  status: proposed
+  status: decided
   built: no
-  dates: [2026-10-19, 2026-10-20]
-  source: Claude
+  dates: [2026-10-19, 2026-10-20, 2026-12-21]
+  source: Claude; L35.2
   from: []
   section: design.md#attention-experts
 - id: LENS-57
   text: >-
     An attention Sankey over the population, which Andrew thought might be the best approach: with
     it, a lens's items can be analysed from three views, the latent nodes, the expert routes and
-    attention.
-  status: idea
+    attention. Decided on 2026-12-21 in Claude's form, a lens on what attention writes (LENS-55,
+    L35.1).
+  status: decided
   built: no
-  dates: [2026-10-20]
+  dates: [2026-10-20, 2026-12-21]
   source: note (design page, attention section)
   from: []
   section: design.md#attention-nodes
@@ -2390,16 +2394,17 @@ requirements:
   replaced_by: [APP-37]
 - id: APP-37
   text: >-
-    The attention row (Claude's proposal, for Andrew's answer: L35.1): when a capture has a lens on
+    The attention row (Claude's proposal; Andrew chose on 2026-12-21 to build it with the
+    observatory, L35.1): when a capture has a lens on
     attention's write (LENS-55), the third population view (LENS-57), the row under the cluster and
     expert Sankeys is that lens's Sankey,
     its columns lined up with theirs and lit by the same selection, so an item, a node or a branch
     lights its path through all three; with no such lens, the row offers to build one. Every chart
     exports with its recipe.
-  status: proposed
+  status: decided
   built: no
-  dates: [2026-10-20]
-  source: Claude, from Andrew's idea (LENS-57)
+  dates: [2026-10-20, 2026-12-21]
+  source: Claude, from Andrew's idea (LENS-57); L35.1
   from: []
   section: design.md#attention-row
 - id: APP-38
@@ -2977,13 +2982,16 @@ requirements:
     ranked and the strongest kept. Built in the backend on 2026-12-21: the network of a lens's
     version (cluster pipelines CP1 and on, cluster hubs CH1 and on with the pipelines that run
     into each, and the share of each pipeline's members that keep each expert pipeline), worked
-    out when asked; the network card; the lens report reading the two side by side. Not built
-    yet: its view in the observatory, and the reports themselves. Whether the nodes where
-    pipelines meet get their own list is open (L47).
+    out when asked; the network card; the lens report reading the two side by side. The nodes
+    where cluster pipelines meet from two nodes or more are listed beside the hubs (cluster
+    meetings CM1 and on; decided and built 2026-12-21, L47): the hub rule keeps few of them. The
+    observatory shows the network since 2026-12-21 (ROOM-35). Not built yet: the reports
+    themselves, which no analyst writes until both have passed their test at the prompts as they
+    now are.
   status: decided
   built: partly
   dates: [2026-12-21]
-  source: message; L43.4
+  source: message; L43.4; L47
   from: []
   section: design.md#analysis
 - id: LLM-19
@@ -3769,14 +3777,20 @@ requirements:
   section: design.md#interventions
 - id: INT-10
   text: >-
-    Blocking attention (Claude's proposal, for Andrew's answer: L35.3): stopping a token from reading
+    Blocking attention (Claude's proposal): stopping a token from reading
     a chosen part of its input (a scaffold, a sentence) at chosen layers, then reading the lenses
     again, to test whether what attention brings in changes what the model does, and at which
     layers it has to be read. With slice 8, conditions and interventions. (Andrew named ablation as
-    a known use of attention on 2026-10-20; this form is Claude's.)
+    a known use of attention on 2026-10-20; this form is Claude's.) On 2026-12-21 Andrew was
+    unsure of it and asked Claude to think about whether it is a good approach and what the
+    software would use it for (L35.3). Claude's answer, for his decision (L48): good for one question,
+    at which layers a token takes a scaffold in directly, and poor as a measure of how much the
+    scaffold matters; the plain comparison with and without the scaffold comes first; a second
+    form is built with it, swapping in what attention wrote in a paired run; and each result is
+    shown with how far out the changed states sit from the lens's own items.
   status: proposed
   built: no
-  dates: [2026-10-20]
+  dates: [2026-10-20, 2026-12-21]
   source: Claude
   from: []
   section: design.md#attention-order
@@ -4189,11 +4203,12 @@ requirements:
   text: >-
     When attention's parts are built (Claude's proposal): the tests done now, without the model;
     attention's write as a lens source, its Sankey as the attention row, and brought by attention on
-    the expert node cards with the new app's observatory (L35.1, L35.2); blocking attention,
-    and the scaffold studies that use the attention lens first, with slice 8 (L35.3).
+    the expert node cards with the new app's observatory (decided 2026-12-21, L35.1, L35.2; where
+    they go beside the labelling is L50); blocking attention, and the scaffold studies that use
+    the attention lens first, with slice 8 (L48).
   status: proposed
   built: no
-  dates: [2026-10-19, 2026-10-20]
+  dates: [2026-10-19, 2026-10-20, 2026-12-21]
   source: Claude
   from: []
   section: design.md#attention
@@ -4683,27 +4698,27 @@ requirements:
   text: >-
     A click on a legend entry shows that class alone in the cluster chart, the expert chart and the
     3-D view, with the rest greyed (Claude's recommendation, chosen by Andrew). How it is done is
-    Claude's and waits for his decision (L46): the main colour axis's values are the buttons, the rest is
+    Claude's, and he kept it on 2026-12-21 (L46): the main colour axis's values are the buttons, the rest is
     one pale grey (so a mixed node's colour says how much of the class it holds, exactly with
     Stripes), the legend keeps every value's colour, the choice is kept in the address, and a
     visitor cannot press.
   status: decided
   built: yes
   dates: [2026-12-21]
-  source: L42.1; the particulars by Claude
+  source: L42.1; the particulars by Claude, kept by L46
   from: []
   section: design.md#layers
 - id: ROOM-33
   text: >-
     The terminal is folded when the observatory opens, and one press opens it (Claude's
-    recommendation, chosen by Andrew). Two particulars are Claude's and wait for his decision (L46):
+    recommendation, chosen by Andrew). Two particulars are Claude's, kept by him on 2026-12-21 (L46):
     walked into through the terminal, the room leaves it open; and the height the fold frees goes
     to the two charts (62 parts in 100 of the left column, the 3-D view 38, where it was 47 and
     53), the 3-D view keeping about the height it had.
   status: decided
   built: yes
   dates: [2026-12-21]
-  source: L42.2; the particulars by Claude
+  source: L42.2; the particulars by Claude, kept by L46
   from: []
   section: design.md#layers
 - id: ROOM-34
@@ -4719,11 +4734,36 @@ requirements:
     page shares that rule); the expert chart saying what share of the routing its strongest links
     draw. Two verdicts changed on reading the code and measuring: the 3-D view without
     perspective waits for the lens workshop, and the palette stays at eight. Three more come with
-    the labelling; six are left, of which three are kept as ideas.
+    the labelling: two were built with the network on 2026-12-21, the table of clusters against
+    experts and one hover summary (ROOM-35), and the strip of scores per class and layer waits
+    for its measure. Six are left, of which three are kept as ideas.
   status: decided
   built: partly
   dates: [2026-12-21]
   source: L42.3; L44; the verdicts by Claude
+  from: []
+  section: design.md#layers
+- id: ROOM-35
+  text: >-
+    The observatory shows the network of latent space beside the expert network (LLM-18). The
+    cluster chart's line offers the strongest cluster pipelines as chips, as the expert chart's
+    offers the expert pipelines; a chosen cluster pipeline lights its members in both charts and
+    the 3-D view and rings its chain's nodes there, and the chips that line up with a chosen
+    pipeline of the other network are ringed (15 points or more over all items' share). The Pipes
+    and hubs tab shows one network at a time: the clusters' side lists the cluster pipelines with
+    the expert pipeline each one's members keep most, every cluster pipeline against every expert
+    pipeline, the meetings and the cluster hubs; the experts' side is the tab as it was. A cluster
+    pipeline opens the report on the network of latent space, and with nothing selected the
+    details show both networks' reports. Every hover of the room gives one summary, of a bar and
+    a band of both charts and of a 3-D mark: the written name first, then what it is, its size and
+    what it holds. The Expert fingerprints tab has a table of clusters against experts for the
+    selection, layer by layer, beside every item's shares, and one press sets the fingerprint
+    against every item's. How each is done is Claude's, ten particulars in the design document,
+    waiting for Andrew's look (L49).
+  status: decided
+  built: yes
+  dates: [2026-12-21]
+  source: L42 to L44 and L47 (the labelling's plan, step A4); the particulars by Claude, waiting for L49
   from: []
   section: design.md#layers
 

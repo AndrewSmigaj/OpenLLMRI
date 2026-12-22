@@ -16,7 +16,8 @@ A pipeline (P1, P2, ...) is a chain of experts across consecutive layers that a 
 keeps among its four; a hub (H1, H2, ...) is an expert whose items arrive from different experts \
 at the layer before. A cluster pipeline (CP1, CP2, ...) is a chain of nodes across consecutive \
 layers that a group of items stays in; a cluster hub (CH1, CH2, ...) is a node whose items arrive \
-from several nodes of the layer before.
+from several nodes of the layer before; a cluster meeting (CM1, CM2, ...) is a node that cluster \
+pipelines run into from two nodes or more of the layer before.
 
 """
 
@@ -70,9 +71,9 @@ QUESTIONS = {
               "shares with all items' shares; say which experts differ by designed value, and how well. A "
               "pipeline that every value takes in about its usual share is a trunk: report it, but it is "
               "not a pattern.",
-    "network": "Which cluster pipelines and cluster hubs stand out, and what sets their items apart? Compare "
-               "each cluster pipeline's shares with all items' shares; say where cluster pipelines meet at a "
-               "hub; and say which expert pipelines a cluster pipeline's members keep far more or less often "
+    "network": "Which cluster pipelines, meetings and cluster hubs stand out, and what sets their items apart? "
+               "Compare each cluster pipeline's shares with all items' shares; say where cluster pipelines "
+               "meet; and say which expert pipelines a cluster pipeline's members keep far more or less often "
                "than all items do. A cluster pipeline that holds every value in about its usual share is a "
                "trunk: report it, but it is not a pattern.",
     "k": "Advise which k to cut at each layer, or at runs of layers, and why, from the k profile. Say where "

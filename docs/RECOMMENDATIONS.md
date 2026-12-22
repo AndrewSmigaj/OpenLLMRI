@@ -979,3 +979,38 @@ read against the expert pipelines, with a card of their own. What the work showe
   starts analysts (about 40 calls, 0.45 million tokens).
 - **Tokens are recorded from now on,** but the field names rest on one real result seen earlier;
   the first real call will confirm them.
+
+## 2026-12-21, night — the network shown in the observatory
+
+Step A4 of the labelling's plan is built: chips for the cluster pipelines, a side of the Pipes and
+hubs tab for each network, one summary in every hover, and a table of clusters against experts.
+The meetings (L47) were built first, in the backend. What the work showed:
+
+- **The 15-point floor rings the trunk too.** A chip is ringed, and a cell set in bold, when a
+  group keeps something 15 points or more over all items' share. On the tank lens that rings the
+  clothing pipeline's own expert pipeline (91% against 14%), which is the finding. It also marks
+  the trunk for five cluster pipelines whose members keep it at 88% to 98% where all items keep
+  it at 72%: true, and of little interest. **Suggestion:** judge the gap against the room left
+  above the base share, or show the ring only for the widest gap in a row. It is one named
+  constant and one function; the choice is his (L49).
+- **The charts' hover box was cut off at the top** before this step, name first, whenever it was
+  taller than the room above its bar. The observatory's charts now draw it over the page and keep
+  it whole. The Layers page keeps the old behaviour until its retirement, as it is frozen.
+- **The tab's report link led to the wrong report** with a node selected: it opened the
+  selection's report under the link's name. It now lets the selection go and opens the report it
+  names, as the Output tab's link to the lens report always did.
+- **The table of clusters against experts is most useful stepped by hand.** With a node selected
+  it shows one row at the node's own layer; a layer on, it shows where the node's items part and
+  which experts each part takes. **Suggestion:** when the labelling writes split-point cards,
+  the split's card could carry this table for its two layers as numbered facts.
+- **The strip of scores per class and layer still has no measure.** It was the third of the
+  critics' suggestions kept for the labelling. **Suggestion:** each class's best one-node F1 at
+  each layer (the node that holds the class best), which the validation's numbers already allow;
+  to be tried on the five lenses and shown before anything is built.
+- **A report button in the room starts analysts.** "Write report" on the network's report asks
+  for up to three calls on the subscription. It is his own press, so it needs no yes of mine;
+  but until both analysts pass their test at the prompts as they now are, a card written that
+  way shows as untested.
+- **The walk grew.** Four checks were added and the hover scan takes about a minute a size.
+  **Suggestion:** when the lens workshop gets its walk, split the walks by panel so that one
+  panel's change re-runs one file.

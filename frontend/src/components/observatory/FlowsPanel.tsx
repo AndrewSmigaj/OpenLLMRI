@@ -2,8 +2,10 @@
 // so their columns stay lined up (APP-11); the first layer in view is kept in the address. On the
 // panel's line: how many layers are in view, and the overview strip. Each chart folds to its header,
 // and the open ones share the panel's height, the cluster chart taking the larger part. The expert
-// chart's own controls (the rank, how many links and what share of the routing they draw, the
-// strongest pipelines) sit on its header.
+// chart's own controls (the rank, how many links and what share of the routing they draw) sit on its
+// header, and each chart's header offers its strongest pipelines as chips: cluster pipelines on the
+// cluster chart, expert pipelines on the expert chart. A chip marked with a ring lines up with the
+// pipeline chosen in the other chart.
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import type * as echarts from 'echarts'
 import type { LensFlowsState } from '../../hooks/useLensFlows'
@@ -12,6 +14,7 @@ import { ALL_RANKS, RANKS, ZOOMS, type UpdateView, type ViewState } from '../../
 import type { ExportFormat } from '../../utils/exportFigure'
 import { LEFT, NODE_WIDTH, RIGHT, STRIPED_NODE_WIDTH, chartHeights, chartWidth, columnsOf, lastFirst, spacingFor, stepsInView } from '../../utils/layerGeometry'
 import type { Lit } from '../../utils/lighting'
+import type { PipelineChip } from '../../utils/network'
 import type { FlowKind } from '../../utils/readingExport'
 import { parseSelection, selectionKind } from '../../utils/selection'
 import AllLayerSankeyView from '../charts/AllLayerSankeyView'
@@ -43,7 +46,8 @@ interface FlowsPanelProps {
   outlined?: Record<string, number> // cluster nodes holding items raw space groups differently
   lit: { cluster: Lit | null; expert: Lit | null } // what the selection lights in each chart
   ghosts: { cluster: Lit | null; expert: Lit | null } // what only read items take, in each chart
-  pipelines: { id: string; members: number; title: string }[] // the strongest, as chips on the expert header
+  pipelines: { cluster: PipelineChip[]; expert: PipelineChip[] } // the strongest of each network, as chips on its chart's header
+  describe?: (kind: 'node' | 'link', id: string) => string[] | undefined // what a hover says of a bar or a band
   folded: Record<Chart, boolean>
   onFold: (chart: Chart, folded: boolean) => void
   filled: boolean
@@ -80,7 +84,29 @@ function Strip({ columns, first, shown, onPick }: { columns: string[]; first: nu
   )
 }
 
-export default function FlowsPanel({ cluster, expert, view, update, colours, outlined, lit, ghosts, pipelines, folded, onFold,
+// A chart's strongest pipelines: choosing one lights it; a ringed one lines up with the pipeline
+// chosen in the other chart
+function Chips({ chips, selected, onPick }: { chips: PipelineChip[]; selected: string; onPick: (sel: string) => void }) {
+  if (!chips.length) return null
+  return (
+    <span className="flex shrink-0 items-center gap-0.5 text-[11px] text-ink-muted">
+      Pipelines
+      {chips.map(chip => {
+        const on = selected === `pipe:${chip.id}`
+        return (
+          <button key={chip.id} type="button" onClick={() => onPick(on ? '' : `pipe:${chip.id}`)} title={chip.title} aria-pressed={on}
+            data-marked={chip.marked || undefined}
+            className={`h-5 rounded px-1 text-[10px] ${on ? 'bg-accent text-on-accent' : 'bg-amber-50 text-amber-800 hover:bg-amber-100'}
+              ${chip.marked ? 'ring-2 ring-accent' : ''}`}>
+            {chip.id}
+          </button>
+        )
+      })}
+    </span>
+  )
+}
+
+export default function FlowsPanel({ cluster, expert, view, update, colours, outlined, lit, ghosts, pipelines, describe, folded, onFold,
                                      filled, onFill, visitor, onExport }: FlowsPanelProps) {
   const scroller = useRef<HTMLDivElement>(null)
   const box = useElementSize(scroller)
@@ -176,22 +202,20 @@ export default function FlowsPanel({ cluster, expert, view, update, colours, out
           {Math.round(100 * drawn)}% drawn
         </span>
       )}
-      {pipelines.length > 0 && (
-        // The strongest pipelines: choosing one lights its chain
-        <span className="flex items-center gap-0.5 text-[11px] text-ink-muted">
-          Pipelines
-          {pipelines.map(p => (
-            <button key={p.id} type="button" onClick={() => update({ sel: view.sel === `pipe:${p.id}` ? '' : `pipe:${p.id}` })} title={p.title}
-              aria-pressed={view.sel === `pipe:${p.id}`}
-              className={`h-5 rounded px-1 text-[10px] ${view.sel === `pipe:${p.id}` ? 'bg-accent text-on-accent' : 'bg-amber-50 text-amber-800 hover:bg-amber-100'}`}>
-              {p.id}
-            </button>
-          ))}
+      <Chips chips={pipelines.expert} selected={view.sel} onPick={sel => update({ sel })} />
+    </>
+  )
+  const select = (sel: string) => update({ sel })
+  const clusterControls = (
+    <>
+      <Chips chips={pipelines.cluster} selected={view.sel} onPick={select} />
+      {outlined && Object.keys(outlined).length > 0 && (
+        <span className="min-w-0 truncate text-[10px] text-ink-muted" title="Outlined: nodes holding items that raw space groups differently">
+          outlined: nodes holding items that raw space groups differently
         </span>
       )}
     </>
   )
-  const select = (sel: string) => update({ sel })
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel">
@@ -215,18 +239,16 @@ export default function FlowsPanel({ cluster, expert, view, update, colours, out
               <LayerHeader columns={columns} left={LEFT} spacing={spacing} width={width} />
             </div>
           )}
-          {header('Clusters', 'clusters', outlined && Object.keys(outlined).length > 0 ? (
-            <span className="text-[10px] text-ink-muted">outlined: nodes holding items that raw space groups differently</span>
-          ) : undefined)}
+          {header('Clusters', 'clusters', clusterControls)}
           {!folded.clusters && (cluster.routes
             ? <AllLayerSankeyView routes={cluster.routes} geometry={{ ...geometry, height: heights.clusters }} colours={colours} outlined={outlined} lit={lit.cluster}
-                ghosts={ghosts.cluster} selected={view.sel} tidy onSelect={select} onChartReady={chart => { charts.current.cluster = chart }} />
+                ghosts={ghosts.cluster} selected={view.sel} tidy describe={describe} onSelect={select} onChartReady={chart => { charts.current.cluster = chart }} />
             : <Status state={cluster} height={heights.clusters} />)}
           {open === 2 && <div style={{ height: GAP }} />}
           {header('Experts', 'experts', expertControls)}
           {!folded.experts && (expert.routes
             ? <AllLayerSankeyView routes={expert.routes} geometry={{ ...geometry, height: heights.experts }} colours={colours} top={view.top} keepOrder lit={lit.expert}
-                ghosts={ghosts.expert} selected={view.sel} tidy onSelect={select} onChartReady={chart => { charts.current.expert = chart }} />
+                ghosts={ghosts.expert} selected={view.sel} tidy describe={describe} onSelect={select} onChartReady={chart => { charts.current.expert = chart }} />
             : <Status state={expert} height={heights.experts} />)}
         </div>
       </div>

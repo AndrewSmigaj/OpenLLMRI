@@ -1,6 +1,6 @@
 // The selection is one string in the URL: a node id (L3C2, L3E17, Generated:yes), a link
-// ("source>target"), one item ("probe:<id>") or an expert pipeline ("pipe:P3"). These helpers read
-// it and say which items it holds.
+// ("source>target"), one item ("probe:<id>"), an expert pipeline ("pipe:P3") or a cluster pipeline
+// ("pipe:CP3"). These helpers read it and say which items it holds.
 import { isOutputNode, stripOutputPrefix } from '../constants/outputNodes'
 import type { MembersQuery } from '../types/lens'
 

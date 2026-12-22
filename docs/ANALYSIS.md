@@ -111,10 +111,19 @@ labels; only held-out scores say it generalizes.
    (`GET /api/sessions/<sid>/lenses/<lens>/network`): a cluster pipeline (CP1, CP2, ...) is a
    chain of nodes a group of items stays in for three layers or more; a cluster hub (CH1, ...) is
    a node whose items arrive from several nodes of the layer before, and it lists the cluster
-   pipelines that run into it (two from different nodes are a meeting of streams; none may only
-   be a layer whose nodes don't follow from the layer before). Each cluster pipeline also says
-   what share of its members keep each expert pipeline, beside all items' share: where the two
-   differ widely, the two networks line up.
+   pipelines that run into it (none may only be a layer whose nodes don't follow from the layer
+   before); a cluster meeting (CM1, ...) is a node that cluster pipelines run into from two nodes
+   or more of the layer before, whether or not the hub rule keeps it, the larger second stream
+   first. The hub rule keeps few meetings, so read the two lists together: a meeting is where
+   streams merge, the counterpart of a split point. Each cluster pipeline also says what share of
+   its members keep each expert pipeline, beside all items' share: where the two differ widely,
+   the two networks line up.
+   In the observatory: the cluster chart's line offers the cluster pipelines as chips, and a chip
+   is ringed when it lines up with the pipeline chosen in the other chart (15 points or more over
+   all items' share); the Pipes and hubs tab has a side for each network, the clusters' side with
+   every cluster pipeline against every expert pipeline, the meetings and the hubs; and the
+   Expert fingerprints tab has a table of clusters against experts for the selection at one
+   layer, beside every item's shares.
 7. **Paths:** choosing an item lights its path through the nodes, its experts and the 3-D view;
    a node, a link or a pipeline lights its members' bundle. Items read from another capture land
    in the lens's nodes by a vote of their nearest lens items, and say how far out they sit (in raw

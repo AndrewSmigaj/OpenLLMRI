@@ -22,7 +22,7 @@ const data = {
   cards: { ids: new Set(['lens', 'L12C2']), reload: () => undefined }, reading: null, stepLabel: 'Tick', nodeDetails: {}, layers: [12], first: 0,
 } as unknown as ReadingData
 const light = { maps: { experts: {}, outputOf: {} } } as unknown as ReadingLight
-const nothing = { card: null, pickedNode: null, shownProbe: null, shownRead: -1, reportId: 'lens', splitId: null, selection: null, clusterPath: {}, runSteps: [] }
+const nothing = { card: null, pickedNode: null, shownProbe: null, shownRead: -1, reportIds: ['lens'], splitId: null, selection: null, clusterPath: {}, runSteps: [] }
 
 function renderSide(lists: Partial<ReadingLists>, sel = '') {
   render(<DetailsSide view={{ ...DEFAULT_VIEW, session: 's1', lens: 'tank', sel }} update={() => undefined} data={data} light={light}
@@ -35,12 +35,18 @@ describe("the observatory's details", () => {
   it("puts a selected node's figures first, its reports after, then its details and examples", () => {
     renderSide({
       card: { type: 'cluster', data: { clusterId: 2, layer: 12 } }, pickedNode: { kind: 'cluster', layer: 12, index: 2 },
-      reportId: 'L12C2', splitId: 'split-L12C2', selection: parseSelection('L12C2'),
+      reportIds: ['L12C2'], splitId: 'split-L12C2', selection: parseSelection('L12C2'),
     } as unknown as Partial<ReadingLists>, 'L12C2')
     expect(before('the figures', 'Report on L12C2')).toBe(true)
     expect(before('Report on L12C2', "Where L12C2's items part ways")).toBe(true)
     expect(before("Where L12C2's items part ways", "the node's details")).toBe(true)
     expect(before("the node's details", 'the examples')).toBe(true)
+  })
+
+  it("shows both networks' reports, latent space's first, while the pipes and hubs are open with nothing selected", () => {
+    renderSide({ reportIds: ['network', 'routes'] })
+    expect(before('Report on the network of latent space', 'Report on the expert network')).toBe(true)
+    expect(screen.queryByText('Report on this lens')).toBeNull()
   })
 
   it("shows the lens's report when nothing is selected", () => {

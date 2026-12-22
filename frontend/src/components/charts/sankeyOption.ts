@@ -41,7 +41,34 @@ export interface SankeyOptionInput {
   // `height` given the gap between nodes shrinks until a crowded column fits
   tidy?: boolean;
   height?: number;
+  // What a hover says of a node (its id) or a link ("source>target") where the page knows more than
+  // the chart: its written name, its size and what it holds, the first line as the heading. The
+  // chart adds what only it knows (how much of it is lit, whether it is outlined). Without it, or
+  // where it gives nothing, the chart's own lines stand
+  describe?: (kind: 'node' | 'link', id: string) => string[] | undefined;
+  // The part of the chart the window shows, in the chart's own pixels. Given, the hover box is drawn
+  // over the page and kept whole inside that part; without it the box stays inside the chart's
+  // frame as before, where a chart wider or shorter than its panel cuts it off
+  shown?: () => Box;
 }
+
+export interface Box { left: number; top: number; right: number; bottom: number }
+
+const POINTER_GAP = 16; // pixels between the pointer and its hover box
+const EDGE_GAP = 4; // pixels kept between the box and the edge of what is shown
+
+// Where a hover box goes: below and to the right of the pointer, on its other side where that would
+// pass the edge, and always whole inside what is shown (its top-left corner when it is larger)
+export function boxPlace([x, y]: number[], [width, height]: number[], shown: Box): [number, number] {
+  const along = (at: number, size: number, low: number, high: number) => {
+    const after = at + POINTER_GAP;
+    const placed = after + size + EDGE_GAP <= high ? after : at - POINTER_GAP - size;
+    return Math.max(low + EDGE_GAP, Math.min(placed, high - EDGE_GAP - size));
+  };
+  return [along(x, width, shown.left, shown.right), along(y, height, shown.top, shown.bottom)];
+}
+
+const escapeHtml = (text: string) => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
 
 const GHOST = '#9ca3af';
 // The selected node's ring and the selected link's glow: the kit's accent, which no palette colour is
@@ -100,7 +127,7 @@ export function shareDrawn(links: SankeyLink[], kept: SankeyLink[]): number | nu
   return all > 0 ? flow(kept) / all : null;
 }
 
-export function sankeyOption({ nodes, links, colours, nodeWidth, left, right, showLabels, outlined, lit, ghosts, selected, tidy, height }: SankeyOptionInput): echarts.EChartsOption {
+export function sankeyOption({ nodes, links, colours, nodeWidth, left, right, showLabels, outlined, lit, ghosts, selected, tidy, height, describe, shown }: SankeyOptionInput): echarts.EChartsOption {
   const { input, output, stripes } = colours;
 
   // Compute depth offset for proper column placement
@@ -126,6 +153,13 @@ export function sankeyOption({ nodes, links, colours, nodeWidth, left, right, sh
 
   const lighting = lit && lit.total > 0 ? lit : null;
   const boxStyle = `max-width: 300px;${tidy ? ' white-space: normal;' : ''}`; // a tidy chart's hover wraps inside its box
+  // The page's lines for a hover, then the chart's own
+  const told = ([heading, ...rest]: string[], own: string[]) => `
+    <div style="max-width: 340px; white-space: normal; line-height: 1.4;">
+      <strong>${escapeHtml(heading)}</strong>
+      ${[...rest.map(escapeHtml), ...own].map(text => `<br/>${text}`).join('')}
+    </div>
+  `;
   const sankeyNodes = nodes.map(node => ({
     id: node.id,
     name: node.name,
@@ -186,6 +220,12 @@ export function sankeyOption({ nodes, links, colours, nodeWidth, left, right, sh
   return {
     tooltip: {
       trigger: 'item',
+      ...(tidy ? { padding: [5, 8], textStyle: { fontSize: 12 } } : {}), // the room's text size, as in its 3-D view
+      ...(shown ? {
+        appendTo: 'body' as const,
+        position: (point: number[], _params: unknown, _dom: unknown, _rect: unknown, size: { contentSize: number[] }) =>
+          boxPlace(point, size.contentSize, shown()),
+      } : {}),
       formatter: function(params) {
         if (Array.isArray(params)) return '';
         const item = params.data as SankeyItemRef;
@@ -206,6 +246,13 @@ export function sankeyOption({ nodes, links, colours, nodeWidth, left, right, sh
         if (params.dataType === 'node') {
           const node = nodes.find(n => n.name === item.name);
           if (!node) return '';
+          const lines = describe?.('node', node.id);
+          if (lines?.length) {
+            return told(lines, [
+              ...(lighting?.nodes[node.id] ? [`Lit: ${lighting.nodes[node.id]} of the ${lighting.total} lit items`] : []),
+              ...(outlined?.[node.id] ? [`Outlined: ${outlined[node.id]} of its items are grouped differently in raw space`] : []),
+            ]);
+          }
 
           // Output node tooltip
           if (isOutputNode(node.name)) {
@@ -236,6 +283,9 @@ export function sankeyOption({ nodes, links, colours, nodeWidth, left, right, sh
         } else if (params.dataType === 'edge') {
           const link = links.find(l => l.source === item.source && l.target === item.target);
           if (!link) return '';
+          const key = linkKey(link.source, link.target);
+          const lines = describe?.('link', key);
+          if (lines?.length) return told(lines, lighting?.links[key] ? [`Lit: ${lighting.links[key]} of the ${lighting.total} lit items`] : []);
           return `
             <div style="${boxStyle}">
               <strong>Route</strong><br/>

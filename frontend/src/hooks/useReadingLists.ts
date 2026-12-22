@@ -61,14 +61,16 @@ export function useReadingLists(view: ViewState, update: UpdateView, data: Readi
     .sort((a, b) => a - b) : []), [sentences, shownRun])
   const pickedNode = selection?.kind === 'node' ? parseNodeId(selection.id) : null
   // The reports (DESIGN.md E8): on the selection, or on the lens when nothing is selected (on its
-  // pipes and hubs while that tab is open); and for a node whose items part ways, on the split point
+  // two networks, of latent space and of experts, while the pipes and hubs are open); and for a node
+  // whose items part ways, on the split point
   const flows = data.cluster.flows
-  const reportId = view.legacy ? null : !selection && view.tab === 'routes' ? 'routes' : cardIdFor(selection, view.rank)
+  const selectionCard = cardIdFor(selection, view.rank)
+  const reportIds = view.legacy ? [] : !selection && view.tab === 'routes' ? ['network', 'routes'] : selectionCard ? [selectionCard] : []
   const splitId = !view.legacy && selection?.kind === 'node' && flows ? splitCardFor(selection.id, flows.nodes, flows.links) : null
 
   return {
     selection, listSel, listSelection, pick, members, shownProbe, card, pipeList, readList, shownRead, runSteps, pickedNode,
-    reportId, splitId,
+    reportIds, splitId,
     clusterNode: pickedNode?.kind === 'cluster' ? { layer: pickedNode.layer, node: pickedNode.index } : undefined,
     clusterPath: shownProbe ? routes?.probe_assignments?.[shownProbe] : undefined,
   }

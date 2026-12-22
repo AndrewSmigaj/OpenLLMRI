@@ -10,8 +10,8 @@ changed: a vocabulary run on single words first, the five demonstration lenses a
 - [x] A1. `friend-foe-t1` brought level: routes, validation, node details (2026-12-21)
 - [x] A2. The analysts' test for Sonnet 5.5 on the tank lens (2026-12-21: passed)
 - [x] A3. The backend: the network of latent space, its card, token use per call (2026-12-21: built and checked without an analyst)
-- [ ] A3, the part that starts analysts (waits for Andrew's yes): the analysts' test at the new prompts on Sonnet 5.5 and Opus 5.5; the network card written on the tank lens
-- [ ] A4. The observatory: cluster pipelines' chips, one hover card, the network report's tab, clusters against experts
+- [ ] A3, the part that starts analysts (waits for Andrew's yes): the analysts' test at the new prompts (version `dd54d5ba812a`) on Sonnet 5.5 and Opus 5.5; the network card written on the tank lens
+- [x] A4. The observatory: cluster pipelines' chips, one hover card, the network report's tab, clusters against experts (2026-12-21, night: built and walked; its ten particulars are L49)
 - [ ] A5. The observatory: a view narrowed to chosen values
 
 ## Part B: the vocabulary run (answered by L45 on 2026-12-21; after Part A)
@@ -83,3 +83,50 @@ changed: a vocabulary run on single words first, the five demonstration lenses a
   **Found:** the hub rule as tried keeps few of the nodes where cluster pipelines meet (3 of 8
   on the tank lens, 0 of 3 on objects, 1 of 6 on the animal ontology, none on animals, 2 of 4 on
   friend or foe); the strongest hubs are early-layer reshuffles. Asked as L47.
+- **2026-12-21, night.** Andrew's answers to L46, L47 and L35 read and recorded: the seven
+  particulars of his two changes kept; the meetings listed beside the hubs; the lens on what
+  attention writes and the share brought by attention to be built with the observatory; the
+  withdrawn attention parts left out; blocking attention handed back to Claude, whose answer is
+  in the design's attention section and goes to him as L48. Where the two attention parts go in
+  the order is L50. A4 planned in detail in the plan (its own section).
+- **2026-12-21, night, the meetings (L47).** `services/lenses/network.py` lists cluster meetings
+  (CM1 and on): the nodes that cluster pipelines run into from two nodes or more of the layer
+  before, the larger second stream first, each saying whether the hub rule also keeps it. The
+  network card's packet and the lens report's digest read them; the analysts' introduction names
+  them, so the prompts' version is now `dd54d5ba812a`. **Checks run:** one new unit test (an
+  uneven merge, 120 items and 40, is a meeting and no hub) and new assertions in the planted
+  merge, the trunk and the packet tests; after a full restart without the model, the five lenses
+  give 8, 3, 6, 0 and 4 meetings, of which the hub rule keeps 3, 0, 1, 0 and 2: the figures L47
+  gave.
+- **2026-12-21, night, A4.** Built as its section of the plan says, in the app alone. The room
+  reads the network (`useLensNetwork`); the cluster chart's line offers the cluster pipelines as
+  chips, a chosen one lights its members and rings its chain in the 3-D view, and the chips that
+  line up with the other chart's choice are ringed; the Pipes and hubs tab has a side for each
+  network (`NetworkPanel` for the clusters'); a cluster pipeline opens the network card, and
+  with nothing selected the details show both networks' reports; one summary for every hover
+  (`nodeSummary`, `useReadingSummaries`), the written name first; a table of clusters against
+  experts over the fingerprint (`CrossTable`) and the one press against every item. The charts
+  the Layers page shares gained three optional settings (the hover's lines, the place of the
+  hover box, the fingerprint's press) and are otherwise as they were.
+  **Found and mended on the way:** the charts' hover box was cut off at the top, name first,
+  whenever it was taller than the room above its bar (so before this step too); the room's
+  charts now draw it over the page and keep it whole. The tab's report link led to the
+  selection's report when a node was selected; it now opens the report it names.
+  **Checks run:** the app's unit tests, 228 passed (205 before: the network's helpers against
+  hand counts, the two summaries, the chips, the two panels, the hover's lines and its place,
+  the card ids and titles, a cluster pipeline's lighting); its type check, lint and build; the
+  walk at both sizes, every line ok with no console error and no refused request, with four new
+  checks (a cluster chip lights, rings and marks; the tab's two sides and their reports; the
+  table over the fingerprint with its layers and its press; no control cut at a panel's edge)
+  and the hover checks now reading a bar and a band of each chart; the report link by hand in
+  the browser after its last change; the backend's whole suite, 335 passed and 1 expected
+  failure; mypy and ruff clean; the MUD's static gate.
+  **Not run:** any analyst, so the network card is still unwritten and the room's report on the
+  network of latent space says so; the walk was not run again after the report link's last
+  change (four lines, checked by hand). No critic judged how it reads: the allowance is used
+  up, and Andrew is the gate (L49).
+  **Pictures:** the room before in `screens/new-app/observatory/before-network/`, after in
+  `after-network/`, and the walk's own in `new/`; the pairs are on the pictures page.
+  **Seen on the tank lens:** the clothing pipeline's chip rings the one expert pipeline its
+  members keep at 91% where all items keep it at 14%. The 15-point floor also marks the trunk
+  for five cluster pipelines (88% to 98% against 72%), which says little; noted for L49.

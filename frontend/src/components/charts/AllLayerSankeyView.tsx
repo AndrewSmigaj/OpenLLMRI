@@ -30,11 +30,12 @@ interface AllLayerSankeyViewProps {
   ghosts?: Lit | null // nodes and links only read items take
   selected?: string // the selected node or link, marked apart from what it lights
   tidy?: boolean // overlapping labels left out, and none cut at the chart's edges
+  describe?: (kind: 'node' | 'link', id: string) => string[] | undefined // a hover's lines, where the page has them
   onSelect: (selection: string) => void
   onChartReady?: (chart: echarts.ECharts | null) => void
 }
 
-export default function AllLayerSankeyView({ routes, geometry, colours, top, keepOrder, outlined, lit, ghosts, selected, tidy, onSelect, onChartReady }: AllLayerSankeyViewProps) {
+export default function AllLayerSankeyView({ routes, geometry, colours, top, keepOrder, outlined, lit, ghosts, selected, tidy, describe, onSelect, onChartReady }: AllLayerSankeyViewProps) {
   const nodes = useMemo(() => (keepOrder ? routes.nodes : orderByBarycentre(routes.nodes, routes.links)), [routes, keepOrder])
   const links = useMemo(() => (top ? topLinks(routes.links, top, lit) : routes.links), [routes, top, lit])
 
@@ -55,6 +56,7 @@ export default function AllLayerSankeyView({ routes, geometry, colours, top, kee
         ghosts={ghosts}
         selected={selected}
         tidy={tidy}
+        describe={describe}
         onNodeClick={id => onSelect(nodeSelection(id))}
         onLinkClick={link => onSelect(linkSelection(link.source, link.target))}
         onChartReady={onChartReady}

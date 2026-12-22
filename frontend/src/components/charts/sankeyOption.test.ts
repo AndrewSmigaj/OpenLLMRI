@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { SankeyLink, SankeyNode } from '../../types/api'
 import { clusterPath, litFlows, litItems } from '../../utils/lighting'
-import { FADED_LINK, FADED_NODE, SELECTED, nodeFill, nodeGapFor, sankeyOption, shareDrawn, topLinks, type SankeyColours } from './sankeyOption'
+import { FADED_LINK, FADED_NODE, SELECTED, boxPlace, nodeFill, nodeGapFor, sankeyOption, shareDrawn, topLinks, type SankeyColours } from './sankeyOption'
 
 // Three items over two layers: a and b take L0C0 → L1C0, c takes L0C1 → L1C1
 const node = (id: string, layer: number, count: number): SankeyNode =>
@@ -85,5 +85,38 @@ describe('sankeyOption', () => {
     expect(nodeGapFor(400, 10)).toBe(8)
     expect(nodeGapFor(340, 20)).toBe(4) // a crowded column in a tall chart: finer gaps, so sparser columns fill more of it
     expect(nodeGapFor(undefined, 32)).toBe(8)
+  })
+
+  // The hover's formatter, called as ECharts calls it
+  type Hover = { formatter: (params: unknown) => string; appendTo?: string; position?: unknown }
+  const hoverOf = (option: ReturnType<typeof sankeyOption>) => option.tooltip as unknown as Hover
+  const text = (html: string) => html.replace(/<[^>]+>/g, '\n').split('\n').map(line => line.trim()).filter(Boolean)
+
+  it("says the page's lines in a hover, the first as its heading, then what only the chart knows", () => {
+    const lit = litFlows(['a'], clusterPath(assignments, [0, 1]))
+    const describe = (kind: 'node' | 'link', id: string) => (id === 'L0C1' ? undefined : [`A <named> ${kind}`, `${id} · 2 items`])
+    const hover = hoverOf(sankeyOption({ nodes, links, colours, ...layout, lit, outlined: { L0C0: 1 }, describe })).formatter
+    const bar = hover({ dataType: 'node', data: { name: 'L0C0' } })
+    expect(bar).toContain('<strong>A &lt;named&gt; node</strong>') // escaped: a headline is an analyst's text
+    expect(text(bar)).toEqual(['A &lt;named&gt; node', 'L0C0 · 2 items', 'Lit: 1 of the 1 lit items',
+      'Outlined: 1 of its items are grouped differently in raw space'])
+    expect(text(hover({ dataType: 'edge', data: { source: 'L0C0', target: 'L1C0' } }))).toEqual(
+      ['A &lt;named&gt; link', 'L0C0&gt;L1C0 · 2 items', 'Lit: 1 of the 1 lit items'])
+    expect(text(hover({ dataType: 'node', data: { name: 'L0C1' } }))[0]).toBe('L0C1') // nothing from the page: the chart's own lines
+    const own = hoverOf(sankeyOption({ nodes, links, colours, ...layout })).formatter
+    expect(text(own({ dataType: 'node', data: { name: 'L0C0' } }))).toContain('Token Count: 2')
+  })
+
+  it('keeps a hover box whole inside what the window shows of the chart, when told what that is', () => {
+    const shown = { left: 100, top: 0, right: 900, bottom: 200 }
+    expect(boxPlace([300, 50], [200, 100], shown)).toEqual([316, 66]) // below and right of the pointer
+    expect(boxPlace([800, 50], [200, 100], shown)).toEqual([584, 66]) // no room on the right: on the left
+    expect(boxPlace([300, 150], [200, 100], shown)).toEqual([316, 34]) // no room below: above
+    expect(boxPlace([300, 100], [200, 190], shown)).toEqual([316, 4]) // room on neither side: whole, from the top edge
+    expect(boxPlace([150, 50], [900, 300], shown)).toEqual([104, 4]) // larger than what is shown: its top-left corner
+    const placed = hoverOf(sankeyOption({ nodes, links, colours, ...layout, shown: () => shown }))
+    expect(placed.appendTo).toBe('body')
+    expect((placed.position as (...args: unknown[]) => number[])([300, 50], null, null, null, { contentSize: [200, 100] })).toEqual([316, 66])
+    expect(hoverOf(sankeyOption({ nodes, links, colours, ...layout })).position).toBeUndefined()
   })
 })
