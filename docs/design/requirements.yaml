@@ -1174,12 +1174,15 @@ requirements:
   text: >-
     The vocabulary set: a large set of single words over the parts of speech and many kinds of
     meaning, holding only words with one clear reading. One lens is fitted on all of its words.
-    Andrew expects it to be among the most useful probes. Its size, its kinds and the labels each
-    word carries are Claude's proposal (L45).
+    Andrew expects it to be among the most useful probes. Its shape is Claude's proposal, agreed
+    by Andrew (L45): about 3,000 words (L45.1) in kinds of 50, each of five families of ten, over
+    nouns (1,400), verbs (700), adjectives (600), adverbs (200) and function words (about 100);
+    every word labelled with its part of speech, kind, family, concrete or abstract, feeling, and
+    one token or split; words common as two parts of speech or with two common meanings left out.
   status: decided
   built: no
   dates: [2026-12-21]
-  source: L43.1; the shape by Claude
+  source: L43.1; L45, L45.1; the shape by Claude
   from: []
   section: design.md#sets
 
@@ -1793,12 +1796,13 @@ requirements:
 - id: LENS-58
   text: >-
     PCA as a lens of its own, and other ways of clustering than Ward's, beside the UMAP lens: the
-    same capture read through each and shown in the same charts. Which reductions and methods come
-    first, and when, are Claude's to propose (L45.3).
+    same capture read through each and shown in the same charts. They are built with the lens
+    workshop, the new app's next step (Claude's recommendation, chosen by Andrew); which
+    reductions and methods come first is Claude's to propose in that step's plan.
   status: decided
   built: no
   dates: [2026-12-21]
-  source: L43.1
+  source: L43.1; L45.3
   from: []
   section: design.md#lenses
 - id: LENS-59
@@ -2970,7 +2974,12 @@ requirements:
     routes card, LLM-7). The backend may be changed to work out the network of latent space, with
     Claude's definitions as tried on the tank and animals lenses: a cluster pipeline is found by
     the experts' own finder, given each item's cluster in place of its experts; cluster hubs are
-    ranked and the strongest kept.
+    ranked and the strongest kept. Built in the backend on 2026-12-21: the network of a lens's
+    version (cluster pipelines CP1 and on, cluster hubs CH1 and on with the pipelines that run
+    into each, and the share of each pipeline's members that keep each expert pipeline), worked
+    out when asked; the network card; the lens report reading the two side by side. Not built
+    yet: its view in the observatory, and the reports themselves. Whether the nodes where
+    pipelines meet get their own list is open (L47).
   status: decided
   built: partly
   dates: [2026-12-21]
@@ -4257,6 +4266,17 @@ requirements:
   source: L43.1
   from: []
   section: plan.md#the-new-app
+- id: ORDER-28
+  text: >-
+    The model is loaded for the vocabulary set's capture once the set has passed its audits, and
+    the backend is put back without the model when the capture is done (Claude's recommendation,
+    chosen by Andrew).
+  status: decided
+  built: no
+  dates: [2026-12-21]
+  source: L45.2
+  from: []
+  section: design.md#sets
 # ---- Claude's final read of 2026-10-07, and the open question ----
 - id: DOC-17
   text: >-
@@ -4663,7 +4683,7 @@ requirements:
   text: >-
     A click on a legend entry shows that class alone in the cluster chart, the expert chart and the
     3-D view, with the rest greyed (Claude's recommendation, chosen by Andrew). How it is done is
-    Claude's and waits for his decision: the main colour axis's values are the buttons, the rest is
+    Claude's and waits for his decision (L46): the main colour axis's values are the buttons, the rest is
     one pale grey (so a mixed node's colour says how much of the class it holds, exactly with
     Stripes), the legend keeps every value's colour, the choice is kept in the address, and a
     visitor cannot press.
@@ -4676,7 +4696,7 @@ requirements:
 - id: ROOM-33
   text: >-
     The terminal is folded when the observatory opens, and one press opens it (Claude's
-    recommendation, chosen by Andrew). Two particulars are Claude's and wait for his decision:
+    recommendation, chosen by Andrew). Two particulars are Claude's and wait for his decision (L46):
     walked into through the terminal, the room leaves it open; and the height the fold frees goes
     to the two charts (62 parts in 100 of the left column, the 3-D view 38, where it was 47 and
     53), the 3-D view keeping about the height it had.
@@ -4690,8 +4710,8 @@ requirements:
   text: >-
     The critics' other suggestions for the observatory are Claude's to weigh against the software
     and choose from, with the result shown to Andrew. Claude's verdicts are in the design
-    document's table, open to his overruling (L44). Built 2026-12-21, each waiting for his
-    decision: a selected node's figures above its reports; a line in the 3-D view on what nearness
+    document's table; Andrew looked at the result and kept all of it (L44). Built 2026-12-21 and
+    approved the same day: a selected node's figures above its reports; a line in the 3-D view on what nearness
     means; "Layers in view 7, 13, all"; the fingerprint following the selected cluster's node; the
     3-D view's colour choice reading "node" or "item"; the cluster chart three parts in five of
     the charts' height; a value past the palette's eighth colour drawn grey, never in another
@@ -4703,7 +4723,7 @@ requirements:
   status: decided
   built: partly
   dates: [2026-12-21]
-  source: L42.3; the verdicts by Claude
+  source: L42.3; L44; the verdicts by Claude
   from: []
   section: design.md#layers
 

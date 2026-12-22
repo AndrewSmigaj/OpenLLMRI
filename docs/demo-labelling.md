@@ -9,11 +9,12 @@ changed: a vocabulary run on single words first, the five demonstration lenses a
 
 - [x] A1. `friend-foe-t1` brought level: routes, validation, node details (2026-12-21)
 - [x] A2. The analysts' test for Sonnet 5.5 on the tank lens (2026-12-21: passed)
-- [ ] A3. The backend: the network of latent space, its card, token use per call
+- [x] A3. The backend: the network of latent space, its card, token use per call (2026-12-21: built and checked without an analyst)
+- [ ] A3, the part that starts analysts (waits for Andrew's yes): the analysts' test at the new prompts on Sonnet 5.5 and Opus 5.5; the network card written on the tank lens
 - [ ] A4. The observatory: cluster pipelines' chips, one hover card, the network report's tab, clusters against experts
 - [ ] A5. The observatory: a view narrowed to chosen values
 
-## Part B: the vocabulary run (waits for L45.1 and L45.2)
+## Part B: the vocabulary run (answered by L45 on 2026-12-21; after Part A)
 
 - [ ] B1. The set written and audited
 - [ ] B2. The capture
@@ -52,3 +53,33 @@ changed: a vocabulary run on single words first, the five demonstration lenses a
   card's question, so the version changes and both analysts' passes stop applying. A3 therefore
   comes before any bulk writing of cards, and the test is run again for Sonnet 5.5 and Opus 5.5
   after it. The CLI's JSON result carries each call's token use, so recording it is a small change.
+- **2026-12-21, evening.** Andrew's answers to L44 and L45 read and recorded: the picks from the
+  critics' suggestions kept; the vocabulary set at about 3,000 words in the shape proposed; the
+  model loaded for its capture once the set has passed its audits; PCA and the other groupings as
+  lenses with the lens workshop. Part B no longer waits for an answer. A3 planned in detail in the
+  plan (its own section).
+- **2026-12-21, evening, A3.** Built as its section of the plan says. `services/lenses/network.py`
+  works out a version's cluster pipelines and cluster hubs with the experts' finder, reads each
+  pipeline's members against the expert pipelines, and lists the pipelines that run into each
+  hub; `GET .../network` serves it; the `network` card has its packet and its question, and the
+  lens report's packet holds a digest of it; the analysts' test gained a shuffled network and a
+  planted cluster pipeline; each call's tokens are read from the CLI's result onto the card, the
+  job's result and the test's record. Three pieces of `compute_routes` became functions the
+  network shares. The budgets of calls were left as they are (the plan first said 28 to 30).
+  **Checks run:** 7 new unit tests, and new assertions in four existing ones (the planted network gives its four pipelines with their
+  members and the one hub that names both streams; random nodes give none; the cross-reading
+  against a hand count; the route; the packet's facts; a card through the checker with the fake
+  runner; the planted pipeline named and the shuffled network no pattern; the tokens summed over
+  two models, a retry and a report's drafts); the backend's whole suite, 334 passed and 1
+  expected failure; mypy and ruff clean; the MUD's static gate. The reworked routes code,
+  run again on the tank, animals and friend-or-foe lenses, gives the stored `routes.json` exactly.
+  After a full restart without the model: the route answers for the five lenses in 0.04 to 0.08
+  seconds (7 to 20 pipelines, 8 to 15 hubs) and for an old schema in 0.17; the tank lens's
+  network packet has 173 facts in 12,900 characters; the lens reports now show as out of date,
+  as the plan said they would, and the routes cards do not.
+  **Not run:** any analyst. The prompts' version is now `d4303c457f32`, which no analyst has
+  passed, so cards written now would show as untested; the app's walk (no app code changed, and
+  the routes it reads are unchanged).
+  **Found:** the hub rule as tried keeps few of the nodes where cluster pipelines meet (3 of 8
+  on the tank lens, 0 of 3 on objects, 1 of 6 on the animal ontology, none on animals, 2 of 4 on
+  friend or foe); the strongest hubs are early-layer reshuffles. Asked as L47.

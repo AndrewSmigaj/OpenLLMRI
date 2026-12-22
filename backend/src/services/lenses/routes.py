@@ -204,34 +204,58 @@ def find_involved(weights: Array, items: Sequence[Dict[str, Any]], axes: Dict[st
     return out
 
 
-def _halves(items: Sequence[Dict[str, Any]], family_field: Optional[str], seed: int, whole: bool = False) -> List[Array]:
+def halves(items: Sequence[Dict[str, Any]], family_field: Optional[str], seed: int, whole: bool = False) -> List[Array]:
+    """The two halves of the folds a chain must be found again in (whole families, when the items
+    name them)."""
     from services.lenses.validate import make_folds, merge_folds
 
     folds, _ = make_folds(items, family_field, 2, seed, whole)
     return merge_folds(folds, 2)[0]
 
 
-def compute_routes(view: LensView, family_field: Optional[str] = "scene", seed: int = 42,
-                   whole: bool = False) -> Dict[str, Any]:
-    """Pipelines, hubs and the experts involved, as `routes.json` holds them (layers by number)."""
-    from services.lenses.flows import axes_of, value_of
+def makeup(items: Sequence[Dict[str, Any]], axes: Sequence[str], mask: Array) -> Dict[str, Dict[str, int]]:
+    """A population's items counted by value, on each designed axis."""
+    from services.lenses.flows import value_of
 
-    weights = dense(view)
+    out: Dict[str, Dict[str, int]] = {}
+    for axis in axes:
+        counts: Dict[str, int] = {}
+        for i in np.flatnonzero(mask):
+            value = value_of(items[int(i)], axis)
+            if value is not None:
+                counts[value] = counts.get(value, 0) + 1
+        out[axis] = counts
+    return out
+
+
+def replicates(weights: Array, chain: Chain, both: Sequence[Array], floor: int) -> bool:
+    """Whether following the bundle from the chain's seed finds the chain again (or a near-duplicate
+    of it) in each half of the folds, at half the floor."""
+    for half in both:
+        mask = np.zeros(weights.shape[0], dtype=bool)
+        mask[half] = True
+        again, _ = grow(weights, chain[0], mask, max(2, floor // 2))
+        if again != chain and not near_duplicates(again, chain):
+            return False
+    return True
+
+
+def described_axes(view: LensView, family_field: Optional[str]) -> Dict[str, List[str]]:
+    """The designed axes a population is described by: every one but the families, which group."""
+    from services.lenses.flows import axes_of
+
+    return {axis: values for axis, values in axes_of(view).items() if axis != family_field}
+
+
+def expert_pipelines(view: LensView, family_field: Optional[str] = "scene", seed: int = 42,
+                     whole: bool = False, weights: Optional[Array] = None) -> List[Dict[str, Any]]:
+    """The expert pipelines as `routes.json` holds them (P1 the strongest), without the hubs and
+    the slower permutation test of the experts involved."""
+    weights = dense(view) if weights is None else weights
     n = len(view.items)
     floor = min_items(n)
-    axes = {axis: values for axis, values in axes_of(view).items() if axis != family_field}  # families group, not describe
-    halves = _halves(view.items, family_field, seed, whole)
-
-    def makeup(mask: Array) -> Dict[str, Dict[str, int]]:
-        out: Dict[str, Dict[str, int]] = {}
-        for axis in axes:
-            counts: Dict[str, int] = {}
-            for i in np.flatnonzero(mask):
-                value = value_of(view.items[int(i)], axis)
-                if value is not None:
-                    counts[value] = counts.get(value, 0) + 1
-            out[axis] = counts
-        return out
+    axes = list(described_axes(view, family_field))
+    both = halves(view.items, family_field, seed, whole)
 
     def neighbours(mask: Array, li: int) -> List[Dict[str, Any]]:
         if not 0 <= li < weights.shape[1]:
@@ -246,23 +270,28 @@ def compute_routes(view: LensView, family_field: Optional[str] = "scene", seed: 
         lis = [li for li, _ in chain]
         experts = [e for _, e in chain]
         top = view.experts[:, lis, 0] == np.array(experts)
-        replicated = []
-        for half in halves:
-            mask = np.zeros(n, dtype=bool)
-            mask[half] = True
-            again, _ = grow(weights, chain[0], mask, max(2, floor // 2))
-            replicated.append(again == chain or near_duplicates(again, chain))
         pipelines.append({
             "layers": [view.layers[li] for li in lis], "experts": experts,
             "members": int(members.sum()), "weighted": round(float(credit.sum()), 2),
             "mean_weight": round(float(credit[members].mean()), 3),
             "rank1": int((top.all(axis=1) & members).sum()),
-            "makeup": makeup(members), "replicated": all(replicated),
+            "makeup": makeup(view.items, axes, members), "replicated": replicates(weights, chain, both, floor),
             "before": neighbours(members, lis[0] - 1), "after": neighbours(members, lis[-1] + 1),
             "member_ids": [view.items[int(i)]["probe_id"] for i in np.flatnonzero(members)],
         })
     for i, pipeline in enumerate(pipelines):
         pipeline["id"] = f"P{i + 1}"
+    return pipelines
+
+
+def compute_routes(view: LensView, family_field: Optional[str] = "scene", seed: int = 42,
+                   whole: bool = False) -> Dict[str, Any]:
+    """Pipelines, hubs and the experts involved, as `routes.json` holds them (layers by number)."""
+    weights = dense(view)
+    n = len(view.items)
+    floor = min_items(n)
+    axes = described_axes(view, family_field)
+    pipelines = expert_pipelines(view, family_field, seed, whole, weights)
     hubs = [{"id": f"H{i + 1}", "layer": view.layers[h.pop("li")], **h} for i, h in enumerate(find_hubs(weights, floor))]
     involved = find_involved(weights, view.items, axes, family_field, seed, whole)
     for found in involved.values():
@@ -270,7 +299,8 @@ def compute_routes(view: LensView, family_field: Optional[str] = "scene", seed: 
             for cell in value["experts"]:
                 cell["layer"] = view.layers[cell.pop("li")]
     return {"format_version": FORMAT_VERSION, "n_items": n, "layers": view.layers, "min_items": floor,
-            "base": makeup(np.ones(n, dtype=bool)), "pipelines": pipelines, "hubs": hubs, "involved": involved,
+            "base": makeup(view.items, list(axes), np.ones(n, dtype=bool)), "pipelines": pipelines, "hubs": hubs,
+            "involved": involved,
             "rules": {"min_share": MIN_SHARE, "min_items": MIN_ITEMS, "min_length": MIN_LENGTH,
                       "hub_sources": HUB_SOURCES, "permutations": PERMUTATIONS, "family_field": family_field,
                       "whole_families": whole}}

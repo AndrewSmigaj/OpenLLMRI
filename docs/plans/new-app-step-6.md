@@ -238,8 +238,9 @@ short window (as before); line shapes and other visual channels [APP-22]; the ru
 ## After the answers: Claude's picks from the critics' suggestions (2026-12-21)
 
 Andrew handed the choice among the critics' other suggestions to Claude, to weigh against the
-software and show him [ROOM-34]; the verdicts are in the design document, and L44 lets him change
-them. Six were marked to build now. Read against the code and measured before building, two of
+software and show him [ROOM-34]; the verdicts are in the design document, and L44 let him change
+them: he kept them all (2026-12-21, evening), so what this section built is changed (approved,
+2026-12-21). Six were marked to build now. Read against the code and measured before building, two of
 them changed:
 
 - **The 3-D view without perspective: not now.** The chart library reports its camera's distance

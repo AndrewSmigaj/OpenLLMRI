@@ -1,16 +1,19 @@
 # Plan: the demonstration lenses, labelled and reported
 
 Related: docs/design/design.md (#analysis, #sets, #layers; requirements LLM-17 to LLM-19, ORDER-26,
-ORDER-27, SET-31, APP-38, LENS-58, LENS-59), docs/architecture/plan.md (the roadmap),
+ORDER-27, ORDER-28, SET-31, APP-38, LENS-58, LENS-59), docs/architecture/plan.md (the roadmap),
 .claude/skills/analyze/SKILL.md and .claude/skills/cluster/SKILL.md (the procedures this plan
 runs), data/sentence_sets/lexical/README.md (how a single-word set is written and audited),
 docs/testing/critics/ (the two critic gates of the same day)
 
 Status: **approved 2026-12-21 by Andrew's answers in the design page's form (L43), with the order
-changed**: a vocabulary run on single words comes first, and the five lenses after it. Part A below
-needs nothing more and has started (A1 and A2 are done: the friend-or-foe lens is level with the
-others, and Sonnet 5.5 passed the analysts' test). Part B waits for two answers (L45): the vocabulary set's size,
-and loading the model for its capture. The run log is `docs/demo-labelling.md`.
+changed**: a vocabulary run on single words comes first, and the five lenses after it. A1 and A2
+are done (the friend-or-foe lens is level with the others, and Sonnet 5.5 passed the analysts'
+test). His answers to L45 the same day settled Part B: about 3,000 words in the shape proposed, and
+the model loaded for the capture once the set has passed its audits. What still needs his word is
+the analysts' test run again after A3 (the agents table below). A3 is planned in detail in its own
+section and was built the same evening, all but the part that starts analysts. The run log is
+`docs/demo-labelling.md`.
 
 ## Context
 
@@ -28,12 +31,15 @@ on the network of latent space, for each chart; the two read side by side.
 | the analysts' model for the cards (L43.2) | Sonnet 5.5 once it passes the analysts' test [LLM-19] |
 | which routes get a card (L43.3) | those of 10 items or more [LLM-19] |
 | the network of latent space (L43.4) | go ahead: the backend may be changed for it, with the two definitions below [LLM-18] |
+| how large the vocabulary set is (L45, L45.1) | about 3,000 words, in the shape proposed (kinds of 50, five families of ten) [SET-31] |
+| loading the model for its capture (L45.2) | once the set has passed its audits; the backend put back without the model when the capture is done [ORDER-28] |
+| when PCA and the other groupings become lenses (L45.3) | with the lens workshop, step 7 of the new app [LENS-58] |
 
 ## Where the lenses stand (counted 2026-12-21)
 
 | Lens | Items | Clusters | Routes (10 items or more) | Cards written | Missing before a card can be written |
 |---|---|---|---|---|---|
-| the vocabulary lens | about 3,000 proposed (L45.1) | not built | not built | none | the set, its capture and the lens |
+| the vocabulary lens | about 3,000 (L45.1) | not built | not built | none | the set, its capture and the lens |
 | `tank-k5-n15` (session_1434a9be) | 499 | 120 | 316 (179) | 15: the lens report, k, pipes and hubs, 5 split points, 7 clusters | nothing |
 | `objects-k3-n15-tuned` (session_2be574c4) | 321 | 154 | 473 (221) | 12, of which 4 clusters | nothing |
 | `onto-k8-n15` (session_5cd7091d) | 524 | 192 | 665 (266) | 16, of which 8 clusters | nothing |
@@ -78,16 +84,16 @@ Each step ends with its check, a commit, and the run log ticked.
 |---|---|---|
 | A1 | `friend-foe-t1` brought level with the others: its routes, validation and node details worked out (`/cluster` OP-L9, OP-L4, OP-L6: background jobs on the CPU, no model, no analyst) | e2e: the three routes answer 200; the observatory's walk no longer reports the refused request |
 | A2 | The analysts' test run for Sonnet 5.5 on the tank lens (`/analyze` OP-5, about 20 calls) | the test's own verdict; a model that fails is not used, and the question of the model goes back to Andrew |
-| A3 | **Code, the backend** (allowed by L43.4): the network of latent space worked out for a lens's version (cluster pipelines and hubs, by the experts' finder), with the cross-reading (which cluster pipelines' items keep which expert pipelines, against all items' shares); a `network` card with its evidence packet and its question; each call's token use recorded on the card (the CLI's JSON result carries it). The new question changes the prompts' version, which the analysts' tests are matched to, so the test is run again for both models afterwards (about 35 calls), and no card is written in bulk before that | unit: the finder on a planted network (two streams that merge, one that splits) and the packet's facts; e2e: the card passes the checker on the tank lens; both analysts pass at the new prompt version; a full restart after the change |
+| A3 | **Code, the backend** (allowed by L43.4): the network of latent space worked out for a lens's version (cluster pipelines and hubs, by the experts' finder), with the cross-reading (which cluster pipelines' items keep which expert pipelines, against all items' shares); a `network` card with its evidence packet and its question; each call's token use recorded on the card (the CLI's JSON result carries it). The new question changes the prompts' version, which the analysts' tests are matched to, so the test is run again for both models afterwards (about 40 calls), and no card is written in bulk before that | unit: the finder on a planted network (two streams that merge, one that splits) and the packet's facts; e2e: the card passes the checker on the tank lens; both analysts pass at the new prompt version; a full restart after the change |
 | A4 | **Code, the observatory:** cluster pipelines as chips on the cluster chart, lit in every chart and the 3-D view as the expert pipelines are; one hover card for a bar, a band and a 3-D mark, with the written card's name first; the network report in the "Pipes and hubs" tab beside the experts'; a table of clusters against experts for the selection | unit: the selection's lighting, the hover's facts; e2e: walk lines for a chip, a hover's name, the tab and the table; pictures before and after |
 | A5 | **Code, the observatory:** a view narrowed to chosen values of any designed axis [APP-38], beside the legend's click [ROOM-32]: the charts, the 3-D view and the tables hold only those items; the lens is untouched. Worked out in the app from each item's path where the routes already give it; if the backend must change, that part waits for Andrew's word | unit: the narrowed flows against a hand count; e2e: a walk line on the animals lens (one group alone: its item count, its bars); pictures |
 
-### Part B: the vocabulary run (waits for L45.1 and L45.2)
+### Part B: the vocabulary run (answered by L45; after Part A)
 
 | # | Step | Check decision |
 |---|---|---|
 | B1 | **The set**, written by Claude in the main conversation [SET-28], kind by kind, with its guide: about 3,000 single words (L45.1) over nouns, verbs, adjectives, adverbs and function words; each word with its part of speech, kind, family (held out), concrete or abstract, feeling, and one token or split. Words common as two parts of speech or with two common meanings are left out | the single-word audits (`docs/studies/lexical_audit.py`): balance by kind and family, no duplicates, no word of the prompt's own text, split words counted per kind; 100 words drawn at random and read by me for a second sense; the shape shown to Andrew before the capture |
-| B2 | **The capture** (needs the model loaded: L45.2; the graphics card held through `mlock`) | every item captured once, its token count recorded; the backend put back without the model |
+| B2 | **The capture**: the model loaded once B1's audits have passed, as he answered (L45.2) [ORDER-28]; the graphics card held through `mlock` | every item captured once, its token count recorded; the backend put back without the model |
 | B3 | **The lens**, fitted on all the words: built, k per layer chosen from the held-out profile, validated on held-out families, node details and routes worked out, a version saved | the build's self-check; held-out scores beside raw space's; the lens opens in the observatory, narrowed to one kind (A5) |
 | B4 | **Its cards:** every cluster and every route of 10 items or more, in the background on the tested model. The first 30 are read by me against their packets before the rest run, and the measured tokens a card are reported | every card through the number checker; **stop rules:** more than 10 in any 100 cards flagged or failed; or the measured cost projecting past this plan's upper estimate by a quarter |
 | B5 | **Its reports** on Opus 5.5: the routes card, the network card, and the lens report with the two read side by side | the checker; each report read by me against its packet |
@@ -107,8 +113,89 @@ kept when both halves of the folds find it again. A hub is a cluster whose items
 clusters of the layer before, ranked by the effective number of sources, the strongest fifteen
 kept. A split point already has its card.
 
-**PCA and other groupings as lenses** [LENS-58] are not steps of this plan unless L45.3 puts them
-before the vocabulary lens's labelling; otherwise they are planned with the lens workshop (step 7).
+## Step A3 in detail (planned 2026-12-21, evening)
+
+**Tried first, read-only, on the five lenses** (the experts' finder as it is, given a one-hot array
+of each item's cluster):
+
+| Lens | Cluster pipelines | Found again in both halves | Items in a pipeline | Hubs by the experts' rule | Time |
+|---|---|---|---|---|---|
+| `tank-k5-n15` | 12 | 12 | 361 of 499 | more than 15 (the strongest: 3.2 sources) | 0.40 s |
+| `objects-k3-n15-tuned` | 14 | 10 of the first 12 | 232 of 321 | more than 15 (6.7) | 0.08 s |
+| `onto-k8-n15` | 26 | 9 of the first 12 | 438 of 524 | more than 15 (5.5) | 0.03 s |
+| `animals-k8-n15-tuned` | 18 | 10 of the first 12 | 337 of 524 | more than 15 (5.1) | 0.04 s |
+| `friend-foe-t1` | 7 | 7 | 429 of 479 | 8 (2.4) | 0.09 s |
+
+The cross-reading is worth showing. On the tank lens 91% of the clothing pipeline's members keep
+expert pipeline P2, which 14% of all items keep. On friend-or-foe the first cluster pipeline (all
+foe) keeps P1 at 97% against 50% of all items, the second keeps P4 at 91% against 16%, and the
+third keeps P5 at 76% against 9%. On the animals lens P3 holds 79% and 80% of two cluster
+pipelines and 3% of another, against 39% of all items. The strongest hubs sit mostly in the early
+layers, where the clusters of one layer do not follow from those of the layer before; so each hub
+also lists the cluster pipelines that run into it, which tells a meeting of streams from a
+reshuffle.
+
+**What is built** (the backend only, as L43.4 allows):
+
+1. `services/lenses/network.py`, new: the network of latent space of one version of a lens.
+   Cluster pipelines (CP1, CP2, …) and cluster hubs (CH1, …) by the experts' finder; for each
+   pipeline its chain of nodes, its members, their make-up beside all items', whether both halves
+   of the folds find it again, the nodes its members sit in before and after, and the
+   cross-reading (the share of its members that keep each expert pipeline, beside all items'
+   share). For each hub its sources and the cluster pipelines whose members run into it. Worked
+   out when asked, and not stored: it takes under half a second, it depends on the version's nodes
+   (the experts' routes do not), and a version's nodes never change.
+2. `services/lenses/routes.py`: three pieces of `compute_routes` become functions the network
+   shares (a population's make-up, whether a chain is found again in both halves, the expert
+   pipelines without the slower permutation test). Its output does not change; its tests say so.
+3. A route, `GET /api/sessions/<session>/lenses/<name>/network` (with `version`, and `legacy` for
+   an old schema), beside the `routes` one.
+4. The `network` card: its evidence packet, its question, one sentence in the analysts' shared
+   introduction saying what a cluster pipeline and a cluster hub are, and a digest of the network
+   in the lens report's packet with the report's question asking for the two networks read side
+   by side. A save's first reports include it, within the budget of calls a save already has:
+   the node cards come last in a save's order, so a save with many retries may write one or two
+   fewer of them.
+5. The analysts' test gains two cards for the new kind: the network of the lens with its values
+   shuffled (a decoy) and a planted cluster pipeline. That makes the run after this step about 20
+   calls a model, 40 in all, about 0.45 million tokens (the agents table said about 35 and 0.4).
+6. Token use: each call's tokens read from the CLI's result (its `modelUsage`, summed over the
+   models a call used) onto the card, the job's result and the test's record.
+7. The records: the design document's analysis section, `docs/ANALYSIS.md`, and a list of the
+   lines the `/analyze` and `/cluster` skills need, which wait for Andrew's yes (skill files are
+   not Claude's to change).
+
+Existing lens reports will show as stale, because their packet gains the digest; step C2 rewrites
+them. Not in this step: anything in the app (A4), the atlas entries, a job kind.
+
+**Check decisions:**
+
+| Part | Check | Why |
+|---|---|---|
+| the finder on clusters | unit: a planted network (two streams that merge into one cluster, one that splits) gives the two pipelines with their members, the hub at the merge with both pipelines named, and no pipeline in random assignments | the rule is the product; a wrong member list would light the wrong paths in A4 |
+| the cross-reading | unit: planted expert routing for one stream, read against a hand count | a share is a published number |
+| the refactor of `compute_routes` | the existing 12 tests of `test_lens_routes.py`, unchanged | behaviour must not move |
+| the route | unit through the API's test client: 200 with the shape, 404 for a lens that is not there, 400 for a mass-mean lens | a contract the app will read |
+| the packet and the card | unit: the packet's facts against the network; a card through the checker with the fake runner; the lens packet holds the digest | every number a card cites must be a fact |
+| the analysts' test | unit: the two new test cards are built and judged, with the fake runner | the test is what trust rests on |
+| token use | unit: `parse_result` on a result with two models; the card's record sums its calls | the cost estimate rests on it |
+| the whole | the backend's fast suite, mypy and ruff as the repo runs them; a full restart without the model; live: the route on the five lenses, and the `network` packet read on the tank lens | no model, no analyst call |
+| the card on the tank lens, and both analysts at the new prompts | waits for Andrew's yes (it starts analysts) | his standing rule |
+
+**How sure:**
+
+| Claim | How sure | Rests on | What would raise it |
+|---|---|---|---|
+| the finder gives sound cluster pipelines | 92% | the trial above on five lenses: chains of 14 to 24 layers that are 98% to 100% one designed class, most found again in both halves | the planted-network test |
+| the hub rule is useful | 70% | approved as tried; the strongest hubs are early-layer reshuffles, so the pipelines running into each hub are added as evidence | reading the ranked hubs against the charts in A4 |
+| the cross-reading is informative | 85% | the trial: 91% against 14%, 97% against 50%, 76% against 9% | nothing needed before building |
+| working it out when asked is fast enough | 90% | 0.03 to 0.4 s on five lenses of 321 to 524 items; the array grows with items times layers times k, so 3,000 words is about six times that | timing it on the vocabulary lens (B3); a stored file is the fallback |
+| the token fields are read rightly | 85% | a real result of the CLI seen earlier (its keys, and `modelUsage` by model with input, output and cache tokens) | the first real call after his yes |
+| both analysts pass at the new prompts | 80% | the rules change by one sentence and one question; both passed before | the run itself |
+| the code is maintainable and without smells | 85% | one new module that reuses the finder; three extractions with tests; the card follows the routes card's pattern | a read of the diff at the step's end |
+
+**PCA and other groupings as lenses** [LENS-58] are not steps of this plan: he answered that they
+come with the lens workshop (step 7), and they are planned there (L45.3).
 
 ## The agents this plan starts
 
@@ -119,7 +206,7 @@ step B1 is written by Claude in the main conversation, by no agent.
 | What | Model, and why | Calls | Tokens, roughly |
 |---|---|---|---|
 | the analysts' test (A2) | Sonnet 5.5: the model being tested | 17 (done) | about 0.2 million |
-| the analysts' test again after A3 changes the prompts | Sonnet 5.5 and Opus 5.5: each is trusted only at the prompt version it passed | about 35 | 0.4 million |
+| the analysts' test again after A3 changes the prompts | Sonnet 5.5 and Opus 5.5: each is trusted only at the prompt version it passed | about 40 (two more cards a model, for the network) | 0.45 million |
 | the vocabulary lens's cards (B4) | Sonnet 5.5 if it passes: a card describes one group from a page of evidence, which is reading and describing | not known until the lens exists; at 10 clusters a layer and three routes of 10 or more per cluster, about 1,150 (960 cards, a retry for one in five) | 6 to 11 million |
 | the five lenses' cards (C1) | the same | about 2,250 (1,888 cards) | 13 to 23 million |
 | the reports (B5, C2): routes, network, the lens report, per lens | Opus 5.5: the tested analyst, and a report weighs evidence across a whole lens | about 12 a lens, 72 in all | 1.2 to 1.8 million |
@@ -163,19 +250,16 @@ eight to sixteen with two running at a time.
   model and the scope Andrew answered.
 - Code changes: the backend's side of A3 is allowed by L43.4; the observatory's side (A4, A5) falls
   under what he allowed for the room. Any other backend change waits for his word.
-- The model is loaded only on his word (L45.2).
+- The model is loaded only on his word, which L45.2 gives for one case: the vocabulary set's
+  capture, after its audits [ORDER-28].
 
-## Open for Andrew (L45)
+## Open for Andrew
 
-1. **How large the vocabulary set is:** about 3,000 words (Claude's recommendation), about 1,500,
-   or about 4,000.
-2. **Loading the model for its capture:** once the set has passed its audits, with the backend put
-   back without the model after (Claude's recommendation); or he says when.
-3. **When PCA and the other groupings become lenses:** with the lens workshop (Claude's
-   recommendation), or before the vocabulary lens is labelled.
+1. **The analysts' test run again after A3** (the agents table's second row): Sonnet 5.5 and
+   Opus 5.5, about 40 calls, 0.45 million tokens. It starts agents, so it needs his yes.
 
 ## Not in this plan
 
 A card for every expert and expert route (the expert network gets its report; cards on demand, as
-now); lenses outside the six; PCA and other groupings as lenses, unless L45.3 says so; step 7 of
+now); lenses outside the six; PCA and other groupings as lenses (with step 7, L45.3); step 7 of
 the new app (the lens workshop), which follows on the roadmap.

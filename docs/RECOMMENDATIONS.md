@@ -953,3 +953,29 @@ showed beyond them:
   that the rest lacks. **Suggestion:** when a node is selected, offer "minus every item" in one
   press. It belongs with the table of clusters against experts in the labelling plan (step A4).
 
+## 2026-12-21, evening — the network of latent space in the backend
+
+Step A3 of the labelling's plan is built: cluster pipelines and hubs for any version of a lens,
+read against the expert pipelines, with a card of their own. What the work showed:
+
+- **The hub rule as tried misses most meetings of pipelines.** It keeps the 15 nodes with the
+  most sources, and those are mostly early layers where a layer's clusters do not follow from the
+  layer before. Of the nodes where two cluster pipelines meet from different nodes, it keeps 3 of
+  8 on the tank lens, 0 of 3 on objects, 1 of 6 on the animal ontology and 2 of 4 on friend or
+  foe. Each hub now lists the pipelines running into it. **Suggestion (L47):** list the meetings
+  as well; they are the merging counterpart of the split points.
+- **The cross-reading is the strongest new evidence.** A cluster pipeline's members keeping one
+  expert pipeline at 91% where all items keep it at 14% is a plain, checkable statement that the
+  routing follows the meaning there. **Suggestion:** in the observatory (step A4), selecting a
+  cluster pipeline should light the expert pipeline its members keep most, with the two shares.
+- **Three skill files have drifted from the code** and are not Claude's to change: `/analyze`
+  (the `network` card id; what a cluster pipeline and a cluster hub are; the test's two new
+  cards), `/cluster` (the `network` route beside OP-L9), `/app` (the address keys `only` and
+  `fold`, and the observatory workspace). The two skills also disagree with the code on a save's
+  budget of calls (the code gives a save 25 and a job without a budget 28; the texts say 28 and
+  25 in different places). **Suggestion:** one yes for Claude to bring the three in line.
+- **The analysts' prompts changed, so no analyst is trusted at the moment.** Any card written
+  before the test is run again would show as untested. The run needs Andrew's yes because it
+  starts analysts (about 40 calls, 0.45 million tokens).
+- **Tokens are recorded from now on,** but the field names rest on one real result seen earlier;
+  the first real call will confirm them.

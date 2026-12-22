@@ -2,11 +2,11 @@
 their prompts or model change. Three kinds, at one layer of a real lens:
 
 - decoys: populations with no real pattern (random samples of the layer's items, the whole lens
-  with its items' designed values shuffled, and that lens's pipes and hubs worked out again); a
-  sound analyst doesn't call a pattern clear;
+  with its items' designed values shuffled, that lens's pipes and hubs worked out again, and its
+  network of latent space); a sound analyst doesn't call a pattern clear;
 - planted findings: populations built around one label value (it makes up 70% of the items, the
-  rest are random), and a pipeline whose members are planted the same way, around a value no
-  real pipeline leans to; a sound analyst names it;
+  rest are random), and an expert pipeline and a cluster pipeline whose members are planted the
+  same way, around a value no real pipeline leans to; a sound analyst names it;
 - predictive descriptions, after RouterInterp: from a real node's card, a second call picks the
   node's members out of held-out sentences (half are members), scored beside a simple baseline
   that picks the sentences carrying the node's majority label.
@@ -30,12 +30,13 @@ from services.llm.packets import (
     example_indices,
     lens_packet,
     load_evidence,
+    network_packet,
     node_packet,
     population_packet,
     routes_packet,
 )
 from services.llm.prompts import PICK_SCHEMA, PROMPT_VERSION, pick_prompt
-from services.llm.runner import ClaudeRunner, Runner
+from services.llm.runner import ClaudeRunner, Metered, Runner
 
 Array = np.ndarray[Any, Any]
 
@@ -79,7 +80,13 @@ def decoy_packets(ev: LensEvidence, li: int, rng: np.random.Generator, size: int
         from services.lenses.routes import compute_routes
 
         found.append(routes_packet(dataclasses.replace(fake, routes=compute_routes(fake.view))).as_dict())
+    if _has_network(ev):  # the same chains of nodes (the nodes didn't move), holding values that no longer go with them
+        found.append(network_packet(fake).as_dict())
     return found
+
+
+def _has_network(ev: LensEvidence) -> bool:
+    return bool((ev.network or {}).get("pipelines"))
 
 
 def planted_packets(ev: LensEvidence, li: int, rng: np.random.Generator, size: int) -> List[Tuple[str, Dict[str, Any]]]:
@@ -94,34 +101,44 @@ def planted_packets(ev: LensEvidence, li: int, rng: np.random.Generator, size: i
         picked = np.concatenate([rng.choice(have, take, replace=False),
                                  rng.choice(rest, min(size - take, len(rest)), replace=False)])
         found.append((value, population_packet(ev, li, _mask(n, picked), f"L{view.layers[li]}C{k + i}").as_dict()))
-    planted = planted_routes(ev, rng)
-    return found + ([planted] if planted else [])
+    return found + [planted for planted in (planted_routes(ev, rng), planted_network(ev, rng)) if planted]
 
 
-def planted_routes(ev: LensEvidence, rng: np.random.Generator) -> Optional[Tuple[str, Dict[str, Any]]]:
-    """The lens's routes with its first pipeline's members replaced by a planted group, around the
-    label value that real pipelines lean to least, so naming it can only come from the plant."""
-    import copy
-
-    real = ev.routes
-    if not real or not real["pipelines"]:
-        return None
+def _plant(ev: LensEvidence, pipelines: List[Dict[str, Any]], rng: np.random.Generator) -> Tuple[str, List[Dict[str, Any]]]:
+    """The pipelines with the first one's members replaced by a planted group, around the label
+    value that the other pipelines lean to least, so naming it can only come from the plant."""
     view = ev.view
     labels = np.array([str(item.get("label")) for item in view.items])
     ids = np.array([item["probe_id"] for item in view.items])
 
     def lean(value: str) -> float:
-        shares = [float(np.mean(labels[np.isin(ids, p["member_ids"])] == value)) for p in real["pipelines"][1:]]
+        shares = [float(np.mean(labels[np.isin(ids, p["member_ids"])] == value)) for p in pipelines[1:]]
         return max(shares, default=0.0)
 
     value = min(sorted(set(labels.tolist())), key=lean)
-    routes = copy.deepcopy(real)
-    size = max(len(routes["pipelines"][0]["member_ids"]) // 2, 20)
+    size = max(len(pipelines[0]["member_ids"]) // 2, 20)
     have, rest = np.flatnonzero(labels == value), np.flatnonzero(labels != value)
     take = min(int(round(PLANTED_SHARE * size)), len(have))
     picked = np.concatenate([rng.choice(have, take, replace=False), rng.choice(rest, min(size - take, len(rest)), replace=False)])
-    routes["pipelines"][0]["member_ids"] = ids[picked].tolist()
-    return value, routes_packet(dataclasses.replace(ev, routes=routes)).as_dict()
+    return value, [{**pipelines[0], "member_ids": ids[picked].tolist()}, *pipelines[1:]]
+
+
+def planted_routes(ev: LensEvidence, rng: np.random.Generator) -> Optional[Tuple[str, Dict[str, Any]]]:
+    """The lens's routes with its first expert pipeline's members planted (see `_plant`)."""
+    real = ev.routes
+    if not real or not real["pipelines"]:
+        return None
+    value, pipelines = _plant(ev, real["pipelines"], rng)
+    return value, routes_packet(dataclasses.replace(ev, routes={**real, "pipelines": pipelines})).as_dict()
+
+
+def planted_network(ev: LensEvidence, rng: np.random.Generator) -> Optional[Tuple[str, Dict[str, Any]]]:
+    """The network of latent space with its first cluster pipeline's members planted (see `_plant`)."""
+    real = ev.network
+    if not real or not real["pipelines"]:
+        return None
+    value, pipelines = _plant(ev, real["pipelines"], rng)
+    return value, network_packet(dataclasses.replace(ev, network={**real, "pipelines": pipelines})).as_dict()
 
 
 def predict(runner: Runner, ev: LensEvidence, li: int, node: int, rng: np.random.Generator,
@@ -173,10 +190,11 @@ def run_tests(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
         raise ValueError(f"L{layer} is not in this lens")
     li = view.layers.index(layer)
     rng = np.random.default_rng(int(params.get("seed") or 0))
-    runner = ClaudeRunner(model=params.get("model"))
+    runner = Metered(ClaudeRunner(model=params.get("model")))
     budget = Budget(int(params.get("budget") or DEFAULT_TEST_BUDGET))
     size = int(np.median(list(Counter(view.nodes[:, li].tolist()).values())))
-    steps, models = DECOYS + 1 + PLANTED + PREDICTED + (2 if ev.routes else 0), Counter[str]()
+    steps = DECOYS + 1 + PLANTED + PREDICTED + (2 if ev.routes else 0) + (2 if _has_network(ev) else 0)
+    models = Counter[str]()
     decoys: List[Dict[str, Any]] = []
     for packet in decoy_packets(ev, li, rng, size):
         ctx.progress("decoys", len(decoys), steps)
@@ -196,11 +214,12 @@ def run_tests(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     for node, _ in Counter(view.nodes[:, li].tolist()).most_common(PREDICTED):
         ctx.progress("predictive descriptions", len(decoys) + len(planted) + len(predicted), steps)
         predicted.append(predict(runner, ev, li, int(node), rng, budget))
-    return _finish(ev, layer, decoys, planted, predicted, models, budget, ctx)
+    return _finish(ev, layer, decoys, planted, predicted, models, budget, ctx, runner.tokens)
 
 
 def _finish(ev: LensEvidence, layer: int, decoys: List[Dict[str, Any]], planted: List[Dict[str, Any]],
-            predicted: List[Dict[str, Any]], models: "Counter[str]", budget: Budget, ctx: Any) -> Dict[str, Any]:
+            predicted: List[Dict[str, Any]], models: "Counter[str]", budget: Budget, ctx: Any,
+            tokens: Dict[str, int]) -> Dict[str, Any]:
     """The pass rule, and the record kept for matching cards to tested analysts."""
     accuracies = [p["accuracy"] for p in predicted if p.get("accuracy") is not None]
     mean = round(float(np.mean(accuracies)), 3) if accuracies else None
@@ -212,10 +231,11 @@ def _finish(ev: LensEvidence, layer: int, decoys: List[Dict[str, Any]], planted:
               "model": model, "prompt_version": PROMPT_VERSION, "lens": ev.lens, "layer": layer, "passed": passed,
               "rules": {"decoys": "none called a clear pattern", "planted": "every planted value named",
                         "predictive": f"mean accuracy at least {PREDICT_PASS}"},
-              "decoys": decoys, "planted": planted, "predicted": predicted, "mean_accuracy": mean, "calls": budget.used}
+              "decoys": decoys, "planted": planted, "predicted": predicted, "mean_accuracy": mean, "calls": budget.used,
+              "tokens": tokens}
     write_json(tests_root() / f"{ctx.job_id}.json", record)  # job ids sort by when they were made
     return {"passed": passed, "model": model, "prompt_version": PROMPT_VERSION, "mean_accuracy": mean,
-            "calls": budget.used}
+            "calls": budget.used, "tokens": tokens}
 
 
 def latest_tests() -> Optional[Dict[str, Any]]:

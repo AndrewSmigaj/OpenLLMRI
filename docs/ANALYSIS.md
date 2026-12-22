@@ -107,6 +107,14 @@ labels; only held-out scores say it generalizes.
    items follows for three layers or more; one every class takes is a trunk, not a pattern. A hub
    is an expert whose items arrive from several experts, counted between items. The experts
    involved are those whose weight differs by designed value beyond a permutation threshold.
+   **The network of latent space** is the same reading of the clusters, for one version of a lens
+   (`GET /api/sessions/<sid>/lenses/<lens>/network`): a cluster pipeline (CP1, CP2, ...) is a
+   chain of nodes a group of items stays in for three layers or more; a cluster hub (CH1, ...) is
+   a node whose items arrive from several nodes of the layer before, and it lists the cluster
+   pipelines that run into it (two from different nodes are a meeting of streams; none may only
+   be a layer whose nodes don't follow from the layer before). Each cluster pipeline also says
+   what share of its members keep each expert pipeline, beside all items' share: where the two
+   differ widely, the two networks line up.
 7. **Paths:** choosing an item lights its path through the nodes, its experts and the 3-D view;
    a node, a link or a pipeline lights its members' bundle. Items read from another capture land
    in the lens's nodes by a vote of their nearest lens items, and say how far out they sit (in raw
@@ -127,8 +135,8 @@ sentence shape, not by meaning), and how much of the next layer's routing the no
 
 A **card** is an LLM-written report on one thing in a lens: the lens (the lens report, with
 sections on its clusters, its experts, and its pipelines and hubs), its k profile (the k advisor),
-its pipes and hubs (the routes card), a node, an expert at a rank, a route, an expert route or a
-split point.
+its pipes and hubs (the routes card), its network of latent space (the network card), a node, an
+expert at a rank, a route, an expert route or a split point.
 Card ids and commands: `/analyze`.
 
 - **Evidence packets.** A card is written from its packet alone: numbered facts (the only numbers
@@ -142,12 +150,14 @@ Card ids and commands: `/analyze`.
   pass.
 - **Agreement.** The lens report is two independent drafts, reconciled, with their differences
   listed. Other cards have one analyst and say so.
-- **Analyst tests.** Decoys (random populations, the lens with its labels shuffled), planted
-  findings, and predictive descriptions scored beside a majority-label baseline. Cards by an
+- **Analyst tests.** Decoys (random populations, the lens with its labels shuffled, and that
+  lens's routes and network), planted findings (populations, an expert pipeline and a cluster
+  pipeline), and predictive descriptions scored beside a majority-label baseline. Cards by an
   analyst whose model and prompt version haven't passed are marked untested.
-- **Budgets.** A save writes the lens report, the k advisor, the routes card, the biggest split
-  points and the nodes at the best layer within 28 calls on the Claude subscription; everything
-  else is on demand.
+- **Budgets.** A save writes the lens report, the k advisor, the routes card, the network card,
+  the biggest split points and the nodes at the best layer within 28 calls on the Claude
+  subscription; everything else is on demand. A card, a job's result and a test's record say how
+  many tokens their calls used (input, output, and the cache's two kinds).
 - **Where they live:** `data/lake/<sid>/lenses/<lens>/analysis/<version>/` (cards, packets,
   questions); a saved version's node reports also join its atlas entries in `data/lenses/`.
 

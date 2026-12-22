@@ -47,6 +47,12 @@ def test_the_runner_keeps_the_api_key_out_and_reads_the_structured_answer(monkey
     failed = parse_result(1, json.dumps({**good, "is_error": True, "result": "limit reached"}), "", 1.0)
     assert failed.output is None and failed.error == "limit reached"
     assert parse_result(1, "not json", "boom", 1.0).error.startswith("claude exited 1")  # type: ignore[union-attr]
+    used = {"claude-x": {"inputTokens": 10, "outputTokens": 5, "cacheReadInputTokens": 100, "cacheCreationInputTokens": 7},
+            "claude-small": {"inputTokens": 3, "outputTokens": 1}}  # a call may use a second model
+    counted = parse_result(0, json.dumps({**good, "modelUsage": used}), "", 1.0)
+    assert counted.tokens == {"input": 13, "output": 6, "cache_read": 100, "cache_creation": 7}
+    assert sum(found.tokens.values()) == 0 and parse_result(0, json.dumps({**good, "modelUsage": None}), "", 1.0).tokens == {}
+    assert parse_result(1, json.dumps({**good, "modelUsage": used, "is_error": True}), "", 1.0).tokens["input"] == 13
 
 
 SHARE = re.compile(r"share of (.+?) with label = (\S+): ([\d.]+)")
@@ -163,6 +169,15 @@ def test_cards_are_checked_retried_once_and_flagged(client: Any) -> None:
     report = write_report(_card_runner(lambda p, v: f"It holds {v} items [F1]."), build_packet(_evidence(), "lens").as_dict(), Budget(5))
     assert report and report["analysts"] == 2 and len(report["drafts"]) == 2 and report["calls"] == 3
     assert write_card(_card_runner(lambda p, v: ""), packet, Budget(0)) is None  # no call left
+    spent = {"input": 100, "output": 20}  # what each call used: a card adds up its calls, a report its drafts' too
+    paid = _card_runner(lambda p, v: f"It holds {v} items [F1]." if "don't trace" in p else "It holds 12345 items [F1].")
+    paid.tokens = spent
+    assert write_card(paid, packet, Budget(5))["tokens"] == {"input": 200, "output": 40}  # type: ignore[index]
+    drafted = _card_runner(lambda p, v: f"It holds {v} items [F1].")
+    drafted.tokens = spent
+    assert write_report(drafted, build_packet(_evidence(), "lens").as_dict(), Budget(5))["tokens"] == {  # type: ignore[index]
+        "input": 300, "output": 60}
+    assert right["tokens"] == {}  # a runner that says nothing about tokens
 
 
 def _run(client: Any, job_id: str, fn: Any) -> Dict[str, Any]:
@@ -195,6 +210,7 @@ def test_an_analysis_job_keeps_to_its_budget_and_its_cards_read_back(client: Any
     assert started.status_code == 202
     result = _run(client, started.json()["job_id"], build_analysis)
     assert result["calls"] == 2 == len(runner.prompts) and "lens" in result["skipped"]  # the report needs 3
+    assert result["tokens"] == {}
     listed = client.get(f"{base}/cards").json()
     assert listed["version"] == "v1" and len(listed["cards"]) == 2
     card_id = listed["cards"][0]["card_id"]
@@ -279,3 +295,70 @@ def test_a_planted_pipeline_is_named_and_a_shuffled_lens_routes_are_no_pattern(c
     fake = shuffled(ev, np.random.default_rng(1))
     decoy = sound_analyst(render(routes_packet(fake).as_dict()), {"properties": {}})
     assert decoy is not None and decoy["pattern"] == "none"
+
+
+def _with_network(ev: Any) -> Any:
+    """The evidence with a network holding one cluster pipeline over the first half of its items,
+    and a hub that it runs into."""
+    import dataclasses
+
+    ids = [item["probe_id"] for item in ev.view.items]
+    pipeline = {"id": "CP1", "layers": [0, 1, 2], "nodes": [0, 1, 0], "members": len(ids) // 2, "makeup": {},
+                "replicated": True, "before": [], "after": [], "experts": [], "member_ids": ids[: len(ids) // 2]}
+    hub = {"id": "CH1", "layer": 1, "node": 1, "items": 30, "sources": 2.0, "to": [],
+           "from": [{"node": 0, "share": 0.5}, {"node": 1, "share": 0.5}],
+           "pipelines": [{"id": "CP1", "items": 12, "from": 0}]}
+    network = {"n_items": len(ids), "min_items": 10, "pipelines": [pipeline], "hubs": [hub], "expert_pipelines": []}
+    return dataclasses.replace(ev, network=network)
+
+
+def test_the_network_packet_reads_cluster_pipelines_against_expert_pipelines(client: Any) -> None:
+    import dataclasses
+
+    from services.llm.cards import Budget, plan_cards, write_card
+    from services.llm.packets import build_packet, lens_packet
+    from services.llm.prompts import QUESTIONS
+
+    real = _evidence()
+    assert real.network is not None and real.network["version"] == "v1"  # worked out with the evidence
+    ev = _with_network(_with_routes(real))
+    assert plan_cards(ev)[:3] == ["lens", "routes", "network"]
+    assert "network" not in plan_cards(dataclasses.replace(ev, network={**ev.network, "pipelines": []}))
+    packet = build_packet(ev, "network").as_dict()
+    facts = {f["what"]: f["value"] for f in packet["facts"]}
+    assert packet["kind"] == "network" and facts["cluster pipelines found"] == 1
+    assert facts["CP1: members (items staying in its nodes)"] == 20 and facts["CP1: layers it spans"] == 3
+    # the planted expert pipeline holds the same first half of the items: all of CP1's members, half of all items
+    assert facts["CP1: share of its members keeping expert pipeline P1"] == 1
+    assert facts["CP1: share of all items keeping expert pipeline P1"] == 0.5
+    assert facts["CH1 (L1C1): members of CP1 arriving in it"] == 12 and facts["CH1 (L1C1): items"] == 30
+    assert "CP1: L0C0 > L1C1 > L2C0; found again" in packet["context"]["cluster pipelines"][0]
+    assert packet["context"]["cluster hubs"] == [
+        "CH1 (L1C1): its items come from L0C0, L0C1; cluster pipelines running into it: CP1 from L0C0"]
+    card = write_card(_card_runner(lambda p, v: f"The lens holds {v} items [F1]." if QUESTIONS["network"] in p else "?"),
+                      packet, Budget(2))
+    assert card and card["check"]["passed"] and card["kind"] == "network"
+    digest = {f["what"]: f["value"] for f in lens_packet(ev).as_dict()["facts"]}
+    assert digest["cluster pipelines found"] == 1 and digest["CP1: share of its members keeping expert pipeline P1"] == 1
+    assert digest["cluster hubs where cluster pipelines meet from two nodes or more"] == 0  # one pipeline is no meeting
+    with pytest.raises(ValueError, match="network"):
+        build_packet(dataclasses.replace(ev, network=None), "network")
+
+
+def test_a_planted_cluster_pipeline_is_named_and_a_shuffled_network_is_no_pattern(client: Any) -> None:
+    import dataclasses
+
+    from services.llm.analyst_tests import planted_network, shuffled
+    from services.llm.packets import network_packet, render
+
+    ev = _with_network(_evidence())
+    members = list(ev.network["pipelines"][0]["member_ids"])
+    value, packet = planted_network(ev, np.random.default_rng(0))  # type: ignore[misc]
+    assert ev.network["pipelines"][0]["member_ids"] == members  # the evidence's own network is left as it was
+    card = sound_analyst(render(packet), {"properties": {}})
+    assert card is not None and card["pattern"] == "clear" and value in card["title"]
+    fake = shuffled(ev, np.random.default_rng(1))
+    decoy = sound_analyst(render(network_packet(fake).as_dict()), {"properties": {}})
+    assert decoy is not None and decoy["pattern"] == "none"
+    none = dataclasses.replace(ev, network={**ev.network, "pipelines": []})
+    assert planted_network(none, np.random.default_rng(0)) is None  # nothing to plant in

@@ -14,7 +14,9 @@ word), layer by layer; each group at a layer is a node. Experts are the model's 
 sub-networks: at each layer the router sends each word to four of them, ranked by gate weight. \
 A pipeline (P1, P2, ...) is a chain of experts across consecutive layers that a group of items \
 keeps among its four; a hub (H1, H2, ...) is an expert whose items arrive from different experts \
-at the layer before.
+at the layer before. A cluster pipeline (CP1, CP2, ...) is a chain of nodes across consecutive \
+layers that a group of items stays in; a cluster hub (CH1, CH2, ...) is a node whose items arrive \
+from several nodes of the layer before.
 
 """
 
@@ -62,11 +64,17 @@ QUESTIONS = {
             "features, weaker folds, disagreement with raw space, the self-check)? In the sections: the "
             "clusters (where and how the nodes separate the designed values), the experts (which differ "
             "by designed value, and how well), and the pipelines and hubs (which groups of items keep "
-            "which experts, and whether any stand apart from all items' shares).",
+            "which experts, and whether any stand apart from all items' shares; which cluster pipelines "
+            "there are, and which expert pipelines their members keep more or less often than all items do).",
     "routes": "Which pipelines and hubs stand out, and what sets their items apart? Compare each pipeline's "
               "shares with all items' shares; say which experts differ by designed value, and how well. A "
               "pipeline that every value takes in about its usual share is a trunk: report it, but it is "
               "not a pattern.",
+    "network": "Which cluster pipelines and cluster hubs stand out, and what sets their items apart? Compare "
+               "each cluster pipeline's shares with all items' shares; say where cluster pipelines meet at a "
+               "hub; and say which expert pipelines a cluster pipeline's members keep far more or less often "
+               "than all items do. A cluster pipeline that holds every value in about its usual share is a "
+               "trunk: report it, but it is not a pattern.",
     "k": "Advise which k to cut at each layer, or at runs of layers, and why, from the k profile. Say where "
          "the labels and the label-free methods agree and where they don't.",
 }

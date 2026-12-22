@@ -100,6 +100,7 @@ def test_mass_mean_lenses_build_validate_and_read_any_capture(client: TestClient
     assert np.isclose(by_label["a"], -1, atol=1e-3) and np.isclose(by_label["b"], 1, atol=1e-3)
     assert client.get(f"{base}/validation").json()["layers"]["0"]["accuracy"] > 0.95
     assert client.get(f"{base}/flows").status_code == 400  # no clusters
+    assert client.get(f"{base}/network").status_code == 400  # so no network of them either
     assert client.post(f"{base}/validate", json={}).status_code == 400
     listed = {lens["name"]: lens for lens in client.get(f"/api/sessions/{SESSION}/lenses").json()}
     assert listed["ab-axis"]["kind"] == "mass_mean" and listed["ab-axis"]["validation"]["best"]["accuracy"] > 0.95

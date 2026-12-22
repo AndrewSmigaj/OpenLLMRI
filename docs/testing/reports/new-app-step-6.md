@@ -233,8 +233,8 @@ through the terminal, live (the MUD was not running; the unit test covers the ru
 ## Addendum, 2026-12-21, night: Claude's picks from the critics' suggestions
 
 Andrew handed the choice among the critics' other suggestions to Claude, to show him the result
-(ROOM-34). Eight changes are built; each is a change to the room he kept and waits for his word
-(L44). Two verdicts changed on the way: the 3-D view without perspective (the chart library does
+(ROOM-34). Eight changes are built; each is a change to the room he kept, and he kept them all
+the same evening (L44). Two verdicts changed on the way: the 3-D view without perspective (the chart library does
 not report that kind of zoom) and the longer palette (the eight colours are already at the edge of
 what can be told apart; a ninth value is grey instead).
 
@@ -282,11 +282,11 @@ colour in the app, which is his call (a suggestion in the recommendations).
   Checks on the final code: 185 unit tests, types, lint, the build; the walk, now 68 lines with two
   added for the round's fixes, all passing at both sizes with no console error; the MUD's static gate.
 - **Since his answers (2026-12-21, evening):** a class shown alone and the terminal folded are
-  built, with seven particulars of Claude's that wait for his decision (23 to 29), the freed
+  built, with seven particulars of Claude's that wait for his decision (23 to 29; question L46), the freed
   height going to the two charts among them; pictures at the top of the pictures page. The app
   skill's table of address keys needs `only` added, with the line below.
 - **Since Claude's picks (2026-12-21, night):** eight changes from the critics' suggestions are
-  built and wait for his word (L44), shown before and after at the top of the pictures page. One
+  built, and he kept them all (L44, the same evening); they are shown before and after at the top of the pictures page. One
   renames a control whose name was his ("Steps in view" to "Layers in view"). One reaches the
   Layers page: past the palette's eighth colour a value is grey, where it repeated the first
   colour. Two verdicts changed: the 3-D view without perspective and the longer palette are not

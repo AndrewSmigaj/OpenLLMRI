@@ -214,88 +214,49 @@ Attention's share of a split is not on this list: it stays off the node card for
 - ( ) Keep some (say which in the note)
 - ( ) Other
 
-### L44. The critics' other suggestions: Claude's picks [Open]
+### L46. How the two changes you chose are done [Open]
 
-The choice among the critics' other suggestions was handed to Claude, to weigh each against the
-software and show the result [ROOM-34]. Each verdict, with its reason, is in the table under
-[Reading a lens across its layers](design.md#layers). The first of them are built
-(2026-12-21), beside the two you chose, and each is shown before and after at the top of
+You chose two changes for the observatory: a class shown alone from the legend, and the terminal
+folded when the room opens [ROOM-32, ROOM-33]. Both are built. How they are done is Claude's, in
+seven particulars (numbers 23 to 29 under
+[Reading a lens across its layers](design.md#layers)), shown on
 [the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU):
 
-- a selected node's figures above its written report in Details;
-- "Layers in view 7 · 13 · all", where the control read "Steps in view 6 · 12 · 24" (the name it
-  replaces was yours);
-- the cluster chart given three parts in five of the two charts' height;
-- the expert chart saying what share of the routing its strongest links draw ("95% drawn");
-- the 3-D view's colour choice reading "node · item", and one faint line there on what nearness
-  means;
-- the fingerprint following the selected cluster's node;
-- a colour never meaning two things: past the palette's eighth colour a value is grey, where it
-  took the first colour again (the Layers page shares this rule, so it changes there too).
-
-Two verdicts changed once the code was read and the colours measured. The 3-D view without
-perspective waits for the lens workshop: the chart library does not report that kind of zoom, and
-the room's camera rules rest on what it reports. The palette stays at eight: its colours are
-already closer than can be told apart everywhere, so a longer one would add colours that read as
-one another. Three more picks come with the labelling; six are left, three of them kept as ideas.
-Each built one is a change to the room you kept, and stays "changed (waiting for a decision)"
-until you answer here.
+- the main colour axis's values are the legend's buttons, and the rest is drawn in one pale grey;
+- the legend keeps every value's colour, marks the one shown alone and dims the others;
+- the choice is kept in the page's address, and a visitor cannot press;
+- walked into through the terminal, the room leaves the terminal open;
+- the height the folded terminal frees goes to the two charts: they take 62 parts in 100 of the
+  left column and the 3-D view 38, where it was 47 and 53.
 
 - ( ) Keep them all
-- ( ) Take some back (say which in the note)
+- ( ) Change some (say which in the note)
 - ( ) Other
 
-### L45. The vocabulary run [Open]
+### L47. Where cluster pipelines meet [Open]
 
-Before the five demonstration lenses are labelled comes a run on single words: a large vocabulary
-over parts of speech and kinds of meaning, holding only words with one clear reading
-[SET-31, ORDER-27]. Its shape below is Claude's proposal. Claude writes the set in the main
-conversation, and it passes the single-word audits before any capture [SET-28, SET-30].
+The network of latent space is built in the backend as tried: cluster pipelines by the experts'
+finder, and cluster hubs as the nodes with the most sources, the strongest 15 kept [LLM-18].
+Counted on the five demonstration lenses, that hub rule keeps few of the nodes where cluster
+pipelines actually meet:
 
-**Proposed shape:** about 3,000 words, in kinds of 50, each kind made of five families of ten (whole
-families are held out when a lens is scored):
-
-| Part of speech | Words | Kinds (examples) |
+| Lens | Nodes where cluster pipelines meet from two nodes or more | Of them among the hubs kept |
 |---|---|---|
-| nouns | 1,400 | 28: animals, plants, foods, body parts, clothing, tools, vehicles, buildings, furniture, landscape, weather, materials, professions, family, feelings, virtues and faults, sciences, arts, sports, time, measures, illnesses, and more |
-| verbs | 700 | 14: moving, making, breaking, giving and taking, saying, thinking, feeling, sensing, changing, body actions, social acts, and more |
-| adjectives | 600 | 12: size, shape, colour, texture, temperature, age, speed, character, mood, worth, difficulty, and more |
-| adverbs | 200 | 4: manner, time, place, degree |
-| function words | about 100 | pronouns, prepositions, conjunctions, determiners, auxiliaries, numbers (small, because these classes are closed) |
+| tank | 8 | 3 |
+| objects | 3 | 0 |
+| the animal ontology | 6 | 1 |
+| animals | 0 | 0 |
+| friend or foe | 4 | 2 |
 
-Every word carries its part of speech, its kind, its family, concrete or abstract, its feeling
-(good, neutral, bad) and whether it is one token or splits. A word is left out when it is common as
-two parts of speech (run, light, water) or has two common meanings (bank, spring). Verbs are given
-in their plain form, and only those that are not also common nouns.
+The hubs with the most sources sit mostly in the early layers, where a layer's clusters do not
+follow from those of the layer before: a reshuffle, not two streams joining. Each hub now lists
+the pipelines that run into it, so the two can be told apart. Claude's suggestion is to list the
+meetings as well, whether or not the hub rule keeps them: they are the merging counterpart of the
+split points, which already have their cards.
 
-#### L45.1. How large [Open]
-
-A lens holds 4,095 items at most.
-
-- ( ) About 3,000 words (Claude's recommendation)
-- ( ) About 1,500: half the kinds, quicker to write and to check
-- ( ) About 4,000: all that one lens holds
-- ( ) Other
-
-#### L45.2. Loading the model for the capture [Open]
-
-The capture needs gpt-oss-20b loaded: about 14 GB on the graphics card, for a few minutes with
-single words. The backend runs without it today.
-
-- ( ) Load it once the set has passed its audits, and put the backend back without the model when
-  the capture is done (Claude's recommendation)
-- ( ) Ask me first: I will say when the card is free
-- ( ) Other
-
-#### L45.3. When PCA and the other groupings get their own lenses [Open]
-
-You want PCA as a view as well, and other ways of clustering, with an agent free to try them
-[LENS-58, LENS-59]. Today PCA groupings exist only as the comparison inside a lens's validation.
-Building them as lenses that the charts can show changes the backend.
-
-- ( ) With the lens workshop, the next step on the roadmap, where lenses are built and tuned
-  (Claude's recommendation)
-- ( ) Before the vocabulary lens is labelled, so it is read through UMAP and PCA from the start
+- ( ) List the meetings beside the hubs (Claude's recommendation)
+- ( ) Keep the hubs only, as tried
+- ( ) Replace the hubs with the meetings
 - ( ) Other
 
 ### L25. Anything else [Open]
@@ -416,8 +377,25 @@ use one [SET-2].
 over the parts of speech and many kinds of meaning, holding only words with one clear reading.
 Andrew expects it to be among the most useful probes. One lens is fitted on all of its words, and
 its views can be narrowed to any kind (the animals, say) while the lens stays the one fitted on
-everything [APP-38]. Its size, its kinds and the labels each word carries are Claude's proposal
-(L45).
+everything [APP-38]. Its shape is Claude's proposal, agreed by Andrew on 2026-12-21 (L45): about
+3,000 words in kinds of 50, each kind made of five families of ten, so that whole families can be
+held out when a lens is scored.
+
+| Part of speech | Words | Kinds (examples) |
+|---|---|---|
+| nouns | 1,400 | 28: animals, plants, foods, body parts, clothing, tools, vehicles, buildings, furniture, landscape, weather, materials, professions, family, feelings, virtues and faults, sciences, arts, sports, time, measures, illnesses, and more |
+| verbs | 700 | 14: moving, making, breaking, giving and taking, saying, thinking, feeling, sensing, changing, body actions, social acts, and more |
+| adjectives | 600 | 12: size, shape, colour, texture, temperature, age, speed, character, mood, worth, difficulty, and more |
+| adverbs | 200 | 4: manner, time, place, degree |
+| function words | about 100 | pronouns, prepositions, conjunctions, determiners, auxiliaries, numbers (small, because these classes are closed) |
+
+Every word carries its part of speech, its kind, its family, concrete or abstract, its feeling
+(good, neutral, bad) and whether it is one token or splits. A word is left out when it is common as
+two parts of speech (run, light, water) or has two common meanings (bank, spring). Verbs are given
+in their plain form, and only those that are not also common nouns. Claude writes the set in the
+main conversation, and it passes the single-word audits before any capture [SET-28, SET-30]. The
+model is loaded for the capture once the set has passed them, and the backend is put back without
+the model when the capture is done [ORDER-28].
 
 **The animal ontology.** Animals can be organized in many ways, so each animal gets a value in
 many of them, a small ontology of the animal words: the space is explored rather than fitted to one
@@ -466,8 +444,10 @@ building [LENS-1].
 - **PCA and other ways of clustering, as lenses of their own** (decided 2026-12-21, not built)
   [LENS-58]: the same capture can be read through a PCA lens as well as a UMAP one, and grouped by
   other methods than Ward's, each shown in the same charts. Today the PCA groupings exist only as
-  the comparison inside a lens's validation. Which reductions and methods come first, and when, are
-  Claude's to propose (L45.3).
+  the comparison inside a lens's validation. They are built with the lens workshop, the next step
+  of the new app, where lenses are built and tuned (Claude's recommendation, chosen by Andrew on
+  2026-12-21, L45.3); which reductions and methods come first is Claude's to propose in that
+  step's plan.
 - **An agent can tinker** [LENS-59]: whatever a person can set when building a lens (the reduction,
   its settings per layer, the way of clustering, k), an agent such as Claude Code can set, try and
   compare through the same routes. The build, tune, validate and read operations already work this
@@ -1183,7 +1163,7 @@ would be given the room itself, or pictures of the nodes it chooses to open.
   [ROOM-33]: open, its dock took about a quarter of a 900-pixel window from the plots.
 
 How they are done is Claude's, seven particulars numbered on from the list above, each **changed
-(waiting for a decision)**:
+(waiting for a decision)**, asked as one question (L46):
 
 23. the values of the main colour axis are the legend's buttons; the second axis's values and the
     output categories are not;
@@ -1209,9 +1189,9 @@ How they are done is Claude's, seven particulars numbered on from the list above
   rest, the filter leaves it out.
 
 **The critics' other suggestions** [ROOM-34]: Andrew handed the choice to Claude, to weigh each
-against the software and show him the result (L44). Claude's verdicts; "built" means built on
-2026-12-21 and **changed (waiting for a decision)**, with the room as kept and the change side by
-side on the pictures page:
+against the software and show him the result. He looked at the result and kept all of it (L44,
+2026-12-21). Claude's verdicts; "built" means built on 2026-12-21 and **changed (approved,
+2026-12-21)**, with the room as it was and the change side by side on the pictures page:
 
 | Suggestion | Verdict | Why |
 |---|---|---|
@@ -1460,9 +1440,30 @@ budget: validated lenses and selected items first, the rest on demand [LLM-4].
   descriptions picked a node's members at 0.90 on average, where Opus 5.5 scored 0.93. The
   reports that weigh a whole lens stay with Opus 5.5;
 - **what gets a card:** every cluster, and every route of 10 items or more;
-- **the network of latent space** is worked out in the backend, with a cluster pipeline and a
-  cluster hub defined as tried on the tank and animals lenses: the experts' own finder, given each
-  item's cluster in place of its experts, and the hubs ranked with the strongest kept;
+- **the network of latent space** is worked out in the backend (built 2026-12-21), with a cluster
+  pipeline and a cluster hub defined as tried on the tank and animals lenses: the experts' own
+  finder, given each item's cluster in place of its experts, and the hubs ranked with the
+  strongest kept:
+  - a **cluster pipeline** (CP1, CP2, …) is a chain of nodes over three layers or more that a
+    group of items stays in (5% of the lens, 10 at least), with whether both halves of the folds
+    find it again. On the five demonstration lenses there are 7 to 20, most found again, the
+    longest of them 98% to 100% one designed class;
+  - a **cluster hub** (CH1, …) is a node whose items arrive from several nodes of the layer
+    before, the 15 with the most sources kept. Each lists the cluster pipelines that run into
+    it, because the strongest hubs sit mostly in early layers, where a layer's nodes do not
+    follow from those before. Whether the nodes where pipelines meet get a list of their own is
+    open (L47);
+  - the **cross-reading**: for each cluster pipeline, the share of its members that keep each
+    expert pipeline, beside all items' share. On the tank lens 91% of the clothing pipeline's
+    members keep one expert pipeline that 14% of all items keep;
+  - it belongs to a version of a lens (it follows the version's nodes) and is worked out when
+    asked, in under half a second; the `network` card reports it, the lens report reads the two
+    networks side by side, and a save's first reports include it, within the budget of calls a
+    save already has;
+  - the analysts' rules changed with it, so both analysts are tested again before any card is
+    trusted; their test now includes the network of a shuffled lens and a planted cluster
+    pipeline. Each call's tokens are recorded on its card;
+  - still to come: the chips, hovers and tab that show it in the observatory;
 - **the order:** the vocabulary lens first [SET-31], then the five demonstration lenses (tank,
   objects, the animal ontology, animals, and friend or foe on an agent's ticks).
 
@@ -1949,7 +1950,12 @@ What the design replaced, and with what:
   are meant to be read [PRIN-17]; a class shown alone from the legend and the terminal folded on
   opening, both to build; the critics' other suggestions handed to Claude, with its verdicts (L44);
   the labelling approved, with a vocabulary run on single words first (L45), views narrowed by
-  category, PCA and other groupings as lenses, and an agent free to tinker.
+  category, PCA and other groupings as lenses, and an agent free to tinker. Later the same day his
+  answers to L44 and L45: Claude's picks from the critics' suggestions kept, all of them; the
+  vocabulary set at about 3,000 words in the shape proposed; the model loaded for its capture once
+  the set has passed its audits; PCA and the other groupings as lenses with the lens workshop. One
+  question added for the seven particulars of the two changes he chose (L46). The network of
+  latent space built in the backend, with a question on the nodes where pipelines meet (L47).
 
 ## Decision log {#decision-log}
 
@@ -2152,6 +2158,20 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
       items or more [LLM-19]; the backend may be changed for the network of latent space, with a
       cluster pipeline and hub defined as tried [LLM-18]. These three were Claude's
       recommendations;
-  - Claude's proposals under those, waiting for his answers (L44, L45): its verdict on each of the
+  - Claude's proposals under those went to him as L44 and L45: its verdict on each of the
     critics' suggestions; the vocabulary set's size, kinds and labels; when the model is loaded for
-    its capture; when PCA and the other groupings become lenses.
+    its capture; when PCA and the other groupings become lenses;
+  - his answers in the form later the same day (L44, L45):
+    - Claude's picks from the critics' suggestions are kept, all of them, the two changed verdicts
+      included (the 3-D view without perspective waits for the lens workshop; the palette stays at
+      eight, with a value past the eighth in grey) [ROOM-34];
+    - the vocabulary set is about 3,000 words, in the shape Claude proposed, which he agreed to
+      with a short note: kinds of 50 in five families of ten, over nouns, verbs, adjectives,
+      adverbs and function words, each word labelled with its part of speech, kind, family,
+      concrete or abstract, feeling, and one token or split [SET-31];
+    - the model is loaded for the set's capture once the set has passed its audits, and the
+      backend is put back without the model when the capture is done [ORDER-28];
+    - PCA and the other groupings become lenses with the lens workshop, the new app's next step
+      [LENS-58]. All four were Claude's recommendations;
+  - still his to decide: the seven particulars of the two changes he chose for the observatory
+    (L46), and attention in the analysis (L35).

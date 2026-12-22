@@ -8,7 +8,9 @@ Card ids name what a card is about:
 - `L12C0`: a cluster node; `L12E5r1`: an expert at a rank;
 - `L12C0-L13C2`: a route between nodes; `L12E5-L13E7r1`: an expert route at a rank;
 - `split-L12C1`: a split point, a node whose items part ways at the next layer;
-- `routes`: the lens's expert pipelines, hubs and the experts involved in each designed value.
+- `routes`: the lens's expert pipelines, hubs and the experts involved in each designed value;
+- `network`: the network of latent space: the version's cluster pipelines and cluster hubs, read
+  against the expert pipelines.
 """
 
 from __future__ import annotations
@@ -35,7 +37,7 @@ TEXT_CHARS = 220
 @dataclass
 class Packet:
     card_id: str
-    kind: str  # lens, k, node, expert, route, expert_route, split
+    kind: str  # lens, k, node, expert, route, expert_route, split, routes, network
     subject: str
     lens: Dict[str, Any]  # session_id, name, version
     facts: List[Dict[str, Any]] = field(default_factory=list)
@@ -90,6 +92,7 @@ class LensEvidence:
     marks: Optional[Dict[str, Any]]
     search: Optional[Dict[str, Any]] = None  # a tuned lens's search (search.json)
     routes: Optional[Dict[str, Any]] = None  # its pipelines, hubs and experts involved (routes.json)
+    network: Optional[Dict[str, Any]] = None  # the version's cluster pipelines and hubs (worked out on loading)
 
     @property
     def lens(self) -> Dict[str, Any]:
@@ -103,6 +106,7 @@ def _read(path: Any) -> Optional[Dict[str, Any]]:
 
 def load_evidence(session_id: str, name: str, version: Optional[str] = None) -> LensEvidence:
     from services.lenses.flows import axes_of, value_of
+    from services.lenses.network import lens_network
     from services.lenses.raw import lens_marks
     from services.lenses.store import lens_dir
     from services.lenses.view import open_lens
@@ -113,7 +117,8 @@ def load_evidence(session_id: str, name: str, version: Optional[str] = None) -> 
     base = {axis: dict(Counter(v for item in view.items if (v := value_of(item, axis)) is not None)) for axis in axes}
     return LensEvidence(view, folder, axes, base, _read(folder / "lens.json") or {},
                         _read(folder / "details" / f"{view.version}.json"), _read(folder / "validation.json"),
-                        lens_marks(view, folder), _read(folder / "search.json"), _read(folder / "routes.json"))
+                        lens_marks(view, folder), _read(folder / "search.json"), _read(folder / "routes.json"),
+                        lens_network(view))
 
 
 MANY_VALUES = 8  # an axis with more values shows only the five the population holds most
@@ -455,6 +460,7 @@ def lens_packet(ev: LensEvidence) -> Packet:
     if not ev.details:
         p.context["node details"] = ["not worked out yet: no routing or surface measures"]
     _routes_digest(p, ev)
+    _network_digest(p, ev)
     return p
 
 
@@ -559,6 +565,109 @@ def _routes_digest(p: Packet, ev: LensEvidence) -> None:
     p.context["pipelines and hubs"] = lines or ["no pipeline: no group of items keeps the same experts for three layers"]
 
 
+NETWORK_PIPELINES = 8  # cluster pipelines a network packet describes, the strongest first
+NETWORK_HUBS = 8  # cluster hubs it describes: those where streams meet first, then the most sources
+NETWORK_EXPERTS = 2  # expert pipelines it reads each cluster pipeline against: the widest gaps
+
+
+def _node_chain(pipeline: Dict[str, Any]) -> str:
+    steps = [f"L{layer}C{node}" for layer, node in zip(pipeline["layers"], pipeline["nodes"])]
+    return " > ".join(steps if len(steps) <= 8 else steps[:4] + ["..."] + steps[-3:])
+
+
+def _cross(ev: LensEvidence, mask: Array) -> List[tuple[str, float, float]]:
+    """The cross-reading for a population: each expert pipeline's id, the share of the population
+    keeping it and the share of all items keeping it, the widest gap first. From the evidence's own
+    members, so a planted population shows its own shares."""
+    found = []
+    for pipeline in ((ev.routes or {}).get("pipelines") or [])[:ROUTE_PIPELINES]:
+        keeping = _members_of(ev, pipeline)
+        found.append((str(pipeline["id"]), float((mask & keeping).sum() / max(int(mask.sum()), 1)), float(keeping.mean())))
+    return sorted(found, key=lambda row: -abs(row[1] - row[2]))
+
+
+def _meeting(hub: Dict[str, Any]) -> bool:
+    """Whether cluster pipelines run into the hub from two nodes or more."""
+    return len({arriving["from"] for arriving in hub["pipelines"]}) > 1
+
+
+def network_packet(ev: LensEvidence) -> Packet:
+    if ev.network is None:
+        raise ValueError("the network of latent space isn't worked out for this lens")
+    view, network = ev.view, ev.network
+    p = Packet("network", "network",
+               f"the network of latent space in {view.name}: its cluster pipelines and cluster hubs", ev.lens)
+    p.fact("items in the lens", len(view.items))
+    p.fact("items a cluster pipeline or hub must hold at least", network["min_items"])
+    p.fact("cluster pipelines found", len(network["pipelines"]))
+    p.fact("cluster hubs kept (the ones with the most sources)", len(network["hubs"]))
+    chains: List[str] = []
+    for pipeline in network["pipelines"][:NETWORK_PIPELINES]:
+        tag = pipeline["id"]
+        mask = _members_of(ev, pipeline)
+        p.fact(f"{tag}: layers it spans", len(pipeline["layers"]))
+        p.fact(f"{tag}: members (items staying in its nodes)", int(mask.sum()))
+        _route_makeup(p, ev, tag, mask)
+        for expert, share, base in _cross(ev, mask)[:NETWORK_EXPERTS]:
+            p.fact(f"{tag}: share of its members keeping expert pipeline {expert}", share)
+            p.fact(f"{tag}: share of all items keeping expert pipeline {expert}", base)
+        before = ", ".join(f"L{b['layer']}C{b['node']}" for b in pipeline["before"]) or "none"
+        after = ", ".join(f"L{a['layer']}C{a['node']}" for a in pipeline["after"]) or "none"
+        chains.append(f"{tag}: {_node_chain(pipeline)}; {'found again' if pipeline['replicated'] else 'not found again'} "
+                      f"in both halves of the folds; its members' nodes before it: {before}; after it: {after}")
+    p.context["cluster pipelines"] = chains or ["none: no group of items stays in the same chain of nodes for three layers"]
+    hubs: List[str] = []
+    ranked = sorted(network["hubs"], key=lambda hub: (not _meeting(hub), -hub["sources"]))
+    for hub in ranked[:NETWORK_HUBS]:
+        name = f"L{hub['layer']}C{hub['node']}"
+        tag = f"{hub['id']} ({name})"
+        p.fact(f"{tag}: effective number of source nodes", hub["sources"])
+        p.fact(f"{tag}: items", hub["items"])
+        for arriving in hub["pipelines"]:
+            p.fact(f"{tag}: members of {arriving['id']} arriving in it", arriving["items"])
+        came = ", ".join(f"L{hub['layer'] - 1}C{f['node']}" for f in hub["from"])
+        ran = ", ".join(f"{a['id']} from L{hub['layer'] - 1}C{a['from']}" for a in hub["pipelines"]) or "none"
+        hubs.append(f"{tag}: its items come from {came}; cluster pipelines running into it: {ran}")
+    p.context["cluster hubs"] = hubs or ["none: at every node the items arrive from much the same node"]
+    if not (ev.routes or {}).get("pipelines"):
+        p.context["expert pipelines"] = ["none to read the cluster pipelines against"]
+    p.context["reading these"] = [
+        "a cluster pipeline that holds every value in about its usual share is a trunk, not a pattern",
+        "a cluster pipeline found again in both halves of the folds is less likely to be chance",
+        "a hub that cluster pipelines run into from two nodes or more is a meeting of streams; another may only "
+        "be a layer whose nodes don't follow from the layer before",
+        "expert pipelines (P1, P2, ...) are chains of experts; where a cluster pipeline's members keep one far "
+        "more or less often than all items do, the two networks line up"]
+    return p
+
+
+def _network_digest(p: Packet, ev: LensEvidence) -> None:
+    """The lens report's facts on the network of latent space (the network card has more)."""
+    from services.lenses.flows import value_of
+
+    if ev.network is None:
+        p.context["cluster pipelines and hubs"] = ["not worked out"]
+        return
+    network = ev.network
+    p.fact("cluster pipelines found", len(network["pipelines"]))
+    p.fact("cluster hubs where cluster pipelines meet from two nodes or more", sum(_meeting(hub) for hub in network["hubs"]))
+    lines: List[str] = []
+    for pipeline in network["pipelines"][:3]:
+        tag = pipeline["id"]
+        mask = _members_of(ev, pipeline)
+        p.fact(f"{tag}: members", int(mask.sum()))
+        p.fact(f"{tag}: layers it spans", len(pipeline["layers"]))
+        if "label" in ev.axes:
+            top, count = Counter(str(value_of(ev.view.items[int(i)], "label")) for i in np.flatnonzero(mask)).most_common(1)[0]
+            p.fact(f"{tag}: share of its members with label = {top}", count / max(1, int(mask.sum())))
+        for expert, share, base in _cross(ev, mask)[:1]:
+            p.fact(f"{tag}: share of its members keeping expert pipeline {expert}", share)
+            p.fact(f"{tag}: share of all items keeping expert pipeline {expert}", base)
+        lines.append(f"{tag}: {_node_chain(pipeline)}")
+    p.context["cluster pipelines and hubs"] = lines or ["no cluster pipeline: no group of items stays in the same "
+                                                         "chain of nodes for three layers"]
+
+
 def k_packet(ev: LensEvidence) -> Packet:
     if not ev.validation:
         raise ValueError("validate the lens first: the k advisor reads its k profile")
@@ -617,7 +726,7 @@ def k_packet(ev: LensEvidence) -> Packet:
     return p
 
 
-CARD_IDS = "lens, k, routes, L12C0, L12E5r1, L12C0-L13C2, L12E5-L13E7r1 or split-L12C1"
+CARD_IDS = "lens, k, routes, network, L12C0, L12E5r1, L12C0-L13C2, L12E5-L13E7r1 or split-L12C1"
 
 
 def build_packet(ev: LensEvidence, card_id: str) -> Packet:
@@ -628,6 +737,8 @@ def build_packet(ev: LensEvidence, card_id: str) -> Packet:
         return k_packet(ev)
     if card_id == "routes":
         return routes_packet(ev)
+    if card_id == "network":
+        return network_packet(ev)
     if m := re.fullmatch(r"split-L(\d+)C(\d+)", card_id):
         return split_packet(ev, int(m[1]), int(m[2]))
     if m := re.fullmatch(r"L(\d+)C(\d+)", card_id):

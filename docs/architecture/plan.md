@@ -26,18 +26,26 @@ single words and the animals. The steps are under
 observatory as built [ROOM-31] and said how its plots are meant to be read: a person finds a
 branching point by eye, opens that node and reads its route and cards [PRIN-17]. The two changes
 he chose are built (a class shown alone from the legend, the terminal folded on opening)
-[ROOM-32, ROOM-33], with seven particulars of Claude's that wait for his decision; the critics'
-other suggestions are Claude's to choose from and show him [ROOM-34]: its verdicts are in the
-design document, and the first of them are built and wait for his word (L44). The labelling goes
-ahead, in this order
+[ROOM-32, ROOM-33], with seven particulars of Claude's that wait for his decision (L46); the
+critics' other suggestions were Claude's to choose from and show him [ROOM-34]: its verdicts are in
+the design document, the first of them are built, and he kept them all later that day (L44). The
+labelling goes ahead, in this order
 [ORDER-27]: a vocabulary run on single words first (a large set over parts of speech and kinds of
 meaning, unambiguous words only) [SET-31], then the five demonstration lenses; cards on Sonnet 5.5
 once it passes the analysts' test, for every cluster and every route of 10 items or more [LLM-19];
 the network of latent space built in the backend [LLM-18]. With the vocabulary run he asked for
 views narrowed by category [APP-38], PCA and other ways of clustering as lenses [LENS-58], and an
-agent free to tinker [LENS-59]. The plan is `docs/plans/demo-labelling.md`. Open for him: the
-vocabulary set's shape, loading the model for its capture, and when PCA becomes a lens (L45). The
-lens workshop (step 7) follows, and takes the new kinds of lens into its plan.
+agent free to tinker [LENS-59]. The plan is `docs/plans/demo-labelling.md`. His answers to L45
+later that day settled the rest: the vocabulary set is about 3,000 words in the shape proposed
+[SET-31]; the model is loaded for its capture once the set has passed its audits, and the backend
+put back without it after [ORDER-28]; PCA and the other groupings become lenses with the lens
+workshop [LENS-58]. The network of latent space is built in the backend the same evening (step A3
+of the labelling's plan): cluster pipelines and hubs for any version of a lens, each pipeline read
+against the expert pipelines, the network card, and each analyst call's tokens recorded
+[LLM-18]. What waits for him in the labelling's plan: the yes that re-running the analysts' test
+needs, since the network's question changed the prompts; and whether the nodes where pipelines
+meet get a list of their own (L47). The lens workshop (step 7) follows, and takes the new kinds
+of lens into its plan.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -128,9 +136,15 @@ capture work.
   Claude drafted) and the observatory beside today's Layers, with pictures of both on
   [the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU); the observatory he has
   looked at and kept (2026-12-21);
-- **L44 and L45** among [the design's decisions](design.md#decisions-needed): Claude's picks from
-  the critics' suggestions, which he can overrule; and the vocabulary run (how large, loading the
-  model for its capture, when PCA becomes a lens);
+- **L46** among [the design's decisions](design.md#decisions-needed): the seven particulars of the
+  two changes he chose for the observatory (how a class is shown alone, and where the height goes
+  that the folded terminal frees);
+- **a yes for the analysts' test** to be run again on Sonnet 5.5 and Opus 5.5, now that the
+  backend's network step has changed the prompts (about 40 calls, 0.45 million tokens);
+- **L47** among the design's decisions: whether the nodes where cluster pipelines meet are listed
+  beside the hubs;
+- **a yes for three skill files** (`/analyze`, `/cluster`, `/app`) to gain the lines the new
+  route, the new card and the new address keys need: Claude does not change skill files unasked;
 - **the guests' cards and the greeter's,** which are still drafts on the roster page; and the
   conversation about discordant studies, when he is ready;
 - **L35,** attention in the analysis, reworked into four parts after his questions and a test:
@@ -140,8 +154,8 @@ capture work.
 ## Decisions needed {#decisions-needed}
 
 None is open on this page. The design page has three: L35, attention in the analysis, in four
-parts; L44, Claude's picks from the critics' suggestions for the observatory; and L45, the
-vocabulary run, among [the design's decisions](design.md#decisions-needed).
+parts; L46, the seven particulars of the two changes Andrew chose for the observatory; and L47,
+where cluster pipelines meet, among [the design's decisions](design.md#decisions-needed).
 
 ## How we work {#how-we-work}
 
@@ -755,7 +769,7 @@ plan the step and build it; the plan is `docs/plans/new-app-step-6.md`, its repo
   colour and greys the rest in both charts and the 3-D view, kept in the address as `only`), and
   the terminal folded when the room opens [ROOM-33] (the height it frees goes to the two charts).
   The backend learned the one new address key, so a `show` command can carry it. Then Claude's
-  picks from the critics' suggestions [ROOM-34], built the same day and waiting for his word
+  picks from the critics' suggestions [ROOM-34], built the same day and kept by him that evening
   (L44): a selected node's figures above its report; a line in the 3-D view on what nearness
   means; "Layers in view 7 · 13 · all"; the fingerprint following the selected cluster's node; the
   3-D view's colour choice reading "node · item"; the cluster chart three parts in five of the

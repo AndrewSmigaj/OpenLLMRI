@@ -131,7 +131,7 @@ static gate pass.
 
 **Claude's picks from the critics' suggestions (2026-12-21, night).** Andrew handed the choice to
 Claude [ROOM-34]; the plan gained a section for them, with the room as kept beside each proposal.
-Built, each waiting for his word (L44): a selected node's figures above its reports in Details
+Built, and kept by him that evening (L44): a selected node's figures above its reports in Details
 (`DetailsSide.tsx`: the reports are the card's children); "Layers in view 7 · 13 · all" (the
 address key `zoom` is unchanged); the cluster chart three parts in five of the two charts' height
 (`layerGeometry.ts`: `chartHeights`); the expert chart's line saying what share of the routing its
@@ -160,3 +160,5 @@ the walk, with its lines for the links, the layers in view and the 3-D view read
 and readings, passed all 72 lines at 1600 × 900 and 1280 × 800 with no console error and no
 refused request. The pictures page has the pairs, the walk's pictures taken again.
 
+**Andrew's answer on the picks (2026-12-21, evening).** He kept them all (L44). The seven
+particulars of the two changes he chose himself (23 to 29) are asked as one question, L46.

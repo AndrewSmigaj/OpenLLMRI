@@ -28,10 +28,10 @@ from services.llm.prompts import (
     reconciled_schema,
     retry_prompt,
 )
-from services.llm.runner import ClaudeRunner, Runner, RunResult
+from services.llm.runner import ClaudeRunner, Metered, Runner, RunResult, add_tokens
 
 TEXT_FIELDS = ("title", "summary", "sections", "points", "caveats", "disagreements")
-DEFAULT_BUDGET = 28  # calls a save may make (DESIGN.md E8): the lens report, k, routes, splits, nodes
+DEFAULT_BUDGET = 28  # calls a job may make (DESIGN.md E8): the lens report, k, routes, network, splits, nodes
 
 
 class Budget:
@@ -71,7 +71,8 @@ def _record(packet: Dict[str, Any], output: Optional[Dict[str, Any]], check: Opt
         "model": last.model, "written_by": "claude -p", "analysts": analysts,
         "output": output, "check": check, "error": None if output is not None else last.error,
         "drafts": drafts or [], "calls": len(runs), "seconds": round(sum(r.seconds for r in runs), 1),
-        "safety_stops": sum(r.safety_stops for r in runs), "created_at": _stamp(),
+        "safety_stops": sum(r.safety_stops for r in runs), "tokens": add_tokens(*(r.tokens for r in runs)),
+        "created_at": _stamp(),
     }
 
 
@@ -123,6 +124,7 @@ def write_report(runner: Runner, packet: Dict[str, Any], budget: Budget) -> Opti
     card = _record(packet, output, check, runs, analysts=2, drafts=[d["output"] for d in drafts])
     card["calls"] += sum(d["calls"] for d in drafts)
     card["seconds"] = round(card["seconds"] + sum(d["seconds"] for d in drafts), 1)
+    card["tokens"] = add_tokens(card["tokens"], *(d["tokens"] for d in drafts))
     return card
 
 
@@ -217,9 +219,11 @@ def best_layer(ev: LensEvidence) -> int:
 def plan_cards(ev: LensEvidence) -> List[str]:
     """What a save writes, in order, until its budget runs out (DESIGN.md E8): the lens report,
     the k advisor once the lens is validated, the pipes and hubs once the routes are worked out,
-    the biggest split points, then the nodes at the best layer."""
+    the network of latent space when it has a cluster pipeline, the biggest split points, then the
+    nodes at the best layer."""
     view = ev.view
     order = ["lens"] + (["k"] if ev.validation else []) + (["routes"] if ev.routes else [])
+    order += ["network"] if (ev.network or {}).get("pipelines") else []
     order += [f"split-L{layer}C{node}" for layer, node, _ in split_points(view)[:SPLIT_CARDS]]
     layer = best_layer(ev)
     order += [f"L{layer}C{node}" for node in sorted(set(view.nodes[:, view.layers.index(layer)].tolist()))]
@@ -235,7 +239,7 @@ def build_analysis(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     session, name = params["session_id"], params["name"]
     ev = load_evidence(session, name, params.get("version"))
     folder, version = lens_dir(session, name), str(ev.view.version)
-    runner = ClaudeRunner(model=params.get("model"))
+    runner = Metered(ClaudeRunner(model=params.get("model")))
     budget = Budget(int(params.get("budget") or DEFAULT_BUDGET))
     wanted = list(params.get("cards") or plan_cards(ev))
     written: List[str] = []
@@ -263,7 +267,7 @@ def build_analysis(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     refresh_catalogue(ev.view.session_id, name, version)
     ctx.progress("done", len(wanted), len(wanted))
     return {"session_id": ev.view.session_id, "name": name, "version": version, "written": written,
-            "failed": failed, "skipped": skipped, "calls": budget.used}
+            "failed": failed, "skipped": skipped, "calls": budget.used, "tokens": runner.tokens}
 
 
 def refresh_catalogue(session_id: str, name: str, version: str) -> None:
@@ -296,7 +300,7 @@ def answer_question(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     record = {"id": ctx.job_id, "card_id": params["card_id"], "question": params["question"], "answer": answer,
               "error": run.error, "check": check_numbers(answer, fact_values(packet)) if answer else None,
               "packet_hash": packet_hash(packet), "prompt_version": PROMPT_VERSION, "model": run.model,
-              "seconds": round(run.seconds, 1), "created_at": _stamp()}
+              "seconds": round(run.seconds, 1), "tokens": run.tokens, "created_at": _stamp()}
     write_json(analysis_dir(folder, version) / "packets" / f"{record['packet_hash']}.json", packet)
     write_json(analysis_dir(folder, version) / "questions" / f"{ctx.job_id}.json", record)
     return {"session_id": ev.view.session_id, "name": name, "version": version, "question_id": ctx.job_id}

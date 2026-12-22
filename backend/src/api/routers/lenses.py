@@ -671,6 +671,20 @@ def lens_routes(session_id: str, name: str, legacy: bool = False, version: Optio
         raise _fail(e)
 
 
+@router.get("/sessions/{session_id}/lenses/{name}/network")
+def lens_network(session_id: str, name: str, legacy: bool = False, version: Optional[str] = None) -> Dict[str, Any]:
+    """The network of latent space at `version` (DESIGN.md C7): the lens's cluster pipelines and
+    cluster hubs, with each pipeline's members read against the expert pipelines. Worked out when
+    asked, in well under a second."""
+    from services.lenses.network import lens_network as work_out
+
+    view = _open(session_id, name, legacy, version)
+    try:
+        return work_out(view)
+    except (FileNotFoundError, ValueError) as e:
+        raise _fail(e)
+
+
 class RoutesRequest(BaseModel):
     family_field: Optional[str] = None  # the lens's hold-out design when not given
     whole_families: Optional[bool] = None
