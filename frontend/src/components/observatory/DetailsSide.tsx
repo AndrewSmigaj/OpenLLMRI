@@ -5,7 +5,8 @@
 // examples (ROOM-34). With nothing selected the report is the lens's own, or its two networks' while
 // the pipes and hubs are open. A node or a route of the attention row (APP-37) is carded from the
 // row's lens: its report and its node details are that lens's, and a link opens it as the lens in
-// view. Last, a legacy schema's reports.
+// view. An expert's card says how many of its items their own attention brought there (LENS-56).
+// Last, a legacy schema's reports.
 import type { ReadingData } from '../../hooks/useReadingData'
 import type { ReadingLight } from '../../hooks/useReadingLight'
 import type { ReadingLists } from '../../hooks/useReadingLists'
@@ -22,6 +23,7 @@ import ItemPath from '../layers/ItemPath'
 import LegacyReports from '../layers/LegacyReports'
 import NodeDetails from '../layers/NodeDetails'
 import { PanelLine } from '../rooms/panels'
+import BroughtBlock from './BroughtBlock'
 
 export const SIDE = 'Details and tables' // the side column, as its fold names it
 
@@ -42,6 +44,7 @@ export default function DetailsSide({ view, update, data, light, lists, visitor,
   const { card, pickedNode, shownProbe, shownRead, reportIds, splitId, row } = lists
   const selectionName = nameOf(lists.selection)
   const key = card ? descriptionKey(card) : ''
+  const expert = !view.legacy && pickedNode?.kind === 'expert' ? pickedNode : null
   // each report is marked with its card, so a link elsewhere in the room can bring the one it names into view;
   // `of` is the lens the report is on (the lens in view, or the attention row's)
   const reportOn = (id: string, label: string, of = { lens: view.lens, cards }) => (
@@ -100,6 +103,13 @@ export default function DetailsSide({ view, update, data, light, lists, visitor,
               {!view.legacy && pickedNode?.kind === 'cluster' && (
                 <PanelErrorBoundary name="Node details">
                   <NodeDetails state={data.nodeDetails} layer={pickedNode.layer} node={pickedNode.index} disabled={visitor} />
+                </PanelErrorBoundary>
+              )}
+              {expert && (
+                <PanelErrorBoundary name="Brought by attention">
+                  <BroughtBlock name={selectionName} layer={expert.layer} expert={expert.index} rank={view.rank}
+                    count={data.brought.count(expert.layer, expert.index, view.rank)} why={data.brought.why}
+                    axis={axes.input.axis} narrowed={data.narrowing.on} />
                 </PanelErrorBoundary>
               )}
               {shownProbe && (

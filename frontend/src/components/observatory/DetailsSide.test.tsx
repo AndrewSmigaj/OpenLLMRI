@@ -25,9 +25,9 @@ const data = {
 const light = { maps: { experts: {}, outputOf: {} } } as unknown as ReadingLight
 const nothing = { card: null, pickedNode: null, shownProbe: null, shownRead: -1, reportIds: ['lens'], splitId: null, selection: null, clusterPath: {}, runSteps: [] }
 
-function renderSide(lists: Partial<ReadingLists>, sel = '', extra: Partial<ReadingData> = {}) {
+function renderSide(lists: Partial<ReadingLists>, sel = '', extra: Partial<ReadingData> = {}, legacy = false) {
   const update = vi.fn()
-  render(<DetailsSide view={{ ...DEFAULT_VIEW, session: 's1', lens: 'tank', sel }} update={update} data={{ ...data, ...extra }} light={light}
+  render(<DetailsSide view={{ ...DEFAULT_VIEW, session: 's1', lens: 'tank', sel, legacy }} update={update} data={{ ...data, ...extra }} light={light}
     lists={{ ...nothing, ...lists } as unknown as ReadingLists} visitor={false} filled={false} onFill={() => undefined} />)
   return { update }
 }
@@ -72,5 +72,33 @@ describe("the observatory's details", () => {
     expect(screen.getByText(/is read in/).textContent).toContain('tank-attention')
     await userEvent.click(screen.getByRole('button', { name: 'Open that lens' }))
     expect(update).toHaveBeenLastCalledWith({ lens: 'tank-attention', legacy: false, sel: 'L12C2', attn: '' })
+  })
+
+  // an expert's card: what the room's data gives it of what attention brought (LENS-56)
+  const expertCard = { card: { type: 'expert', data: { expertId: 5, layer: 2 } }, pickedNode: { kind: 'expert', layer: 2, index: 5 },
+    reportIds: ['L2E5r1'], selection: parseSelection('L2E5') } as unknown as Partial<ReadingLists>
+  const withBrought = (brought: unknown) => ({ brought, narrowing: { on: false },
+    axes: { axisValues: {}, gradient: 'red-blue', input: { axis: 'label' } } }) as unknown as Partial<ReadingData>
+
+  it("says on an expert's card how many of its items their own attention brought there, under its report", () => {
+    const count = vi.fn(() => ({ items: 54, brought: 48, stillAmongFour: 48, apart: 0, layerItems: 499, layerBrought: 52, values: { vehicle: 33 } }))
+    renderSide(expertCard, 'L2E5', withBrought({ count }))
+    expect(count).toHaveBeenCalledWith(2, 5, 1) // the expert, at the rank in view
+    expect(document.querySelector('[data-brought-count]')?.textContent).toBe('48 of 54')
+    expect(before('Report on L2E5 at rank 1', 'Brought by attention')).toBe(true)
+    expect(before('Brought by attention', 'the examples')).toBe(true)
+  })
+
+  it('says why an expert has no such count, and leaves it out of a legacy schema and of a cluster', () => {
+    renderSide(expertCard, 'L2E5', withBrought({ count: () => null, why: 'Not worked out for this lens.' }))
+    expect(screen.getByText('Not worked out for this lens.')).toBeTruthy()
+    document.body.innerHTML = ''
+    const count = vi.fn(() => null)
+    renderSide(expertCard, 'L2E5', withBrought({ count, why: 'Not worked out for this lens.' }), true)
+    expect(screen.queryByText('Brought by attention')).toBeNull()
+    renderSide({ card: { type: 'cluster', data: { clusterId: 2, layer: 12 } }, pickedNode: { kind: 'cluster', layer: 12, index: 2 },
+      reportIds: ['L12C2'], selection: parseSelection('L12C2') } as unknown as Partial<ReadingLists>, 'L12C2', withBrought({ count }))
+    expect(screen.queryByText('Brought by attention')).toBeNull()
+    expect(count).not.toHaveBeenCalled()
   })
 })

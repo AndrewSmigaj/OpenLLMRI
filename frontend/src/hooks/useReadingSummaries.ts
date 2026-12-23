@@ -3,11 +3,13 @@
 // the page already holds: the flows, the written reports' headlines (a legacy schema's descriptions),
 // and a cluster node's worked-out details. Output nodes and the weighted view of all four ranks keep
 // the chart's own lines. A bar or a band of the attention row (APP-37) is summed up from the row's
-// lens: its flows, its reports' headlines and its nodes' details.
+// lens: its flows, its reports' headlines and its nodes' details. An expert bar says last how many of
+// its items their own attention brought there (LENS-56).
 import { useCallback, useMemo } from 'react'
 import { isOutputNode } from '../constants/outputNodes'
 import type { RouteAnalysisResponse } from '../types/api'
 import { asClusterSelection, isAttentionSelection, toClusterId } from '../utils/attentionRow'
+import { broughtLine } from '../utils/brought'
 import { cardIdFor } from '../utils/cardId'
 import { linkKey } from '../utils/lighting'
 import { nodeSummary, routeSummary } from '../utils/nodeSummary'
@@ -40,6 +42,7 @@ export function useReadingSummaries(view: ViewState, data: ReadingData): Describ
   const axis = data.axes.input.axis
   const rank = view.rank
   const of = data.narrowing.kept ? 'the items shown' : undefined // a narrowed view's shares are of what it holds
+  const brought = data.brought.count
 
   return useCallback((kind, id) => {
     const first = kind === 'node' ? id : id.split('>')[0]
@@ -54,11 +57,13 @@ export function useReadingSummaries(view: ViewState, data: ReadingData): Describ
       if (!record) return undefined
       const from = inRow ? rowDetails : details
       const worked = at.kind === 'cluster' && from?.kind === 'umap' ? from.layers[String(at.layer)]?.nodes[String(at.index)] : undefined
-      return nodeSummary({
+      const lines = nodeSummary({
         id, count: record.token_count, total: chart.total, of, axis, counts: countsOf(record),
         tokens: worked?.logit_lens.distinctive.map(([token]) => token),
         description: written || (inRow ? undefined : descriptions[`${at.kind}-${at.index}-L${at.layer}`]),
       })
+      const byAttention = at.kind === 'expert' ? broughtLine(brought(at.layer, at.index, rank)) : undefined
+      return byAttention ? [...lines, byAttention] : lines
     }
     const link = chart.links.get(id)
     const source = link && chart.nodes.get(link.source)
@@ -68,5 +73,5 @@ export function useReadingSummaries(view: ViewState, data: ReadingData): Describ
       source: link.source, target: link.target, count: link.value, sourceCount: source.token_count, targetCount: target.token_count,
       axis, counts: countsOf(link), description: written || (inRow ? undefined : descriptions[`route-${link.route_signature}`]),
     })
-  }, [index, details, rowDetails, descriptions, headlines, rowHeadlines, axis, rank, of])
+  }, [index, details, rowDetails, descriptions, headlines, rowHeadlines, axis, rank, of, brought])
 }

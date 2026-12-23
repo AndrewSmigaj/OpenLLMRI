@@ -1,6 +1,7 @@
 // The observatory's tables, in tabs: the members of the selection, the output table, the pipes and
 // hubs (of the network of latent space and of the expert network, one at a time), and the expert
-// fingerprints under a table of clusters against experts. Only the open tab is drawn; which one is
+// fingerprints under a table of clusters against experts (with the attention row open, of any two of
+// the three views: clusters, experts, attention's nodes; APP-37). Only the open tab is drawn; which one is
 // open is kept in the address. Folded, the tabs stay on the panel's line, and choosing one opens the
 // panel. In a narrowed view (APP-38) the tables count the kept items; the two that stay the whole
 // lens's (the networks, the fingerprint grid) say so.
@@ -11,7 +12,8 @@ import type { ReadingData } from '../../hooks/useReadingData'
 import type { ReadingLight } from '../../hooks/useReadingLight'
 import type { ReadingLists } from '../../hooks/useReadingLists'
 import type { LowerTab, UpdateView, ViewState } from '../../hooks/useViewState'
-import { isClusterPipe } from '../../utils/network'
+import { isAttentionSelection, toClusterId } from '../../utils/attentionRow'
+import { CROSS_PAIRS, isClusterPipe, type CrossPair } from '../../utils/network'
 import { nameOf, reportTitle } from '../../utils/readingNames'
 import { parseNodeId, selectionKind, type Selection } from '../../utils/selection'
 import WindowAnalysis from '../analysis/WindowAnalysis'
@@ -47,10 +49,11 @@ const networkOf = (selection: Selection | null): Network | null => {
   return kind === 'cluster' ? 'clusters' : kind === 'expert' ? 'experts' : null
 }
 // The layer a selection is read at in the table of clusters against experts: a node's own, a route's
-// far end (where its items have parted)
+// far end (where its items have parted). A node of the attention row is read where its lens has it
+const nodeAt = (id: string) => parseNodeId(isAttentionSelection(id) ? toClusterId(id) : id)
 const layerOf = (selection: Selection | null): number | null => {
-  if (selection?.kind === 'node') return parseNodeId(selection.id)?.layer ?? null
-  if (selection?.kind === 'link') return (parseNodeId(selection.target) ?? parseNodeId(selection.source))?.layer ?? null
+  if (selection?.kind === 'node') return nodeAt(selection.id)?.layer ?? null
+  if (selection?.kind === 'link') return (nodeAt(selection.target) ?? nodeAt(selection.source))?.layer ?? null
   return null
 }
 
@@ -75,6 +78,13 @@ export default function TablesPanel({ view, update, data, light, lists, visitor,
   const [network, setNetwork] = useState<{ under: string; of: Network } | null>(null)
   const shownNetwork = network?.under === view.sel ? network.of : networkOf(lists.selection) ?? network?.of ?? 'clusters'
   const everyItem = useMemo(() => Object.keys(data.routes?.probe_assignments ?? {}), [data.routes])
+  // The three views of the items that the table can cross, two at a time: the attention row's nodes
+  // while the row is open, and then the pair is chosen by hand; folded, clusters against experts
+  const [chosen, setChosen] = useState<CrossPair>(CROSS_PAIRS[0])
+  const sides = { clusters: light.maps.assignments, experts: light.maps.experts, attention: light.maps.attention }
+  const crossed = sides.attention ? chosen : CROSS_PAIRS[0]
+  // a row's written name: its report's headline, a row node's from the row's lens
+  const titleOf = (id: string) => (isAttentionSelection(id) ? data.attention.cards.titles?.get(toClusterId(id)) : data.cards.titles?.get(id))
   const { listSel, listSelection, pick, members, shownProbe, ownList, readList } = lists
   const narrowed = data.narrowing.kept !== null
   const routesJob = useJobRunner(() => undefined) // the lens event reads the routes again
@@ -141,9 +151,9 @@ export default function TablesPanel({ view, update, data, light, lists, visitor,
           every={narrowed ? 'every item shown' : undefined}
           population={light.litList.length ? `the ${light.litList.length} item${light.litList.length === 1 ? '' : 's'} of ${selectionName || 'the selection'}`
             : narrowed ? 'every item shown' : 'every item'}
-          assignments={light.maps.assignments} experts={light.maps.experts} rank={view.rank || 1} layers={layers}
-          startLayer={layerOf(lists.selection) ?? layers[data.first] ?? 0} under={view.sel} titles={data.cards.titles}
-          selected={view.sel} onSelect={select} />
+          pair={crossed} onPair={sides.attention ? setChosen : undefined} rows={sides[crossed.rows]} columns={sides[crossed.columns]}
+          rank={view.rank || 1} layers={layers} startLayer={layerOf(lists.selection) ?? layers[data.first] ?? 0} under={view.sel}
+          titleOf={titleOf} selected={view.sel} onSelect={select} />
         {narrowed && whole(FINGERPRINT_WHOLE)}
         <FingerprintPanel session={view.session} lens={view.lens} legacy={view.legacy} axes={axes.axisValues}
           selectedNode={lists.clusterNode} involved={data.pipes.routes?.involved} follow offerEveryItem />

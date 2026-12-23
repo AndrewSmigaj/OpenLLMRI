@@ -14,6 +14,7 @@ import type {
   LayerPreview, LensAxes, LensReading, LensRoutes, LensTrajectory, PreviewBody, ReadBody, TuneBody, Validation,
 } from '../types/lens';
 import type { AnalystTests, Card, QuestionAnswer } from '../types/cards';
+import type { BroughtRecord } from '../types/brought';
 import type { LensNetwork } from '../types/network';
 import type { InstituteLayoutReport, RosterReport } from '../types/institute';
 import type { StudyEntry } from '../types/studies';
@@ -319,6 +320,12 @@ class ConceptMriApiClient {
     const params = new URLSearchParams({ legacy: String(legacy) });
     if (version) params.set('version', version);
     return this.request<LensRoutes>(`/sessions/${sessionId}/lenses/${encodeURIComponent(name)}/routes?${params}`);
+  }
+
+  // What attention brought (LENS-56): for each of a lens's items and layers, the four experts it has and
+  // the four it would have without its own attention; 404 when the lens has no record of it
+  async getLensBrought(sessionId: string, name: string): Promise<BroughtRecord> {
+    return this.request<BroughtRecord>(`/sessions/${sessionId}/lenses/${encodeURIComponent(name)}/brought`);
   }
 
   // The network of latent space of a lens's version: its cluster pipelines, hubs and meetings, read

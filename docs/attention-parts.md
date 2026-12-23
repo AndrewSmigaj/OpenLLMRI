@@ -15,8 +15,10 @@ One line per step: ticked when its check has passed and it is committed.
 - [x] 3. The attention row in the observatory, but for the table (2026-12-22: the walk's 98
   lines pass at both window sizes, 12 of them the row's; a row node's members are what it lights
   in the other two charts)
-- [ ] 4. Brought by attention on the expert card and the hover
-- [ ] 5. The table crossing any two of the three views
+- [x] 4. Brought by attention on the expert card and the hover (2026-12-22: the tank lens's
+  expert 5 at layer 2 reads 48 of 54 on the card and on the hover, in the walk at both sizes)
+- [x] 5. The table crossing any two of the three views (2026-12-22: on the framing lens the
+  walk reads the table's rows and one cell against the two lenses' own records)
 - [ ] 6. The reports' lines
 - [ ] 7. Records, pictures page, the report
 
@@ -135,3 +137,50 @@ address key is `attn` (the row's lens; empty when folded), which a `show` accept
   laid out again; `layerGeometry.ts` has `rowHeights`. The Layers page is as it was.
 - The backend's suite: 345 passed, 1 expected failure (the one change is `attn` in the list of
   view fields). Lint, the type check and the MUD's gate pass.
+
+**Steps 4 and 5, 2026-12-22, night.**
+
+- **Step 4, built.** One pure function counts (`frontend/src/utils/brought.ts`, eight unit
+  tests on a six-item table): at a rank, of the items routed to the expert, those for which it
+  would not be their expert of that rank without their own attention; how many of those would
+  still have it among their four; the layer's share; the brought items by value; the items set
+  apart. `useBrought` reads the lens's record and keeps it apart from another lens's;
+  `BroughtBlock.tsx` words it (five component tests); the details panel shows it under an
+  expert's report (two tests: shown for a lens, absent for a legacy schema); the bar's hover
+  ends with one line at ranks 1 to 4, and at all four keeps the chart's own lines.
+- **Seen on the tank lens, expert 5 at layer 2.** Rank 1: 48 of 54 (89%), all 48 would keep it
+  among their four, the layer 52 of 499 (10%), by label vehicle 33, scuba 5, clothing 5,
+  septic 4, aquarium 1. Rank 2: 8 of 375, 7 keep. Rank 3: 32 of 54. Rank 4: 9 of 9. All four
+  ranks: 1 of 492 brought in from outside its four, the layer 217 of 1,996. Narrowed to the
+  vehicle sentences: 33 of 39, the layer 34 of 100. A legacy schema has no block.
+- **What it showed.** Over the whole tank lens at rank 1, 9.4% of item-and-layer pairs change
+  their first expert without their own attention (1,123 of 11,932 counted), and 99.6% of those
+  (1,119) keep that expert among their four. Forty-four pairs of 11,976 are set apart.
+- **Step 5, built.** `utils/network.ts` names the three sides (clusters, experts, attention's
+  nodes) and the three pairs offered; `crossTable` takes any two assignments; `CrossTable.tsx`
+  takes its rows, its columns and the pair, and offers the pairs only when given a way to
+  change it, which the tables panel does while the row is open. Two unit tests and two
+  component tests added (20 in the two files). On the framing lens at L3: attention's nodes
+  against experts is one column, E31, at 100% in every row (every item's first expert there is
+  the same); clusters against attention's nodes shows C2's 98 items 92% in A3, C5's 50 items
+  80% in A2.
+- **The walk,** two new checks at each size. The card's check reads the lens's own record,
+  counts it by the card's rule at ranks 1 and 2 and compares the card's two numbers; at rank 1
+  also the layer's line, the label line and the hover's line; then the narrowed card and a
+  legacy schema. The table check counts each attention node's items from the row lens's
+  record and one cell from both lenses' records, selects a node of the row from a column's
+  name, and folds the row to find the table back at clusters against experts with no other
+  pair offered. **All 102 lines pass** at 1600 by 900 and 1280 by 800, with no refused request
+  and no console error.
+- **Two faults found on the way, both in the walk.** The first run after step 4 hovered beside
+  the bar: a chart's node positions are counted from the series' own rectangle, not from the
+  chart's, so the series' offset is added. In the same run one older line failed once at 1280
+  (the table opening at L10 where L12 was asked), while the type check and tests were running
+  beside the browser; it passed in the run before and in the run after, with nothing heavy
+  beside it. Its cause was not found; it is noted in case it shows again.
+- The app's suite: 37 files, 305 tests pass (286 at step 3's commit). Type check and lint
+  clean. The MUD's gate passes.
+- **Departures from the plan's words, each changed (waiting for a decision):** the card gives
+  a second number the plan did not name (how many of the brought would keep the expert among
+  their four); the hover's line is left out at all four ranks, where the chart's own lines are
+  about weights; the table's choice of pair is not kept in the address.

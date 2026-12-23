@@ -5,8 +5,9 @@
 // "run code" call (filename: this file) while the backend (no model needed) and the app are up. It
 // reads three lenses that are in this lake: a saved lens with its validation and node details, a lens
 // on an agent's ticks with a reading of another tick, and a legacy schema; and, for the attention row,
-// the framing capture's lens with its lens on attention's write. It changes nothing in the
-// lake: it starts no job and writes no report. Its `show` commands reach every open app, so close
+// the framing capture's lens with its lens on attention's write; and, for what attention brought to an
+// expert, the tank lens's own record. It changes nothing in the lake: it starts no job and writes no
+// report. Its `show` commands reach every open app, so close
 // other windows of the app first. It returns one line per check: ok, or what went wrong.
 async (page) => {
   const APP = 'http://localhost:5173'
@@ -1027,8 +1028,22 @@ async (page) => {
         `the row's columns are off the others' at ${off.join(', ') || 'none'}; it has ${Object.keys(row.columns).length} of ${Object.keys(cluster.columns).length}`)
       expect(row.top > expert.top + expert.height && Math.min(cluster.height, expert.height, row.height) >= 120,
         `heights ${cluster.height}, ${expert.height}, ${row.height}`)
+      // in a short window the three charts are taller than their panel: the opened row is brought into view
+      const panel = await page.locator('[data-panel][id="charts"]').boundingBox()
+      expect(row.top + row.height <= panel.y + panel.height + 1, `the opened row ends at ${row.top + row.height}, under its panel's foot at ${panel.y + panel.height}`)
       await page.waitForTimeout(600)
       await shot(size, 'attention-open')
+      // its export names both lenses: the one in view, and the one drawn
+      const saved = page.waitForEvent('download', { timeout: 8000 })
+      await rowLine().getByRole('button', { name: 'Export ▾' }).click()
+      await page.getByRole('button', { name: 'JSON data' }).click()
+      const download = await saved
+      const chunks = []
+      for await (const chunk of await download.createReadStream()) chunks.push(chunk)
+      const recipe = JSON.parse(Buffer.concat(chunks).toString('utf8')).recipe
+      expect(download.suggestedFilename().includes(`framing-k4-auto-levels_attention_${FRAMING_ROW}`), `the row's export is named ${download.suggestedFilename()}`)
+      expect(recipe.lens && recipe.attention_lens && JSON.stringify(recipe.lens) !== JSON.stringify(recipe.attention_lens),
+        `the row's export does not name both lenses: ${Object.keys(recipe).join(', ')}`)
       await page.getByRole('button', { name: 'Fold Attention' }).click()
       await address('attn', null)
       let after
@@ -1058,6 +1073,7 @@ async (page) => {
       await seen(tables().getByText(new RegExp(`of ${members.length}$`)), `the list does not hold the node's ${members.length} members`)
       await seen(side().getByText(`Report on L3A2`), 'no report on the row\'s node')
       await seen(side().locator('[data-attention-card]').getByText(FRAMING_ROW), 'the card does not say which lens the node is read in')
+      await page.waitForTimeout(600) // the charts' drawing ends
       await shot(size, 'attention-node')
       await side().getByRole('button', { name: 'Open that lens' }).click()
       await address('lens', FRAMING_ROW)
@@ -1102,6 +1118,104 @@ async (page) => {
       await seen(page.getByText("of what attention writes: this lens is built on attention's write"), 'the cluster chart does not say what the lens is built on')
       expect((await rowLine().count()) === 0, 'a lens on attention\'s write has a row')
       await shot(size, 'attention-own-lens')
+    })
+
+    await check(size, "with the attention row open, the table under the fingerprints crosses any two of the three views", async () => {
+      const [own, rowFlows] = [await api('framing-k4-auto-levels/flows'), await api(`${FRAMING_ROW}/flows`)]
+      await open(`${FRAMING}&attn=${FRAMING_ROW}&tab=experts&layer=3`, 3)
+      const region = name => tables().getByRole('region', { name })
+      const rowsOf = name => region(name).locator('tbody tr').evaluateAll(list => list.map(row => [...row.children].map(cell => cell.textContent.trim())))
+      await seen(region('Clusters against experts').getByText('every item', { exact: true }), 'the table does not open on clusters against experts')
+      const layer = (await region('Clusters against experts').locator('[aria-live]').innerText()).slice(1) // the first layer in view
+      // attention's nodes against experts: a row per node of the row's lens at the layer, with its items
+      await tables().getByRole('button', { name: "Attention's nodes against experts" }).click()
+      await seen(region("Attention's nodes against experts").getByText('every item', { exact: true }), "attention's nodes are not crossed with the experts")
+      const sizes = {}
+      for (const item of Object.keys(rowFlows.assignments)) sizes[`A${rowFlows.assignments[item][layer]}`] = (sizes[`A${rowFlows.assignments[item][layer]}`] || 0) + 1
+      let table = await rowsOf("Attention's nodes against experts")
+      expect(table.length - 1 === Object.keys(sizes).length && table.slice(1).every(row => Number(row[row.length - 1]) === sizes[/^A\d+/.exec(row[0])[0]]),
+        `at L${layer} the rows are ${table.slice(1).map(row => `${row[0]}: ${row[row.length - 1]}`).join(', ')}; the row's lens has ${JSON.stringify(sizes)}`)
+      // clusters against attention's nodes: a cell is the share of the cluster's items in that node, by the two lenses' own records
+      await tables().getByRole('button', { name: "Clusters against attention's nodes" }).click()
+      const third = region("Clusters against attention's nodes")
+      await seen(third.getByText('every item', { exact: true }), "clusters are not crossed with attention's nodes")
+      table = await rowsOf("Clusters against attention's nodes")
+      const heads = await third.locator('thead th').allInnerTexts()
+      const cluster = Number(/^C(\d+)/.exec(table[1][0])[1])
+      const node = Number(/^A(\d+)/.exec(heads[1])[1])
+      const inCluster = Object.keys(own.assignments).filter(item => own.assignments[item][layer] === cluster)
+      const share = Math.round(100 * inCluster.filter(item => rowFlows.assignments[item][layer] === node).length / inCluster.length)
+      expect(table[1][1] === `${share}%` && Number(table[1][table[1].length - 1]) === inCluster.length,
+        `C${cluster} against ${heads[1]} at L${layer} reads ${table[1][1]} of ${table[1][table[1].length - 1]}; the records give ${share}% of ${inCluster.length}`)
+      expect(!(await third.innerText()).includes('rank'), 'a table without the experts names a rank')
+      await shot(size, 'attention-table')
+      // a column's name selects that node of the row; folded, the table is clusters against experts and offers no other
+      await third.getByRole('button', { name: heads[1], exact: true }).click()
+      await address('sel', `L${layer}${heads[1]}`)
+      await page.getByRole('button', { name: 'Fold Attention' }).click()
+      await address('attn', null)
+      await seen(region('Clusters against experts').getByText('every item', { exact: true }), 'folded, the table is not clusters against experts')
+      expect((await tables().getByRole('group', { name: 'The two views crossed' }).count()) === 0, 'with the row folded the table still offers the other pairs')
+    })
+
+    // Brought by attention (LENS-56): counted here from the lens's own record, by the rule the card states
+    await check(size, "an expert's card and its bar's hover say how many of its items their own attention brought there", async () => {
+      const record = await (await page.request.get('http://localhost:8000/api/sessions/session_1434a9be/lenses/tank-k5-n15/brought')).json()
+      const at = record.layers.indexOf(2) * 4
+      const four = (rows, item) => rows[item].slice(at, at + 4)
+      const apart = new Map(record.apart.filter(entry => entry.layer === 2).map(entry => [entry.item, entry.worked_out]))
+      const counted = rank => { // expert 5 at layer 2, at a rank
+        const members = record.probe_ids.map((_, item) => item).filter(item => four(record.experts, item)[rank - 1] === 5)
+        const brought = members.filter(item => !(apart.has(item) && apart.get(item)[rank - 1] !== 5) && four(record.without, item)[rank - 1] !== 5)
+        return { members: members.length, brought: brought.length, still: brought.filter(item => four(record.without, item).includes(5)).length }
+      }
+      const first = counted(1)
+      expect(first.members === 54 && first.brought === 48, `the record gives ${first.brought} of ${first.members} for L2E5; the routing study found 48 of 54`)
+      const block = side().locator('[data-brought]')
+      for (const rank of [1, 2]) {
+        const want = counted(rank)
+        await open(`${TANK}&sel=L2E5&rank=${rank}`)
+        await seen(block.locator('[data-brought-count]').getByText(`${want.brought} of ${want.members}`, { exact: true }),
+          `at rank ${rank} the card does not say ${want.brought} of ${want.members}`)
+        await seen(block.locator('[data-brought-still]').getByText(new RegExp(`^${want.still} of those ${want.brought} would still have E5 among their four`)),
+          `at rank ${rank} the card does not say that ${want.still} keep E5 among their four`)
+        if (rank > 1) continue
+        expect(/vehicle 33/.test(await block.locator('[data-brought-values]').innerText()), 'the brought items are not listed by the colour axis')
+        await seen(block.locator('[data-brought-layer]').getByText(/^Across L2, \d+% of the items are brought to their 1st expert \(\d+ of 499\)\.$/), "the card does not give the layer's share")
+        await block.scrollIntoViewIfNeeded()
+        await shot(size, 'brought-card')
+        // the bar's hover says it in one line, under what the bar holds
+        const bar = await page.evaluate(async () => {
+          const url = performance.getEntriesByType('resource').map(entry => entry.name).find(name => /deps\/echarts\.js/.test(name))
+          const echarts = await import(/* @vite-ignore */ url)
+          const chart = [...document.querySelectorAll('[data-panel][id="charts"] div')].map(div => echarts.getInstanceByDom(div)).filter(Boolean)[1]
+          const frame = chart.getDom().getBoundingClientRect()
+          const series = chart.getModel().getSeriesByIndex(0)
+          const inside = series.layoutInfo // where the series is drawn inside its chart
+          let found = null
+          series.getGraph().eachNode(node => {
+            if (node.id !== 'L2E5') return
+            const at = node.getLayout()
+            found = { x: frame.left + inside.x + at.x + at.dx / 2, y: frame.top + inside.y + at.y + at.dy / 2 }
+          })
+          return found
+        })
+        expect(bar, 'L2E5 has no bar in the expert chart')
+        const tip = await chartTipAt(bar.x, bar.y)
+        expect(tip && tip.lines.some(line => line.startsWith('L2E5 · 54 items')), `the hover over L2E5's bar says: ${tip ? tip.lines.join(' / ') : 'nothing'}`)
+        expect(tip.lines.some(line => new RegExp(`^brought here by their own attention: ${want.brought} of ${want.members} \\(\\d+%; the layer: \\d+%\\)$`).test(line)),
+          `the hover does not say how many were brought: ${tip.lines.join(' / ')}`)
+        await shot(size, 'brought-hover')
+        await page.mouse.move(4, 4)
+      }
+      // narrowed, it counts the items shown; a legacy schema has no such count
+      await open(`${TANK}&sel=L2E5&keep=${encodeURIComponent('label:vehicle')}`)
+      await seen(block.getByText("Counted for the items shown; the mean is the whole lens's."), 'the narrowed card does not say what it counts')
+      const shown = (await block.locator('[data-brought-count]').innerText()).split(' of ').map(Number)
+      expect(shown[0] === 33 && shown[1] < first.members, `narrowed to vehicle the card says ${shown.join(' of ')}`)
+      await seen(tables().getByText(new RegExp(`(^|of )${shown[1]}$`)), `the list does not hold the card's ${shown[1]} items`)
+      await open(`${LEGACY}&sel=L2E5`)
+      expect((await block.count()) === 0, 'a legacy schema has a count of what attention brought')
     })
 
     await check(size, 'the hints when no capture or no lens is chosen', async () => {

@@ -44,46 +44,68 @@ export function keepersOf(expert: string, network: LensNetwork): Kept[] {
 
 type Assignments = Record<string, Record<string, number>>
 
+// The views of a lens's items that a table can cross at a layer, two at a time: the lens's cluster
+// nodes, the experts at the chart's rank, and, with the attention row open, the nodes of the lens on
+// attention's write (APP-37). `letter` is the view's in a node id (L5C2, L5E7, L5A2)
+export type CrossSide = 'clusters' | 'experts' | 'attention'
+export interface CrossPair { rows: CrossSide; columns: CrossSide }
+export const CROSS_SIDES: Record<CrossSide, { letter: 'C' | 'E' | 'A'; one: string; a: string; many: string }> = {
+  clusters: { letter: 'C', one: 'cluster', a: 'a cluster', many: 'clusters' },
+  experts: { letter: 'E', one: 'expert', a: 'an expert', many: 'experts' },
+  attention: { letter: 'A', one: 'attention node', a: 'an attention node', many: "attention's nodes" },
+}
+// The pairs offered, the one the room has without the row first
+export const CROSS_PAIRS: CrossPair[] = [
+  { rows: 'clusters', columns: 'experts' }, { rows: 'attention', columns: 'experts' }, { rows: 'clusters', columns: 'attention' },
+]
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+// "Clusters against experts", "Attention's nodes against experts", "Clusters against attention's nodes"
+export const crossName = (pair: CrossPair) => `${capital(CROSS_SIDES[pair.rows].many)} against ${CROSS_SIDES[pair.columns].many}`
+export const crossShort = (pair: CrossPair) => `${CROSS_SIDES[pair.rows].letter} × ${CROSS_SIDES[pair.columns].letter}`
+export const samePair = (a: CrossPair, b: CrossPair) => a.rows === b.rows && a.columns === b.columns
+
 export interface CrossRow {
-  node: number | null // a cluster; null for the row of every item
+  node: number | null // a node of the rows' view; null for the row of every item
   items: number
-  shares: number[] // per column: the share of the row's items taking that expert
-  other: number // the share taking an expert that has no column
+  shares: number[] // per column: the share of the row's items in that column's node
+  other: number // the share in a node that has no column
 }
 
-// Clusters against experts at one layer: a row per cluster the counted items sit in, a column per
-// expert they take, each cell the share of the row; and the same shares for every item of the lens
+// One view against another at one layer (clusters against experts, unless another pair is chosen): a
+// row per node of the first that the counted items sit in, a column per node of the second they take,
+// each cell the share of the row; and the same shares for every item of the lens
 export interface CrossTable {
   layer: number
-  experts: number[] // the columns, the most taken first
+  columns: number[] // the columns' nodes, the most taken first
   every: CrossRow
   rows: CrossRow[] // the most items first
-  counted: number // the items counted: those with a cluster and an expert at the layer
+  counted: number // the items counted: those with a node in both views at the layer
 }
 
-export const CROSS_COLUMNS = 8 // experts given a column of their own
+export const CROSS_COLUMNS = 8 // nodes given a column of their own
 
-export function crossTable(items: string[], layer: number, assignments: Assignments | undefined, experts: Assignments | undefined,
+// `rowsOf` and `columnsOf` give each item's node per layer in the two views crossed
+export function crossTable(items: string[], layer: number, rowsOf: Assignments | undefined, columnsOf: Assignments | undefined,
                            everyItem: string[], columns = CROSS_COLUMNS): CrossTable {
   const at = String(layer)
   const placed = (ids: string[]) => ids.flatMap(id => {
-    const node = assignments?.[id]?.[at]
-    const expert = experts?.[id]?.[at]
-    return node === undefined || expert === undefined ? [] : [{ node, expert }]
+    const node = rowsOf?.[id]?.[at]
+    const column = columnsOf?.[id]?.[at]
+    return node === undefined || column === undefined ? [] : [{ node, column }]
   })
   const counted = placed(items)
   const taken = new Map<number, number>()
-  for (const { expert } of counted) taken.set(expert, (taken.get(expert) ?? 0) + 1)
-  const shown = [...taken.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, columns).map(([expert]) => expert)
-  const rowOf = (node: number | null, group: { expert: number }[]): CrossRow => {
-    const shares = shown.map(expert => group.filter(item => item.expert === expert).length / Math.max(1, group.length))
+  for (const { column } of counted) taken.set(column, (taken.get(column) ?? 0) + 1)
+  const shown = [...taken.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, columns).map(([column]) => column)
+  const rowOf = (node: number | null, group: { column: number }[]): CrossRow => {
+    const shares = shown.map(column => group.filter(item => item.column === column).length / Math.max(1, group.length))
     const other = group.length ? Math.max(0, 1 - shares.reduce((sum, share) => sum + share, 0)) : 0
     return { node, items: group.length, shares, other }
   }
-  const byNode = new Map<number, { expert: number }[]>()
+  const byNode = new Map<number, { column: number }[]>()
   for (const item of counted) byNode.set(item.node, [...(byNode.get(item.node) ?? []), item])
   return {
-    layer, experts: shown, counted: counted.length, every: rowOf(null, placed(everyItem)),
+    layer, columns: shown, counted: counted.length, every: rowOf(null, placed(everyItem)),
     rows: [...byNode.entries()].sort((a, b) => b[1].length - a[1].length || a[0] - b[0]).map(([node, group]) => rowOf(node, group)),
   }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ClusterPipeline, LensNetwork } from '../types/network'
-import { chainNodes, crossTable, isClusterPipe, keepersOf, keptBy, keptMost, pipelineChips } from './network'
+import { chainNodes, CROSS_PAIRS, crossName, crossShort, crossTable, isClusterPipe, keepersOf, keptBy, keptMost, pipelineChips, samePair } from './network'
 
 const pipeline = (id: string, experts: Record<string, number>, extra: Partial<ClusterPipeline> = {}): ClusterPipeline => ({
   id, layers: [3, 4, 5], nodes: [1, 0, 2], members: 40, makeup: {}, replicated: true, before: [], after: [], member_ids: [],
@@ -66,7 +66,7 @@ describe('clusters against experts at one layer', () => {
 
   it("gives a row per cluster and a column per expert, each cell the share of its row, beside every item's", () => {
     const table = crossTable(ids, 5, assignments, experts, ids)
-    expect(table.experts).toEqual([2, 7]) // five each: the lower expert first
+    expect(table.columns).toEqual([2, 7]) // five each: the lower expert first
     expect(table.counted).toBe(10)
     expect(table.every).toEqual({ node: null, items: 10, shares: [0.5, 0.5], other: 0 })
     expect(table.rows.map(row => [row.node, row.items])).toEqual([[0, 6], [1, 4]])
@@ -76,17 +76,43 @@ describe('clusters against experts at one layer', () => {
 
   it("counts only the chosen items in the rows, and keeps every item's shares for the columns it shows", () => {
     const table = crossTable(ids.slice(0, 5), 5, assignments, experts, ids)
-    expect(table.experts).toEqual([7])
+    expect(table.columns).toEqual([7])
     expect(table.rows).toEqual([{ node: 0, items: 5, shares: [1], other: 0 }])
     expect(table.every).toEqual({ node: null, items: 10, shares: [0.5], other: 0.5 }) // the other half takes an expert without a column
   })
 
   it('folds the experts beyond its columns into the rest, and leaves out items the layer has nothing for', () => {
     const table = crossTable([...ids, 'unplaced'], 5, assignments, { ...experts, p9: { 5: 30 } }, ids, 1)
-    expect(table.experts).toEqual([7])
+    expect(table.columns).toEqual([7])
     expect(table.counted).toBe(10)
     expect(table.rows[1]).toEqual({ node: 1, items: 4, shares: [0], other: 1 })
-    expect(crossTable(ids, 6, assignments, experts, ids)).toEqual({ layer: 6, experts: [], counted: 0, rows: [], every: { node: null, items: 0, shares: [], other: 0 } })
+    expect(crossTable(ids, 6, assignments, experts, ids)).toEqual({ layer: 6, columns: [], counted: 0, rows: [], every: { node: null, items: 0, shares: [], other: 0 } })
     expect(crossTable(ids, 5, undefined, undefined, ids).counted).toBe(0)
+  })
+
+  // The attention row's lens puts the same ten items in its own nodes: node 0 holds the first three, node 1 the rest
+  const attention = Object.fromEntries(ids.map((id, i) => [id, { 5: i < 3 ? 0 : 1 }]))
+
+  it("crosses any two of the three views: attention's nodes against experts, and clusters against attention's nodes", () => {
+    const byExpert = crossTable(ids, 5, attention, experts, ids)
+    expect(byExpert.columns).toEqual([2, 7])
+    expect(byExpert.rows).toEqual([
+      { node: 1, items: 7, shares: [5 / 7, 2 / 7], other: 0 }, // two of its seven take expert 7
+      { node: 0, items: 3, shares: [0, 1], other: 0 },
+    ])
+    const byNode = crossTable(ids, 5, assignments, attention, ids)
+    expect(byNode.columns).toEqual([1, 0]) // seven items in attention's node 1, three in node 0
+    expect(byNode.every).toEqual({ node: null, items: 10, shares: [0.7, 0.3], other: 0 })
+    expect(byNode.rows).toEqual([
+      { node: 0, items: 6, shares: [0.5, 0.5], other: 0 },
+      { node: 1, items: 4, shares: [1, 0], other: 0 },
+    ])
+  })
+
+  it('names the three pairs, in full and in short, the one the room has without the row first', () => {
+    expect(CROSS_PAIRS.map(crossName)).toEqual(['Clusters against experts', "Attention's nodes against experts", "Clusters against attention's nodes"])
+    expect(CROSS_PAIRS.map(crossShort)).toEqual(['C × E', 'A × E', 'C × A'])
+    expect(samePair(CROSS_PAIRS[1], { rows: 'attention', columns: 'experts' })).toBe(true)
+    expect(samePair(CROSS_PAIRS[1], CROSS_PAIRS[2])).toBe(false)
   })
 })

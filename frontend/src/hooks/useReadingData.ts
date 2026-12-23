@@ -11,13 +11,15 @@
 import { useCallback, useMemo, useState } from 'react'
 import type { DynamicAxis, ProbeExample } from '../types/api'
 import { asAttentionFlows, pairedAttentionLenses } from '../utils/attentionRow'
+import { countBrought } from '../utils/brought'
 import { isOutputNode, stripOutputPrefix } from '../constants/outputNodes'
 import { flowsToRoutes } from '../utils/flowsToRoutes'
 import { onAttentionWrite } from '../utils/lensSource'
 import { columnsOf, lastFirst, stepsInView } from '../utils/layerGeometry'
 import { formatKeep, isNarrowed, keeps, keptIds, narrowFlows, narrowReading, narrowTrajectory, parseKeep, validKeep, valueCounts,
-  type Keep, type Valued } from '../utils/narrowing'
+  valueOn, type Keep, type Valued } from '../utils/narrowing'
 import { DEFAULT_OUTPUT_COLOUR, outputGroupingOf, useAxisControls, type OutputColour } from './useAxisControls'
+import { useBrought } from './useBrought'
 import { useCardList } from './useCard'
 import { useLensContext } from './useLensContext'
 import { useLensDetails } from './useLensDetails'
@@ -35,6 +37,8 @@ const NO_LAYERS: number[] = []
 
 // Why a chart is not drawn while the view is narrowed
 export const NOTHING_KEPT = 'No item of the lens has these values.'
+export const BROUGHT_MISSING = 'Not worked out for this lens. The record is written when a lens is built, and when its pipes and hubs '
+  + "are worked out again, from the model's files."
 export const ALL_RANKS_WHOLE = "All four ranks weigh every item's four experts by their gate weights, which the app does not hold "
   + 'item by item, so this view cannot be narrowed yet. Choose rank 1 to 4, or show every item.'
 const notDrawn = (note: string): LensFlowsState => ({ flows: null, routes: null, loading: false, error: null, note })
@@ -146,6 +150,19 @@ export function useReadingData(view: ViewState, update: UpdateView) {
   // The network of latent space: cluster pipelines, hubs and meetings (DESIGN.md C7, E8)
   const network = useLensNetwork(view.session, view.lens, view.legacy, version)
   const cards = useCardList(view.session, view.lens, !view.legacy)
+  // What attention brought to each expert (LENS-56), counted for the items shown, with the brought
+  // items' values on the colour axis
+  const broughtRecord = useBrought(view.session, view.lens, view.legacy)
+  const colourAxis = axes.input.axis
+  const brought = useMemo(() => {
+    const valued = new Map((lensItems ?? []).map(item => [item.probe_id, item]))
+    const valueOf = (probeId: string) => { const item = valued.get(probeId); return item ? valueOn(item, colourAxis) : undefined }
+    const { index, missing, error } = broughtRecord
+    return {
+      count: (layer: number, expert: number, rank: number) => (index ? countBrought(index, layer, expert, rank, kept?.ids, valueOf) : null),
+      why: missing ? BROUGHT_MISSING : error ?? undefined, // why there is no count; nothing while it loads
+    }
+  }, [broughtRecord, lensItems, colourAxis, kept])
 
   const sentences = context.details?.sentences ?? NO_SENTENCES
   // The sentences the tables list: every one, or the kept items' (the lens's, and a read step's)
@@ -165,7 +182,7 @@ export function useReadingData(view: ViewState, update: UpdateView) {
 
   return {
     cluster, expert, attention, routes, axes, context, listing, outlined, nodeDetails, stepReading, reading, trajectory, narrowing,
-    pipes, network, cards, sentences, listed, layers, columns, answers, steps, first, layersInView, allSteps,
+    pipes, network, cards, brought, sentences, listed, layers, columns, answers, steps, first, layersInView, allSteps,
     stepLabel: stepLabelOf(sentences), byOutputCategory: grouping.length === 0,
   }
 }

@@ -88,8 +88,8 @@ describe('the table of clusters against experts', () => {
 
   function renderTable(under = '', selected = under) {
     const onSelect = vi.fn()
-    const props = { items: ids, everyItem: ids, population: 'every item', assignments, experts, rank: 1, layers: [4, 5, 6], startLayer: 5,
-      titles: new Map([['L5C1', 'Septic tanks']]), onSelect }
+    const props = { items: ids, everyItem: ids, population: 'every item', rows: assignments, columns: experts, rank: 1, layers: [4, 5, 6], startLayer: 5,
+      titleOf: (id: string) => (id === 'L5C1' ? 'Septic tanks' : undefined), onSelect }
     const view = render(<CrossTable {...props} under={under} selected={selected} />)
     return { onSelect, again: (next: string) => view.rerender(<CrossTable {...props} under={next} selected={next} />) }
   }
@@ -125,5 +125,40 @@ describe('the table of clusters against experts', () => {
     expect(screen.getByText('L5')).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'The layer before' }))
     expect(screen.getByText(/None of these items has a cluster and an expert at L4/)).toBeTruthy()
+  })
+
+  it('crosses clusters against experts and offers no other pair while the attention row is folded', () => {
+    renderTable()
+    expect(screen.getByRole('region', { name: 'Clusters against experts' })).toBeTruthy()
+    expect(screen.queryByRole('group', { name: 'The two views crossed' })).toBeNull()
+    expect(screen.getByText(/every item · rank 1 · each cell/)).toBeTruthy()
+  })
+
+  it("with the row open offers the three pairs, and names a pair's rows and columns as their charts do", async () => {
+    // attention's node 0 holds the first three items at layer 5, node 1 the rest
+    const attention = Object.fromEntries(ids.map((id, i) => [id, { 5: i < 3 ? 0 : 1 }]))
+    const onPair = vi.fn()
+    const onSelect = vi.fn()
+    const shared = { items: ids, everyItem: ids, population: 'every item', rank: 1, layers: [5], startLayer: 5, under: '', selected: '', onPair, onSelect }
+    const view = render(<CrossTable {...shared} pair={{ rows: 'attention', columns: 'experts' }} rows={attention} columns={experts}
+      titleOf={id => (id === 'L5A0' ? 'Threats in fiction' : undefined)} />)
+    const pairs = within(screen.getByRole('group', { name: 'The two views crossed' })).getAllByRole('button')
+    expect(pairs.map(button => [button.textContent, button.getAttribute('aria-label'), button.getAttribute('aria-pressed')])).toEqual([
+      ['C × E', 'Clusters against experts', 'false'], ['A × E', "Attention's nodes against experts", 'true'],
+      ['C × A', "Clusters against attention's nodes", 'false']])
+    expect(screen.getByRole('region', { name: "Attention's nodes against experts" })).toBeTruthy()
+    expect(screen.getAllByRole('columnheader').map(h => h.textContent)).toEqual(['attention node', 'E2', 'E7', 'others', 'items'])
+    expect(cellsOf('A1')).toEqual(['A1', '71%', '29%', '0%', '7'])
+    expect(cellsOf('A0')).toEqual(['A0Threats in fiction', '0%', '100%', '0%', '3']) // its name from the row's lens
+    await userEvent.click(screen.getByRole('button', { name: 'A0' })) // a node of the row, selected as the row names it
+    expect(onSelect).toHaveBeenLastCalledWith('L5A0')
+    await userEvent.click(pairs[2])
+    expect(onPair).toHaveBeenLastCalledWith({ rows: 'clusters', columns: 'attention' })
+    // clusters against attention's nodes: no rank to say, and a column selects a node of the row
+    view.rerender(<CrossTable {...shared} pair={{ rows: 'clusters', columns: 'attention' }} rows={assignments} columns={attention} />)
+    expect(screen.getAllByRole('columnheader').map(h => h.textContent)).toEqual(['cluster', 'A1', 'A0', 'others', 'items'])
+    expect(screen.getByText(/^every item · each cell/)).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: 'A1' }))
+    expect(onSelect).toHaveBeenLastCalledWith('L5A1')
   })
 })
