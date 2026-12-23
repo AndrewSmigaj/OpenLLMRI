@@ -19,8 +19,9 @@ One line per step: ticked when its check has passed and it is committed.
   expert 5 at layer 2 reads 48 of 54 on the card and on the hover, in the walk at both sizes)
 - [x] 5. The table crossing any two of the three views (2026-12-22: on the framing lens the
   walk reads the table's rows and one cell against the two lenses' own records)
-- [ ] 6. The reports' lines
-- [ ] 7. Records, pictures page, the report
+- [x] 6. The reports' lines (2026-12-22: the tank lens's packet for expert 5 at layer 2 holds
+  48, 0.889, 0.104 and 48; no written card went out of date)
+- [x] 7. Records, pictures page, the report (2026-12-22: `docs/testing/reports/attention-parts.md`)
 
 ## Notes
 
@@ -184,3 +185,45 @@ address key is `attn` (the row's lens; empty when folded), which a `show` accept
   a second number the plan did not name (how many of the brought would keep the expert among
   their four); the hover's line is left out at all four ranks, where the chart's own lines are
   about weights; the table's choice of pair is not kept in the address.
+
+**Steps 6 and 7, 2026-12-22, night.**
+
+- **Step 6, built.** `brought.py` gains `brought_to`, the count for one expert by the rule the
+  app's card uses (a test on the same six-item table as the app's). An expert's packet
+  (`packets.py`) gains four facts and two lines of context; on the tank lens's expert 5 at
+  layer 2 they read 48 items brought, a share of 0.889, the layer's share 0.104 (52 of 499),
+  and 48 of the brought keeping it among their four. A lens without the record gets one line
+  saying it is not worked out. Every packet of a lens on attention's write or the experts'
+  write starts its context with what the lens groups. `details.py` writes `read_from` into a
+  lens's node details, and the node details' panel says in a line when that is a write.
+- **A departure from the plan's words, changed (waiting for a decision):** four facts, not
+  three. The fourth (how many of the brought would keep the expert among their four) is there
+  because the first reads as "brought in from elsewhere" without it.
+- **Nothing went out of date.** Ten packets were hashed before and after: the seven that are
+  neither an expert's nor an attention lens's came out the same (a cluster node on two lenses,
+  the lens, a split point, the routes, the network, an expert route). The eight lenses looked
+  at hold 62 written cards, none an expert's. Thirteen cards read out of date; their packets hash the
+  same by the code from before the attention parts (`1499385`), by step 3's commit and by
+  tonight's, so they were out of date before. Which earlier change moved them was not looked
+  into; it is in the recommendations.
+- **Node details on an attention lens,** which had not been run: the framing sentences'
+  attention lens, 24 layers in 46 seconds, `read_from: attention_write`. At L3 its node 2 (the
+  row's `L3A2`) favours, more than the layer's average item, tokens such as "tension",
+  "tensions", "traffic" and "propaganda". The card of a row node shows them, read from the
+  row's lens.
+- **No analyst was started,** and no report written.
+- The backend's suite: 347 passed, 1 expected failure. Lint and the type check clean (98
+  files). The app's suite: 38 files, 309 tests. The MUD's gate passes.
+- **The walk, once more, after the last change:** one check extended (a lens on attention's
+  write says in its node details what they were read from, and the tank lens's node details
+  say nothing more than before). All 102 lines pass at both sizes, with no refused request and
+  no console error.
+- **Step 7, the records.** The design document: nineteen particulars (52 to 70) under "Reading
+  a lens across its layers", each changed (waiting for a decision), one question card for them
+  (L56), the attention section's two parts marked built, and L52 reworded since the attention
+  parts were built without the backend's own narrowing. The requirements: LENS-55, LENS-56,
+  LENS-57 and APP-37 built, APP-35 partly (the row sits in another place than first set), and
+  ROOM-37 new for the particulars. The roadmap, the `/cluster` skill (the source a lens is
+  built on, and the record of what attention brought) and the `/app` skill (`attn`). The
+  pictures page has a first section for the attention parts.
+

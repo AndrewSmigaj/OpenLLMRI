@@ -68,6 +68,22 @@ More UMAP settings (DESIGN.md E3): `"min_dist"` (0.1 by default) and `"metric"` 
 came from (`form`, `table`, `preview`, `preview held out`). Only a search's settings read as
 tuned; settings chosen on held-out previews mark the lens's validation selection-biased.
 
+**What the lens is built on** (`"source"`, DESIGN.md `#attention-nodes`): `residual_stream` (the
+default: the token's state after each layer), `expert_output` (what the experts write at each
+layer) or `attention_write` (what attention writes at each layer: the layer's output, less the
+output of the layer before, less the experts' write; before layer 0, the read token's embedding
+row). The last is worked out from the two columns every capture stores, at the read token only
+(`token_position` 1), and needs the model's files for layer 0. Every later job works on such a
+lens unchanged. In the observatory, a lens on attention's write with the same capture, read
+position, filters and items as the lens in view is that lens's attention row (`/app`: the `attn`
+field); the row's own "Build one" builds it with the viewed lens's settings, named
+`<lens>-attention`:
+
+```bash
+curl -s -X POST http://localhost:8000/api/lenses -H "Content-Type: application/json" \
+  -d '{"session_id":"SID","name":"NAME-attention","source":"attention_write","n_neighbors":15,"dimensions":6,"k":6,"created_by":"claude-code"}'
+```
+
 **The hold-out design** (DESIGN.md C4): the lens records it, and every later job on it (validate,
 tune, routes, axes) uses it unless the request names another. When the build names none, the lens
 takes the one its capture's set declared (`metadata.holdout`, kept in the session file), else
@@ -228,6 +244,26 @@ curl -s "http://localhost:8000/api/sessions/SID/lenses/NAME/routes"
 In the app: the Pipes and hubs tab, the pipeline chips in the expert chart's header (a pipeline
 lights its chain and its members), the expert chart's "all" rank (every expert sized by the
 weight its items give it), and the fingerprint's "the rest (by class)".
+
+**Brought by attention** (DESIGN.md `#attention-experts`). The same job, and every build, also
+writes `brought.json`: for every item and layer, the four experts the router would give it with
+its own attention at that layer replaced by the mean over the lens's items, worked out on the CPU
+from the stored states and the router's weights in the model's files (seconds; left out, with the
+reason in the job's result, when the files are missing). The result's `brought` says whether it
+was written. An expert's card in the observatory counts from it: of the items routed to the
+expert at the rank in view, those for which it would not be their expert of that rank, and how
+many of those would still have it among their four. At rank 1 that second number is nearly the
+whole of the first: attention there mostly changes the order of an item's four experts. Items
+whose worked-out routing differs from the captured one at a layer are listed under `apart` and
+left out of the counts. The reports' evidence for an expert holds the same counts as facts.
+
+```bash
+curl -s "http://localhost:8000/api/sessions/SID/lenses/NAME/brought"
+```
+
+`summary.by_rank` gives, per rank, the share of item-and-layer pairs whose expert changes and the
+share of those that keep it among their four; 404 means the lens has no record yet (POST its
+routes) or is a legacy schema.
 
 ### OP-L10: The axes analysis (a job)
 

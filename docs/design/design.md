@@ -123,12 +123,39 @@ used by the flows, the fingerprint and the members. (A `show` command carries a 
 2026-12-22, when the backend's list of view fields gained `keep` on Andrew's word.) The app's
 own counting would
 then be replaced by the backend's, and the room would read a narrowed lens exactly as it reads a
-whole one. Nothing in the lake changes. It can wait until the attention parts, which need the
-backend opened anyway.
+whole one. Nothing in the lake changes. The attention parts were built on 2026-12-22 without it,
+so it would now be a step of its own, with its own short plan shown first. One more thing would
+then narrow with the rest: what attention brought to an expert is counted in the app today, for
+the items shown, against the whole lens's mean.
 
-- ( ) Yes, with the attention parts' backend work (Claude's recommendation)
-- ( ) Yes, now, before the attention parts
+- ( ) Yes, as a step of its own before the vocabulary set (Claude's recommendation)
+- ( ) Yes, later, with the lens workshop
 - ( ) No, leave the narrowing in the app
+- ( ) Other
+
+### L56. The attention row and what attention brought, as built [Open]
+
+The two attention parts are built [LENS-55, LENS-56, LENS-57, APP-37, ROOM-37]: a lens can be
+built on what attention writes, the observatory shows such a lens as a third chart under the
+experts, an expert's card says how many of its items their own attention brought there, and the
+table over the fingerprints can cross any two of the three views. What they do follows your
+answers (L35.1, L35.2) and the plan; how each part is done is Claude's, nineteen particulars
+numbered 52 to 70 under [Reading a lens across its layers](design.md#layers). The room before
+and after is on the pictures page. Three are worth your eye first:
+
+- **where the row sits (52):** under the expert chart and above the 3-D view. You first set it
+  below both [APP-35]; Claude put it with the charts because its columns line up with theirs, and
+  read your yes of 2026-12-22 as covering it. It can move;
+- **a short window (53):** at 1280 by 800 the three charts do not fit above the 3-D view, so
+  their panel scrolls and comes to rest on the row;
+- **what "brought" means (65):** at rank 1, nearly every item that attention brings to an expert
+  would still have that expert among its four. On the tank lens, 48 of the 54 items of expert 5
+  at layer 2 are brought there, and all 48 would still have it among their four. So the card
+  gives both numbers, and calls the second a change of order.
+
+- ( ) Keep them all (Claude's recommendation)
+- ( ) Keep them, but move the row below the 3-D view
+- ( ) Change some (say which in the note)
 - ( ) Other
 
 ### L25. Anything else [Open]
@@ -547,6 +574,15 @@ could be given for an edge's tokens, which Claude would propose only once the no
 The words that pushed toward an expert (each word's part of its router score) are dropped: they
 need the word-by-word parts, and they mostly echoed the sets' planted clue words.
 
+Built on 2026-12-22 (particulars 65 to 70 under
+[Reading a lens across its layers](design.md#layers)). Building it showed what the study had not
+looked at: at rank 1, an item's own attention mostly changes the order of its four experts, not
+which four they are. On the tank lens 9.4% of items change their first expert at a layer
+without their own attention, and 99.6% of those keep that expert among their four. So "sent
+there by their context" above means, at rank 1, "made it their first expert"; whether a node's
+items were brought in from outside their four is the count at all four ranks, which is small
+(1 of the 492 items with expert 5 among their four at layer 2). The card gives both.
+
 ### The row {#attention-row}
 
 Claude's proposal [APP-37]. When a capture has a lens on attention's write, the row under the
@@ -554,6 +590,10 @@ cluster Sankey and the expert Sankey is that lens's Sankey, its columns lined up
 shares their selection, so an item, a node or a branch lights its path through all three. Brought
 by attention shows on the expert node cards. Every chart exports with its recipe [APP-17]. With no
 such lens, the row offers to build one.
+
+Built on 2026-12-22, **changed (waiting for a decision)** (L56): the row sits under the expert
+chart and above the 3-D view, not below it as APP-35 set. How it works is in particulars 52 to
+64 under [Reading a lens across its layers](design.md#layers).
 
 ### Where the numbers come from {#attention-data}
 
@@ -636,8 +676,10 @@ attention.
 Claude's proposal [ORDER-21]:
 1. **done, without the model:** the tests, and the findings in the study's note;
 2. **with the observatory** (decided 2026-12-21, L35.1 and L35.2): attention's write as a lens
-   input, its Sankey as the row, and brought by attention on the expert node cards. Not built
-   yet. Its place was decided on 2026-12-22 (L50): after the labelling's observatory steps and
+   input, its Sankey as the row, and brought by attention on the expert node cards. **Built on
+   2026-12-22**; its particulars are numbered 52 to 70 under
+   [Reading a lens across its layers](design.md#layers) and wait for Andrew's decision (L56).
+   Its place was decided on 2026-12-22 (L50): after the labelling's observatory steps and
    before the vocabulary set, with a plan of its own shown to Andrew first. The plan was written
    the same day (`docs/plans/attention-parts.md`), and he gave his word for it that evening, in
    chat (L53 to L55): built as the plan says, the row under the expert chart and above the 3-D
@@ -1226,6 +1268,87 @@ Checked against the backend on the five demonstration lenses, at the cluster cha
 expert ranks 1 and 3: with every item kept, each bar and band and its make-up equal the
 backend's own; with one value of the label kept, each equals what the backend counts for that
 value.
+
+**The attention row and what attention brought** [ROOM-37, APP-37, LENS-55, LENS-56, LENS-57] (built
+2026-12-22, by the plan `docs/plans/attention-parts.md`; why they exist is under
+[Attention in the analysis](design.md#attention)). What they do was decided on 2026-12-21 (L35.1,
+L35.2). How each part is done is Claude's, nineteen particulars numbered on, each **changed
+(waiting for a decision)** (L56); the room before and after is on the pictures page:
+
+52. the row is one title line under the expert chart and above the 3-D view, naming the lens
+    on attention's write that holds the same items. It is folded until opened; opened, it is a
+    third chart on the other two charts' columns, taking three tenths of the charts' height
+    and never less than a chart's least. The line's height comes out of the two charts; the
+    3-D view keeps its own. APP-35 had set the row below the 3-D view; Claude put it with the
+    charts so that its columns line up with theirs;
+53. in a short window (1280 by 800) three open charts are taller than their panel, which
+    scrolls; when the row opens the panel comes to rest at its foot, so the row is in view and
+    the cluster chart is partly scrolled out. With the charts filling the room all three are
+    whole;
+54. the row's lens is a lens of the same capture built on attention's write, with the same
+    read position, filters and items as the lens in view; the newest such lens, and with
+    several a list on the row's line;
+55. which lens the row shows is kept in the address (the key `attn`; empty when folded), and a
+    `show` command carries it;
+56. a node of the row is named with an A where a cluster has a C: `L3A2` is node 2 at layer 3
+    of the row's lens, where it is `L3C2`; a route is `L3A2>L4A0`;
+57. one selection lights three charts: an item, a node, a route or a pipeline lights its path
+    through the row as through the other two. A node or a route of the row can be selected in
+    turn: its members light their paths through the clusters and the experts, are ringed in
+    the 3-D view and are listed. Folding the row lets such a selection go;
+58. the card of a row node gives its size and make-up, says which lens it is read in, and has
+    a link that opens that lens at the same node; its report and its node details are that
+    lens's. It has no card for where its items part ways: that belongs to the row's lens, one
+    press away;
+59. the hover over a bar or a band of the row gives the same summary as the other charts',
+    read from the row's lens;
+60. with no such lens the line says so and offers "Build one" (not to visitors): a build with
+    the viewed lens's filters, read position, hold-out, seed, lens-wide UMAP settings and k per
+    layer, on attention's write, named after the viewed lens with `-attention` added. The line
+    shows the job's stages, and the row opens when it is done. A tuned lens's own per-layer
+    settings are not copied;
+61. a lens that is itself on attention's write has no row, and its cluster chart's line says
+    that it shows what attention writes;
+62. a step read through the lens lights the two charts as before and not the row, and the
+    row's line says so;
+63. a narrowed view narrows the row as it narrows the other charts, and the row's chart exports
+    with a recipe that names both lenses;
+64. while the row is open, the table over the fingerprints can cross any two of the three
+    views at a layer: clusters against experts as before, attention's nodes against experts,
+    or clusters against attention's nodes, chosen by three small buttons (C × E, A × E, C × A).
+    Rows and columns are named as their charts name them, and a name selects its node. The
+    choice is not kept in the address;
+65. an expert's card has a block, "Brought by attention", under its report: how many of the
+    expert's items are there because of their own attention at that layer, with the share;
+    how many of those would still have the expert among their four (a change of order, not of
+    company); the layer's share; and the brought items by the colour axis. At rank 1 the second
+    number is nearly always the whole of the first, which the routing study had not looked at:
+    on the tank lens, 48 of the 54 items of expert 5 at layer 2 are brought, and all 48 would
+    keep it among their four;
+66. the count follows the rank in view, 1 to 4, and at all four ranks counts an item when the
+    expert is among its four and would not be. The routing study counted rank 1 only;
+67. an item whose routing, worked out from the stored states, is not the captured one at that
+    rank is left out of the count, and the card says how many (44 item-and-layer pairs of
+    11,976 on the tank lens);
+68. the hover over an expert's bar says it in one line, at ranks 1 to 4;
+69. a narrowed view counts the items shown, against the whole lens's mean, and the card says
+    so. A lens with no record of it says so on the card; a legacy schema has no block;
+70. the reports' evidence: an expert's packet gains four facts (the items brought, their
+    share, the layer's share, and how many of the brought would keep the expert among their
+    four; the plan had three, and the fourth was added because the first reads wrongly without
+    it), with a line saying what is worked out and what is not. Every packet of a lens on
+    attention's write, or on the experts' write, says first what the lens groups, and such a
+    lens's node details say in a line that they were read from the write and not from the
+    token's state. No report was written: the analysts were not run.
+
+Checked: a row node's members, taken from the row lens's own record, light exactly the bars
+the two other lenses' records put them in; every layer's column sits at the same place in the
+three charts; expert 5 at layer 2 of the tank lens reads 48 of 54 on its card, on its hover and
+in its packet, as the routing study found; and no written report went out of date (of the 62
+written cards none is an expert's, and the evidence of the 13 that read out of date hashes the
+same by the code from before the attention parts as by the code after). Two captures have a
+lens on attention's write for the demonstration, the framing sentences and the tank sentences
+(L55); the second was built through the row's own offer and is not validated yet.
 
 **The critics' other suggestions** [ROOM-34]: Andrew handed the choice to Claude, to weigh each
 against the software and show him the result. He looked at the result and kept all of it (L44,
@@ -2026,7 +2149,15 @@ What the design replaced, and with what:
   open list (the plan as written, the row above the 3-D view, the framing and the tank
   sentences); Opus's test is run again; the backend's list of view fields gains `keep`, so a
   `show` command carries a narrowing; and the backend's check on GitHub names the image it last
-  passed on.
+  passed on. That night the two attention parts were built
+  [LENS-55, LENS-56, LENS-57, APP-37, ROOM-37]: attention's write as a third thing a lens is
+  built on; the attention row in the observatory; what attention brought on the expert's card,
+  its hover and in the reports' evidence; and the table crossing any two of the three views.
+  Their nineteen particulars are
+  numbered 52 to 70 and put to Andrew in one card (L56). Building it showed that at rank 1 an
+  item's own attention mostly changes the order of its four experts, not which four they are,
+  and the card says both. L52 reworded, since the attention parts were built without the
+  backend's own narrowing.
 
 ## Decision log {#decision-log}
 
@@ -2290,4 +2421,8 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     - the backend's list of view fields gains `keep` [APP-38];
     - the backend's workflow file names the runner image it last passed on, and the commits are
       pushed, once.
-  - still his to decide: L51 and L52.
+  - built that night on that yes: the two attention parts, in seven steps, with no agent and
+    without the model [LENS-55, LENS-56, LENS-57, APP-37, ROOM-37]. No decision of his was
+    needed on the way; Claude's own choices are the nineteen particulars put to him as L56,
+    with one departure from the plan named there (a fourth fact in an expert's evidence).
+  - still his to decide: L51, L52 and L56.

@@ -1106,7 +1106,7 @@ async (page) => {
       await drawn(3)
     })
 
-    await check(size, 'a lens with no lens on attention\'s write offers to build one; a lens on attention\'s write has no row and says so', async () => {
+    await check(size, 'a lens with no lens on attention\'s write offers to build one; a lens on attention\'s write has no row, and it and its node details say so', async () => {
       await open(TICKS)
       await seen(rowLine().getByText("no lens on attention's write holds these items"), 'the row does not say that no lens pairs')
       const offer = rowLine().getByRole('button', { name: 'Build one' })
@@ -1118,6 +1118,15 @@ async (page) => {
       await seen(page.getByText("of what attention writes: this lens is built on attention's write"), 'the cluster chart does not say what the lens is built on')
       expect((await rowLine().count()) === 0, 'a lens on attention\'s write has a row')
       await shot(size, 'attention-own-lens')
+      // its node details say what they were read from, so a write is not taken for the token's state
+      await open(`session=session_673360a5&lens=${FRAMING_ROW}&layer=3&sel=L3C2`)
+      await seen(side().locator('[data-read-from]').getByText(/^Read from what attention writes at each layer, not from the token's state/),
+        "a node's details on a lens on attention's write do not say what they were read from")
+      await side().locator('[data-read-from]').scrollIntoViewIfNeeded()
+      await shot(size, 'attention-own-lens-node')
+      await open(`${TANK}&layer=3&sel=L3C2`) // a lens on the state, with details worked out before the record named its source
+      await seen(side().getByText('Logit lens'), "a node of the tank lens has no details")
+      expect((await side().locator('[data-read-from]').count()) === 0, 'node details of a lens on the state say they were read from a write')
     })
 
     await check(size, "with the attention row open, the table under the fingerprints crosses any two of the three views", async () => {

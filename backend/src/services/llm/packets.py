@@ -92,6 +92,7 @@ class LensEvidence:
     marks: Optional[Dict[str, Any]]
     search: Optional[Dict[str, Any]] = None  # a tuned lens's search (search.json)
     routes: Optional[Dict[str, Any]] = None  # its pipelines, hubs and experts involved (routes.json)
+    brought: Optional[Dict[str, Any]] = None  # what attention brought to each item's experts (brought.json)
     network: Optional[Dict[str, Any]] = None  # the version's cluster pipelines and hubs (worked out on loading)
 
     @property
@@ -118,7 +119,7 @@ def load_evidence(session_id: str, name: str, version: Optional[str] = None) -> 
     return LensEvidence(view, folder, axes, base, _read(folder / "lens.json") or {},
                         _read(folder / "details" / f"{view.version}.json"), _read(folder / "validation.json"),
                         lens_marks(view, folder), _read(folder / "search.json"), _read(folder / "routes.json"),
-                        lens_network(view))
+                        _read(folder / "brought.json"), lens_network(view))
 
 
 MANY_VALUES = 8  # an axis with more values shows only the five the population holds most
@@ -299,7 +300,37 @@ def expert_packet(ev: LensEvidence, layer: int, expert: int, rank: int) -> Packe
             for e, n in Counter(view.experts[mask, li + step, rank - 1].tolist()).most_common(4):
                 p.fact(f"of them, items routed to L{other}E{e} at rank {rank} the layer {word}", n)
     p.context[f"example sentences routed to L{layer}E{expert}, with their labels"] = _examples(ev, mask, p.card_id)
+    _brought(p, ev, layer, expert, rank)
     return p
+
+
+def _brought(p: Packet, ev: LensEvidence, layer: int, expert: int, rank: int) -> None:
+    """Whether the expert's items were sent to it by their own context (LENS-56): how many of them
+    the layer's attention brought there, beside the layer's share. Last in the packet, so the facts
+    before it keep their ids."""
+    from services.lenses.brought import BASELINE, brought_to
+
+    count = brought_to(ev.view, ev.brought, layer, expert, rank) if ev.brought else None
+    if count is None:
+        p.context["brought by attention"] = ["not worked out for this lens"]
+        return
+    name = f"L{layer}E{expert}"
+    p.fact(f"of them, items brought to {name} by their own attention at L{layer} (without it, {name} would not be "
+           f"their rank-{rank} expert)", count["brought"])
+    p.fact(f"share of {name}'s items brought there by their own attention", count["brought"] / count["items"])
+    p.fact(f"share of all the lens's items brought to their rank-{rank} expert by their own attention at L{layer}",
+           count["layer_brought"] / count["layer_items"])
+    p.fact(f"of the items brought to {name}, those that would still have it among their four experts "
+           "(their attention changed its rank, not whether they have it)", count["still_among_four"])
+    if count["apart"]:
+        p.fact(f"items of {name} left out of the count: their routing worked out from the stored states is not "
+               "the captured one", count["apart"])
+    p.context["brought by attention"] = [
+        f"the router at L{layer} reads the token after that layer's attention; without its own attention means "
+        f"{BASELINE}",
+        "only the router is worked out again, at this one layer: it says whose context decided the expert here, "
+        "not what the model would do with that attention removed",
+    ]
 
 
 def link_packet(ev: LensEvidence, layer: int, a: int, layer2: int, b: int, rank: Optional[int] = None) -> Packet:
@@ -731,8 +762,34 @@ def k_packet(ev: LensEvidence) -> Packet:
 CARD_IDS = "lens, k, routes, network, L12C0, L12E5r1, L12C0-L13C2, L12E5-L13E7r1 or split-L12C1"
 
 
+# What a lens built on something other than the state groups: said first in each of its packets
+BUILT_ON = {
+    "attention_write": [
+        "this lens groups what attention writes to the residual stream at each layer, at the read token (the layer's "
+        "output, less the output of the layer before, less the experts' write), not the state itself",
+        "a node holds items whose attention wrote alike at that layer; a node's neurons and logit lens are read from "
+        "that write",
+        "the experts and their routes are the capture's routing of the same items, as in any lens on them",
+    ],
+    "expert_output": [
+        "this lens groups what the experts write to the residual stream at each layer, at the read token, not the "
+        "state itself",
+        "a node holds items whose experts wrote alike at that layer; a node's neurons and logit lens are read from "
+        "that write",
+    ],
+}
+
+
 def build_packet(ev: LensEvidence, card_id: str) -> Packet:
-    """The packet for a card id (see the module's docstring)."""
+    """The packet for a card id (see the module's docstring). A lens built on a write says so first."""
+    p = _packet_for(ev, card_id)
+    built_on = BUILT_ON.get(str((ev.manifest.get("site") or {}).get("source")))
+    if built_on:
+        p.context = {"what this lens is built on": built_on, **p.context}
+    return p
+
+
+def _packet_for(ev: LensEvidence, card_id: str) -> Packet:
     if card_id == "lens":
         return lens_packet(ev)
     if card_id == "k":

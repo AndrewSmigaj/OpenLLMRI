@@ -1766,9 +1766,11 @@ requirements:
     context: a question after a text, a decision under a scaffold. Tested on 2026-10-20 on four
     captures, held out: in the framing set it beats the state lens clearly at five layers (by 0.08
     to 0.55 with two nodes, 0.09 to 0.35 with each lens's best number); in the calibration scenes
-    by more than 0.01 at one layer only; in friend/foe and tank it shows less.
+    by more than 0.01 at one layer only; in friend/foe and tank it shows less. Built on
+    2026-12-22: the built framing lens gives the test's scores at every layer; two captures have
+    such a lens, the framing and the tank sentences (L55).
   status: decided
-  built: no
+  built: yes
   dates: [2026-10-20, 2026-12-21, 2026-12-22]
   source: Claude, from Andrew's idea (LENS-57); L35.1, L50
   from: []
@@ -1779,9 +1781,15 @@ requirements:
     Andrew chose on 2026-12-21 to build it with the observatory, L35.2, and on 2026-12-22 that it
     comes after the labelling's observatory steps and before the vocabulary set, L50): the share
     of an expert node's tokens whose expert would be another if that layer's attention output were replaced by its mean over the lens's items, beside the
-    layer's share; worked out on the CPU from what captures store and the router's weights.
+    layer's share; worked out on the CPU from what captures store and the router's weights. Built
+    on 2026-12-22: written with each lens build and each working-out of its pipes and hubs, shown
+    on the expert's card and hover in the observatory, and given to the reports as facts. The
+    card also says how many of the brought items would still have the expert among their four:
+    at rank 1 it is nearly all of them, so attention there changes the order of an item's four
+    experts far more often than which four they are. How it is shown is Claude's, in the design
+    document's particulars 65 to 70, waiting for Andrew's decision (L56).
   status: decided
-  built: no
+  built: yes
   dates: [2026-10-19, 2026-10-20, 2026-12-21, 2026-12-22]
   source: Claude; L35.2, L50
   from: []
@@ -1791,9 +1799,9 @@ requirements:
     An attention Sankey over the population, which Andrew thought might be the best approach: with
     it, a lens's items can be analysed from three views, the latent nodes, the expert routes and
     attention. Decided on 2026-12-21 in Claude's form, a lens on what attention writes (LENS-55,
-    L35.1).
+    L35.1). Built on 2026-12-22 as the observatory's attention row (APP-37).
   status: decided
-  built: no
+  built: yes
   dates: [2026-10-20, 2026-12-21]
   source: note (design page, attention section)
   from: []
@@ -2375,8 +2383,10 @@ requirements:
 - id: APP-35
   text: >-
     A row for attention's visualization below the Sankeys and the stepped 3-D trajectory plot.
+    Built on 2026-12-22 in another place, which is Claude's change and waits for Andrew's decision
+    (L56): under the two Sankeys and above the 3-D view, so that its columns line up with theirs.
   status: decided
-  built: no
+  built: partly
   dates: [2026-10-19]
   source: message
   from: []
@@ -2402,9 +2412,12 @@ requirements:
     expert Sankeys is that lens's Sankey,
     its columns lined up with theirs and lit by the same selection, so an item, a node or a branch
     lights its path through all three; with no such lens, the row offers to build one. Every chart
-    exports with its recipe.
+    exports with its recipe. Built on 2026-12-22 in the observatory, folded until opened; while it
+    is open, the table over the fingerprints crosses any two of the three views. How each part is
+    done is Claude's, in the design document's particulars 52 to 64, waiting for Andrew's decision
+    (L56).
   status: decided
-  built: no
+  built: yes
   dates: [2026-10-20, 2026-12-21, 2026-12-22]
   source: Claude, from Andrew's idea (LENS-57); L35.1, L50
   from: []
@@ -4803,6 +4816,31 @@ requirements:
   built: yes
   dates: [2026-12-22]
   source: Claude, from L43.1 (the labelling's plan, step A5)
+  from: []
+  section: design.md#layers
+- id: ROOM-37
+  text: >-
+    The observatory's attention row and what attention brought, as built (APP-37, LENS-55,
+    LENS-56). The row is one title line under the expert chart and above the 3-D view, folded
+    until opened; opened, it is a third chart on the other two charts' columns, showing the lens
+    on attention's write that holds the same items (the newest, and a list when there are
+    several), kept in the address (the key attn). Its nodes are named with an A (L3A2), and a
+    node or a route of it can be selected: its members light all three charts and are listed, and
+    its card and report are read from the row's lens, a link away. With no such lens the line
+    offers to build one with the viewed lens's settings; a lens that is itself on attention's
+    write has no row; a read step does not light the row; a narrowed view narrows it. While the
+    row is open, the table over the fingerprints crosses any two of the three views. An expert's
+    card has a block, brought by attention: the items brought, how many of them would keep the
+    expert among their four, the layer's share and the brought items by the colour axis, counted
+    at the rank in view, with the items whose worked-out routing differs from the captured one
+    left out and counted; the bar's hover says it in one line. An expert's evidence packet holds
+    the same counts as facts, and every packet of a lens on a write says what the lens groups.
+    How each is done is Claude's, nineteen particulars in the design document, waiting for
+    Andrew's decision (L56).
+  status: proposed
+  built: yes
+  dates: [2026-12-22]
+  source: Claude, from L35.1 and L35.2 (the attention parts' plan)
   from: []
   section: design.md#layers
 

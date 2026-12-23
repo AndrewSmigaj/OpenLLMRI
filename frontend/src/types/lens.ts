@@ -688,6 +688,7 @@ export interface NodeDetail {
 // A UMAP lens version's node details (GET .../details)
 export interface LensNodeDetails {
   kind: 'umap'
+  read_from?: string // what the lens is built on, so what the details were read from; records from before the field lack it
   layers: Record<string, {
     surface_kappa: number | null // surface features alone predicting the layer's nodes, held out
     routing_effect: number | null // the nodes' share of the next layer's routing variance

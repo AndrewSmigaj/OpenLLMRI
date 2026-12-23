@@ -1,7 +1,8 @@
 """Attention's write as a lens source (DESIGN.md C5, LENS-55): worked out from the two stored
 sources at the read token, on a planted capture whose classes sit in what attention writes and
 nowhere in the state. And brought by attention (LENS-56): the routing worked out again with each
-item's own attention replaced by the items' mean, on a planted router."""
+item's own attention replaced by the items' mean, on a planted router; the count for one expert;
+and what the reports' evidence says of both."""
 
 import json
 from pathlib import Path
@@ -294,3 +295,75 @@ def test_without_the_models_files_the_build_goes_on_and_the_count_is_left_out(la
     served = client.get(f"/api/sessions/{SESSION}/lenses/synth/brought").json()
     assert served["n_items"] == 40 and len(served["experts"]) == 40 and len(served["without"][0]) == LAYERS * 4
     assert client.get(f"/api/sessions/{SESSION}/lenses/nope/brought").status_code == 404
+
+
+def test_the_count_for_one_expert_follows_the_cards_rule() -> None:
+    """The app's card counts by the same rule on the same six items (frontend/src/utils/brought.test.ts)."""
+    from types import SimpleNamespace
+
+    from services.lenses.brought import brought_to
+
+    #        captured        without        worked out, where it is not the captured four
+    at_2 = {"a": ([5, 1, 2, 3], [1, 5, 2, 3]),  # brought to E5 at rank 1; keeps it among its four
+            "b": ([5, 1, 2, 3], [5, 1, 2, 3]),  # not brought
+            "c": ([5, 1, 2, 3], [7, 1, 2, 3]),  # brought to E5, and would not have it at all
+            "d": ([5, 1, 2, 3], [1, 5, 2, 3]),  # set apart at ranks 1 and 2 (worked out: 1 5 2 3)
+            "e": ([6, 5, 2, 3], [6, 2, 5, 3]),  # E5 is its second expert: brought to it at rank 2
+            "f": ([5, 1, 2, 3], [5, 1, 2, 3])}  # set apart at rank 1 (worked out: 9 1 2 3)
+    at_3 = [10, 11, 12, 13]
+    view: Any = SimpleNamespace(items=[{"probe_id": name} for name in at_2], layers=[2, 3],
+                                experts=np.array([[four[0], at_3] for four in at_2.values()]))
+    record = {"probe_ids": list(at_2), "layers": [2, 3], "without": [four[1] + at_3 for four in at_2.values()],
+              "apart": [{"item": 3, "layer": 2, "worked_out": [1, 5, 2, 3]}, {"item": 5, "layer": 2, "worked_out": [9, 1, 2, 3]}]}
+    assert brought_to(view, record, 2, 5, 1) == {"items": 5, "brought": 2, "still_among_four": 1, "apart": 2,
+                                                 "layer_items": 6, "layer_brought": 2}
+    assert brought_to(view, record, 2, 5, 2) == {"items": 1, "brought": 1, "still_among_four": 1, "apart": 0,
+                                                 "layer_items": 6, "layer_brought": 2}
+    assert brought_to(view, record, 2, 1, 2) == {"items": 5, "brought": 1, "still_among_four": 1, "apart": 1,
+                                                 "layer_items": 6, "layer_brought": 2}
+    assert brought_to(view, record, 2, 3, 4) == {"items": 6, "brought": 0, "still_among_four": 0, "apart": 0,
+                                                 "layer_items": 6, "layer_brought": 0}
+    assert brought_to(view, record, 3, 10, 1) == {"items": 6, "brought": 0, "still_among_four": 0, "apart": 0,
+                                                  "layer_items": 6, "layer_brought": 0}
+    assert brought_to(view, record, 9, 5, 1) is None  # a layer the lens does not hold
+    assert brought_to(view, {**record, "probe_ids": list(at_2)[::-1]}, 2, 5, 1) is None  # another lens's record
+
+
+def test_the_evidence_says_what_attention_brought_to_an_expert_and_what_a_write_lens_groups(lake: Path) -> None:
+    from services.lenses.brought import brought_to
+    from services.lenses.build import build_lens
+    from services.llm.packets import build_packet, load_evidence
+
+    write_capture(lake, planted())
+    store = JobStore(lake / "_jobs")
+    for name, source in (("on-state", "residual_stream"), ("on-attention", "attention_write")):
+        params = {"session_id": SESSION, "name": name, "n_neighbors": 10, "k": 2, "workers": 1, "source": source}
+        build_lens(params, JobContext(store, store.submit("lens_build", "cpu", params, created_by="test").id))
+    ev = load_evidence(SESSION, "on-state")
+    expert = int(np.bincount(ev.view.experts[:, 1, 0]).argmax())  # layer 1's most used first expert
+    count = brought_to(ev.view, ev.brought or {}, 1, expert, 1)
+    assert count and count["brought"] > 0  # the planted classes sit in attention's write
+    packet = build_packet(ev, f"L1E{expert}r1").as_dict()
+    facts = {fact["what"]: fact["value"] for fact in packet["facts"]}
+    name = f"L1E{expert}"
+    assert facts[f"of them, items brought to {name} by their own attention at L1 (without it, {name} would not be "
+                 "their rank-1 expert)"] == count["brought"]
+    assert facts[f"share of {name}'s items brought there by their own attention"] == round(count["brought"] / count["items"], 3)
+    assert facts["share of all the lens's items brought to their rank-1 expert by their own attention at L1"] == round(
+        count["layer_brought"] / count["layer_items"], 3)
+    assert facts[f"of the items brought to {name}, those that would still have it among their four experts "
+                 "(their attention changed its rank, not whether they have it)"] == count["still_among_four"]
+    assert [fact["what"] for fact in packet["facts"]][-4:] == list(facts)[-4:]  # last, so earlier facts keep their ids
+    assert "replaced by its mean over the lens's items" in packet["context"]["brought by attention"][0]
+    assert "what this lens is built on" not in packet["context"]  # a lens on the state says nothing more
+    assert "what this lens is built on" not in build_packet(ev, "lens").context
+    # a lens without the record says so, and its other facts are as they were
+    (lake / SESSION / "lenses" / "on-state" / "brought.json").unlink()
+    bare = build_packet(load_evidence(SESSION, "on-state"), f"L1E{expert}r1").as_dict()
+    assert bare["context"]["brought by attention"] == ["not worked out for this lens"]
+    assert bare["facts"] == packet["facts"][:-4]
+    # a lens on attention's write says first what it groups, in every packet
+    written = load_evidence(SESSION, "on-attention")
+    for card in ("lens", "L1C0", f"L1E{expert}r1"):
+        context = build_packet(written, card).context
+        assert next(iter(context)) == "what this lens is built on" and "what attention writes" in context["what this lens is built on"][0]

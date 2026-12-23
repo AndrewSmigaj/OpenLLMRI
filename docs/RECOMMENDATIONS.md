@@ -1114,3 +1114,50 @@ The meetings (L47) were built first, in the backend. What the work showed:
   peaks at 2.45 GB and holds 0.29 GB after; the peak follows the capture's file, not the lens's
   size. **Suggestion:** none now; worth a look if two jobs are ever to load at once.
 
+
+## 2026-12-22, night — the attention parts in the observatory
+
+- **The row's place is Claude's, not the one first set.** The row for attention was first placed
+  below the 3-D view; it is built under the expert chart and above the 3-D view, because its
+  columns are the other two charts' columns and a selection lights all three. **Suggestion:**
+  keep it there (L56 asks); moving it below the 3-D view is one panel's order and costs the
+  lining-up of columns across the 3-D view.
+- **Three charts do not fit a short window.** At 1280 by 800 each chart is at its least height
+  and the three are 81 pixels taller than their panel, which scrolls and comes to rest on the
+  row. **Suggestion:** if this is read on a laptop often, give the open row its height from the
+  3-D view in a short window, or let the charts' least height go below 120 pixels while three
+  are open. Not built: both change how the room as he kept it looks.
+- **A lens on attention's write is read by tools made for the state.** Its node details ask
+  how much of the next layer's routing the nodes explain, which suits a state the next router
+  reads. For attention's write the nearer question is the same layer's routing, since that
+  layer's router reads the state right after attention has written. **Suggestion:** when the
+  first cards are written on an attention lens, add the same layer's routing to its node
+  details. Not built; no card on such a lens exists yet.
+- **The expert's evidence has four facts where the plan had three.** The fourth says how many
+  of the brought items would keep the expert among their four. Without it the first fact reads
+  as "brought in from elsewhere", which at rank 1 is nearly never so. It is named in L56.
+- **The tank sentences' attention lens is not validated.** It was built through the row's own
+  offer to see the offer work. **Suggestion:** validate it before anything is written from it
+  (`/cluster` OP-L4, a few minutes, no model).
+- **A row's lens of a tuned lens is not tuned.** The offer copies the lens-wide settings and
+  the k per layer, so the row's lens has the viewed lens's node count at each layer whether or
+  not that suits attention's write. **Suggestion:** for a lens that matters, tune its attention
+  lens on its own (`/cluster` OP-L7); the row takes the newest matching lens and lists the
+  others.
+- **What attention brought is counted against the whole lens's mean in a narrowed view.** The
+  card says so. Narrowed to one kind of word, the fairer mean may be that kind's own, which
+  needs the record worked out again for the kept items. **Suggestion:** decide with L52; if the
+  backend narrows, it can work the record out for the kept items.
+- **No expert card exists yet, so none went out of date; thirteen cards were out of date
+  already.** The eight lenses looked at (the six demonstration lenses and the two on attention's
+  write) hold 62 written cards, none on an expert. Thirteen read out of date: the lens report
+  on all five lenses that have one, the k card on four (tank, objects, ontology, animals) and
+  the four node cards of the objects lens at L11. Their evidence hashes the same by the code
+  from before the attention parts, by the last commit's and by tonight's, so the attention
+  parts did not cause it; what did was not looked into. **Suggestion:** find which change
+  moved them (the network of latent space joining the lens's evidence is the likely one for
+  the lens reports) before Part C's bulk run, which would write them again anyway. The bulk run of Part C will write the first expert cards with the new facts.
+- **The walk had hovered at the wrong place.** A chart's node positions are relative to the
+  series' own rectangle inside the chart, not to the chart; the new check missed its bar until
+  the series' offset was added. The older hover checks use a helper that already searches for
+  the bar. **Suggestion:** none; noted so the next check on a bar starts from the helper.

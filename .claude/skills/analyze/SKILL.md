@@ -60,6 +60,13 @@ descriptions, which the app still shows.
 All operations read the lens's current version unless `version` is given. "P2", "CP2", "CH1",
 "CM3", "pipeline 3", "hub 2" and "top-1" are references, not numbers: they need no citation.
 
+An expert's packet ends with what attention brought to it (`/cluster` OP-L9): how many of its
+items would have another expert at that rank without their own attention at the layer, and how
+many of those would still have it among their four. At rank 1 the two are nearly equal, so write
+"its first expert because of its own attention", not "brought in from elsewhere". A lens built on
+a write (`attention_write`, `expert_output`) says so first in every packet's context: its nodes
+group what was written at each layer, not the token's state.
+
 A save writes, within 25 calls: the lens report, the k advisor (once validated), the pipes and
 hubs, the network of latent space (when it has a cluster pipeline), the five biggest split points,
 then the nodes at the best layer.

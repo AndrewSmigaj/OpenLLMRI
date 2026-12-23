@@ -160,11 +160,46 @@ def try_write_brought(session_id: str, name: str) -> Dict[str, Any]:
     return {"written": True, "match_four_min": record["summary"]["match_four_min"], "seconds": record["seconds"]}
 
 
+def is_of(view: LensView, record: Dict[str, Any]) -> bool:
+    """Whether the record is of this lens as it is now: the same items in the same order, at the same layers."""
+    return (record.get("probe_ids") == [str(item["probe_id"]) for item in view.items]
+            and record.get("layers") == [int(layer) for layer in view.layers])
+
+
 def serve_brought(view: LensView, record: Dict[str, Any]) -> Dict[str, Any]:
     """The record with each item's four experts as captured beside the four it would have, so
     the reader can count for any node and rank."""
-    ids = [str(item["probe_id"]) for item in view.items]
-    if record.get("probe_ids") != ids or record.get("layers") != [int(layer) for layer in view.layers]:
+    if not is_of(view, record):
         raise FileNotFoundError(f"Lens '{view.name}' has an older record of what attention brought: POST its routes to work it out again")
     captured = np.asarray(view.experts, dtype=int)
     return {**record, "experts": [row.reshape(-1).tolist() for row in captured]}
+
+
+def brought_to(view: LensView, record: Dict[str, Any], layer: int, expert: int, rank: int) -> Optional[Dict[str, int]]:
+    """The count for one expert at a layer and a rank (1 to 4), by the rule the app's card follows
+    (frontend/src/utils/brought.ts): of the items whose expert at that rank it is (`items`), those
+    for which it would not be without their own attention (`brought`), and of those the ones that
+    would still have it among their four (`still_among_four`: a change of order, not of company).
+    An item whose routing worked out from the stored states differs from the captured one at that
+    rank is set apart (`apart`) and not called brought. `layer_brought` of `layer_items` is the
+    same count over every item of the layer, each at its own expert of that rank. None when the
+    record is not of this lens as it is now, or the lens does not hold the layer."""
+    layers = [int(at) for at in view.layers]
+    if not is_of(view, record) or layer not in layers:
+        return None
+    li, slot = layers.index(layer), rank - 1
+    captured = np.asarray(view.experts, dtype=np.int64)[:, li]
+    without = np.asarray(record["without"], dtype=np.int64).reshape(len(captured), len(layers), -1)[:, li]
+    worked_out = captured.copy()
+    for entry in record["apart"]:
+        if entry["layer"] == layer:
+            worked_out[entry["item"]] = entry["worked_out"]
+    own = captured[:, slot]
+    as_captured = worked_out[:, slot] == own
+    moved = as_captured & (without[:, slot] != own)  # every item brought to its own expert of that rank
+    members = own == expert
+    brought = members & moved
+    return {"items": int(members.sum()), "brought": int(brought.sum()),
+            "still_among_four": int((brought & (without == expert).any(axis=1)).sum()),
+            "apart": int((members & ~as_captured).sum()),
+            "layer_items": len(captured), "layer_brought": int(moved.sum())}

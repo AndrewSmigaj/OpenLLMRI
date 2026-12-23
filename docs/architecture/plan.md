@@ -69,10 +69,14 @@ three skill files have their lines. The plan for the two attention parts is writ
 (`docs/plans/attention-parts.md`). Later that evening he said yes to the four things Claude had
 asked: the attention parts built as their plan says (L53 to L55), Opus's test run again, the
 word `keep` added to the backend's list of view fields (the backend's suite passes whole again),
-and the backend's check on GitHub given the image it last passed on, with one push. What waits
-for him is listed under "What needs Andrew" below. In hand are the two attention parts;
-then the vocabulary set. The lens workshop (step 7) follows, and takes the new kinds of lens
-into its plan.
+and the backend's check on GitHub given the image it last passed on, with one push. That night
+the two attention parts were built, in seven steps, with no agent and without the model: a lens
+can be built on what attention writes; the observatory shows such a lens as a third chart, the
+attention row, lit by the same selection; an expert's card, its hover and its evidence say how
+many of its items their own attention brought there; and the table over the fingerprints
+crosses any two of the three views [LENS-55, LENS-56, LENS-57, APP-37, ROOM-37]. What waits
+for him is listed under "What needs Andrew" below. Next is the vocabulary set. The lens workshop
+(step 7) follows, and takes the new kinds of lens into its plan.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -168,9 +172,9 @@ capture work.
   Claude drafted) and the observatory beside today's Layers, with pictures of both on
   [the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU); the observatory he has
   looked at and kept (2026-12-21);
-- **his look at the two attention parts as they are built** (`docs/plans/attention-parts.md`,
-  run log `docs/attention-parts.md`): each particular Claude chose is shown with pictures and
-  waits for his decision, the row's place among them;
+- **his look at the two attention parts, built on 2026-12-22** (report
+  `docs/testing/reports/attention-parts.md`): the nineteen particulars Claude chose are on the
+  design page with pictures and wait for his decision (L56), the row's place among them;
 - **his answers to L51 and L52** on the design page: the narrowed view's twelve particulars,
   and whether the backend may narrow too;
 - **the guests' cards and the greeter's,** which are still drafts on the roster page; and the
@@ -179,10 +183,11 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-None is open on this page. Two are open on [the design page](design.md#decisions-needed),
-beside its standing last question, both about the view narrowed to chosen values: its twelve
-particulars (L51), and whether the backend may narrow too (L52). The six before them (L48 to
-L50 in the form, L53 to L55 in chat) were answered on 2026-12-22, and are in
+None is open on this page. Three are open on [the design page](design.md#decisions-needed),
+beside its standing last question: two about the view narrowed to chosen values, its twelve
+particulars (L51) and whether the backend may narrow too (L52), and one about the attention row
+and what attention brought as they were built, nineteen particulars (L56). The six before them
+(L48 to L50 in the form, L53 to L55 in chat) were answered on 2026-12-22, and are in
 [the design's decision log](design.md#decision-log).
 
 ## How we work {#how-we-work}
@@ -477,7 +482,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 3 | The MUD's rooms | the institute rebuilt from the layout file: every room with a first description, its exits and its boards, the lounge and the meeting room included, and the stairs from the entrance hall (L38.4); the polysemy lab kept as its own room, in linguistics [ROOM-21]; a new message from the app that moves the player's character, so that walking in the MUD changes the app's room and choosing a room in the app moves the character; the MUD's integration tests [ROOM-9, ROOM-18]. **Done 2026-10-27** (below) |
 | 4 | The characters | a character written for each non-player character (the greeter, an AI with a form, L38.3; each department's AI scientists), each placed in its room as a character visitors can look at and read about; their minds come with slice 11 [MUD-31, ROOM-18]. Reshaped by Andrew on 2026-10-28: a roster of scientists of many views, brainstormed with him department by department, and a cold storage room (below) [MUD-33 to MUD-38, ROOM-27, ORDER-25] |
 | 5 | The studies room | every study from `GET /api/studies`, with its question, sets, captures, lenses, findings, ledger, status, showcase and department [STUDY-3, STUDY-4, ROOM-17]. **Done 2026-10-29:** list plus details, notes read in the room (`GET /api/studies/<id>/notes`, only the notes a study names), the showcase figure, `study <name>` in the jump box, a board of every study in the MUD's studies room, and study files for the three studies that had none (Andrew's answers to four questions) |
-| 6 | The observatory | everything in Layers, laid out with folding panels and the details panel; attention's write as a lens source with its Sankey as the attention row, and brought by attention on the expert node cards (approved 2026-12-21, L35.1 and L35.2) [ROOM-3, LENS-55, LENS-56, APP-37]. **Built 2026-12-20** (below) and kept as built 2026-12-21; the network of latent space shown in it since 2026-12-21 [ROOM-35]; the attention row and the share brought by attention get a plan of their own, after the labelling's observatory steps and before the vocabulary set (L50, 2026-12-22) [ORDER-21] |
+| 6 | The observatory | everything in Layers, laid out with folding panels and the details panel; attention's write as a lens source with its Sankey as the attention row, and brought by attention on the expert node cards (approved 2026-12-21, L35.1 and L35.2) [ROOM-3, LENS-55, LENS-56, APP-37]. **Built 2026-12-20** (below) and kept as built 2026-12-21; the network of latent space shown in it since 2026-12-21 [ROOM-35]; the attention row and the share brought by attention built on 2026-12-22 by a plan of their own (L50) [ORDER-21, ROOM-37] |
 | 7 | The lens workshop | everything in Build [ROOM-4] |
 | 8 | The departments | the four department rooms, each opening the shared rooms with its own studies loaded and showing its boards; the polysemy lab stays its own room inside linguistics, with its view [ROOM-15, ROOM-17, ROOM-21] |
 | 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24] |
@@ -837,20 +842,21 @@ plan the step and build it; the plan is `docs/plans/new-app-step-6.md`, its repo
   (`components/observatory/NetworkPanel.tsx`, `CrossTable.tsx`), and three optional settings on
   the charts Layers shares (the hover's lines, the hover box's place, the fingerprint's one
   press), so Layers is as it was. Andrew kept its ten particulars on 2026-12-22 (L49);
-- **the two attention parts, in hand (planned and approved 2026-12-22)**
-  [LENS-55, LENS-56, LENS-57, APP-37]: the plan is `docs/plans/attention-parts.md`, approved by
-  Andrew in chat the evening it was written (L53 to L55); its run log, `docs/attention-parts.md`,
-  says which steps are done. In short: attention's write becomes a third thing a lens can be built
-  on, worked out from the two
-  columns every capture stores, so every lens tool works on it unchanged; the observatory gains
-  a third chart under the clusters and the experts, the paired attention lens's Sankey, folded
-  to one line until opened and lit by the same selection; an expert node's card says how many of
-  its items their own attention brought there, beside the layer's share, from the routing worked
-  out again on the CPU. Each part is checked against the October study's own result files. The
-  model is not loaded. Seven steps, no agents;
-- **not built:** the attention row and the share brought by attention (approved, L35.1 and L35.2;
-  their plan comes after the labelling's observatory steps and before the vocabulary set, L50),
-  depth heatmaps and the runs through a node (still to come in the design).
+- **the two attention parts, built 2026-12-22**
+  [LENS-55, LENS-56, LENS-57, APP-37, ROOM-37]: the plan is `docs/plans/attention-parts.md`,
+  approved by Andrew in chat the evening it was written (L53 to L55); its run log is
+  `docs/attention-parts.md` and its report `docs/testing/reports/attention-parts.md`. In short:
+  attention's write is a third thing a lens can be built on, worked out from the two columns
+  every capture stores, so every lens tool works on it unchanged; the observatory has a third
+  chart under the clusters and the experts, the paired attention lens's Sankey, folded to one
+  line until opened and lit by the same selection; an expert node's card says how many of its
+  items their own attention brought there, and how many of those would keep the expert among
+  their four, beside the layer's share, from the routing worked out again on the CPU; the table
+  over the fingerprints crosses any two of the three views while the row is open; and the
+  reports' evidence carries both. Each part was checked against the October study's own result
+  files. The model was not loaded. Seven steps, no agents. Its nineteen particulars wait for
+  Andrew's decision (L56);
+- **not built:** depth heatmaps and the runs through a node (still to come in the design).
 
 **Tests:** the carried-over unit tests keep passing; a test that the layout file is whole (every
 room reachable, every exit with its way back, every study's department a room that exists); new
@@ -1402,7 +1408,9 @@ The plan's own decisions, by date. The design's decisions are in its
   things: the attention parts built as their plan says, the row above the 3-D view and the
   framing and tank sentences by Claude's reading of that yes [LENS-55, LENS-56, APP-37]; Opus's
   test run again [LLM-19]; `keep` added to the backend's list of view fields [APP-38]; the
-  backend's workflow file given the runner image it last passed on, with one push.
+  backend's workflow file given the runner image it last passed on, with one push. That night
+  the two attention parts were built [LENS-55, LENS-56, LENS-57, APP-37, ROOM-37]; their
+  nineteen particulars wait for his decision (L56).
 - **2026-12-20:** the remaining steps of the new app reviewed and step 6 planned and built on
   Andrew's go-ahead, with the floor plan and the greeter's name handed to Claude: the order of
   steps 6 to 13 kept; Layers and Build frozen until the retirement; each room's step ends with its

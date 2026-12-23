@@ -127,6 +127,7 @@ def test_the_details_job_writes_every_node(client: TestClient, monkeypatch: pyte
     node = details["layers"]["0"]["nodes"]["0"]
     assert set(node) == {"neurons", "surface", "routing", "logit_lens"}
     assert node["logit_lens"]["top"][0][0].startswith("tok") and details["layers"]["2"]["routing_effect"] is None
+    assert details["read_from"] == "residual_stream"  # what the lens is built on, said with what was read from it
     assert _listed(client, "synth")["details"] == ["v1"]
 
 

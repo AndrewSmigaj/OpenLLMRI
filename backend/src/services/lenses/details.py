@@ -261,6 +261,7 @@ def build_details(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
         states = load_states(manifest.session_id, [item["probe_id"] for item in view.items],
                              manifest.site.source, manifest.site.token_position)
         record, key = umap_details(view, states, weights, ctx), str(view.version)
+        record["read_from"] = manifest.site.source  # a lens on a write: its neurons and logit lens are the write's
     commit, dirty = git_state()
     record["provenance"] = {"commit": commit, "dirty": dirty, "job_id": ctx.job_id,
                             "seconds": round(time.time() - started, 1),

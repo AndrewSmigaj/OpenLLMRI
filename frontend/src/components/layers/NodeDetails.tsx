@@ -4,6 +4,7 @@
 // version, in the background, on request.
 import type { ReactNode } from 'react'
 import type { LensDetailsState } from '../../hooks/useLensDetails'
+import { writeRead } from '../../utils/lensSource'
 import Tokens from '../common/Tokens'
 import JobProgress from '../lenses/JobProgress'
 
@@ -30,6 +31,7 @@ export default function NodeDetails({ state, layer, node, disabled }: NodeDetail
   const atLayer = details?.kind === 'umap' ? details.layers[String(layer)] : undefined
   const found = atLayer?.nodes[String(node)]
   const surface = found?.surface
+  const write = details?.kind === 'umap' ? writeRead(details.read_from) : null // a lens on a write: said, so it is not read as the state
 
   return (
     <div className="border-t border-gray-200 pt-2 space-y-2 text-[11px] text-gray-700">
@@ -50,6 +52,10 @@ export default function NodeDetails({ state, layer, node, disabled }: NodeDetail
       {runner.error && <p className="text-red-600">{runner.error}</p>}
       {runner.job && <JobProgress job={runner.job} title="Node details" onCancel={runner.running ? runner.cancel : undefined} />}
       {details && !found && <p className="text-gray-500">No details for L{layer} node {node} in this version.</p>}
+      {found && write && (
+        <p className="text-gray-500" data-read-from>Read from {write}, not from the token's state: the neurons are that write's,
+          and the tokens are those a node's mean write points toward.</p>
+      )}
       {found && atLayer && (
         <>
           <Section title="Neurons" note="The neurons whose values correlate most with membership of the node (r, signed)">
@@ -62,7 +68,7 @@ export default function NodeDetails({ state, layer, node, disabled }: NodeDetail
               ))}
             </div>
           </Section>
-          <Section title="Logit lens" note="The node's centre (its members' mean state) through the final norm and the unembedding">
+          <Section title="Logit lens" note={`The node's centre (its members' mean ${write ? 'write' : 'state'}) through the final norm and the unembedding`}>
             <div className="text-[10px] text-gray-500">favoured more than by the layer's average item</div>
             <Tokens tokens={found.logit_lens.distinctive} unit="logit above the average" />
             <div className="text-[10px] text-gray-500">top tokens</div>
