@@ -49,12 +49,17 @@ L35.2); the withdrawn attention parts left out (L35.4); and blocking attention h
 Claude to think through (L35.3), which it did. The observatory then got its view of the network
 (step A4 of the labelling's plan) [ROOM-35]: chips for the cluster pipelines, a side of the Pipes
 and hubs tab for each network, one summary in every hover, and a table of clusters against
-experts over the fingerprint. What waits for him: the yes that re-running the analysts' test
-needs, since the network's question and the meetings changed the prompts; the ten particulars of
-the network's view (L49); blocking attention as thought through (L48); and where the two
-attention parts go in the order (L50). Next in the labelling are the views narrowed by category
-(step A5), then the vocabulary set. The lens workshop (step 7) follows, and takes the new kinds
-of lens into its plan.
+experts over the fingerprint. On 2026-12-22 he answered the three questions left: the ten
+particulars of the network's view kept (L49); blocking attention kept as thought through, in
+slice 8 (L48) [INT-10]; and the two attention parts placed after the labelling's observatory
+steps and before the vocabulary set (L50) [ORDER-21]. The same day the views narrowed by
+category were built in the observatory (step A5) [APP-38, ROOM-36]: an "Items" control in the
+bar, the choice kept in the address, and the charts, the 3-D view and the tables counted again
+for the kept items, in the app. What waits for him: the yes that re-running the analysts' test
+needs, since the network's question and the meetings changed the prompts; the narrowed view's
+twelve particulars (L51); and whether the backend may narrow too (L52). Next are the two
+attention parts, on a plan of their own shown to him first; then the vocabulary set. The lens
+workshop (step 7) follows, and takes the new kinds of lens into its plan.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -120,8 +125,9 @@ only, and in the other two it showed less. So the gain is modest and specific, m
 studies; the reworked cards were L35.1 to L35.4 [LENS-49, LENS-50, APP-35]. Andrew answered
 them on 2026-12-21: the lens on attention's write and the share brought by attention are built
 with the observatory [LENS-55, LENS-56]; the withdrawn parts stay out [LENS-54]; blocking
-attention he handed back to Claude, whose considered answer is L48 [INT-10]. Where the two parts
-go in the order is L50.
+attention he handed back to Claude, whose considered answer he agreed to on 2026-12-22 (L48)
+[INT-10]. The two parts are planned and built after the labelling's observatory steps and before
+the vocabulary set (L50) [ORDER-21].
 
 **The roadmap from here, in Andrew's order** [ORDER-1, ORDER-22]:
 
@@ -149,26 +155,25 @@ capture work.
   Claude drafted) and the observatory beside today's Layers, with pictures of both on
   [the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU); the observatory he has
   looked at and kept (2026-12-21);
-- **L49** among [the design's decisions](design.md#decisions-needed): the ten particulars of the
-  network as the observatory shows it (the chips, the tab's two sides, the hover's summary, the
-  table of clusters against experts), with the room before and after on the pictures page;
 - **a yes for the analysts' test** to be run again on Sonnet 5.5 and Opus 5.5, now that the
   network's question and the meetings have changed the prompts (about 40 calls, 0.45 million
   tokens), and with it the first card on the network of latent space, on the tank lens;
-- **L48** among the design's decisions: blocking attention, as Claude thought it through;
-- **L50** among the design's decisions: where the two attention parts he chose go in the order;
+- **his answers to L51 and L52** on the design page: the narrowed view's twelve particulars,
+  and whether the backend may narrow too;
 - **a yes for three skill files** (`/analyze`, `/cluster`, `/app`) to gain the lines the new
-  route, the new card and the new address keys need: Claude does not change skill files unasked;
+  route, the new card and the new address keys (`only`, `fold`, `keep`) need: Claude does not
+  change skill files unasked;
 - **the guests' cards and the greeter's,** which are still drafts on the roster page; and the
   conversation about discordant studies, when he is ready;
 - the two documents' review, section by section, through the boxes under each section.
 
 ## Decisions needed {#decisions-needed}
 
-None is open on this page. The design page has three: L48, blocking attention as Claude thought
-it through; L49, the ten particulars of the network as the observatory shows it; and L50, where
-the two attention parts go in the order, among
-[the design's decisions](design.md#decisions-needed).
+None is open on this page. Two are open on [the design page](design.md#decisions-needed),
+beside its standing last question, both about the view narrowed to chosen values: its twelve
+particulars (L51), and whether the backend may narrow too (L52). The three before them (L48,
+L49, L50) were answered on 2026-12-22, and are in
+[the design's decision log](design.md#decision-log).
 
 ## How we work {#how-we-work}
 
@@ -462,7 +467,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 3 | The MUD's rooms | the institute rebuilt from the layout file: every room with a first description, its exits and its boards, the lounge and the meeting room included, and the stairs from the entrance hall (L38.4); the polysemy lab kept as its own room, in linguistics [ROOM-21]; a new message from the app that moves the player's character, so that walking in the MUD changes the app's room and choosing a room in the app moves the character; the MUD's integration tests [ROOM-9, ROOM-18]. **Done 2026-10-27** (below) |
 | 4 | The characters | a character written for each non-player character (the greeter, an AI with a form, L38.3; each department's AI scientists), each placed in its room as a character visitors can look at and read about; their minds come with slice 11 [MUD-31, ROOM-18]. Reshaped by Andrew on 2026-10-28: a roster of scientists of many views, brainstormed with him department by department, and a cold storage room (below) [MUD-33 to MUD-38, ROOM-27, ORDER-25] |
 | 5 | The studies room | every study from `GET /api/studies`, with its question, sets, captures, lenses, findings, ledger, status, showcase and department [STUDY-3, STUDY-4, ROOM-17]. **Done 2026-10-29:** list plus details, notes read in the room (`GET /api/studies/<id>/notes`, only the notes a study names), the showcase figure, `study <name>` in the jump box, a board of every study in the MUD's studies room, and study files for the three studies that had none (Andrew's answers to four questions) |
-| 6 | The observatory | everything in Layers, laid out with folding panels and the details panel; attention's write as a lens source with its Sankey as the attention row, and brought by attention on the expert node cards (approved 2026-12-21, L35.1 and L35.2) [ROOM-3, LENS-55, LENS-56, APP-37]. **Built 2026-12-20** (below) and kept as built 2026-12-21; the network of latent space shown in it since 2026-12-21 [ROOM-35]; the attention row and the share brought by attention get a plan of their own, at the place in the order L50 settles |
+| 6 | The observatory | everything in Layers, laid out with folding panels and the details panel; attention's write as a lens source with its Sankey as the attention row, and brought by attention on the expert node cards (approved 2026-12-21, L35.1 and L35.2) [ROOM-3, LENS-55, LENS-56, APP-37]. **Built 2026-12-20** (below) and kept as built 2026-12-21; the network of latent space shown in it since 2026-12-21 [ROOM-35]; the attention row and the share brought by attention get a plan of their own, after the labelling's observatory steps and before the vocabulary set (L50, 2026-12-22) [ORDER-21] |
 | 7 | The lens workshop | everything in Build [ROOM-4] |
 | 8 | The departments | the four department rooms, each opening the shared rooms with its own studies loaded and showing its boards; the polysemy lab stays its own room inside linguistics, with its view [ROOM-15, ROOM-17, ROOM-21] |
 | 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24] |
@@ -792,8 +797,22 @@ plan the step and build it; the plan is `docs/plans/new-app-step-6.md`, its repo
   view without perspective waits for the lens workshop (the chart library does not report that
   kind of zoom), and the palette stays at eight (its colours are already at the edge of what can
   be told apart). Three more come with the labelling (`docs/plans/demo-labelling.md`): a table of
-  clusters against experts, one hover card, and a strip of classes by layers. Views narrowed by
-  category [APP-38] come with the vocabulary run;
+  clusters against experts, one hover card, and a strip of classes by layers;
+- **views narrowed to chosen values (2026-12-22)** [APP-38, ROOM-36]: an "Items" control in the
+  bar lists every designed axis with its values and their item counts (a filter box past twelve
+  values); the choice is kept in the address (`keep`); both charts, the output column and its
+  table, the outlines, the 3-D view, the lists, a selection's members and the table of clusters
+  against experts are counted again for the kept items, and a value shown alone can be turned
+  into the narrowing in one press. The lens, its reports and its networks stay the whole
+  lens's. In the code: one pure module (`utils/narrowing.ts`) that counts a lens's flows again
+  from each item's path, into the shape the backend gives, used at one place
+  (`hooks/useReadingData.ts`), so everything after it reads a narrowed lens as it reads a whole
+  one; the control (`components/observatory/NarrowControl.tsx`); and one optional argument on a
+  hook Layers shares (`hooks/useLensMarks.ts`), so Layers is as it was. What needs each item's
+  gate weights stays whole and says so: the expert chart at all four ranks, the fingerprint, an
+  expert's mean weight. Checked against the backend's own counts on the five demonstration
+  lenses. Its twelve particulars wait for Andrew (L51), and so does a filter in the backend,
+  which would replace the app's counting (L52);
 - **the network of latent space in the room (2026-12-21, night)** [ROOM-35, LLM-18]: the cluster
   chart's line offers the cluster pipelines as chips (a press lights the members and rings the
   chain in the 3-D view; chips that line up with a pipeline of the other network are ringed); the
@@ -807,10 +826,10 @@ plan the step and build it; the plan is `docs/plans/new-app-step-6.md`, its repo
   (`hooks/useLensNetwork.ts`, `hooks/useReadingSummaries.ts`), two panels
   (`components/observatory/NetworkPanel.tsx`, `CrossTable.tsx`), and three optional settings on
   the charts Layers shares (the hover's lines, the hover box's place, the fingerprint's one
-  press), so Layers is as it was. Its ten particulars wait for Andrew (L49);
+  press), so Layers is as it was. Andrew kept its ten particulars on 2026-12-22 (L49);
 - **not built:** the attention row and the share brought by attention (approved, L35.1 and L35.2;
-  their plan comes at the place in the order L50 settles), depth heatmaps and the runs through a
-  node (still to come in the design).
+  their plan comes after the labelling's observatory steps and before the vocabulary set, L50),
+  depth heatmaps and the runs through a node (still to come in the design).
 
 **Tests:** the carried-over unit tests keep passing; a test that the layout file is whole (every
 room reachable, every exit with its way back, every study's department a room that exists); new
@@ -891,7 +910,7 @@ Each is planned in detail here when it is reached [DOC-9].
     write as their first view (approved, L35.1; built with the observatory) [LENS-55];
   - the plain comparison of an input with and without its scaffold first, then blocking and
     swapping attention to a chosen part of the input at chosen layers, each shown with how far
-    out the changed states sit, if Andrew agrees (L48) [INT-10];
+    out the changed states sit (approved 2026-12-22, L48) [INT-10];
   - steering, ablation and expert masks [INT-1, INT-2, INT-6];
   - the steering check before a key finding [LENS-33]; branching a run [WATCH-8];
   - RARE's and SteerMoE's methods reproduced [INT-7].
@@ -1349,6 +1368,12 @@ The plan's own decisions, by date. The design's decisions are in its
   meetings listed beside the hubs [LLM-18]; the lens on attention's write and the share brought
   by attention built with the observatory, the withdrawn parts left out, and blocking attention
   handed to Claude to think through [LENS-54 to LENS-56, INT-10].
+- **2026-12-22:** his answers in the design page's form (L48 to L50): blocking attention in slice
+  8 as Claude thought it through, the plain comparison first and swapping beside it [INT-10]; the
+  ten particulars of the network in the observatory kept [ROOM-35]; the two attention parts
+  planned and built after the labelling's observatory steps and before the vocabulary set
+  [ORDER-21]. The same day, views narrowed to chosen values built in the observatory, in the
+  app [APP-38, ROOM-36]; its particulars and a filter in the backend put to him (L51, L52).
 - **2026-12-20:** the remaining steps of the new app reviewed and step 6 planned and built on
   Andrew's go-ahead, with the floor plan and the greeter's name handed to Claude: the order of
   steps 6 to 13 kept; Layers and Build frozen until the retirement; each room's step ends with its

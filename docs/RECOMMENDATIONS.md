@@ -1014,3 +1014,35 @@ The meetings (L47) were built first, in the backend. What the work showed:
 - **The walk grew.** Four checks were added and the hover scan takes about a minute a size.
   **Suggestion:** when the lens workshop gets its walk, split the walks by panel so that one
   panel's change re-runs one file.
+
+## 2026-12-22 — views narrowed to chosen values
+
+- **The narrowing belongs in the backend.** It is built in the app, at one place, because the
+  backend was open only for the network of latent space. The app holds each item's path and not
+  its gate weights, so four things stay whole: the expert chart at all four ranks, the
+  fingerprint, an expert's mean weight, and part of the output column's make-up.
+  **Suggestion** (L52): one filter on the backend's lens view, used by the flows, the
+  fingerprint and the members. The app's counting function then goes, and nothing else in the
+  room changes, since the function returns the backend's own shape.
+- **A `show` command cannot carry a narrowing.** The backend refuses a view key it does not
+  list, and `keep` is not listed. One word in that list mends it; it waits with L52.
+- **A hub's press leads a narrowed view to a note.** The press sets all four ranks, which a
+  narrowed view cannot draw, so the reader meets the line that says why. The backend filter
+  mends this too. Until then, **suggestion:** leave it, since the line names the two ways out.
+- **The pipes and hubs are the whole lens's in a narrowed view.** A pipeline lights its kept
+  members, and its share and its make-up are still every item's. **Suggestion:** when the
+  backend narrows, the network could be worked out for the kept items on request, as a job; for
+  one kind of word in the vocabulary lens that is the question a reader would ask.
+- **The written reports speak of every item.** A node's card in a narrowed view gives the kept
+  items' size and make-up above a report whose numbers are the whole lens's. The card says its
+  share is "of the items shown"; the report does not say it is of every item. **Suggestion:**
+  one line over a report while the view is narrowed.
+- **The control with many values.** The animals lens's order has 171 values, which the filter
+  box handles. The vocabulary lens will have some 60 kinds and 300 families. **Suggestion:**
+  look at the control again on that lens (step B3) before settling its shape, and consider
+  grouping a family's values under its kind.
+- **The colour legend's place in the bar.** With the control beside it, the legend now takes a
+  line of its own when little room is left. At laptop width the bar came out a few pixels
+  shorter than before on both lenses measured; at desktop width it is unchanged.
+- **Three skill lines wait for his yes:** the `/app` skill does not name the address keys
+  `only`, `fold` and now `keep`.

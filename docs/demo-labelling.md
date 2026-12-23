@@ -11,8 +11,10 @@ changed: a vocabulary run on single words first, the five demonstration lenses a
 - [x] A2. The analysts' test for Sonnet 5.5 on the tank lens (2026-12-21: passed)
 - [x] A3. The backend: the network of latent space, its card, token use per call (2026-12-21: built and checked without an analyst)
 - [ ] A3, the part that starts analysts (waits for Andrew's yes): the analysts' test at the new prompts (version `dd54d5ba812a`) on Sonnet 5.5 and Opus 5.5; the network card written on the tank lens
-- [x] A4. The observatory: cluster pipelines' chips, one hover card, the network report's tab, clusters against experts (2026-12-21, night: built and walked; its ten particulars are L49)
-- [ ] A5. The observatory: a view narrowed to chosen values
+- [x] A4. The observatory: cluster pipelines' chips, one hover card, the network report's tab, clusters against experts (2026-12-21, night: built and walked; its ten particulars kept by Andrew on 2026-12-22, L49)
+- [x] A5. The observatory: a view narrowed to chosen values (2026-12-22: built in the app and walked; its twelve particulars are L51, and whether the backend may narrow too is L52)
+
+Between Part A and Part B (L50): the two attention parts, on a plan of their own, shown to Andrew before anything is built.
 
 ## Part B: the vocabulary run (answered by L45 on 2026-12-21; after Part A)
 
@@ -130,3 +132,55 @@ changed: a vocabulary run on single words first, the five demonstration lenses a
   **Seen on the tank lens:** the clothing pipeline's chip rings the one expert pipeline its
   members keep at 91% where all items keep it at 14%. The 15-point floor also marks the trunk
   for five cluster pipelines (88% to 98% against 72%), which says little; noted for L49.
+- **2026-12-22, his answers (L48, L49, L50).** Read from the design page's form and written into
+  the design, the requirements and the roadmap: blocking attention in slice 8 as thought
+  through; the ten particulars of A4 kept; the two attention parts after Part A and before the
+  vocabulary set, on a plan of their own. A5 planned in detail in the plan (its own section).
+- **2026-12-22, A5.** Built as its section of the plan says, in the app alone. One pure module
+  (`utils/narrowing.ts`) reads and writes the address's `keep`, works out the items a choice
+  keeps, and counts a lens's flows again for them from each item's path, in the shape the
+  backend sends. `useReadingData` is the one place the room is narrowed: it hands on narrowed
+  flows, 3-D points, reading, outlines and sentences, so the charts, the lighting, the hovers
+  and the tables read a narrowed lens as they read a whole one. The control is
+  `NarrowControl`, in the bar after "More", with the press beside the legend that turns a value
+  shown alone into the narrowing. The members of a selection are worked out in the app while
+  narrowed (the backend's list is every item's). A hook Layers shares (`useLensMarks`) gained
+  one optional argument; Layers is as it was.
+  **Left whole, each saying so in the room:** the expert chart at all four ranks, the
+  fingerprint, an expert's mean weight, the output column's make-up on an output axis it is not
+  grouped by, and the pipes and hubs of both networks. The first four need each item's gate
+  weights or output values, which the app does not hold.
+  **Found on the way:** a `show` command cannot carry a narrowing, because the backend lists
+  the view keys it accepts and `keep` is not one; not changed, since the backend is not open for
+  it (L52). A hub's press sets all four ranks, so in a narrowed view it meets the line that says
+  why that chart is not drawn. With a long choice at laptop width the legend was squeezed into
+  a narrow column; it now takes a line of its own when little room is left, and the bar is no
+  taller than before on the two lenses measured.
+  **Checks run:** the app's unit tests, 250 passed (228 before: the address key, the items
+  kept, every bar, band and make-up of planted flows against a hand count, the output column,
+  the expert chart, the 3-D points, a reading, the outlines, what a selection lights, and the
+  control rendered: its counts, its presses, the filter box, the visitor); its type check, lint
+  and build; **against the backend, on all five demonstration lenses**, at the cluster chart and
+  at expert ranks 1 and 3: with every item kept, each bar and band and its make-up equal the
+  backend's own, and with one value of the label kept each equals the backend's count for that
+  value; the MUD's static gate; the walk at both sizes, 86 lines, every one ok with no console
+  error and no refused request, with three new checks (narrowed to one sense of the tank lens,
+  both charts hold the kept items at the first layer, the 3-D view draws their points, the list
+  and a node's members are theirs, all four ranks says why, the two tabs say what stays whole,
+  one press shows every item again, a choice no item has says so; a value shown alone turned
+  into the narrowing; the filter box on the animals lens's 171 orders).
+  **The walk's first run failed on two lines, both the walk's own:** a new check looked for a
+  count the list does not write that way, and the new checks, placed mid-walk, left the next
+  check on a lens with no output column. The check was corrected and the three moved to where
+  the next check opens its own page; the walk then ran whole, as above. It also gained a
+  pattern for running part of itself.
+  **Pictures:** the room before in `screens/new-app/observatory/before-narrowing/`, after in
+  `after-narrowing/`, and the walk's own in `new/`; the pairs are the pictures page's first
+  section.
+  **Not run:** any analyst. No critic judged how the control reads: the allowance is used up,
+  and Andrew is the gate (L51). The time a narrowing takes was not measured; on 524 items it
+  is not felt, and the vocabulary lens (about 3,000) is where it will be timed (B3).
+  **Seen on the animals lens:** narrowed to the 122 birds and coloured by diet, one node at L14
+  holds 76 of them (62%): carnivores 43%, herbivores 33%, omnivores 24%. Whether that is the
+  birds' own mix was not checked; the picture shows the reading, it is not a finding.
+

@@ -40,6 +40,7 @@ const KIND: Record<Chart, FlowKind> = { clusters: 'cluster', experts: 'expert' }
 interface FlowsPanelProps {
   cluster: LensFlowsState
   expert: LensFlowsState
+  columns?: string[] // the lens's columns, for when neither chart has flows to read them from
   view: ViewState
   update: UpdateView
   colours: SankeyColours
@@ -56,10 +57,13 @@ interface FlowsPanelProps {
   onExport: (kind: FlowKind, format: ExportFormat, chart: echarts.ECharts | null) => void
 }
 
-function Status({ state, height }: { state: LensFlowsState; height: number }) {
+// A chart with no flows to draw: still loading, failed, or left out on purpose (a narrowed view says
+// why). It keeps to the part of the charts in sight, however far they are scrolled sideways
+function Status({ state, height, width }: { state: LensFlowsState; height: number; width: number }) {
   return (
-    <div className="flex items-center justify-center text-xs text-ink-muted" style={{ height }}>
-      {state.error ? <span className="text-danger">Could not load: {state.error}</span> : 'Loading…'}
+    <div className="sticky left-0 flex items-center justify-center px-6 text-center text-xs text-ink-muted"
+      style={{ height, width: width || undefined }} role="status">
+      {state.error ? <span className="text-danger">Could not load: {state.error}</span> : state.note ?? 'Loading…'}
     </div>
   )
 }
@@ -106,8 +110,8 @@ function Chips({ chips, selected, onPick }: { chips: PipelineChip[]; selected: s
   )
 }
 
-export default function FlowsPanel({ cluster, expert, view, update, colours, outlined, lit, ghosts, pipelines, describe, folded, onFold,
-                                     filled, onFill, visitor, onExport }: FlowsPanelProps) {
+export default function FlowsPanel({ cluster, expert, columns: lensColumns, view, update, colours, outlined, lit, ghosts, pipelines, describe,
+                                     folded, onFold, filled, onFill, visitor, onExport }: FlowsPanelProps) {
   const scroller = useRef<HTMLDivElement>(null)
   const box = useElementSize(scroller)
   const charts = useRef<Record<FlowKind, echarts.ECharts | null>>({ cluster: null, expert: null })
@@ -115,7 +119,8 @@ export default function FlowsPanel({ cluster, expert, view, update, colours, out
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const now = useRef({ layer: view.layer, spacing: 1 }) // as of the latest draw, for a handler that runs later
 
-  const columns = columnsOf(cluster.routes ?? expert.routes)
+  const shownRoutes = cluster.routes ?? expert.routes
+  const columns = shownRoutes || !lensColumns ? columnsOf(shownRoutes) : lensColumns
   const steps = stepsInView(columns.length, view.zoom)
   const nodeWidth = colours.stripes ? STRIPED_NODE_WIDTH : NODE_WIDTH
   const spacing = spacingFor(box.width, steps, nodeWidth)
@@ -243,13 +248,13 @@ export default function FlowsPanel({ cluster, expert, view, update, colours, out
           {!folded.clusters && (cluster.routes
             ? <AllLayerSankeyView routes={cluster.routes} geometry={{ ...geometry, height: heights.clusters }} colours={colours} outlined={outlined} lit={lit.cluster}
                 ghosts={ghosts.cluster} selected={view.sel} tidy describe={describe} onSelect={select} onChartReady={chart => { charts.current.cluster = chart }} />
-            : <Status state={cluster} height={heights.clusters} />)}
+            : <Status state={cluster} height={heights.clusters} width={box.width} />)}
           {open === 2 && <div style={{ height: GAP }} />}
           {header('Experts', 'experts', expertControls)}
           {!folded.experts && (expert.routes
             ? <AllLayerSankeyView routes={expert.routes} geometry={{ ...geometry, height: heights.experts }} colours={colours} top={view.top} keepOrder lit={lit.expert}
                 ghosts={ghosts.expert} selected={view.sel} tidy describe={describe} onSelect={select} onChartReady={chart => { charts.current.expert = chart }} />
-            : <Status state={expert} height={heights.experts} />)}
+            : <Status state={expert} height={heights.experts} width={box.width} />)}
         </div>
       </div>
     </div>

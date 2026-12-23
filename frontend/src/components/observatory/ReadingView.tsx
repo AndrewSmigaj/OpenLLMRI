@@ -47,7 +47,7 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
   const light = useReadingLight(view, data)
   const lists = useReadingLists(view, update, data, light)
   const describe = useReadingSummaries(view, data)
-  const space = useReadingSpace(view, data, light, describe)
+  const space = useReadingSpace(data, light, describe)
   const { axes } = data
   const network = data.network.network
 
@@ -92,12 +92,12 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
   })
 
   const bar = (
-    <ViewBar axes={axes} answers={data.answers} visitor={visitor}
+    <ViewBar axes={axes} narrowing={data.narrowing} answers={data.answers} visitor={visitor}
       steps={data.allSteps.length > 1 ? { label: data.stepLabel, steps: data.allSteps, step: view.step,
         onStep: step => update({ step }), reading: data.stepReading } : null} />
   )
   const flows = (
-    <FlowsPanel cluster={data.cluster} expert={data.expert} view={view} update={update} colours={colours}
+    <FlowsPanel cluster={data.cluster} expert={data.expert} columns={data.columns} view={view} update={update} colours={colours}
       outlined={data.outlined} lit={light.lit} ghosts={light.ghosts} pipelines={pipelines} describe={describe} visitor={visitor}
       folded={{ clusters: folded('clusters'), experts: folded('experts') }} onFold={(chart, on) => fold(chart)(on)}
       filled={filled('charts')} onFill={fill('charts')} onExport={flowsOut} />

@@ -1,15 +1,18 @@
-// The observatory's bar: how the charts are coloured, what every colour means (the legend is always
-// on, APP-13), and which step the selection lights. In view: the colour axis, the gradient and
-// stripes; a press on a value in the legend shows it alone (ROOM-32). Under "More": a second axis in
-// the same colour (as lightness, or fading one of its values toward grey), the 3-D view's shape axis,
-// and the output column's own colours.
+// The observatory's bar: how the charts are coloured, which items the view holds, what every colour
+// means (the legend is always on, APP-13), and which step the selection lights. In view: the colour
+// axis, the gradient and stripes; the items the view is narrowed to (APP-38); a press on a value in
+// the legend shows it alone (ROOM-32), and while one is shown alone a press beside the legend leaves
+// the rest out instead. Under "More": a second axis in the same colour (as lightness, or fading one of
+// its values toward grey), the 3-D view's shape axis, and the output column's own colours.
 import type { ReactNode } from 'react'
 import { GRADIENT_SCHEMES, type GradientScheme } from '../../color/scheme'
 import type { AxisControlsState } from '../../hooks/useAxisControls'
+import type { ReadingData } from '../../hooks/useReadingData'
 import type { StepReading } from '../../hooks/useStepReading'
 import { ordinal } from '../../utils/readingNames'
 import { Button, Popover, Segmented, Toggle } from '../controls'
 import ColourLegend from '../layers/ColourLegend'
+import NarrowControl from './NarrowControl'
 
 const select = 'rounded-control border border-line bg-panel px-1.5 py-0.5 text-[11px] text-ink disabled:opacity-50'
 const name = 'w-[78px] shrink-0 text-right text-[11px] text-ink-muted'
@@ -125,12 +128,14 @@ function Steps({ label, steps, step, onStep, reading, disabled }: StepsProps) {
 
 interface ViewBarProps {
   axes: AxisControlsState
+  narrowing: ReadingData['narrowing'] // the items the view holds
   answers: string[] // the output column's categories, for the legend
   steps: Omit<StepsProps, 'disabled'> | null // null: the capture has one step, or none
   visitor: boolean
 }
 
-export default function ViewBar({ axes, answers, steps, visitor }: ViewBarProps) {
+export default function ViewBar({ axes, narrowing, answers, steps, visitor }: ViewBarProps) {
+  const colourAxis = axes.input.axis
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-line bg-panel px-2 py-1">
       <span className="flex items-center gap-1.5">
@@ -149,9 +154,18 @@ export default function ViewBar({ axes, answers, steps, visitor }: ViewBarProps)
           <MoreColours axes={axes} />
         </Popover>
       </span>
-      <div className="min-w-0 flex-1">
+      <NarrowControl axes={axes.axisValues} counts={narrowing.counts} keep={narrowing.keep} shown={narrowing.count} total={narrowing.total}
+        onKeep={keep => narrowing.set(keep)} disabled={visitor} />
+      {/* the legend takes the rest of the line, or a line of its own when little is left beside the controls */}
+      <div className="flex min-w-[24rem] flex-1 flex-wrap items-start gap-x-2 gap-y-1">
         <ColourLegend input={axes.input} output={axes.output} stripes={axes.stripes} answers={answers}
           onOnly={visitor ? undefined : axes.setOnly} />
+        {axes.only && !visitor && (
+          <Button look="quiet" onClick={() => narrowing.set({ ...narrowing.keep, [colourAxis]: [axes.only] }, { only: '' })}
+            title={`Narrow the view to ${axes.only}: the other items are left out of the charts, the 3-D view and the tables, where now they are greyed`}>
+            leave the rest out
+          </Button>
+        )}
       </div>
       {steps && <Steps {...steps} disabled={visitor} />}
     </div>

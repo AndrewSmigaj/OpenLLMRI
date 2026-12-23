@@ -101,64 +101,33 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L48. Blocking attention, thought through [Open]
+### L51. The view narrowed to chosen values [Open]
 
-You were unsure of this part (L35.3) and asked Claude to think about whether it is a good approach
-and what the software would use it for. Claude's answer is under
-[Blocking attention, thought through](design.md#attention-blocking) [INT-10]. In short:
+The observatory can now be narrowed to the items with chosen values of the designed axes
+[APP-38, ROOM-36], as you asked with the vocabulary set. What it does follows your answer
+(L43.1); how each part is done is Claude's, twelve particulars numbered 40 to 51 under
+[Reading a lens across its layers](design.md#layers). The room as it was and as it is are side
+by side on the pictures page.
 
-- **it is a good approach for one question:** at which layers a token takes a scaffold in
-  directly. It tests a cause, which the lens on attention's write and the share brought by
-  attention cannot;
-- **it is a poor measure of how much the scaffold matters:** the token also gets the scaffold's
-  content second-hand, through the tokens in between. The plain comparison, the same input with
-  and without the scaffold, measures the whole effect and comes first;
-- **a blocked state can be one the model never makes,** so a change after blocking may be
-  breakage. A reading already says how far out each item sits from the lens's own items; a
-  blocked run would be read with that, and a result from far-out states marked;
-- **a second form is worth building with it, swapping:** the read token is given what attention
-  wrote for it in a paired run under another scaffold. The state stays one the model makes, and
-  it uses what the attention lens stores;
-- **a fact of the model it would show:** gpt-oss-20b sees its whole input only at every other
-  layer; at the others a token sees the 128 tokens before it.
-
-Nothing is built or tested for it, and it needs the model loaded.
-
-- ( ) In slice 8 as now proposed: the plain comparison first, then blocking and swapping, each shown with how far out the changed states sit (Claude's recommendation)
-- ( ) Blocking only, as first proposed
-- ( ) Swapping only
-- ( ) Neither
-- ( ) Other
-
-### L50. Where the two attention parts go in the order [Open]
-
-You chose to build both with the observatory: the lens on what attention writes as the attention
-row, and the share brought by attention on the expert node cards (L35.1, L35.2)
-[LENS-55, LENS-56, APP-37]. The observatory's first build is done and the labelling is under way,
-so their place in the order is open. They need a plan of their own first (the backend gains a
-lens input and a share; the room gains a third row of charts), shown to you before anything is
-built. Claude's proposal is to plan and build them right after the labelling's observatory steps
-(the network shown in the room, and views narrowed by category): the room's code is then changed
-in one stretch, and it has settled before the demonstration's pictures and walk are made. The
-cost is that the vocabulary set starts later.
-
-- ( ) After the labelling's observatory steps, before the vocabulary set (Claude's recommendation)
-- ( ) After the vocabulary run, before the five lenses' cards
-- ( ) After the whole labelling, before the lens workshop
-- ( ) Other
-
-### L49. The network shown in the observatory [Open]
-
-The observatory now shows the network of latent space beside the expert network [ROOM-35]:
-cluster pipelines as chips on the cluster chart's line, the Pipes and hubs tab with a side for
-each network, one summary in every hover, and a table of clusters against experts over the
-fingerprint. What it shows follows your answers (L42 to L44, L47); how each is done is Claude's,
-ten particulars numbered 30 to 39 under
-[Reading a lens across its layers](design.md#layers). The room as it was and as it is are side by
-side on the pictures page.
-
-- ( ) Keep them all
+- ( ) Keep them all (Claude's recommendation)
 - ( ) Change some (say which in the note)
+- ( ) Other
+
+### L52. May the backend narrow too [Open]
+
+The narrowing is worked out in the app, from each item's path, because the backend is open only
+for the network of latent space. Four things are left whole for that reason, each saying so in
+the room: the expert chart at all four ranks, the fingerprint, an expert's mean weight, and part
+of the output column's make-up. A `show` command cannot carry a narrowing either. Claude's
+proposal is one filter on the backend's lens view, used by the flows, the fingerprint and the
+members, and one more key in the list a `show` command accepts. The app's own counting would
+then be replaced by the backend's, and the room would read a narrowed lens exactly as it reads a
+whole one. Nothing in the lake changes. It can wait until the attention parts, which need the
+backend opened anyway.
+
+- ( ) Yes, with the attention parts' backend work (Claude's recommendation)
+- ( ) Yes, now, before the attention parts
+- ( ) No, leave the narrowing in the app
 - ( ) Other
 
 ### L25. Anything else [Open]
@@ -452,7 +421,9 @@ involved, and its pipelines and hubs, with every number checked (see
 [Rejected and retired](design.md#retired). Andrew answered its four parts on 2026-12-21 (L35.1 to
 L35.4): the lens on what attention writes and the share brought by attention are to be built with
 the observatory; the withdrawn parts stay out; and blocking attention he was unsure of, so Claude
-thought it through again (below, and L48).*
+thought it through again (below). On 2026-12-22 he agreed to it as thought through (L48), and to
+the two attention parts being planned and built after the labelling's observatory steps and
+before the vocabulary set (L50).*
 
 **What Andrew set and asked:**
 - on 2026-10-19: attention joins the analysis as more information [LENS-49]; a row for its
@@ -612,8 +583,10 @@ question returns with slices 2 and 8 (L33) [LENS-48].
 ### Blocking attention, thought through {#attention-blocking}
 
 *Written on 2026-12-21, after Andrew's answer to L35.3: he was unsure of this part, and asked
-Claude to think about whether it is a good approach and what the software would use it for. Nothing
-here is built or tested; the question is L48.*
+Claude to think about whether it is a good approach and what the software would use it for. Andrew
+agreed to it as written here on 2026-12-22 (L48): in slice 8, the plain comparison first, then
+blocking and swapping, each shown with how far out the changed states sit. Nothing here is built
+or tested.*
 
 **What it is.** At chosen layers the read token is stopped from reading a chosen part of its
 input (a scaffold, a sentence), the model runs again, and the same lens reads the token
@@ -663,10 +636,11 @@ Claude's proposal [ORDER-21]:
 1. **done, without the model:** the tests, and the findings in the study's note;
 2. **with the observatory** (decided 2026-12-21, L35.1 and L35.2): attention's write as a lens
    input, its Sankey as the row, and brought by attention on the expert node cards. Not built
-   yet; where it goes beside the labelling is L50, and it gets a plan of its own first;
+   yet. Its place was decided on 2026-12-22 (L50): after the labelling's observatory steps and
+   before the vocabulary set, with a plan of its own shown to Andrew first;
 3. **slice 8, conditions and interventions** (after the Winter Survival pilot): blocking and
-   swapping attention [INT-10], if Andrew agrees (L48), and the scaffold studies that use the
-   attention lens first.
+   swapping attention [INT-10], approved on 2026-12-22 (L48), and the scaffold studies that use
+   the attention lens first.
 
 ### How sure {#attention-sure}
 
@@ -677,7 +651,7 @@ it will work as written.
 |---|---|---|---|---|
 | a lens on attention's write (L35.1) | 70% | 95% | held out on four captures: useful in one (framing); in the calibration scenes, also read from a question, ahead of the state lens at one layer only; lower in friend/foe and tank. Built from stored data with the existing lens tools | a set made for it (questions about texts, scaffolds), tuning, a second random seed: the framing results swing from layer to layer (0.15 at layer 17, 0.87 at 18) |
 | brought by attention (L35.2) | 80% | 95% | the recomputed routing matches the capture for at least 98.8% of items; context-filled nodes in all seven captures; its use is in reading those nodes and in scaffold studies | more lenses, and a scaffold study |
-| blocking attention, with swapping (L48) | 75% for the question of where a scaffold gets in; low as a measure of how much it matters | 75% | a standard intervention, thought through on 2026-12-21: it tests the direct path only, and a blocked state may be one the model never makes; the far-out reading is the check. Not tried on this model | a first run on the framing set in slice 8: whether blocked states stay near the lens's own items |
+| blocking attention, with swapping (L48) | 75% for the question of where a scaffold gets in; low as a measure of how much it matters | 75% | a standard intervention, thought through on 2026-12-21 and approved on 2026-12-22: it tests the direct path only, and a blocked state may be one the model never makes; the far-out reading is the check. Not tried on this model | a first run on the framing set in slice 8: whether blocked states stay near the lens's own items |
 | what goes (L35.4) | 90% | not applicable | the tests above; Andrew agreed on 2026-12-21 | none needed |
 
 The weakest part is the attention lens's reach: one capture of four shows what it is for, and the
@@ -1141,8 +1115,8 @@ them all on 2026-12-21 (L46), so each is **changed (approved, 2026-12-21)**:
 
 **The network of latent space in the room** [ROOM-35, LLM-18] (built 2026-12-21, night). What
 the room shows was decided (the labelling's plan, and L47 for the meetings). How each is done is
-Claude's, ten particulars numbered on; each is **changed (waiting for a decision)** until Andrew
-answers L49:
+Claude's, ten particulars numbered on; Andrew kept them all on 2026-12-22 (L49), so each is
+**changed (approved, 2026-12-22)**:
 
 30. the cluster chart's line offers the lens's strongest cluster pipelines as chips (CP1 and on,
     six at most), as the expert chart's line offers the expert pipelines. A press lights the
@@ -1198,12 +1172,55 @@ On the tank lens the room now shows, for one example, that 91% of the clothing p
 members keep one expert pipeline that 14% of all items keep: the clothing chip chosen, that
 expert pipeline's chip is ringed.
 
-**Decided 2026-12-21, not built yet:**
-- **views narrowed to chosen values** [APP-38]: controls that keep only the items with chosen
-  values of any designed axis (one kind of word, say) in the charts, the 3-D view and the tables,
-  while the lens stays the one fitted on all its items. Asked for with the vocabulary set
-  [SET-31]. How it sits beside the legend's click is Claude's to propose: the click greys the
-  rest, the filter leaves it out.
+**Views narrowed to chosen values** [APP-38, ROOM-36] (built 2026-12-22). Decided on 2026-12-21
+with the vocabulary set [SET-31]: the room keeps only the items with chosen values of any
+designed axis (one kind of word, say) in the charts, the 3-D view and the tables, while the lens
+stays the one fitted on all its items. How it is done is Claude's, twelve particulars numbered
+on, each **changed (waiting for a decision)** (L51); the room as it was and as it is are side by
+side on the pictures page:
+
+40. a control in the bar, after "More", named "Items". Its line says what the view holds: "all
+    524", or "122 of 524 · label: bird". Opened, it lists every designed axis of the lens with
+    its values as buttons, each with the number of the lens's items that have it;
+41. several values of an axis may be chosen, and several axes. An item is kept when, on every
+    axis with a choice, its value is one of those chosen; an item with no value on such an axis
+    is left out;
+42. an axis of more than twelve values gets a box that filters its buttons (the animals lens's
+    order has 171 values); a chosen value stays in sight whatever the box holds;
+43. every item is shown again in one press: a cross beside the control, or "Show every item"
+    inside it. "any" beside an axis lets that axis go;
+44. the choice is kept in the address (the key `keep`), so a narrowed view can be reloaded and
+    linked; a value the lens does not have is dropped. A `show` command cannot carry it yet:
+    the backend's list of view keys has no `keep`, and the backend is not open for that (L52);
+45. while a value of the legend is shown alone, a press beside the legend, "leave the rest
+    out", turns it into the narrowing. The legend's press greys the rest [ROOM-32]; the
+    narrowing leaves it out;
+46. counted again for the kept items, from each item's own path: both charts' bars and bands
+    with their make-up on every designed axis, the output column and its table, the outlines,
+    the 3-D view's points, lines and cluster marks, the sentences listed, a selection's members
+    and what it lights, the table of clusters against experts, and a read step's items. A
+    node's size and its share are the kept items', and its hover says the share is "of the
+    items shown";
+47. the lens itself is not changed: the nodes, their names and their written reports are the
+    whole lens's, and a report's numbers speak of every item;
+48. what the app cannot narrow says so in its place, because the app does not hold each item's
+    gate weights. The expert chart at all four ranks is not drawn, with a line saying why and
+    what to press; the fingerprint has a line saying it is every item's; an expert's card leaves
+    out its mean weight; the output column's make-up on an output axis it is not grouped by is
+    given only where one value holds the whole bar. A hub's press sets all four ranks, so in a
+    narrowed view it meets that line (L52);
+49. the pipes and hubs, the network of latent space and the experts involved stay the lens's,
+    worked out on every item, with a line saying so; a pipeline lights and lists its kept
+    members;
+50. a choice no item has is said in both charts' places, and the control reads "0 of 524";
+51. the legend takes a line of its own when little room is left beside the controls, so a long
+    choice does not squeeze it. At laptop width the bar is no taller than it was. Visitors see
+    what the view is narrowed to and change nothing.
+
+Checked against the backend on the five demonstration lenses, at the cluster chart and at
+expert ranks 1 and 3: with every item kept, each bar and band and its make-up equal the
+backend's own; with one value of the label kept, each equals what the backend counts for that
+value.
 
 **The critics' other suggestions** [ROOM-34]: Andrew handed the choice to Claude, to weigh each
 against the software and show him the result. He looked at the result and kept all of it (L44,
@@ -1222,8 +1239,8 @@ against the software and show him the result. He looked at the result and kept a
 | a longer palette | no: the palette stays at eight, and a value past the eighth is grey (the verdict was "build now" until the colours were measured). Built, in the colour rule the Layers page shares | measured pair by pair, the eight are already closer than can be told apart everywhere (the teal and the green for ordinary sight, the brown and the red for red-blind sight), so more colours would read as one another. What was wrong is mended: a ninth value took the first value's colour over again, so one red meant two things; now it is grey, told by its name, and drawn in colour when shown alone [ROOM-32] |
 | output categories keeping their colours whatever the colour axis | half built: a category never takes a colour that a value of the colour axis has (grey once the eight are used). Keeping one colour whatever the axis: no | three registers and six categories are nine colours; with eight, staying clear of the axis's colours comes first |
 | the expert chart saying how much of the routing its top links leave out | built: the chart's line reads "95% drawn" beside the links control, and nothing when every link is drawn; the control's hover now states the rule as it is (the strongest links leaving each layer) | a chart that draws only part says how much |
-| a table of clusters against experts for the selection | built with the network on 2026-12-21, over the fingerprint [ROOM-35]; **changed (waiting for a decision)**, L49 | it is the side-by-side reading the network reports need [LLM-18] |
-| one hover card for the charts' bars and the 3-D view's marks | built with the network on 2026-12-21 [ROOM-35]; **changed (waiting for a decision)**, L49 | the card's name becomes the first line of every hover |
+| a table of clusters against experts for the selection | built with the network on 2026-12-21, over the fingerprint [ROOM-35]; **changed (approved, 2026-12-22)**, L49 | it is the side-by-side reading the network reports need [LLM-18] |
+| one hover card for the charts' bars and the 3-D view's marks | built with the network on 2026-12-21 [ROOM-35]; **changed (approved, 2026-12-22)**, L49 | the card's name becomes the first line of every hover |
 | a strip over the charts: a row per class, a cell per layer, with each colouring's score | with the labelling, once its measure is defined | it shows the layer where a class first gets a cluster of its own, which is where to look |
 | one slider for the 3-D view's proportions in place of two | no | height and width are spread separately by hand, and the starting spread is approved |
 | two colourings side by side | no | two axes in one colour exist already [APP-24], and a second chart would halve the room |
@@ -1988,6 +2005,14 @@ What the design replaced, and with what:
   shown in the observatory [ROOM-35]: chips for the cluster pipelines, a side of the Pipes and
   hubs tab for each network, one summary in every hover, and a table of clusters against experts;
   a question added for its ten particulars (L49).
+- **2026-12-22:** Andrew's answers to L48, L49 and L50 written in: blocking attention kept as
+  Claude thought it through, in slice 8 with the plain comparison first and swapping beside it;
+  the ten particulars of the network in the observatory kept, all of them; and the two attention
+  parts placed after the labelling's observatory steps and before the vocabulary set. Views
+  narrowed to chosen values built in the observatory [APP-38, ROOM-36]: an "Items" control in
+  the bar, the choice kept in the address, and both charts, the 3-D view and the tables counted
+  again for the kept items; two questions added, for its twelve particulars (L51) and for
+  whether the backend may narrow too (L52).
 
 ## Decision log {#decision-log}
 
@@ -2217,7 +2242,16 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
       [LENS-54];
     - blocking attention: he was unsure, and asked Claude to think about whether it is a good
       approach and what the software would use it for [INT-10]. Claude's answer is in the attention
-      section, and goes back to him as L48;
-  - still his to decide: blocking attention as thought through (L48), where the two
-    attention parts go in the order (L50), and the ten particulars of the network as the
-    observatory shows it (L49).
+      section, and went back to him as L48.
+- **2026-12-22:**
+  - Andrew's answers in the design page's form (L48, L49, L50), each one Claude's recommendation:
+    - blocking attention goes in slice 8 as Claude thought it through: the plain comparison with
+      and without the scaffold first, then blocking and swapping, each shown with how far out the
+      changed states sit [INT-10];
+    - the ten particulars of the network of latent space as the observatory shows it are kept,
+      all of them [ROOM-35];
+    - the lens on what attention writes and the share brought by attention are planned and built
+      after the labelling's observatory steps and before the vocabulary set, with a plan of their
+      own shown to him first [ORDER-21, LENS-55, LENS-56, APP-37].
+  - still his to decide: the twelve particulars of the view narrowed to chosen values
+    [ROOM-36] (L51), and whether the backend may narrow too [APP-38] (L52).

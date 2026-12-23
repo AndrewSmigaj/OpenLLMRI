@@ -14,7 +14,11 @@ the model loaded for the capture once the set has passed its audits. What still 
 the analysts' test run again after A3 (the agents table below). A3 is planned in detail in its own
 section and was built the same evening, all but the part that starts analysts. His answers that
 night settled the meetings (L47) and the seven particulars (L46); A4 is planned in its own
-section and was built that night, with its ten particulars put to him as L49. The run log is
+section and was built that night, and he kept its ten particulars on 2026-12-22 (L49). The same
+day he placed the two attention parts after Part A and before Part B (L50); they get a plan of
+their own, shown to him first. A5 is planned in its own section and was built the same day
+(2026-12-22), in the app alone; its twelve particulars and a filter in the backend are with him
+as L51 and L52. Part A is done but for the analysts' part of A3. The run log is
 `docs/demo-labelling.md`.
 
 ## Context
@@ -38,6 +42,8 @@ on the network of latent space, for each chart; the two read side by side.
 | when PCA and the other groupings become lenses (L45.3) | with the lens workshop, step 7 of the new app [LENS-58] |
 | the nodes where cluster pipelines meet (L47) | listed beside the hubs [LLM-18] |
 | the seven particulars of the two changes he chose for the room (L46) | kept, all of them [ROOM-32, ROOM-33] |
+| the ten particulars of the network as the room shows it (L49, 2026-12-22) | kept, all of them [ROOM-35] |
+| where the two attention parts go (L50, 2026-12-22) | after this plan's Part A and before Part B, on a plan of their own shown to him first [ORDER-21] |
 
 ## Where the lenses stand (counted 2026-12-21)
 
@@ -92,7 +98,12 @@ Each step ends with its check, a commit, and the run log ticked.
 | A4 | **Code, the observatory:** cluster pipelines as chips on the cluster chart, lit in every chart and the 3-D view as the expert pipelines are; one hover card for a bar, a band and a 3-D mark, with the written card's name first; the network report in the "Pipes and hubs" tab beside the experts'; a table of clusters against experts for the selection | unit: the selection's lighting, the hover's facts; e2e: walk lines for a chip, a hover's name, the tab and the table; pictures before and after |
 | A5 | **Code, the observatory:** a view narrowed to chosen values of any designed axis [APP-38], beside the legend's click [ROOM-32]: the charts, the 3-D view and the tables hold only those items; the lens is untouched. Worked out in the app from each item's path where the routes already give it; if the backend must change, that part waits for Andrew's word | unit: the narrowed flows against a hand count; e2e: a walk line on the animals lens (one group alone: its item count, its bars); pictures |
 
-### Part B: the vocabulary run (answered by L45; after Part A)
+**Between Part A and Part B** (L50, 2026-12-22): the lens on what attention writes, as the
+attention row, and the share brought by attention on the expert node cards
+[LENS-55, LENS-56, APP-37]. They are not steps of this plan: they need backend changes, so they
+get a plan of their own, shown to Andrew before anything is built [ORDER-21].
+
+### Part B: the vocabulary run (answered by L45; after Part A and the two attention parts)
 
 | # | Step | Check decision |
 |---|---|---|
@@ -273,6 +284,105 @@ strip of classes by layers (its measure is not defined yet); anything on the Lay
 | the tab reads well with a switch | 70% | the side column is 448 pixels at its narrowest, too narrow for the two networks side by side; stacked, the experts' part would sit far below | his look |
 | the code is maintainable and without smells | 85% | pure functions with tests; one new panel and one new table; the shared charts gain optional settings only | a read of the diff at the step's end |
 
+## Step A5 in detail (planned 2026-12-22)
+
+**His answers first** (the form, 2026-12-22): the ten particulars of the network's view are
+kept (L49); blocking attention goes in slice 8 as thought through (L48); the two attention parts
+come after this part and before the vocabulary set (L50).
+
+**Read at source before planning.** The room holds what a narrowed view needs, with three
+exceptions:
+
+- each item's node at every layer comes with the cluster flows, and its expert at the chart's
+  rank with the expert flows (`assignments`); each item's output node too (`output_of`);
+- each item's designed values (its label and categories) come with the 3-D view's points, which
+  the room always loads; a read step's items carry theirs;
+- the items that raw space groups differently are listed per layer (`marked`), so the outlines
+  can be counted again for the items kept;
+- **not held by the app:** each item's gate weights. So three things cannot be narrowed from
+  what the app holds: the expert chart at all four ranks (it weighs every item's four experts),
+  the fingerprint grid (mean weights of a population the backend picks), and an expert node's
+  mean weight. Counts on an output axis the output column is not grouped by are a fourth, small
+  one. These wait for Andrew's word on a backend change, as the step's row above says.
+
+**The room today beside the proposal.** Pictures of today's are in
+`screens/new-app/observatory/before-narrowing/` (the animals lens, whole and with one class shown
+alone); the built room's are taken by the walk.
+
+| Part | Today | Proposed |
+|---|---|---|
+| the bar | the colour axis, the gradient, Stripes, More, the legend, the steps | one more control after More: "Items", which reads "all 524" or, narrowed, "60 of 524 · label: bird", with a press beside it that shows every item again |
+| choosing | not possible | the control opens a list of the designed axes, each with its values as buttons carrying their item counts; several values of an axis may be chosen, and several axes. An item is kept when, on every axis with a choice, its value is one of those chosen. An axis of more than twelve values gets a box that filters its buttons (the animals lens's `order` has 171) |
+| beside the legend's click | a press on a value shows it alone, the rest greyed [ROOM-32] | unchanged; while a value is shown alone, a press beside the legend, "leave the rest out", turns it into the narrowing (that value kept on the colour axis) and ends the greying |
+| the two charts | every item | the kept items only: the bars and bands are counted again from the kept items' paths, each with its make-up on every designed axis; nodes and bands no kept item takes are not drawn; ids, order and colours stay as they are |
+| the expert chart at all four ranks | every item, weighted | while narrowed, not drawn, with the reason said in its place and ranks 1 to 4 a press away |
+| the 3-D view | every item (a sample of 600 at first) | the kept items only, and each node's mark at the centre of its kept members |
+| lighting | a selection lights its items | a selection lights its kept items; a pipeline lights its kept members |
+| every hover | a share "of the lens" | a share "of the items shown" |
+| Members | a node's or a route's members, a page at a time from the backend; with nothing selected, every sentence | the kept ones, listed from the capture's sentences as a pipeline's members are; with nothing selected, the kept sentences |
+| Output | every item's outputs | the kept items' |
+| Pipes and hubs | the lens's two networks | unchanged, with a line saying they are the lens's, worked out on every item, and that a pipeline lights its kept members |
+| Expert fingerprints | clusters against experts for the selection; the fingerprint grid | the table counts the kept items; the grid is every item's, with a line saying so |
+| outlines (items raw space groups differently) | counted over every item | counted over the kept items |
+| the reports | about the lens | unchanged: a card is about the lens's node on all its items |
+| exports | the figure and its rows, with the recipe | the narrowed figure and rows; the recipe holds the narrowing (the address's `keep`, and the counts) |
+| the address | | one more key, `keep`: `axis:value|value;axis:value` |
+
+**What is built** (the app only):
+
+1. `utils/narrowing.ts`, pure and unit-tested: the address key read and written; the items a
+   choice keeps; **the flows counted again for those items**, in the shape the backend sends
+   (so everything after it reads a narrowed lens exactly as it reads a whole one, and a backend
+   filter could later take this function's place without touching the rest); a reading and the
+   3-D view's points narrowed the same way; the outlines counted again.
+2. `useReadingData`: loads the 3-D view's points (moved up from `useReadingSpace`), works out
+   the kept items, and hands on narrowed flows, points, reading and sentences. The axes and the
+   layers keep coming from the whole lens, so a value keeps its colour and a narrowing that
+   keeps nothing can still be undone from the bar.
+3. `NarrowControl`, new, in the bar; the press beside the legend.
+4. `useReadingLight` and `useReadingLists`: a pipeline's kept members; the members list worked
+   out in the app while narrowed.
+5. The chart that cannot be narrowed says why (`FlowsPanel`); the two lines in the tables.
+6. `nodeSummary`: what a share is a share of.
+7. The walk, the pictures, the records.
+
+Not in this step: any backend change; the Layers page (the hooks it shares gain optional
+settings only); the `/app` skill's line for the new key (a skill file, which waits for his yes).
+
+**Check decisions:**
+
+| Part | Check | Why |
+|---|---|---|
+| the flows counted again | unit: planted flows (six items, three layers, an output column) narrowed to three items against a hand count of every bar, band and make-up; narrowed to all items it equals the whole; to none, it is empty | every number on the narrowed charts comes from this function |
+| the address key | unit: read and written back for names holding the separators; values and axes the lens does not have are dropped | a link must reopen the same view |
+| the items kept | unit: several values of one axis, two axes together, an item without the axis | the rule is the product |
+| outlines, a reading, the points | unit: each against a hand count on the planted items | published marks and counts |
+| a pipeline's kept members | unit: `litItems` through the narrowed map | lighting the wrong items would mislead |
+| the control | unit (rendered): the counts on the buttons, a press adds and removes a value, the filter box appears past twelve values, the line reads the choice | the one new control |
+| the room | e2e, the walk, on the animals lens at both sizes: narrowed to one class the address holds `keep`, the control reads its count, the cluster chart's first layer holds that many items, the 3-D view's count is that many, the sentences list is that long; all four ranks says why; "leave the rest out" turns a class shown alone into the narrowing; every item again restores the count | wiring and layout, which no unit test sees |
+| the whole | the app's unit tests, type check, lint and build; the MUD's gate before the commit; pictures before and after | commit tier |
+| how it reads | Andrew's look, with the particulars as a question on the design page | experience has no test; the critic allowance is used up |
+
+**How sure:**
+
+| Claim | How sure | Rests on | What would raise it |
+|---|---|---|---|
+| the narrowed counts are right | 93% | the backend counts the same way (`_flows`: one code per item and layer, tallied); read at source; lighting already counts paths in the app | the unit test against a hand count; one live check against the whole lens (narrowed to every value it must equal the backend's flows) |
+| the room needs no backend change for the two charts at one rank, the 3-D view and the lists | 92% | read at source: `assignments`, `output_of`, the points' items, `marked` | the walk |
+| narrowing after the flows keeps the rest of the room unchanged | 85% | every panel reads the flows through `useReadingData`; the charts, the summaries, the lighting and the tables take them as given | the room's existing 228 tests and the walk's 80 lines staying green with nothing narrowed |
+| the control reads well with many values | 65% | the animals lens's 171 orders are the test; the vocabulary lens will have some 60 kinds and 300 families | his look; the vocabulary lens itself |
+| it is fast enough at 3,000 items | 80% | one pass over items times layers (72,000 steps) per chart and change; the 3-D view draws fewer points narrowed than whole | timing it on the vocabulary lens (B3) |
+| the code is maintainable and without smells | 85% | one pure module at one seam; hooks shared with Layers gain optional settings only | a read of the diff at the step's end |
+| leaving three things un-narrowed is acceptable for now | 60% | each says so in its place and nothing wrong is drawn; a backend filter would mend all three and take the pure function's place | his answer |
+
+**As built (2026-12-22).** As planned, with four things the plan did not have: the output
+column's make-up on an output axis it is not grouped by is a fourth thing left whole; the
+legend takes a line of its own when little room is left beside the controls; a `show` command
+cannot carry a narrowing until the backend lists the key; and the walk's lines read the tank
+lens for the counts (it has an output column) and the animals lens for the many-valued axis and
+the empty choice. The live check against the backend raised the first row above to what a
+check can give: equal on five lenses, at three charts each. The run log has the checks.
+
 ## The agents this plan starts
 
 All of them are the backend's analysts: one `claude -p` call each, no tools, from an empty folder,
@@ -334,8 +444,10 @@ eight to sixteen with two running at a time.
 1. **The analysts' test run again after A3** (the agents table's second row): Sonnet 5.5 and
    Opus 5.5, about 40 calls, 0.45 million tokens. It starts agents, so it needs his yes. The
    prompts' version to pass is now `dd54d5ba812a` (the meetings changed it again).
-2. **The ten particulars of the network as the observatory shows it** (L49 on the design page),
-   with the room before and after on the pictures page.
+2. **The particulars of the narrowed view** (step A5, built 2026-12-22), twelve of them, as
+   L51 on the design page; and **whether the backend may narrow too** (L52), for what the app
+   cannot narrow from what it holds (A5's section says which) and for a `show` command, which
+   cannot carry a narrowing until the backend's list of view keys has `keep`.
 
 ## Not in this plan
 

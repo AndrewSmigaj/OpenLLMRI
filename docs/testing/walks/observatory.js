@@ -113,7 +113,9 @@ async (page) => {
   }
   // a request the backend refused is logged by the browser as an error too; those are listed apart
   const real = list => list.filter(text => !text.startsWith('Failed to load resource'))
+  const ONLY = null // a pattern, for a second look at one part: only the checks whose line matches are run
   const check = async (size, line, run) => {
+    if (ONLY && !ONLY.test(line)) return
     const before = errors.length
     try {
       await run()
@@ -753,6 +755,104 @@ async (page) => {
       await page.getByRole('button', { name: 'CSV table' }).click()
       const file = (await saved).suggestedFilename()
       expect(file === 'session_1434a9be_tank-k5-n15_clusters.csv', `the file is ${file}`)
+    })
+
+    await check(size, 'the view narrowed to chosen values: both charts, the 3-D view and the lists hold the kept items alone; every item again', async () => {
+      // what the two charts hold at the first layer and at one node, and the 3-D view's points, read from the charts themselves
+      const held = () => page.evaluate(async () => {
+        const url = performance.getEntriesByType('resource').map(entry => entry.name).find(name => /deps\/echarts\.js/.test(name))
+        const echarts = await import(/* @vite-ignore */ url)
+        const inPanel = id => [...document.querySelectorAll(`[data-panel][id="${id}"] div`)].map(div => echarts.getInstanceByDom(div)).filter(Boolean)
+        const nodes = chart => chart?.getOption().series?.[0]?.data ?? []
+        const atFirst = (chart, kind) => nodes(chart).filter(node => new RegExp(`^L0${kind}\\d+$`).test(node.name)).reduce((sum, node) => sum + node.value, 0)
+        const [cluster, expert] = inPanel('charts')
+        const points = (inPanel('d3')[0]?.getOption().series ?? []).find(series => series.name === 'items')
+        return { cluster: atFirst(cluster, 'C'), expert: atFirst(expert, 'E'), points: points ? points.data.length : 0,
+          node: nodes(cluster).find(node => node.name === 'L12C2')?.value ?? 0 }
+      })
+      const LAYERS = 7 // the layers in view, each with a point for every item the 3-D view draws
+      await open(`${TANK}&layer=10&top=all`) // every link drawn, so the expert chart holds every expert
+      const control = page.getByRole('button', { name: 'Items: the items the view holds' })
+      await until(async () => /Items: all 499/.test(await control.textContent()), 'the control does not say that every item is shown')
+      let whole
+      await until(async () => (whole = await held()).cluster === 499 && whole.expert === 499 && whole.points > 0,
+        () => `with every item shown the charts hold ${whole.cluster} and ${whole.expert} items at the first layer`)
+      await control.click()
+      await seen(page.getByRole('group', { name: /^label/ }), "the control does not list the label's values")
+      await page.getByRole('button', { name: /^scuba \d+$/ }).click()
+      await address('keep', 'label:scuba')
+      await page.waitForTimeout(500)
+      await shot(size, 'room-narrowed-control')
+      await page.keyboard.press('Escape')
+      const said = /Items: (\d+) of 499 · label: scuba/.exec(await control.textContent())
+      expect(said, `the control reads "${await control.textContent()}"`)
+      const kept = Number(said[1])
+      expect(kept > 50 && kept < 499, `${kept} items kept`)
+      let now
+      await until(async () => (now = await held()).cluster === kept && now.expert === kept && now.points === kept * LAYERS,
+        () => `${kept} items kept, and the charts hold ${now.cluster} and ${now.expert} at the first layer, the 3-D view ${now.points} points over ${LAYERS} layers`)
+      expect(now.node > 0 && now.node < whole.node, `L12C2 holds ${now.node} of its ${whole.node} items`)
+      await tab('Members').click()
+      await seen(tables().getByText(String(kept), { exact: true }), () => `the list does not hold the ${kept} kept sentences`)
+      expect((await tables().getByText(/^aquarium$/i).count()) === 0, 'an item left out is listed')
+      await shot(size, 'room-narrowed')
+      // a node's members and its share are the kept items'
+      await open(`${TANK}&layer=10&keep=label:scuba&sel=L12C2`)
+      await seen(tables().getByText('Members of L12C2'), 'no members heading')
+      await seen(tables().getByText(String(now.node), { exact: true }), () => `the list does not hold the node's ${now.node} kept members`)
+      const share = `Cov ${Math.round(100 * now.node / kept)}%` // the node's share of the items shown
+      await until(async () => (await side().innerText()).replace(/\s+/g, ' ').includes(share), () => `the node's card does not read "${share}"`)
+      // what stays the whole lens's says so in its place
+      await tab('Pipes and hubs').click()
+      await seen(tables().getByRole('note'), 'the pipes and hubs do not say they are worked out on every item')
+      await tab('Expert fingerprints').click()
+      await seen(tables().getByRole('note'), "the fingerprint does not say it is every item's")
+      await tab('Members').click()
+      await radio('All four ranks').click()
+      await address('rank', '0')
+      await seen(page.getByRole('status').filter({ hasText: 'cannot be narrowed yet' }), 'all four ranks drawn narrowed, or without saying why not')
+      await shot(size, 'room-narrowed-all-ranks')
+      await radio('Rank 1').click()
+      await address('rank', null)
+      await drawn()
+      // every item again, in one press
+      await page.getByRole('button', { name: 'Show every item', exact: true }).click()
+      await address('keep', null)
+      await until(async () => (now = await held()).cluster === 499, () => `every item again, and the cluster chart holds ${now.cluster}`)
+      // a choice no item has
+      await page.goto(`${APP}/rooms/observatory?${TANK}&layer=10&keep=${encodeURIComponent('label:scuba;register:no-such-value')}`)
+      await until(async () => /Items: \d+ of 499 · label: scuba$/.test((await control.textContent()).replace(/\s*▾$/, '')),
+        "a value the lens does not have was kept in the control's line", 20000)
+      await page.goto(`${APP}/rooms/observatory?session=session_6e485e10&lens=animals-k8-n15-tuned&layer=10&keep=${encodeURIComponent('label:bird;habitat:sea;movement:crawls')}`)
+      await seen(page.getByRole('status').filter({ hasText: 'No item of the lens has these values.' }), 'an empty choice does not say that nothing is kept', 2)
+      await until(async () => /Items: 0 of 524/.test(await control.textContent()), 'the control does not say that no item is shown')
+    })
+
+    await check(size, 'a value shown alone can be turned into the narrowing: the rest left out where it was greyed', async () => {
+      await open(`${TANK}&layer=10&only=septic`)
+      await page.getByRole('button', { name: 'leave the rest out', exact: true }).click()
+      await address('keep', 'label:septic')
+      await address('only', null)
+      await gone(page.getByRole('button', { name: 'leave the rest out', exact: true }), 'the press stays with no value shown alone')
+      await seen(page.getByRole('button', { name: 'Show every item', exact: true }), 'no press to show every item again')
+      await page.waitForTimeout(900)
+      await shot(size, 'room-narrowed-from-legend')
+    })
+
+    await check(size, 'an axis of many values gets a box that filters its buttons', async () => {
+      await open('session=session_6e485e10&lens=animals-k8-n15-tuned&layer=10')
+      await page.getByRole('button', { name: 'Items: the items the view holds' }).click()
+      const order = page.getByRole('group', { name: /^order/ })
+      await seen(order, "the control does not list the order's values")
+      const many = await order.getByRole('button', { pressed: false }).count()
+      expect(many > 100, `the order lists ${many} values`)
+      await shot(size, 'room-narrowed-many-values')
+      await order.getByRole('searchbox', { name: 'Find a value of order' }).fill('passer')
+      await until(async () => (await order.getByRole('button', { pressed: false }).count()) === 1, 'the box did not filter the values')
+      await order.getByRole('button', { name: /^Passeriformes \d+$/ }).click()
+      await address('keep', 'order:Passeriformes')
+      await page.keyboard.press('Escape')
+      await drawn()
     })
 
     await check(size, 'the report on the lens, with nothing selected; every sentence in Members', async () => {

@@ -11,7 +11,8 @@ type Assignments = Record<string, Record<string, number>>
 
 interface CrossTableProps {
   items: string[] // the items counted: the selection's, or every item
-  everyItem: string[] // the lens's own items
+  everyItem: string[] // the lens's own items (the kept ones, in a narrowed view)
+  every?: string // what those are called: "every item" unless given
   population: string // what the counted items are, in words: "every item", "the 84 items of L12C0"
   assignments: Assignments | undefined // each item's cluster per layer
   experts: Assignments | undefined // each item's expert per layer, at the chart's rank
@@ -26,8 +27,8 @@ interface CrossTableProps {
 
 const pct = (share: number) => `${Math.round(100 * share)}%`
 
-export default function CrossTable({ items, everyItem, population, assignments, experts, rank, layers, startLayer, under, titles,
-                                     selected, onSelect }: CrossTableProps) {
+export default function CrossTable({ items, everyItem, every = 'every item', population, assignments, experts, rank, layers, startLayer,
+                                     under, titles, selected, onSelect }: CrossTableProps) {
   const [stepped, setStepped] = useState<{ under: string; layer: number } | null>(null)
   const layer = stepped?.under === under && layers.includes(stepped.layer) ? stepped.layer : startLayer
   const at = layers.indexOf(layer)
@@ -53,7 +54,7 @@ export default function CrossTable({ items, everyItem, population, assignments, 
         <span className="tabular-nums" aria-live="polite">L{layer}</span>
         <button type="button" className={stepButton} onClick={() => step(1)} disabled={at < 0 || at >= layers.length - 1} aria-label="The next layer">›</button>
         <span className="text-ink-muted">
-          {population} · rank {rank} · each cell the share of its row; marked where it is {Math.round(100 * CROSS_GAP)} points or more over every item's
+          {population} · rank {rank} · each cell the share of its row; marked where it is {Math.round(100 * CROSS_GAP)} points or more over {every}'s
         </span>
       </div>
       {table.counted === 0 ? (
@@ -78,7 +79,7 @@ export default function CrossTable({ items, everyItem, population, assignments, 
           </thead>
           <tbody>
             <tr className="border-t border-line-soft">
-              <td className="pr-3 text-ink-muted">every item</td>
+              <td className="pr-3 text-ink-muted">{every}</td>
               {cells(table.every, false)}
             </tr>
             {table.rows.map(row => {

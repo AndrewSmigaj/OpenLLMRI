@@ -14,7 +14,8 @@ interface Held {
 export interface NodeFacts extends Held {
   id: string // "L3C2", "L3E17"
   count: number // its items
-  total: number // the lens's items
+  total: number // the lens's items, or the items shown when the view is narrowed
+  of?: string // what the total is, in words; "the lens" unless given
   tokens?: string[] // what it favours more than the layer's average item
 }
 
@@ -62,7 +63,7 @@ function summary(identity: string, held: Held): string[] {
 export function nodeSummary(node: NodeFacts): string[] {
   const tokens = [...new Set((node.tokens ?? []).map(token => token.trim()).filter(Boolean))].slice(0, TOKENS) // " Army" and "Army" once
   return [
-    ...summary(`${node.id} · ${items(node.count)} (${percent(node.count, node.total)} of the lens)`, node),
+    ...summary(`${node.id} · ${items(node.count)} (${percent(node.count, node.total)} of ${node.of ?? 'the lens'})`, node),
     ...(tokens.length ? [`tokens it favours: ${tokens.join(', ')}`] : []),
   ]
 }

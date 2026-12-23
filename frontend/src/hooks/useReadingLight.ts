@@ -1,6 +1,8 @@
 // What a selection lights in the observatory (DESIGN.md E5): its items' paths in both charts over
 // faded flows, the chain of a chosen expert pipeline, a chosen cluster pipeline's members, and, while
-// a step is read through the lens, the paths only the read items take (drawn as ghosts).
+// a step is read through the lens, the paths only the read items take (drawn as ghosts). In a
+// narrowed view (APP-38) the flows hold the kept items only, so a selection lights its kept items,
+// and a pipeline its kept members.
 import { useMemo } from 'react'
 import type { RouteAnalysisResponse } from '../types/api'
 import { atStep, chainLit, clusterPath, expertPath, ghostFlows, linkKey, litFlows, litItems, placesOf, readMaps,
@@ -34,8 +36,9 @@ export function useReadingLight(view: ViewState, data: ReadingData) {
   // cluster pipeline (CP1) its members' paths in both charts
   const pipelines = data.pipes.routes?.pipelines
   const clusterPipelines = data.network.network?.pipelines
-  const pipeMembers = useMemo(() => Object.fromEntries([...(pipelines ?? []), ...(clusterPipelines ?? [])].map(p => [p.id, p.member_ids])),
-    [pipelines, clusterPipelines])
+  const kept = data.narrowing.kept
+  const pipeMembers = useMemo(() => Object.fromEntries([...(pipelines ?? []), ...(clusterPipelines ?? [])]
+    .map(p => [p.id, kept ? p.member_ids.filter(id => kept.has(id)) : p.member_ids])), [pipelines, clusterPipelines, kept])
   // With a step chosen, the selection's items at that step (an item stands for its run's item there)
   const litList = useMemo(() => atStep(litItems(view.sel, maps.assignments, maps.outputOf, maps.experts, pipeMembers),
     view.sel, view.step, maps.places), [view.sel, view.step, maps, pipeMembers])

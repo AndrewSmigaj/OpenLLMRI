@@ -2,7 +2,8 @@
 // hubs (of the network of latent space and of the expert network, one at a time), and the expert
 // fingerprints under a table of clusters against experts. Only the open tab is drawn; which one is
 // open is kept in the address. Folded, the tabs stay on the panel's line, and choosing one opens the
-// panel.
+// panel. In a narrowed view (APP-38) the tables count the kept items; the two that stay the whole
+// lens's (the networks, the fingerprint grid) say so.
 import { useMemo, useState, type ReactNode } from 'react'
 import { apiClient } from '../../api/client'
 import { useJobRunner } from '../../hooks/useJobRunner'
@@ -30,6 +31,11 @@ const TABS: { id: LowerTab; label: string }[] = [
   { id: 'experts', label: 'Expert fingerprints' },
 ]
 const NO_VALUES: string[] = []
+
+// What stays the whole lens's while the view is narrowed
+export const NETWORKS_WHOLE = "The pipelines, meetings and hubs are the lens's, worked out on every item. In this narrowed view a pipeline lights its kept members."
+export const FINGERPRINT_WHOLE = "The fingerprint below is every item's: the app does not hold each item's gate weights, so it cannot be narrowed yet. The table above counts the items shown."
+const whole = (text: string) => <p className="rounded-control bg-line-soft px-2 py-1 text-[11px] text-ink-muted" role="note">{text}</p>
 
 // The two networks the pipes and hubs are of: latent space's (clusters) and the experts'
 type Network = 'clusters' | 'experts'
@@ -63,13 +69,14 @@ interface TablesPanelProps {
 }
 
 export default function TablesPanel({ view, update, data, light, lists, visitor, folded, onFold, filled, onFill, onReport }: TablesPanelProps) {
-  const { axes, context, sentences, layers, stepLabel } = data
+  const { axes, context, layers, stepLabel } = data
   // Which network's pipes and hubs are shown: the selection's own; chosen by hand, it holds until the
   // selection changes; with neither, the clusters', as the charts put them first
   const [network, setNetwork] = useState<{ under: string; of: Network } | null>(null)
   const shownNetwork = network?.under === view.sel ? network.of : networkOf(lists.selection) ?? network?.of ?? 'clusters'
   const everyItem = useMemo(() => Object.keys(data.routes?.probe_assignments ?? {}), [data.routes])
-  const { listSel, listSelection, pick, members, shownProbe, pipeList, readList } = lists
+  const { listSel, listSelection, pick, members, shownProbe, ownList, readList } = lists
+  const narrowed = data.narrowing.kept !== null
   const routesJob = useJobRunner(() => undefined) // the lens event reads the routes again
   const labelValues = axes.axisValues.label ?? NO_VALUES
   const selectionName = nameOf(lists.selection)
@@ -86,8 +93,8 @@ export default function TablesPanel({ view, update, data, light, lists, visitor,
     members: () => (
       <div className="space-y-1">
         {openReport(lists.reportIds[0], false)}
-        {pipeList && !readList
-          ? <FilteredWordDisplay {...list} sentences={pipeList} heading={`Members of ${nameOf(listSelection)}`} onPick={fromList} />
+        {ownList && !readList
+          ? <FilteredWordDisplay {...list} sentences={ownList} heading={`Members of ${nameOf(listSelection)}`} onPick={fromList} />
           : readList
           ? <FilteredWordDisplay {...list} sentences={readList} onPick={fromList}
               heading={listSelection && listSelection.kind !== 'probe'
@@ -96,7 +103,7 @@ export default function TablesPanel({ view, update, data, light, lists, visitor,
           : listSelection && listSelection.kind !== 'probe'
           ? <FilteredWordDisplay {...list} sentences={members.items} heading={`Members of ${nameOf(listSelection)}`}
               total={members.total} onLoadMore={members.loadMore} isLoading={members.loading} onPick={fromList} />
-          : <FilteredWordDisplay {...list} sentences={sentences} heading="Sentences" onPick={id => pick(id, '')} />}
+          : <FilteredWordDisplay {...list} sentences={data.listed} heading="Sentences" onPick={id => pick(id, '')} />}
       </div>
     ),
     output: () => (
@@ -113,6 +120,7 @@ export default function TablesPanel({ view, update, data, light, lists, visitor,
             title: 'The network of latent space: cluster pipelines, where they meet, and cluster hubs' },
           { value: 'experts', label: 'experts', name: 'The expert network',
             title: 'The expert network: expert pipelines, expert hubs and the experts involved in each designed value' }]} />
+        {narrowed && whole(NETWORKS_WHOLE)}
         {shownNetwork === 'clusters' ? (
           <NetworkPanel state={data.network} axis={axes.input.axis} axisValues={axes.axisValues} gradient={axes.gradient}
             selected={view.sel} onSelect={select}
@@ -130,10 +138,13 @@ export default function TablesPanel({ view, update, data, light, lists, visitor,
     experts: () => (
       <div className="space-y-3">
         <CrossTable items={light.litList.length ? light.litList : everyItem} everyItem={everyItem}
-          population={light.litList.length ? `the ${light.litList.length} item${light.litList.length === 1 ? '' : 's'} of ${selectionName || 'the selection'}` : 'every item'}
+          every={narrowed ? 'every item shown' : undefined}
+          population={light.litList.length ? `the ${light.litList.length} item${light.litList.length === 1 ? '' : 's'} of ${selectionName || 'the selection'}`
+            : narrowed ? 'every item shown' : 'every item'}
           assignments={light.maps.assignments} experts={light.maps.experts} rank={view.rank || 1} layers={layers}
           startLayer={layerOf(lists.selection) ?? layers[data.first] ?? 0} under={view.sel} titles={data.cards.titles}
           selected={view.sel} onSelect={select} />
+        {narrowed && whole(FINGERPRINT_WHOLE)}
         <FingerprintPanel session={view.session} lens={view.lens} legacy={view.legacy} axes={axes.axisValues}
           selectedNode={lists.clusterNode} involved={data.pipes.routes?.involved} follow offerEveryItem />
       </div>

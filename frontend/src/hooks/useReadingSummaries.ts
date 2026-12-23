@@ -33,6 +33,7 @@ export function useReadingSummaries(view: ViewState, data: ReadingData): Describ
   const headlines = data.cards.titles // a lens's written reports'
   const axis = data.axes.input.axis
   const rank = view.rank
+  const of = data.narrowing.kept ? 'the items shown' : undefined // a narrowed view's shares are of what it holds
 
   return useCallback((kind, id) => {
     const first = kind === 'node' ? id : id.split('>')[0]
@@ -46,7 +47,7 @@ export function useReadingSummaries(view: ViewState, data: ReadingData): Describ
       if (!record) return undefined
       const worked = at.kind === 'cluster' && details?.kind === 'umap' ? details.layers[String(at.layer)]?.nodes[String(at.index)] : undefined
       return nodeSummary({
-        id, count: record.token_count, total: chart.total, axis, counts: countsOf(record),
+        id, count: record.token_count, total: chart.total, of, axis, counts: countsOf(record),
         tokens: worked?.logit_lens.distinctive.map(([token]) => token),
         description: written || descriptions[`${at.kind}-${at.index}-L${at.layer}`],
       })
@@ -59,5 +60,5 @@ export function useReadingSummaries(view: ViewState, data: ReadingData): Describ
       source: link.source, target: link.target, count: link.value, sourceCount: source.token_count, targetCount: target.token_count,
       axis, counts: countsOf(link), description: written || descriptions[`route-${link.route_signature}`],
     })
-  }, [index, details, descriptions, headlines, axis, rank])
+  }, [index, details, descriptions, headlines, axis, rank, of])
 }

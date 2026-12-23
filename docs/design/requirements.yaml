@@ -1754,7 +1754,8 @@ requirements:
 - id: LENS-55
   text: >-
     A lens on what attention writes (Claude's form of Andrew's idea LENS-57; he chose on
-    2026-12-21 to build it with the observatory, L35.1; where it goes in the order is L50):
+    2026-12-21 to build it with the observatory, L35.1, and on 2026-12-22 that it comes after the
+    labelling's observatory steps and before the vocabulary set, L50):
     attention's write at the read token (the layer's output minus its input minus the
     experts' write; at layer 0, minus the word's starting vector) is another input a lens can be
     built on, beside the token's state and the experts' write, and its Sankey is the third
@@ -1768,21 +1769,21 @@ requirements:
     by more than 0.01 at one layer only; in friend/foe and tank it shows less.
   status: decided
   built: no
-  dates: [2026-10-20, 2026-12-21]
-  source: Claude, from Andrew's idea (LENS-57); L35.1
+  dates: [2026-10-20, 2026-12-21, 2026-12-22]
+  source: Claude, from Andrew's idea (LENS-57); L35.1, L50
   from: []
   section: design.md#attention-nodes
 - id: LENS-56
   text: >-
     Brought by attention on the expert node cards (Claude's proposal, kept from the first one;
-    Andrew chose on 2026-12-21 to build it with the observatory, L35.2; where it goes in the order
-    is L50): the share of an expert node's tokens whose expert would be another if
-    that layer's attention output were replaced by its mean over the lens's items, beside the
+    Andrew chose on 2026-12-21 to build it with the observatory, L35.2, and on 2026-12-22 that it
+    comes after the labelling's observatory steps and before the vocabulary set, L50): the share
+    of an expert node's tokens whose expert would be another if that layer's attention output were replaced by its mean over the lens's items, beside the
     layer's share; worked out on the CPU from what captures store and the router's weights.
   status: decided
   built: no
-  dates: [2026-10-19, 2026-10-20, 2026-12-21]
-  source: Claude; L35.2
+  dates: [2026-10-19, 2026-10-20, 2026-12-21, 2026-12-22]
+  source: Claude; L35.2, L50
   from: []
   section: design.md#attention-experts
 - id: LENS-57
@@ -2395,7 +2396,8 @@ requirements:
 - id: APP-37
   text: >-
     The attention row (Claude's proposal; Andrew chose on 2026-12-21 to build it with the
-    observatory, L35.1): when a capture has a lens on
+    observatory, L35.1, and on 2026-12-22 that it comes after the labelling's observatory steps
+    and before the vocabulary set, L50): when a capture has a lens on
     attention's write (LENS-55), the third population view (LENS-57), the row under the cluster and
     expert Sankeys is that lens's Sankey,
     its columns lined up with theirs and lit by the same selection, so an item, a node or a branch
@@ -2403,8 +2405,8 @@ requirements:
     exports with its recipe.
   status: decided
   built: no
-  dates: [2026-10-20, 2026-12-21]
-  source: Claude, from Andrew's idea (LENS-57); L35.1
+  dates: [2026-10-20, 2026-12-21, 2026-12-22]
+  source: Claude, from Andrew's idea (LENS-57); L35.1, L50
   from: []
   section: design.md#attention-row
 - id: APP-38
@@ -2412,10 +2414,13 @@ requirements:
     A lens's views can be narrowed to chosen values of any designed axis (one kind of word, say):
     the charts, the 3-D view and the tables then hold only those items, while the lens stays the
     one fitted on all its items. Asked for with the vocabulary set (SET-31). How the control sits
-    beside the legend's click (ROOM-32) is Claude's to propose.
+    beside the legend's click (ROOM-32) is Claude's to propose. Built in the observatory on
+    2026-12-22 (ROOM-36), in the app: what needs each item's gate weights (the expert chart at
+    all four ranks, the fingerprint, an expert's mean weight) stays whole until the backend may
+    narrow too (L52).
   status: decided
-  built: no
-  dates: [2026-12-21]
+  built: yes
+  dates: [2026-12-21, 2026-12-22]
   source: L43.1
   from: []
   section: design.md#layers
@@ -3783,15 +3788,16 @@ requirements:
     layers it has to be read. With slice 8, conditions and interventions. (Andrew named ablation as
     a known use of attention on 2026-10-20; this form is Claude's.) On 2026-12-21 Andrew was
     unsure of it and asked Claude to think about whether it is a good approach and what the
-    software would use it for (L35.3). Claude's answer, for his decision (L48): good for one question,
-    at which layers a token takes a scaffold in directly, and poor as a measure of how much the
-    scaffold matters; the plain comparison with and without the scaffold comes first; a second
-    form is built with it, swapping in what attention wrote in a paired run; and each result is
-    shown with how far out the changed states sit from the lens's own items.
-  status: proposed
+    software would use it for (L35.3). Claude's answer, which he agreed to on 2026-12-22 (L48):
+    good for one question, at which layers a token takes a scaffold in directly, and poor as a
+    measure of how much the scaffold matters; the plain comparison with and without the scaffold
+    comes first; a second form is built with it, swapping in what attention wrote in a paired
+    run; and each result is shown with how far out the changed states sit from the lens's own
+    items.
+  status: decided
   built: no
-  dates: [2026-10-20, 2026-12-21]
-  source: Claude
+  dates: [2026-10-20, 2026-12-21, 2026-12-22]
+  source: Claude; L35.3, L48
   from: []
   section: design.md#attention-order
 
@@ -4201,15 +4207,18 @@ requirements:
   section: plan.md#phase-model-free
 - id: ORDER-21
   text: >-
-    When attention's parts are built (Claude's proposal): the tests done now, without the model;
-    attention's write as a lens source, its Sankey as the attention row, and brought by attention on
-    the expert node cards with the new app's observatory (decided 2026-12-21, L35.1, L35.2; where
-    they go beside the labelling is L50); blocking attention, and the scaffold studies that use
-    the attention lens first, with slice 8 (L48).
-  status: proposed
+    When attention's parts are built (Claude's proposal, chosen by Andrew): the tests done,
+    without the model; attention's write as a lens source, its Sankey as the attention row, and
+    brought by attention on the expert node cards with the new app's observatory (decided
+    2026-12-21, L35.1, L35.2), planned and built after the labelling's observatory steps and
+    before the vocabulary set, with a plan of their own shown to him first (decided 2026-12-22,
+    L50); blocking and swapping attention, after the plain comparison with and without the
+    scaffold, and the scaffold studies that use the attention lens first, with slice 8 (decided
+    2026-12-22, L48).
+  status: decided
   built: no
-  dates: [2026-10-19, 2026-10-20, 2026-12-21]
-  source: Claude
+  dates: [2026-10-19, 2026-10-20, 2026-12-21, 2026-12-22]
+  source: Claude; L35.1, L35.2, L48, L50
   from: []
   section: design.md#attention
 - id: ORDER-22
@@ -4759,11 +4768,35 @@ requirements:
     what it holds. The Expert fingerprints tab has a table of clusters against experts for the
     selection, layer by layer, beside every item's shares, and one press sets the fingerprint
     against every item's. How each is done is Claude's, ten particulars in the design document,
-    waiting for Andrew's look (L49).
+    all kept by Andrew on 2026-12-22 (L49).
   status: decided
   built: yes
-  dates: [2026-12-21]
-  source: L42 to L44 and L47 (the labelling's plan, step A4); the particulars by Claude, waiting for L49
+  dates: [2026-12-21, 2026-12-22]
+  source: L42 to L44 and L47 (the labelling's plan, step A4); the particulars by Claude, kept in L49
+  from: []
+  section: design.md#layers
+
+- id: ROOM-36
+  text: >-
+    The observatory can be narrowed to the items with chosen values of the designed axes (APP-38).
+    An "Items" control in the bar says how many items the view holds and by what choice; opened,
+    it lists every designed axis with its values and how many of the lens's items have each, with
+    a box that filters an axis of more than twelve values. An item is kept when, on every axis
+    with a choice, its value is one of those chosen. The choice is kept in the address (the key
+    keep). Both charts' bars and bands with their make-up, the output column and its table, the
+    outlines, the 3-D view, the lists, a selection's members and what it lights, the table of
+    clusters against experts and a read step's items are counted again for the kept items, in the
+    app, from each item's path; a node's share is of the items shown. The lens, its nodes and
+    its written reports stay the whole lens's, and so do the pipes and hubs and the network of
+    latent space, which say so. A value shown alone from the legend (ROOM-32) can be turned into
+    the narrowing in one press. What the app cannot narrow says so in its place: the expert chart
+    at all four ranks, the fingerprint, an expert's mean weight and part of the output column's
+    make-up. How each is done is Claude's, twelve particulars in the design document, waiting for
+    Andrew's decision (L51).
+  status: proposed
+  built: yes
+  dates: [2026-12-22]
+  source: Claude, from L43.1 (the labelling's plan, step A5)
   from: []
   section: design.md#layers
 

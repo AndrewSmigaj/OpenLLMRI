@@ -1,5 +1,6 @@
 // The observatory's lists and its card: the parsed selection, the members the tables list for it (a
-// node's or a link's from the backend, a pipeline's and a read step's from the capture's sentences),
+// node's or a link's from the backend, a pipeline's and a read step's from the capture's sentences;
+// in a narrowed view a node's and a link's kept members too, since the backend lists every member),
 // the item picked from a list, the card the details panel shows, and which reports belong to it.
 import { useMemo, useState } from 'react'
 import { cardIdFor, splitCardFor } from '../utils/cardId'
@@ -24,25 +25,27 @@ export function useReadingLists(view: ViewState, update: UpdateView, data: Readi
     setPickedFrom(from)
     update({ sel: probeSelection(probeId) })
   }
-  const query = listSelection ? membersQuery(listSelection, layers[layers.length - 1] ?? 0, view.rank) : null
+  const narrowed = data.narrowing.kept !== null
+  const query = listSelection && !narrowed ? membersQuery(listSelection, layers[layers.length - 1] ?? 0, view.rank) : null
   const members = useSelectionMembers(view.session, view.lens, view.legacy, query)
 
   const selectedProbe = selection?.kind === 'probe' ? selection.probeId : null
   // An item's card shows the lit item: with a step chosen, its run's item at that step
   const shownProbe = selectedProbe && view.step !== null ? litList[0] ?? selectedProbe : selectedProbe
-  const card = useMemo(
-    () => (selection ? cardFor(shownProbe ? { kind: 'probe', probeId: shownProbe } : selection,
-                               data.cluster.routes, data.expert.routes, sentences, members.items) : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- view.sel stands for the parsed selection
-    [view.sel, shownProbe, data.cluster.routes, data.expert.routes, sentences, members.items])
-
-  // A pipeline's members, listed from the capture's sentences
-  const pipeList = useMemo(() => {
-    if (listSelection?.kind !== 'pipe') return null
-    const wanted = new Set(pipeMembers[listSelection.id] ?? [])
+  // Members listed from the capture's sentences: a pipeline's, and in a narrowed view a node's or a
+  // link's kept ones
+  const ownList = useMemo(() => {
+    if (!listSelection || listSelection.kind === 'probe' || (listSelection.kind !== 'pipe' && !narrowed)) return null
+    const wanted = new Set(litItems(listSel, routes?.probe_assignments, routes?.output_of, data.expert.routes?.probe_assignments, pipeMembers))
     return sentences.filter(sentence => wanted.has(sentence.probe_id))
     // eslint-disable-next-line react-hooks/exhaustive-deps -- listSel stands for the parsed list selection
-  }, [listSel, pipeMembers, sentences])
+  }, [listSel, narrowed, routes, data.expert.routes, pipeMembers, sentences])
+  const examples = ownList ?? members.items
+  const card = useMemo(
+    () => (selection ? cardFor(shownProbe ? { kind: 'probe', probeId: shownProbe } : selection,
+                               data.cluster.routes, data.expert.routes, sentences, examples) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- view.sel stands for the parsed selection
+    [view.sel, shownProbe, data.cluster.routes, data.expert.routes, sentences, examples])
   // At a step read through the lens: that step's items the list's selection stands for (every read
   // item when nothing is selected)
   const readList = useMemo(() => {
@@ -69,7 +72,7 @@ export function useReadingLists(view: ViewState, update: UpdateView, data: Readi
   const splitId = !view.legacy && selection?.kind === 'node' && flows ? splitCardFor(selection.id, flows.nodes, flows.links) : null
 
   return {
-    selection, listSel, listSelection, pick, members, shownProbe, card, pipeList, readList, shownRead, runSteps, pickedNode,
+    selection, listSel, listSelection, pick, members, shownProbe, card, ownList, readList, shownRead, runSteps, pickedNode,
     reportIds, splitId,
     clusterNode: pickedNode?.kind === 'cluster' ? { layer: pickedNode.layer, node: pickedNode.index } : undefined,
     clusterPath: shownProbe ? routes?.probe_assignments?.[shownProbe] : undefined,

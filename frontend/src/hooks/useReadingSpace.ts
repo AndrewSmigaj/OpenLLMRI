@@ -6,11 +6,9 @@ import { NEUTRAL, pointColor } from '../color/scheme'
 import { nodeFill } from '../components/charts/sankeyOption'
 import type { LensTrajectory, TrajectoryItem } from '../types/lens'
 import type { NodeMark, SpaceSettings } from '../utils/trajectoryScene'
-import { useLensTrajectory } from './useLensTrajectory'
 import type { ReadingData } from './useReadingData'
 import type { ReadingLight } from './useReadingLight'
 import type { Describe } from './useReadingSummaries'
-import type { ViewState } from './useViewState'
 
 export const DEFAULT_SAMPLE = 600 // trajectories drawn in 3-D until the slider asks for more
 export type SpaceColour = 'axis' | 'node'
@@ -32,8 +30,8 @@ export function frameNoteOf(data: LensTrajectory | null, layersInView: number[])
   return `the lens's own space on its three main directions (${range}); each layer lined up with the one before`
 }
 
-export function useReadingSpace(view: ViewState, data: ReadingData, light: ReadingLight, describe: Describe) {
-  const { routes, axes, reading, stepReading } = data
+export function useReadingSpace(data: ReadingData, light: ReadingLight, describe: Describe) {
+  const { routes, axes, trajectory } = data
   const { maps } = light
   const [maxTrajectories, setMaxTrajectories] = useState<number | null>(null) // null draws the default sample
   const [colour, setColour] = useState<SpaceColour>('node')
@@ -41,7 +39,6 @@ export function useReadingSpace(view: ViewState, data: ReadingData, light: Readi
   const change = useCallback((patch: Partial<SpaceSettings>) => setSettings(now => ({ ...now, ...patch })), [])
   const [fit, setFit] = useState(0) // each change puts the camera back where it starts
   const refit = useCallback(() => setFit(count => count + 1), [])
-  const trajectory = useLensTrajectory(view.session, view.lens, view.legacy, reading ? stepReading.listed?.key : undefined)
 
   const nodeOf = useCallback((probeId: string, layer: number) => maps.assignments[probeId]?.[String(layer)], [maps])
   // A point's colour: its node's, as the Sankey draws the node, or its own value on the colour axis

@@ -11,6 +11,7 @@ export interface LensFlowsState {
   routes: RouteAnalysisResponse | null
   loading: boolean
   error: string | null
+  note?: string // why there are no flows to draw, when that is on purpose (a narrowed view)
 }
 
 const EMPTY: LensFlowsState = { flows: null, routes: null, loading: false, error: null }
