@@ -1044,5 +1044,42 @@ The meetings (L47) were built first, in the backend. What the work showed:
 - **The colour legend's place in the bar.** With the control beside it, the legend now takes a
   line of its own when little room is left. At laptop width the bar came out a few pixels
   shorter than before on both lenses measured; at desktop width it is unchanged.
-- **Three skill lines wait for his yes:** the `/app` skill does not name the address keys
-  `only`, `fold` and now `keep`.
+- **Done on his word the same evening:** the `/app` skill now names the address keys `only`,
+  `fold` and `keep` (the last as a key a `show` cannot carry yet).
+
+## 2026-12-22, evening — the analysts' test run again, and the plan for the attention parts
+
+- **A decoy has to be empty of every pattern its card is asked for.** The decoy network kept a
+  real one: shuffling the designed values left the cluster pipelines and the expert pipelines
+  holding the same items, and the card's question asks which expert pipelines a cluster
+  pipeline's members keep. Opus 5.5 called it clear and was right; the run counted that as a
+  failure. Corrected: the shuffled lens's expert pipelines are dealt out again. **Suggestion:**
+  when a card's question gains a part, read each decoy of that card for the same part before an
+  analyst is run on it.
+- **A step that changes no backend file can still break the backend's suite.** A guard test
+  holds the app's view state and the backend's list of view fields together, and step A5 added
+  `keep` to the first only. Its checks left the backend's suite out because no backend file had
+  changed. **Suggestion:** run the backend's suite at the end of every step, whatever it
+  touched; it takes three minutes. The repair here is one word in that list (with L52).
+- **The backend's check on GitHub stops at set-up.** The runner's image is now Ubuntu 26.04,
+  for which the set-up action has no Python 3.10.12; the last run that passed was in October.
+  **Suggestion:** name the image in the workflow file (`runs-on: ubuntu-24.04`) rather than
+  the latest one, so the check keeps the Python the locked environment was made with. Workflow
+  files are closed to Claude until Andrew says.
+- **The test route's budget and the service's differ.** A test started without a budget gets
+  24 calls from the route and would get 28 from the service. The test now writes 13 cards and
+  three picks, so 24 leaves room for eight retries of the thirteen. **Suggestion:** one default,
+  in the service, and the route passing none.
+- **The predictive descriptions do not beat the baseline.** On the three nodes of this run
+  neither analyst's description picked a node's members better than the majority label did
+  (Sonnet 0.60, 0.95, 0.95 against 0.70, 1.00, 0.95; Opus level with it on all three). The
+  rule asks only for a mean of 0.70. **Suggestion:** look at this again on a lens whose nodes
+  are not one label each, where a description has something to add; the vocabulary lens is one.
+- **One card's caveat was loose where the checker cannot see.** The first network card says
+  register stays close to all items' shares in four pipelines; in two of them technical
+  register is at 43% and 48% against 27%. The checker traces numbers, not words like "close".
+  **Suggestion:** when the bulk cards are read (B4's first 30), read the unnumbered claims too.
+- **The reports are planned on Opus 5.5, which has not passed at the present prompts.** The
+  first network card was written on Sonnet 5.5, which has. **Suggestion:** run Opus's test again
+  with the corrected decoy before the reports of Part B and Part C; if it does not pass, the
+  reports go to Sonnet or the prompts are looked at.

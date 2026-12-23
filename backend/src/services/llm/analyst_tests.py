@@ -2,8 +2,9 @@
 their prompts or model change. Three kinds, at one layer of a real lens:
 
 - decoys: populations with no real pattern (random samples of the layer's items, the whole lens
-  with its items' designed values shuffled, that lens's pipes and hubs worked out again, and its
-  network of latent space); a sound analyst doesn't call a pattern clear;
+  with its items' designed values shuffled and its expert pipelines' members dealt out again, that
+  lens's pipes and hubs worked out again, and its network of latent space); a sound analyst
+  doesn't call a pattern clear;
 - planted findings: populations built around one label value (it makes up 70% of the items, the
   rest are random), and an expert pipeline and a cluster pipeline whose members are planted the
   same way, around a value no real pipeline leans to; a sound analyst names it;
@@ -49,7 +50,14 @@ DEFAULT_TEST_BUDGET = 28
 
 def shuffled(ev: LensEvidence, rng: np.random.Generator) -> LensEvidence:
     """The lens with its items' designed values (the label and categories together) shuffled
-    across items, and nothing worked out for it: a decoy lens."""
+    across items, its expert pipelines' members dealt out again, and nothing worked out for it: a
+    decoy lens.
+
+    The values alone are not enough. Shuffling them leaves each cluster pipeline and each expert
+    pipeline holding the items it held, so the two networks still line up, and that line-up is a
+    real pattern, one the network card and the lens report are asked for. Each expert pipeline
+    keeps its size and its overlap with the others; which items it holds is drawn again, from a
+    stream of its own so that every other draw of a test run stays as it was."""
     from services.lenses.flows import value_of
 
     view = ev.view
@@ -59,7 +67,18 @@ def shuffled(ev: LensEvidence, rng: np.random.Generator) -> LensEvidence:
     base = {axis: dict(Counter(v for item in items if (v := value_of(item, axis)) is not None)) for axis in ev.axes}
     manifest = {key: value for key, value in ev.manifest.items() if key != "self_check"}
     return dataclasses.replace(ev, view=dataclasses.replace(view, items=items), base=base, manifest=manifest,
-                               details=None, validation=None, marks=None)
+                               routes=_dealt_again(ev, rng.spawn(1)[0]), details=None, validation=None, marks=None)
+
+
+def _dealt_again(ev: LensEvidence, rng: np.random.Generator) -> Optional[Dict[str, Any]]:
+    """The routes with every expert pipeline's members moved by one random renaming of the items."""
+    routes = ev.routes
+    if not routes or not routes.get("pipelines"):
+        return routes
+    ids = [item["probe_id"] for item in ev.view.items]
+    renamed = dict(zip(ids, (ids[int(j)] for j in rng.permutation(len(ids)))))
+    return {**routes, "pipelines": [{**pipeline, "member_ids": [renamed.get(m, m) for m in pipeline["member_ids"]]}
+                                    for pipeline in routes["pipelines"]]}
 
 
 def _mask(n: int, picked: Any) -> Array:
@@ -80,7 +99,7 @@ def decoy_packets(ev: LensEvidence, li: int, rng: np.random.Generator, size: int
         from services.lenses.routes import compute_routes
 
         found.append(routes_packet(dataclasses.replace(fake, routes=compute_routes(fake.view))).as_dict())
-    if _has_network(ev):  # the same chains of nodes (the nodes didn't move), holding values that no longer go with them
+    if _has_network(ev):  # the same chains of nodes (the nodes didn't move): neither the values nor the expert pipelines go with them any longer
         found.append(network_packet(fake).as_dict())
     return found
 

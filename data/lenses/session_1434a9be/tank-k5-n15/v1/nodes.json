@@ -13,9 +13,11 @@
    "n_neighbors": 15,
    "dimensions": 6,
    "min_dist": 0.1,
+   "metric": "euclidean",
    "seed": 42,
    "grouping": "ward",
-   "per_layer": null
+   "per_layer": null,
+   "sources": null
   }
  },
  "validation": {

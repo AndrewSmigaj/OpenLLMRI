@@ -369,3 +369,31 @@ def test_a_planted_cluster_pipeline_is_named_and_a_shuffled_network_is_no_patter
     assert decoy is not None and decoy["pattern"] == "none"
     none = dataclasses.replace(ev, network={**ev.network, "pipelines": []})
     assert planted_network(none, np.random.default_rng(0)) is None  # nothing to plant in
+
+
+def test_a_shuffled_lens_no_longer_lines_its_cluster_pipelines_up_with_its_expert_pipelines(client: Any) -> None:
+    """Shuffling the designed values alone leaves the two networks holding the same items, and that
+    line-up is a real pattern the network card is asked for: a sound analyst may call it clear."""
+    import dataclasses
+
+    from services.llm.analyst_tests import shuffled
+    from services.llm.packets import lens_packet, network_packet
+
+    ev = _with_network(_with_routes(_evidence()))  # CP1 and P1 hold the same first half of the items
+    share = "CP1: share of its members keeping expert pipeline P1"
+    own = list(ev.routes["pipelines"][0]["member_ids"])
+    assert {f["what"]: f["value"] for f in network_packet(ev).as_dict()["facts"]}[share] == 1
+    fake = shuffled(ev, np.random.default_rng(1))
+    dealt = fake.routes["pipelines"][0]["member_ids"]
+    assert len(set(dealt)) == len(own) and set(dealt) != set(own)  # the pipeline keeps its size, not its items
+    assert ev.routes["pipelines"][0]["member_ids"] == own  # the evidence's own routes are left as they were
+    for packet in (network_packet(fake), lens_packet(fake)):
+        facts = {f["what"]: f["value"] for f in packet.as_dict()["facts"]}
+        assert 0.25 <= facts[share] <= 0.75  # about all items' share (a half), no longer every member
+        assert facts["CP1: share of all items keeping expert pipeline P1"] == 0.5
+    # the other draws of a test run are the ones they were: the dealing has a stream of its own
+    first, second = np.random.default_rng(1), np.random.default_rng(1)
+    shuffled(ev, first)
+    second.permutation(len(ev.view.items))
+    assert first.integers(1 << 30) == second.integers(1 << 30)
+    assert shuffled(dataclasses.replace(ev, routes=None), np.random.default_rng(1)).routes is None

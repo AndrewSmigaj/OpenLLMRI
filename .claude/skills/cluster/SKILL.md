@@ -289,10 +289,32 @@ exports), and "Use for L…" copies the settings into the form's per-layer table
 - **A mass-mean lens's results** show its readings: each class's median and middle half along the
   axis per layer, for its own capture or any other (OP-L5's readings), with exports.
 
+### OP-L11: The network of latent space (no job; worked out when asked)
+
+OP-L9's reading made of the lens's own nodes in place of its experts (DESIGN.md C7). A cluster
+pipeline (CP1, ...) is a chain of nodes over three layers or more that a group of items (5% of the
+lens, 10 at least) stays in, followed toward the node most of its members go to next; it says
+whether both halves of the folds find it again, and reads its members against the expert pipelines
+(the share that keeps each, beside all items' share). A cluster hub (CH1, ...) is a node whose
+items arrive from several nodes of the layer before (two effective sources at least, the strongest
+fifteen kept). A cluster meeting (CM1, ...) is a node that cluster pipelines run into from two
+nodes or more, whether or not the hub rule keeps it: the merging counterpart of a split point.
+Nothing is stored: it follows the version's nodes, so a new k (OP-L3) has its own network, and
+`version` asks for another's.
+
+```bash
+curl -s "http://localhost:8000/api/sessions/SID/lenses/NAME/network"
+```
+
+In the app: the observatory's Pipes and hubs tab lists the cluster pipelines, hubs and meetings
+beside the experts'; a cluster pipeline lights its chain and its members (`sel: "pipe:CP1"`,
+`/app`). Its card is `network` (`/analyze`).
+
 ### Reports
 
-LLM-written cards on the lens, its k profile, nodes, experts, routes and split points, every
-number checked: `/analyze`. Saving a version writes its first reports on its own.
+LLM-written cards on the lens, its k profile, its pipes and hubs, its network of latent space,
+nodes, experts, routes and split points, every number checked: `/analyze`. Saving a version writes
+its first reports on its own.
 
 ## Legacy schemas
 

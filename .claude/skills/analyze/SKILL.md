@@ -6,8 +6,8 @@ description: Analyse a lens with checked reports — read a card's evidence pack
 # Lens analysis
 
 Reports on a lens are **cards** (DESIGN.md E8). A card is about one thing in a lens: the lens
-itself, its k profile, its pipes and hubs, a cluster node, an expert, a route, an expert route or a
-split point. It is written from that thing's **evidence packet**: numbered facts (the only numbers
+itself, its k profile, its pipes and hubs, its network of latent space, a cluster node, an expert,
+a route, an expert route or a split point. It is written from that thing's **evidence packet**: numbered facts (the only numbers
 a card may cite), plus example sentences, tokens and notes.
 
 The lens report has three sections beside its summary (DESIGN.md C7): **clusters** (where and how
@@ -17,6 +17,14 @@ apart from all items' shares). A pipeline (P1, P2, ...) is a chain of experts ac
 layers that a group of items keeps among its four; a hub (H1, ...) is an expert whose items arrive
 from different experts at the layer before. A pipeline every value takes in about its usual share
 is a trunk, not a pattern: with one target word, routing is close to the same for every item.
+
+The **network of latent space** is the same reading of the lens's own nodes (DESIGN.md C7): a
+cluster pipeline (CP1, CP2, ...) is a chain of nodes over three layers or more that a group of
+items stays in; a cluster hub (CH1, ...) is a node whose items arrive from several nodes of the
+layer before; a cluster meeting (CM1, ...) is a node that cluster pipelines run into from two
+nodes or more, the merging counterpart of a split point. Its card also reads each cluster
+pipeline's members against the expert pipelines (the share that keeps each, beside all items'
+share). It follows the version's nodes, so a new k has its own network.
 
 A checker re-computes every number. Each numeral must be followed, in its sentence, by the id of
 the fact it comes from (`89 items [F1]`, `84% [F4]`, `0.33–0.79 [F4, F5]`), and must equal that
@@ -42,17 +50,19 @@ descriptions, which the app still shows.
 | `lens` | the lens across its layers: the lens report |
 | `k` | the k profile: which k to cut at each layer (the lens must be validated) |
 | `routes` | the pipes and hubs: the lens's expert pipelines, its hubs and the experts involved in each designed value (`/cluster` OP-L9 works them out; every build does) |
+| `network` | the network of latent space: the version's cluster pipelines, cluster hubs and meetings, and each cluster pipeline read against the expert pipelines (`/cluster` OP-L11 shows it; worked out when asked) |
 | `L12C0` | cluster node 0 at layer 12 |
 | `L12E5r1` | expert 5 at layer 12, at rank 1 |
 | `L12C0-L13C2` | the route from L12C0 to L13C2 |
 | `L12E5-L13E7r1` | the expert route from L12E5 to L13E7, at rank 1 |
 | `split-L12C1` | the split point: where L12C1's items part ways at the next layer |
 
-All operations read the lens's current version unless `version` is given. "P2", "pipeline 3",
-"hub 2" and "top-1" are references, not numbers: they need no citation.
+All operations read the lens's current version unless `version` is given. "P2", "CP2", "CH1",
+"CM3", "pipeline 3", "hub 2" and "top-1" are references, not numbers: they need no citation.
 
-A save writes, within 28 calls: the lens report, the k advisor (once validated), the pipes and
-hubs, the biggest split points, then the nodes at the best layer.
+A save writes, within 25 calls: the lens report, the k advisor (once validated), the pipes and
+hubs, the network of latent space (when it has a cluster pipeline), the five biggest split points,
+then the nodes at the best layer.
 
 ## Before writing: the probe guide
 
@@ -81,17 +91,17 @@ ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s 
 
 ### OP-2: Write cards in the background
 
-`cards` lists card ids; leave it empty for a save's plan (the lens report, the k advisor, the
-five biggest split points, then the nodes at the best layer). `budget` caps the calls: a card
-takes one or two, the lens report three to six. Saving a version runs the plan with a budget of
-25 on its own.
+`cards` lists card ids; leave it empty for a save's plan (above). `budget` caps the calls (25 when
+left out): a card takes one or two, the lens report three to six. Saving a version runs the plan
+with a budget of 25 on its own. `model` picks the analysts' model (`"model": "claude-sonnet-5-5"`
+or `"claude-opus-5-5"`; the `claude` CLI's default when left out). Analysts run one job at a time.
 
 ```bash
 ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s -X POST "http://localhost:8000/api/sessions/SESSION_ID/lenses/LENS/analysis" -H "Content-Type: application/json" -d '{"cards": ["L12C0", "split-L12C1"], "budget": 6, "created_by": "claude-code"}' | $PY -m json.tool
 ```
 
 Follow the job with `curl -s http://localhost:8000/api/jobs/JOB_ID`; its result lists the cards
-written, failed and skipped.
+written, failed and skipped, the calls made and the tokens used.
 
 ### OP-3: Read a card's packet
 
@@ -134,18 +144,31 @@ app as written in Claude Code.
 ### OP-5: Test the analysts
 
 Before trusting the background analysts, and again whenever their prompts or model change. At one
-layer of a lens (its best by default), about 20 calls:
-- decoys: random populations and the lens with its labels shuffled; a sound analyst calls none
-  of them a clear pattern;
-- planted findings: populations built around one label value; a sound analyst names it;
+layer of a lens (its best by default), 16 calls when no card needs its retry, 29 at most:
+- decoys: random populations, the lens with its designed values shuffled, that shuffled lens's
+  pipes and hubs, and its network of latent space; a sound analyst calls none of them a clear
+  pattern. The shuffled lens also has its expert pipelines' members dealt out again, so that its
+  cluster pipelines no longer line up with its expert pipelines: that line-up is a real pattern,
+  and the network card is asked for it;
+- planted findings: populations built around one label value, and an expert pipeline and a cluster
+  pipeline whose members are planted around a value no real pipeline leans to; a sound analyst
+  names it;
 - predictive descriptions: from a node's card, a second call picks the node's members out of
-  held-out sentences (half are members), scored beside a majority-label baseline.
+  held-out sentences (half are members), scored beside a majority-label baseline; the mean
+  accuracy must reach 0.7.
+
+A lens without routes or without a cluster pipeline leaves those cards out. A pass is for one
+model at one prompt version, so name the model: once for each model that writes cards. `budget`
+is 24 when left out, which a run with many retries can exhaust (a card left unwritten fails the
+run); 28 leaves room.
 
 ```bash
-ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s -X POST http://localhost:8000/api/analysts/tests -H "Content-Type: application/json" -d '{"session_id": "SESSION_ID", "name": "LENS", "created_by": "claude-code"}' | $PY -m json.tool
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s -X POST http://localhost:8000/api/analysts/tests -H "Content-Type: application/json" -d '{"session_id": "SESSION_ID", "name": "LENS", "model": "claude-sonnet-5-5", "budget": 28, "created_by": "claude-code"}' | $PY -m json.tool
 ```
 
-The latest run, and which model and prompt versions have passed:
+Follow the job with `curl -s http://localhost:8000/api/jobs/JOB_ID`; its result says whether the
+run passed, with its calls and tokens. The latest run in full, the prompt version cards are
+written with now, and which model and prompt versions have passed:
 
 ```bash
 ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/analysts/tests | $PY -m json.tool

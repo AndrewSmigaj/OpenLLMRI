@@ -2990,12 +2990,15 @@ requirements:
     out when asked; the network card; the lens report reading the two side by side. The nodes
     where cluster pipelines meet from two nodes or more are listed beside the hubs (cluster
     meetings CM1 and on; decided and built 2026-12-21, L47): the hub rule keeps few of them. The
-    observatory shows the network since 2026-12-21 (ROOM-35). Not built yet: the reports
-    themselves, which no analyst writes until both have passed their test at the prompts as they
-    now are.
+    observatory shows the network since 2026-12-21 (ROOM-35). The analysts' test was run again
+    at the present prompts on 2026-12-22, on Andrew's word: Sonnet 5.5 passed; Opus 5.5, on which
+    the reports are planned, did not, because the test's decoy network still held a real pattern
+    (the two networks lined up); the decoy is corrected and Opus's test is to be run again. The
+    first card on the network of latent space was written that day on the tank lens, by Sonnet
+    5.5. Not written yet: the other lenses' network reports.
   status: decided
   built: partly
-  dates: [2026-12-21]
+  dates: [2026-12-21, 2026-12-22]
   source: message; L43.4; L47
   from: []
   section: design.md#analysis
@@ -3004,10 +3007,11 @@ requirements:
     The cluster and route cards of the labelling are written by Sonnet 5.5 once it has passed the
     analysts' test (LLM-3); if it fails, the choice of model comes back to Andrew. Every cluster
     gets a card, and every route of 10 items or more. Sonnet 5.5 passed the test on 2026-12-21, at
-    the prompts as they were then.
+    the prompts as they were then, and again on 2026-12-22 at the prompts as the network of latent
+    space changed them (version dd54d5ba812a).
   status: decided
   built: no
-  dates: [2026-12-21]
+  dates: [2026-12-21, 2026-12-22]
   source: L43.2; L43.3
   from: []
   section: design.md#analysis

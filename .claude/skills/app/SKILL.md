@@ -29,11 +29,19 @@ A view is the app's view state; give only what differs from the defaults, `sessi
 | `session`, `lens`, `legacy` | the capture, the lens or legacy schema, and whether it's legacy |
 | `layer`, `zoom` | the first layer in view; 6, 12 or 24 steps in view |
 | `color`, `color2`, `fade`, `stripes`, `gradient` | the colour axis, a second axis, the value it fades, stripes, the palette |
-| `rank`, `top` | the expert chart's rank (1 to 4); expert links kept per layer (null for all) |
-| `sel`, `tab` | the selection (`L12C0`, `L12C0>L13C2`, `probe:<id>`), whose path lights up in both charts; the lower tab |
+| `only` | one value of the colour axis shown alone, the others greyed (`"only": "scuba"`); the items stay in the view |
+| `rank`, `top` | the expert chart's rank (1 to 4, or 0 for all four weighted by the model's own gate weights); expert links kept per layer (null for all) |
+| `sel`, `tab` | the selection, whose path lights up in both charts: a node (`L12C0`, `L12E5`, `Generated:<value>` in the output column), a link (`L12C0>L13C2`), an item (`probe:<id>`), an expert pipeline (`pipe:P3`) or a cluster pipeline (`pipe:CP3`); the lower tab: `members` (the default), `output`, `routes` (pipes and hubs) or `experts` (fingerprints) |
 | `step` | the tick (agent runs) or context step the selection lights: an item stands for its run's item at that step, a node for its members there. A step the lens wasn't built on lights through a reading of it (`/cluster` OP-L8); omit for every step |
 | `d3`, `fill` | `d3: false` folds the 3-D view of the lens's own space (shown by default, between the charts and the tabs); `fill` makes one panel fill the workspace: `charts`, `d3`, `lower` or `side` |
-| `workspace` | `layers` (the default) or `build` |
+| `fold` | the observatory's panels folded to their title lines: a list, or one string with spaces between, of `clusters`, `experts`, `lower`, `side` (the 3-D view's fold is `d3`) |
+| `workspace` | where the view opens: `observatory` (the observatory's room page), `layers` or `build`. Left out, it opens where the viewer is: in the observatory from a room's page, in Layers from Layers, Build or a lab's page |
+
+**Not carried by `show` yet:** `keep`, the view narrowed to chosen values of designed axes
+(`axis:value|value;axis:value`, each name percent-encoded). It lives in the app's address
+(`...&keep=label:scuba`), so a link carries it, but the backend's list of view fields lacks it and
+a `show` that names it is refused (400, unknown view fields). To narrow someone's view, give them
+the link.
 
 ## Operations
 

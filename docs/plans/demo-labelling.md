@@ -18,8 +18,12 @@ section and was built that night, and he kept its ten particulars on 2026-12-22 
 day he placed the two attention parts after Part A and before Part B (L50); they get a plan of
 their own, shown to him first. A5 is planned in its own section and was built the same day
 (2026-12-22), in the app alone; its twelve particulars and a filter in the backend are with him
-as L51 and L52. Part A is done but for the analysts' part of A3. The run log is
-`docs/demo-labelling.md`.
+as L51 and L52. That evening he gave his word for the analysts' part of A3: the test was run
+again at the new prompts (Sonnet 5.5 passed; Opus 5.5 did not, on a decoy that held a real
+pattern and is now corrected) and the first network card was written on the tank lens by Sonnet
+5.5. Part A is done but for Opus 5.5's test, which has to be run again and needs his yes. The
+plan for the two attention parts is `docs/plans/attention-parts.md`, with him as L53 to L55. The
+run log is `docs/demo-labelling.md`.
 
 ## Context
 
@@ -101,7 +105,8 @@ Each step ends with its check, a commit, and the run log ticked.
 **Between Part A and Part B** (L50, 2026-12-22): the lens on what attention writes, as the
 attention row, and the share brought by attention on the expert node cards
 [LENS-55, LENS-56, APP-37]. They are not steps of this plan: they need backend changes, so they
-get a plan of their own, shown to Andrew before anything is built [ORDER-21].
+get a plan of their own, shown to Andrew before anything is built [ORDER-21]. That plan is
+`docs/plans/attention-parts.md` (written 2026-12-22; it waits for his word, L53 to L55).
 
 ### Part B: the vocabulary run (answered by L45; after Part A and the two attention parts)
 
@@ -392,7 +397,9 @@ step B1 is written by Claude in the main conversation, by no agent.
 | What | Model, and why | Calls | Tokens, roughly |
 |---|---|---|---|
 | the analysts' test (A2) | Sonnet 5.5: the model being tested | 17 (done) | about 0.2 million |
-| the analysts' test again after A3 changes the prompts | Sonnet 5.5 and Opus 5.5: each is trusted only at the prompt version it passed | about 40 (two more cards a model, for the network) | 0.45 million |
+| the analysts' test again after A3 changes the prompts | Sonnet 5.5 and Opus 5.5: each is trusted only at the prompt version it passed | about 40 (two more cards a model, for the network). **Run 2026-12-22: 38** (Sonnet 22, passed; Opus 16, not passed) | 0.45 million. **Measured: 0.35 million** (Sonnet 0.195, Opus 0.152) |
+| Opus 5.5's test once more, with the decoy corrected (needs his yes) | Opus 5.5: the reports' analyst, trusted only at a prompt version it has passed | 16 to 29 | 0.15 to 0.25 million |
+| the first card on the network of latent space, on the tank lens | planned on Opus 5.5; **written 2026-12-22 on Sonnet 5.5,** the analyst that had passed | 1 | 0.011 million (measured) |
 | the vocabulary lens's cards (B4) | Sonnet 5.5 if it passes: a card describes one group from a page of evidence, which is reading and describing | not known until the lens exists; at 10 clusters a layer and three routes of 10 or more per cluster, about 1,150 (960 cards, a retry for one in five) | 6 to 11 million |
 | the five lenses' cards (C1) | the same | about 2,250 (1,888 cards) | 13 to 23 million |
 | the reports (B5, C2): routes, network, the lens report, per lens | Opus 5.5: the tested analyst, and a report weighs evidence across a whole lens | about 12 a lens, 72 in all | 1.2 to 1.8 million |
@@ -441,9 +448,12 @@ eight to sixteen with two running at a time.
 
 ## Open for Andrew
 
-1. **The analysts' test run again after A3** (the agents table's second row): Sonnet 5.5 and
-   Opus 5.5, about 40 calls, 0.45 million tokens. It starts agents, so it needs his yes. The
-   prompts' version to pass is now `dd54d5ba812a` (the meetings changed it again).
+1. **Opus 5.5's analysts' test once more** (the agents table's third row): 16 to 29 calls, 0.15
+   to 0.25 million tokens. It starts agents, so it needs his yes. Its run of 2026-12-22 did not
+   pass at the prompts' version `dd54d5ba812a`: it called the decoy network a clear pattern, and
+   the decoy did hold one (the run log says how); the decoy is corrected. Sonnet 5.5 passed at
+   that version the same evening, so the cards can be written on it; the reports are planned on
+   Opus.
 2. **The particulars of the narrowed view** (step A5, built 2026-12-22), twelve of them, as
    L51 on the design page; and **whether the backend may narrow too** (L52), for what the app
    cannot narrow from what it holds (A5's section says which) and for a `show` command, which

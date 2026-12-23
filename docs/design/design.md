@@ -130,6 +130,46 @@ backend opened anyway.
 - ( ) No, leave the narrowing in the app
 - ( ) Other
 
+### L53. The plan for the two attention parts [Open]
+
+The plan you asked to see before anything is built is `docs/plans/attention-parts.md`, summed up
+on the plan page under the new app's observatory. It builds the lens on what attention writes, shown as a third chart under the
+clusters and the experts [LENS-55, LENS-57, APP-37], and the share brought by attention on the
+expert node cards [LENS-56]. The model is not loaded: its files are read on the CPU, as node
+details already do. It needs the backend opened for the changes the plan lists by file. One step
+can be struck on its own: telling the analysts, in an expert's evidence, how many of its items
+their context brought there.
+
+- ( ) Go ahead as written (Claude's recommendation)
+- ( ) Go ahead, without the step that changes the analysts' evidence
+- ( ) Change it (say what in the note)
+- ( ) Other
+
+### L54. Where the attention row sits [Open]
+
+On 2026-10-19 you set a row for attention below the Sankeys and the 3-D view [APP-35]. In the
+observatory Claude would put it one place higher: under the expert chart and above the 3-D view,
+in the area the two charts scroll in, so that its columns line up with theirs and one selection
+lights all three [APP-37]. It would start folded to one line, so the room opens as it does today.
+Below the 3-D view it would need its own scrolling kept in step with the charts', and the 3-D
+view would sit between it and the charts it is read against.
+
+- ( ) Under the expert chart, above the 3-D view (Claude's recommendation)
+- ( ) Below the 3-D view, as first set down
+- ( ) Other
+
+### L55. Which captures get an attention lens for the demonstration [Open]
+
+In the October tests a lens on attention's write showed the most on the framing sentences, where
+the read word sits in a question after the text, and less than the state lens on the tank
+sentences. On single words there is no context to bring in. The framing lens is not one of the
+five demonstration lenses, so showing the attention lens at its best adds it to them.
+
+- ( ) The framing sentences and the tank sentences: where it shows the most and where it shows less (Claude's recommendation)
+- ( ) Those two and the friend-or-foe ticks
+- ( ) Every demonstration lens
+- ( ) Other
+
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -637,7 +677,8 @@ Claude's proposal [ORDER-21]:
 2. **with the observatory** (decided 2026-12-21, L35.1 and L35.2): attention's write as a lens
    input, its Sankey as the row, and brought by attention on the expert node cards. Not built
    yet. Its place was decided on 2026-12-22 (L50): after the labelling's observatory steps and
-   before the vocabulary set, with a plan of its own shown to Andrew first;
+   before the vocabulary set, with a plan of its own shown to Andrew first. The plan was written
+   the same day (`docs/plans/attention-parts.md`) and waits for his word (L53 to L55);
 3. **slice 8, conditions and interventions** (after the Winter Survival pilot): blocking and
    swapping attention [INT-10], approved on 2026-12-22 (L48), and the scaffold studies that use
    the attention lens first.
@@ -2012,7 +2053,11 @@ What the design replaced, and with what:
   narrowed to chosen values built in the observatory [APP-38, ROOM-36]: an "Items" control in
   the bar, the choice kept in the address, and both charts, the 3-D view and the tables counted
   again for the kept items; two questions added, for its twelve particulars (L51) and for
-  whether the backend may narrow too (L52).
+  whether the backend may narrow too (L52). That evening, on Andrew's word: the analysts' test
+  run again (Sonnet 5.5 passed, Opus 5.5 did not, on a decoy that turned out to hold a real
+  pattern and is corrected), the first card on the network of latent space written on the tank
+  lens, and the skill files brought up to date. The plan for the two attention parts written,
+  with three questions for it (L53 to L55).
 
 ## Decision log {#decision-log}
 
@@ -2255,3 +2300,11 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
       own shown to him first [ORDER-21, LENS-55, LENS-56, APP-37].
   - still his to decide: the twelve particulars of the view narrowed to chosen values
     [ROOM-36] (L51), and whether the backend may narrow too [APP-38] (L52).
+  - his word in chat that evening, on three things Claude had asked:
+    - the analysts' test is run again at the new prompts, and the first card on the network of
+      latent space is written [LLM-18, LLM-19];
+    - the skill files are updated as Claude sees fit; hooks and settings files stay closed;
+    - the local commits are pushed, once.
+  - put to him the same evening: the plan for the two attention parts (L53), where the attention
+    row sits, which differs from the place first set for it [APP-35, APP-37] (L54), and which
+    captures get an attention lens for the demonstration (L55).

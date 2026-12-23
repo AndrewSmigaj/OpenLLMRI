@@ -10,11 +10,12 @@ changed: a vocabulary run on single words first, the five demonstration lenses a
 - [x] A1. `friend-foe-t1` brought level: routes, validation, node details (2026-12-21)
 - [x] A2. The analysts' test for Sonnet 5.5 on the tank lens (2026-12-21: passed)
 - [x] A3. The backend: the network of latent space, its card, token use per call (2026-12-21: built and checked without an analyst)
-- [ ] A3, the part that starts analysts (waits for Andrew's yes): the analysts' test at the new prompts (version `dd54d5ba812a`) on Sonnet 5.5 and Opus 5.5; the network card written on the tank lens
+- [x] A3, the part that starts analysts (Andrew's yes, 2026-12-22): the analysts' test at the new prompts (version `dd54d5ba812a`) run on Sonnet 5.5 (passed) and Opus 5.5 (not passed: the decoy network held a real pattern; corrected); the network card written on the tank lens by Sonnet 5.5
+- [ ] A3, left over: Opus 5.5's test once more, with the corrected decoy (waits for Andrew's yes: 16 to 29 calls)
 - [x] A4. The observatory: cluster pipelines' chips, one hover card, the network report's tab, clusters against experts (2026-12-21, night: built and walked; its ten particulars kept by Andrew on 2026-12-22, L49)
 - [x] A5. The observatory: a view narrowed to chosen values (2026-12-22: built in the app and walked; its twelve particulars are L51, and whether the backend may narrow too is L52)
 
-Between Part A and Part B (L50): the two attention parts, on a plan of their own, shown to Andrew before anything is built.
+Between Part A and Part B (L50): the two attention parts, on a plan of their own, shown to Andrew before anything is built. The plan is `docs/plans/attention-parts.md` (written 2026-12-22; with him as L53 to L55).
 
 ## Part B: the vocabulary run (answered by L45 on 2026-12-21; after Part A)
 
@@ -183,4 +184,61 @@ Between Part A and Part B (L50): the two attention parts, on a plan of their own
   **Seen on the animals lens:** narrowed to the 122 birds and coloured by diet, one node at L14
   holds 76 of them (62%): carnivores 43%, herbivores 33%, omnivores 24%. Whether that is the
   birds' own mix was not checked; the picture shows the reading, it is not a finding.
-
+- **2026-12-22, evening. Andrew's word, and what was done on it.** He gave his word for three
+  things Claude had asked: the analysts' test run again with the first network card written,
+  the skill files updated as Claude sees fit, and the local commits pushed.
+  **Pushed:** the 19 local commits, once. On GitHub the app's and the MUD's checks passed; the
+  backend's stopped at set-up, before any of our code ran: the runner's image has changed and
+  has no Python 3.10.12. Its last run, in October, passed. Not changed: workflow files are
+  closed to Claude.
+  **The backend's own suite, run here in its place: 334 passed, 1 failed.** The failure is
+  Claude's, from step A5: the app's view gained the key `keep`, and a guard test requires the
+  backend's list of view fields to hold every key the app's view has. A5 changed no backend
+  file, so its checks left the backend's suite out, and the test went unrun. The repair is one
+  word in the backend's list, which is closed until L52 is answered. It is on his list.
+  **The analysts' test at the new prompts (`dd54d5ba812a`), on the tank lens at L13,** one
+  model after the other, with a budget of 28 calls each:
+  - **Sonnet 5.5: passed.** 22 calls, about 195,000 tokens. No decoy called clear (two none,
+    three weak), every planted value named (three nodes, the expert pipeline, the cluster
+    pipeline), predictive descriptions 0.83 on average (0.60, 0.95 and 0.95, beside baselines of
+    0.70, 1.00 and 0.95: on no node did the description beat the majority-label baseline).
+  - **Opus 5.5: not passed.** 16 calls, about 152,000 tokens. Every planted value named,
+    predictive descriptions 0.88 (0.70, 1.00, 0.95), four decoys not called clear, and one
+    called clear: the network of the shuffled lens.
+  **Why, read from its card and from the test's code.** Opus wrote that the cluster pipelines
+  hold the labels in tilted, not dominant, shares, and that what sets them apart is the experts
+  their members keep (91% of one pipeline's members keep an expert pipeline that 14% of all
+  items keep). That is true of the decoy. The decoy shuffled the designed values across items
+  and left each cluster pipeline and each expert pipeline holding the items it held, so the two
+  networks still lined up; and the network card's question asks for exactly that line-up. So
+  the decoy held a real pattern, and calling it clear was sound. Sonnet read the same figures
+  and called them weak. The fault was in the test Claude built in step A3, which no analyst had
+  run until now.
+  **Corrected:** the shuffled lens now also has its expert pipelines' members dealt out again
+  (each pipeline keeps its size and its overlap with the others), from a random stream of its
+  own, so every other draw of a run stays what it was. It serves the decoy network and the
+  decoy lens report, which carried the same line-up for its first three cluster pipelines. A unit test plants a
+  cluster pipeline and an expert pipeline on the same items and checks that the shuffled lens
+  no longer shows every member keeping it. The analysis tests, 23 passed; lint and type check
+  clean. The backend was restarted in full, without the model.
+  **Not known:** whether Opus passes the corrected test. Its run needs his yes.
+  **The first card on the network of latent space, on the tank lens:** written by Sonnet 5.5,
+  the analyst that had passed, not by Opus 5.5 as planned. One call, about 11,000 tokens, every
+  number traced, not retried; it shows as tested. It calls the pattern clear: of twelve cluster
+  pipelines, four are nearly one sense each (clothing, vehicle, aquarium, scuba, at 97.6% to
+  100%) and one mostly septic (81%), two of them keep different expert pipelines than the lens
+  does, and the meetings mostly join pipelines of different senses. Claude read it against its
+  evidence: every figure and every meeting and hub it names is in the packet. One caveat of the
+  card is loose: it says register stays close to all items' shares in the first four
+  pipelines, where technical register is at 43% and 48% in two of them against 27% of all
+  items.
+  **The skill files:** `/analyze` (the network card and what the network is; a save's budget
+  of 25 calls and its order; the test's decoys and planted pipelines, its calls, the model and
+  budget fields), `/cluster` (the network's route, as OP-L11), `/app` (the view fields `only`,
+  `fold`, the rank for all four, the selection's forms, the tabs, the observatory as a place to
+  open a view; and that a `show` cannot yet carry `keep`).
+  **Found on the way:** the test's route gives a run 24 calls when no budget is named, where
+  the service's own default is 28; a run with many retries could run out and fail for that
+  alone. Named in the skill; not changed.
+  **The plan for the two attention parts** is written (`docs/plans/attention-parts.md`), read
+  at source first. Nothing of it is built.

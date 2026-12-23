@@ -55,11 +55,20 @@ slice 8 (L48) [INT-10]; and the two attention parts placed after the labelling's
 steps and before the vocabulary set (L50) [ORDER-21]. The same day the views narrowed by
 category were built in the observatory (step A5) [APP-38, ROOM-36]: an "Items" control in the
 bar, the choice kept in the address, and the charts, the 3-D view and the tables counted again
-for the kept items, in the app. What waits for him: the yes that re-running the analysts' test
-needs, since the network's question and the meetings changed the prompts; the narrowed view's
-twelve particulars (L51); and whether the backend may narrow too (L52). Next are the two
-attention parts, on a plan of their own shown to him first; then the vocabulary set. The lens
-workshop (step 7) follows, and takes the new kinds of lens into its plan.
+for the kept items, in the app. That evening he gave his word for three things Claude had
+asked: the analysts' test run again with the first network card written, the skill files
+updated as Claude sees fit, and the local commits pushed. The 19 commits were pushed. The test
+at the new prompts passed on Sonnet 5.5 and did not pass on Opus 5.5 [LLM-19]: Opus called the
+decoy network a clear pattern, and what it read there was real, because shuffling the designed
+values left each cluster pipeline and each expert pipeline holding the items it held, so the two
+networks still lined up. The decoy is corrected (the expert pipelines' members are dealt out
+again); Opus's test has to be run again, which needs his yes. The first card on the network of
+latent space is written on the tank lens, by Sonnet 5.5, the analyst that passed [LLM-18]. The
+three skill files have their lines. The plan for the two attention parts is written
+(`docs/plans/attention-parts.md`) and waits for his word; nothing of it is built. What waits for
+him is listed under "What needs Andrew" below. Next, on his word, are the two attention parts;
+then the vocabulary set. The lens workshop (step 7) follows, and takes the new kinds of lens
+into its plan.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -155,24 +164,31 @@ capture work.
   Claude drafted) and the observatory beside today's Layers, with pictures of both on
   [the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU); the observatory he has
   looked at and kept (2026-12-21);
-- **a yes for the analysts' test** to be run again on Sonnet 5.5 and Opus 5.5, now that the
-  network's question and the meetings have changed the prompts (about 40 calls, 0.45 million
-  tokens), and with it the first card on the network of latent space, on the tank lens;
+- **his word on the plan for the two attention parts** (`docs/plans/attention-parts.md`): the
+  plan with its backend changes (L53), where the attention row sits (L54), and which captures
+  get an attention lens for the demonstration (L55). Nothing is built before it;
+- **a yes for Opus 5.5's analysts' test to be run again,** now that its decoy is corrected (16
+  to 29 calls, about 0.15 to 0.25 million tokens): the reports are planned on Opus, which is
+  trusted only at a prompt version it has passed;
+- **one word in the backend's list of view fields** (`keep`): since step A5 the app's view has
+  it and the backend's list does not, so one of the backend's own tests fails and a `show`
+  command cannot carry a narrowing. The backend is not open for it; it is part of L52;
+- **the backend's check on GitHub,** which stops at set-up since the runner's image changed (no
+  Python 3.10.12 for it): one line of its workflow file would name the image it last passed on.
+  Claude does not change workflow files unasked;
 - **his answers to L51 and L52** on the design page: the narrowed view's twelve particulars,
   and whether the backend may narrow too;
-- **a yes for three skill files** (`/analyze`, `/cluster`, `/app`) to gain the lines the new
-  route, the new card and the new address keys (`only`, `fold`, `keep`) need: Claude does not
-  change skill files unasked;
 - **the guests' cards and the greeter's,** which are still drafts on the roster page; and the
   conversation about discordant studies, when he is ready;
 - the two documents' review, section by section, through the boxes under each section.
 
 ## Decisions needed {#decisions-needed}
 
-None is open on this page. Two are open on [the design page](design.md#decisions-needed),
-beside its standing last question, both about the view narrowed to chosen values: its twelve
-particulars (L51), and whether the backend may narrow too (L52). The three before them (L48,
-L49, L50) were answered on 2026-12-22, and are in
+None is open on this page. Five are open on [the design page](design.md#decisions-needed),
+beside its standing last question: two about the view narrowed to chosen values (its twelve
+particulars, L51, and whether the backend may narrow too, L52) and three about the two attention
+parts (their plan, L53; where the row sits, L54; which captures get an attention lens, L55). The
+three before them (L48, L49, L50) were answered on 2026-12-22, and are in
 [the design's decision log](design.md#decision-log).
 
 ## How we work {#how-we-work}
@@ -827,6 +843,16 @@ plan the step and build it; the plan is `docs/plans/new-app-step-6.md`, its repo
   (`components/observatory/NetworkPanel.tsx`, `CrossTable.tsx`), and three optional settings on
   the charts Layers shares (the hover's lines, the hover box's place, the fingerprint's one
   press), so Layers is as it was. Andrew kept its ten particulars on 2026-12-22 (L49);
+- **the two attention parts, planned (2026-12-22; nothing built)**
+  [LENS-55, LENS-56, LENS-57, APP-37]: the plan is `docs/plans/attention-parts.md`, and waits
+  for Andrew (L53 to L55). In short: attention's write becomes a third thing a lens can be built
+  on, worked out from the two
+  columns every capture stores, so every lens tool works on it unchanged; the observatory gains
+  a third chart under the clusters and the experts, the paired attention lens's Sankey, folded
+  to one line until opened and lit by the same selection; an expert node's card says how many of
+  its items their own attention brought there, beside the layer's share, from the routing worked
+  out again on the CPU. Each part is checked against the October study's own result files. The
+  model is not loaded. Seven steps, no agents;
 - **not built:** the attention row and the share brought by attention (approved, L35.1 and L35.2;
   their plan comes after the labelling's observatory steps and before the vocabulary set, L50),
   depth heatmaps and the runs through a node (still to come in the design).
@@ -1374,6 +1400,10 @@ The plan's own decisions, by date. The design's decisions are in its
   planned and built after the labelling's observatory steps and before the vocabulary set
   [ORDER-21]. The same day, views narrowed to chosen values built in the observatory, in the
   app [APP-38, ROOM-36]; its particulars and a filter in the backend put to him (L51, L52).
+  That evening, his word in chat for three things Claude had asked: the analysts' test run again
+  and the first network card written [LLM-18, LLM-19]; the skill files updated as Claude sees
+  fit (hooks and settings files stay closed); the local commits pushed, once. The plan for the
+  two attention parts put to him (L53 to L55).
 - **2026-12-20:** the remaining steps of the new app reviewed and step 6 planned and built on
   Andrew's go-ahead, with the floor plan and the greeter's name handed to Claude: the order of
   steps 6 to 13 kept; Layers and Build frozen until the retirement; each room's step ends with its
