@@ -383,7 +383,8 @@ settings only); the `/app` skill's line for the new key (a skill file, which wai
 **As built (2026-12-22).** As planned, with four things the plan did not have: the output
 column's make-up on an output axis it is not grouped by is a fourth thing left whole; the
 legend takes a line of its own when little room is left beside the controls; a `show` command
-cannot carry a narrowing until the backend lists the key; and the walk's lines read the tank
+could not carry a narrowing until the backend listed the key (added that evening, on Andrew's
+word); and the walk's lines read the tank
 lens for the counts (it has an output column) and the animals lens for the many-valued axis and
 the empty choice. The live check against the backend raised the first row above to what a
 check can give: equal on five lenses, at three charts each. The run log has the checks.
@@ -456,8 +457,8 @@ eight to sixteen with two running at a time.
    Opus.
 2. **The particulars of the narrowed view** (step A5, built 2026-12-22), twelve of them, as
    L51 on the design page; and **whether the backend may narrow too** (L52), for what the app
-   cannot narrow from what it holds (A5's section says which) and for a `show` command, which
-   cannot carry a narrowing until the backend's list of view keys has `keep`.
+   cannot narrow from what it holds (A5's section says which). A `show` command carries a
+   narrowing since `keep` joined the backend's list of view fields (2026-12-22).
 
 ## Not in this plan
 

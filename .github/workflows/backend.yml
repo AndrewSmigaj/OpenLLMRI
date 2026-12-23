@@ -23,7 +23,7 @@ on:
 jobs:
   checks:
     name: compile + lint + types + tests (CPU)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # pinned: a newer image had no build of Python 3.10.12
     steps:
       - name: Check out the repo
         uses: actions/checkout@v4

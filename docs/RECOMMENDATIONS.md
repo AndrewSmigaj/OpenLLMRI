@@ -1025,7 +1025,8 @@ The meetings (L47) were built first, in the backend. What the work showed:
   fingerprint and the members. The app's counting function then goes, and nothing else in the
   room changes, since the function returns the backend's own shape.
 - **A `show` command cannot carry a narrowing.** The backend refuses a view key it does not
-  list, and `keep` is not listed. One word in that list mends it; it waits with L52.
+  list, and `keep` is not listed. One word in that list mends it; it waits with L52. **Done
+  2026-12-22, on his word:** `keep` is listed, and the backend's suite passes whole again.
 - **A hub's press leads a narrowed view to a note.** The press sets all four ranks, which a
   narrowed view cannot draw, so the reader meets the line that says why. The backend filter
   mends this too. Until then, **suggestion:** leave it, since the line names the two ways out.
@@ -1045,7 +1046,7 @@ The meetings (L47) were built first, in the backend. What the work showed:
   line of its own when little room is left. At laptop width the bar came out a few pixels
   shorter than before on both lenses measured; at desktop width it is unchanged.
 - **Done on his word the same evening:** the `/app` skill now names the address keys `only`,
-  `fold` and `keep` (the last as a key a `show` cannot carry yet).
+  `fold` and `keep` (the last carried by a `show` since the backend lists it, the same evening).
 
 ## 2026-12-22, evening — the analysts' test run again, and the plan for the attention parts
 
@@ -1060,12 +1061,13 @@ The meetings (L47) were built first, in the backend. What the work showed:
   holds the app's view state and the backend's list of view fields together, and step A5 added
   `keep` to the first only. Its checks left the backend's suite out because no backend file had
   changed. **Suggestion:** run the backend's suite at the end of every step, whatever it
-  touched; it takes three minutes. The repair here is one word in that list (with L52).
+  touched; it takes three minutes. The repair here is one word in that list (with L52); done
+  the same evening on his word.
 - **The backend's check on GitHub stops at set-up.** The runner's image is now Ubuntu 26.04,
   for which the set-up action has no Python 3.10.12; the last run that passed was in October.
   **Suggestion:** name the image in the workflow file (`runs-on: ubuntu-24.04`) rather than
-  the latest one, so the check keeps the Python the locked environment was made with. Workflow
-  files are closed to Claude until Andrew says.
+  the latest one, so the check keeps the Python the locked environment was made with. Done the
+  same evening on his word, for that one line; workflow files are otherwise closed to Claude.
 - **The test route's budget and the service's differ.** A test started without a budget gets
   24 calls from the route and would get 28 from the service. The test now writes 13 cards and
   three picks, so 24 leaves room for eight retries of the thirteen. **Suggestion:** one default,

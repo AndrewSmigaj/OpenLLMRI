@@ -7,10 +7,12 @@ this plan builds from), docs/studies/attention_experts/analysis/ (`routing.py`, 
 roadmap), docs/plans/demo-labelling.md (this plan sits between its Part A and Part B),
 .claude/skills/cluster/SKILL.md and .claude/skills/app/SKILL.md (updated at the end)
 
-Status: **proposed 2026-12-22. Nothing is built.** Andrew asked to see this plan before anything
-is built (L50). It needs his word on three things, listed under "Open for Andrew": the plan with
-its backend changes, where the row sits, and which captures get an attention lens. The run log
-will be `docs/attention-parts.md`.
+Status: **approved 2026-12-22, in chat, the evening it was written; in hand.** Andrew asked to
+see this plan before anything was built (L50), and said yes to it as Claude's message put it:
+the plan with its backend changes (L53), and, by Claude's reading of that yes, the row above the
+3-D view (L54) and attention lenses for the framing and the tank sentences (L55). L52 is not
+answered, so the backend's own narrowing is not part of this work. The run log is
+`docs/attention-parts.md`.
 
 The names in this plan (`attention_write`, `attn`, `L3A2`, `brought.json`, the lens names) are
 Claude's proposals.
@@ -143,7 +145,7 @@ today                                   proposed
 
 ## What changes, by file
 
-**Backend (needs Andrew's word; the backend is open only for the network of latent space):**
+**Backend (opened for these changes by Andrew's yes of 2026-12-22):**
 
 | File | Change |
 |---|---|
@@ -235,9 +237,13 @@ answer is in the pictures.
 | The Layers page stays frozen | additions only to what it shares |
 | The model is loaded only for the vocabulary capture (L45.2) | not loaded; its files are read on the CPU |
 | No agents without a yes | none |
-| Backend changes need his word | asked as L53 |
+| Backend changes need his word | asked as L53; given 2026-12-22 |
 
 ## Open for Andrew
+
+Items 1 to 3 were answered on 2026-12-22, in chat, by a yes to the plan as Claude's message put
+it: go ahead as written; the row above the 3-D view; the framing and the tank sentences. Item 4
+is still open.
 
 1. **L53. The plan, with its backend changes.** Go ahead as written; go ahead without the
    reports' lines (step 6); or change it.
