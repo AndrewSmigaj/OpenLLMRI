@@ -13,13 +13,15 @@ changed: a vocabulary run on single words first, the five demonstration lenses a
 - [x] A3, the part that starts analysts (Andrew's yes, 2026-12-22): the analysts' test at the new prompts (version `dd54d5ba812a`) run on Sonnet 5.5 (passed) and Opus 5.5 (not passed: the decoy network held a real pattern; corrected); the network card written on the tank lens by Sonnet 5.5
 - [x] A3, left over: Opus 5.5's test once more, with the corrected decoy (2026-12-22, on Andrew's yes: **passed** at `dd54d5ba812a`, 18 calls, about 0.17 million tokens; the note is under "2026-12-22, late evening")
 - [x] A4. The observatory: cluster pipelines' chips, one hover card, the network report's tab, clusters against experts (2026-12-21, night: built and walked; its ten particulars kept by Andrew on 2026-12-22, L49)
-- [x] A5. The observatory: a view narrowed to chosen values (2026-12-22: built in the app and walked; its twelve particulars are L51, and whether the backend may narrow too is L52)
+- [x] A5. The observatory: a view narrowed to chosen values (2026-12-22: built in the app and walked; its twelve particulars kept by Andrew on 2026-12-23, L51; the backend may narrow too, L52, on the plan `docs/plans/backend-narrowing.md`)
 
 Between Part A and Part B (L50): the two attention parts, on a plan of their own, shown to Andrew before anything is built. The plan is `docs/plans/attention-parts.md` (written 2026-12-22 and approved by him in chat that evening; its run log is `docs/attention-parts.md`).
 
 ## Part B: the vocabulary run (answered by L45 on 2026-12-21; after Part A)
 
-- [ ] B1. The set written and audited
+Before Part B's capture (L52, 2026-12-23): the backend narrows a lens's view, a step of its own. Its plan is `docs/plans/backend-narrowing.md` (waits for Andrew's word, L58; run log `docs/backend-narrowing.md`).
+
+- [ ] B1. The set written and audited (2026-12-23: started. The outline of 64 kinds and 300 families is fixed as Claude's proposal; a sample of 350 words is written and passes its audit; the rest waits for Andrew's look at the shape, L57)
 - [ ] B2. The capture
 - [ ] B3. The lens built, validated, saved
 - [ ] B4. Its cards
@@ -260,3 +262,34 @@ pipelines dealt out again).
 - **Predictive descriptions:** mean accuracy 0.883, as in its first run.
 - Both analysts now hold a pass at the present prompts: Sonnet 5.5 (cards) and Opus 5.5
   (reports). The first network card stays as Sonnet wrote it.
+
+## 2026-12-23: the vocabulary set started (B1), and two answers
+
+Andrew answered L51 and L52 on the design page: the narrowed view's particulars are kept, and the
+backend may narrow too, as a step of its own before the vocabulary set. That step has its own
+plan and run log (`docs/plans/backend-narrowing.md`, `docs/backend-narrowing.md`); nothing of it
+is built.
+
+B1 was started, and stopped where he asked: at the shape.
+
+- **The outline** is in the set's guide (`data/sentence_sets/lexical/vocabulary_v1.md`) and in the
+  design under its sets: five parts of speech as the label, 64 kinds, 300 families of ten words.
+  The set file declares every kind and family, so the audit can say how much is written.
+- **The sample:** 350 words, written in the main conversation: animals and feelings (nouns),
+  moving (verbs), color and light (adjectives), time (adverbs), and all 100 function words.
+- **The audit** (`docs/studies/vocabulary/analysis/audit_set.py`, new; the shared checks plus
+  the nesting, ten words to a family, a table per kind, and a seeded draw for the second-sense
+  read): 0 problems; 35 of 300 families written. Words that split: animals 14 of 50, feelings 12,
+  moving 22, color and light 14, time 4, function words 0 of 100.
+- **The second-sense read:** 40 words drawn (seed 1), read by me. None clear, three doubtful
+  (delight, stagger, turquoise); delight and stagger were replaced (contentment, saunter), and
+  turquoise kept (the colour is its common meaning).
+- **Token counts before writing:** each family's candidate words were counted with the tokenizer
+  (no model loaded) so a family could mix one-token and split words where the words allow.
+  Birds, gaits and the rarer hues split whatever is chosen.
+- **Not done:** the other 2,650 words; the read of 100 words from the whole set; no study file
+  yet (`docs/studies/vocabulary/` holds only the audit, so the studies list does not show it).
+
+**What the rest will cost:** it is written by me here, family by family, with no agent. Each
+family needs its candidates counted, ten chosen and ten entries written; 265 families are left.
+

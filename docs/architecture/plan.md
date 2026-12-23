@@ -75,8 +75,15 @@ can be built on what attention writes; the observatory shows such a lens as a th
 attention row, lit by the same selection; an expert's card, its hover and its evidence say how
 many of its items their own attention brought there; and the table over the fingerprints
 crosses any two of the three views [LENS-55, LENS-56, LENS-57, APP-37, ROOM-37]. What waits
-for him is listed under "What needs Andrew" below. Next is the vocabulary set. The lens workshop
-(step 7) follows, and takes the new kinds of lens into its plan.
+for him is listed under "What needs Andrew" below. On 2026-12-23 he answered two questions: the
+narrowed view's particulars are kept (L51), and the backend may narrow too, as a step of its own
+before the vocabulary set (L52). That step's plan is written (`docs/plans/backend-narrowing.md`)
+and waits for his word (L58). The vocabulary set is started: its outline of 64 kinds and 300
+families is fixed as Claude's proposal, and a sample of 350 of its 3,000 words is written and
+audited (`data/sentence_sets/lexical/vocabulary_v1.json`, its guide beside it); the rest waits
+for his look at the shape (L57). Next, on his word: the backend's narrowing, the rest of the
+set, then its capture. The lens workshop (step 7) follows, and takes the new kinds of lens into
+its plan.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -175,8 +182,9 @@ capture work.
 - **his look at the two attention parts, built on 2026-12-22** (report
   `docs/testing/reports/attention-parts.md`): the nineteen particulars Claude chose are on the
   design page with pictures and wait for his decision (L56), the row's place among them;
-- **his answers to L51 and L52** on the design page: the narrowed view's twelve particulars,
-  and whether the backend may narrow too;
+- **his look at the vocabulary set's shape** (L57 on the design page): the outline of kinds and
+  families, the rules for choosing words, and what a sample of 350 words showed;
+- **his word on the plan for the backend's narrowing** (L58; `docs/plans/backend-narrowing.md`);
 - **the guests' cards and the greeter's,** which are still drafts on the roster page; and the
   conversation about discordant studies, when he is ready;
 - the two documents' review, section by section, through the boxes under each section.
@@ -184,11 +192,10 @@ capture work.
 ## Decisions needed {#decisions-needed}
 
 None is open on this page. Three are open on [the design page](design.md#decisions-needed),
-beside its standing last question: two about the view narrowed to chosen values, its twelve
-particulars (L51) and whether the backend may narrow too (L52), and one about the attention row
-and what attention brought as they were built, nineteen particulars (L56). The six before them
-(L48 to L50 in the form, L53 to L55 in chat) were answered on 2026-12-22, and are in
-[the design's decision log](design.md#decision-log).
+beside its standing last question: the attention row and what attention brought as they were
+built, nineteen particulars (L56); the vocabulary set's shape (L57); and the plan for the
+backend's narrowing (L58). The two about the narrowed view (L51, L52) were answered on
+2026-12-23, and are in [the design's decision log](design.md#decision-log).
 
 ## How we work {#how-we-work}
 
@@ -826,8 +833,9 @@ plan the step and build it; the plan is `docs/plans/new-app-step-6.md`, its repo
   hook Layers shares (`hooks/useLensMarks.ts`), so Layers is as it was. What needs each item's
   gate weights stays whole and says so: the expert chart at all four ranks, the fingerprint, an
   expert's mean weight. Checked against the backend's own counts on the five demonstration
-  lenses. Its twelve particulars wait for Andrew (L51), and so does a filter in the backend,
-  which would replace the app's counting (L52);
+  lenses. Andrew kept its twelve particulars (L51, 2026-12-23) and answered that the backend may
+  narrow too, as a step of its own before the vocabulary set (L52): the plan is
+  `docs/plans/backend-narrowing.md`, waiting for his word (L58);
 - **the network of latent space in the room (2026-12-21, night)** [ROOM-35, LLM-18]: the cluster
   chart's line offers the cluster pipelines as chips (a press lights the members and rings the
   chain in the 3-D view; chips that line up with a pipeline of the other network are ringed); the
@@ -856,6 +864,31 @@ plan the step and build it; the plan is `docs/plans/new-app-step-6.md`, its repo
   reports' evidence carries both. Each part was checked against the October study's own result
   files. The model was not loaded. Seven steps, no agents. Its nineteen particulars wait for
   Andrew's decision (L56);
+- **the backend narrows a lens's view: planned 2026-12-23, waiting for Andrew's word (L58)**
+  [APP-38]. He answered that the backend may narrow too, as a step of its own before the
+  vocabulary set (L52). The plan is `docs/plans/backend-narrowing.md`. In short:
+  - **what it is:** one function that cuts a lens's view down to the kept items, and one
+    parameter, the choice, on four routes: the cluster flows, the expert flows, the fingerprint
+    and the members. The app then asks the backend where it counted by itself or said it could
+    not;
+  - **what comes right for the kept items:** the expert chart at all four ranks, the
+    fingerprint, an expert's mean weight, the output column's make-up, and a hub's press;
+  - **what stays as it is:** node names, colours and the experts' order (the whole lens's); the
+    3-D view, a reading and the outlines (filtered in the app, as today); the pipes and hubs and
+    the network; the Layers and Build pages; and what attention brought, which is still counted
+    for the items shown against the whole lens's mean (against the kept items' own mean it would
+    be a job, not a filter);
+  - **steps:** 0, the four routes timed on the largest lens, and pictures of the four places
+    that say what cannot be narrowed; 1, the backend, with tests on a made-up lens counted by
+    hand; 2, the backend's counts against the app's own on the five demonstration lenses, before
+    anything in the app is removed; 3, the app; 4, the records. Two commits, no agents, no model;
+  - **how sure:** 90% that the four routes work on a narrowed view without being rewritten and
+    that the counts agree; 85% that colours and order hold; 80% that a choice no item has is
+    answered and not refused; **70% that it is fast enough**, the weakest link: not measured, and
+    a lens's files are read again on every request. It is measured first; the fallback is views
+    kept in memory, put to him before it is built;
+  - **after it is built, for his decision:** how the narrowed all-ranks chart and fingerprint
+    read, and the short wait when the choice changes;
 - **not built:** depth heatmaps and the runs through a node (still to come in the design).
 
 **Tests:** the carried-over unit tests keep passing; a test that the layout file is whole (every
@@ -1411,6 +1444,11 @@ The plan's own decisions, by date. The design's decisions are in its
   backend's workflow file given the runner image it last passed on, with one push. That night
   the two attention parts were built [LENS-55, LENS-56, LENS-57, APP-37, ROOM-37]; their
   nineteen particulars wait for his decision (L56).
+- **2026-12-23:** Andrew's answers to L51 and L52 recorded (the narrowed view's particulars
+  kept; the backend may narrow, as a step of its own before the vocabulary set)
+  [APP-38, ROOM-36]. The plan for that step written and put to him (L58). The vocabulary set started
+  [SET-31]: the outline fixed as Claude's proposal, a sample of 350 words written and audited,
+  the shape put to him before the rest (L57).
 - **2026-12-20:** the remaining steps of the new app reviewed and step 6 planned and built on
   Andrew's go-ahead, with the floor plan and the greeter's name handed to Claude: the order of
   steps 6 to 13 kept; Layers and Build frozen until the retirement; each room's step ends with its

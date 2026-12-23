@@ -1161,3 +1161,29 @@ The meetings (L47) were built first, in the backend. What the work showed:
   series' own rectangle inside the chart, not to the chart; the new check missed its bar until
   the series' offset was added. The older hover checks use a helper that already searches for
   the bar. **Suggestion:** none; noted so the next check on a bar starts from the helper.
+
+## 2026-12-23 — the vocabulary set's shape, and the backend's narrowing
+
+- **Measure how common each word is before the vocabulary lens is read.** The verb rule (no verb
+  that is also a common noun) leaves less everyday verbs, so the verb kinds will be rarer words
+  than the nouns, and they split into several tokens more often (44% of the verbs of moving
+  against 28% of the animals in the sample). A lens may then separate verbs from nouns partly by
+  how common or how split they are. The set records the token count; it records no frequency,
+  because none was measured here. A public word-frequency list, joined to the set as one more
+  label, would let every claim about parts of speech be checked within a frequency band. It
+  needs a download, so it needs Andrew's word.
+- **Concreteness is a label of kinds, not of words, in this set.** In the sample it follows the
+  kind exactly. If a claim about concrete against abstract matters, a set that crosses it with
+  the kind would be needed (concrete and abstract words inside one kind), which this outline does
+  not give.
+- **Function words sit in one corner of every design axis** (all abstract, all neutral, all one
+  token, short). A lens will find them easily for several reasons at once.
+- **The second-sense read is one author's judgment.** A check against a dictionary's sense
+  counts would be firmer than my read of 100 words; none is on this computer.
+- **The backend's narrowing: time first.** A lens's files are read again on every request. With
+  the app asking the backend on every change of the choice, the vocabulary lens (3,000 items,
+  six times the largest today) is where a wait would show. The plan measures before it changes
+  anything; views kept in memory are the fallback, and would be put to Andrew first.
+- **What attention brought, against the kept items' own mean,** is not a filter: it needs the
+  items' states again. Left out of the narrowing's plan; worth a job of its own only if a
+  narrowed reading of it is wanted.

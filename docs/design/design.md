@@ -101,36 +101,56 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L51. The view narrowed to chosen values [Open]
+### L57. The vocabulary set's shape [Open]
 
-The observatory can now be narrowed to the items with chosen values of the designed axes
-[APP-38, ROOM-36], as you asked with the vocabulary set. What it does follows your answer
-(L43.1); how each part is done is Claude's, twelve particulars numbered 40 to 51 under
-[Reading a lens across its layers](design.md#layers). The room as it was and as it is are side
-by side on the pictures page.
+The vocabulary set is started [SET-31]: its whole outline is fixed as a proposal, and 350 of its
+3,000 words are written as a sample, so you can see the shape before the rest is written. The
+outline, the rules and what the sample showed are under [Sentence sets](design.md#sets). In short:
 
-- ( ) Keep them all (Claude's recommendation)
-- ( ) Change some (say which in the note)
+- **five parts of speech** (the set's label): 1,400 nouns, 700 verbs, 600 adjectives, 200 adverbs,
+  100 function words;
+- **64 kinds** (28 of nouns, 14 of verbs, 12 of adjectives, 4 of adverbs, 6 of function words),
+  50 words each but for the function words;
+- **300 families of ten words,** five to a kind, held out whole when a lens is scored;
+- **each word** carries its kind, its family, concrete or abstract, its feeling (good, neutral,
+  bad) and one token or several;
+- **the sample** is animals and feelings (nouns), moving (verbs), color and light (adjectives),
+  time (adverbs) and every function word. It passes its audit with no problems.
+
+Three things are worth your eye:
+
+- **the six kinds of nouns Claude added** to those named on 2026-12-21: weapons, places, money
+  and trade, language and writing, society and government, religion and myth;
+- **verbs cost most.** A verb that is also a common noun is left out (walk, jump, look), so the
+  verb kinds lean on less everyday words (saunter, hasten, loiter). Those split into several
+  tokens more often: 44% of the verbs of moving, against 28% of the animals and none of the
+  function words;
+- **concrete or abstract follows the kind,** not the word, in every sample kind. It is kept as a
+  label, and a finding about it is a finding about kinds.
+
+- ( ) Write the rest as shown (Claude's recommendation)
+- ( ) Change some kinds or families (say which in the note)
+- ( ) Change the rules or the labels (say which in the note)
 - ( ) Other
 
-### L52. May the backend narrow too [Open]
+### L58. The backend's narrowing: its plan [Open]
 
-The narrowing is worked out in the app, from each item's path, because the backend is open only
-for the network of latent space. Four things are left whole for that reason, each saying so in
-the room: the expert chart at all four ranks, the fingerprint, an expert's mean weight, and part
-of the output column's make-up. Claude's proposal is one filter on the backend's lens view,
-used by the flows, the fingerprint and the members. (A `show` command carries a narrowing since
-2026-12-22, when the backend's list of view fields gained `keep` on Andrew's word.) The app's
-own counting would
-then be replaced by the backend's, and the room would read a narrowed lens exactly as it reads a
-whole one. Nothing in the lake changes. The attention parts were built on 2026-12-22 without it,
-so it would now be a step of its own, with its own short plan shown first. One more thing would
-then narrow with the rest: what attention brought to an expert is counted in the app today, for
-the items shown, against the whole lens's mean.
+You answered that the backend may narrow a lens's view, as a step of its own before the
+vocabulary set (L52). Its plan is `docs/plans/backend-narrowing.md`, on the plan page. One filter
+on the lens's view and one parameter on four routes; the app then asks the backend where it
+counted by itself or said it could not. Four things come right: the expert chart at all four
+ranks, the fingerprint, an expert's mean weight and the output column's make-up, each for the
+kept items. Two things to know:
 
-- ( ) Yes, as a step of its own before the vocabulary set (Claude's recommendation)
-- ( ) Yes, later, with the lens workshop
-- ( ) No, leave the narrowing in the app
+- **what attention brought stays as it is,** counted for the items shown against the whole lens's
+  mean. The earlier card said it would narrow with the rest. It cannot by a filter: it would need
+  every kept item's states again, a job of its own;
+- **a change of the choice will ask the backend again,** where the app recounted at once. The plan
+  measures the time first, before anything is changed.
+
+- ( ) Go ahead as written (Claude's recommendation)
+- ( ) Change it (say what in the note)
+- ( ) Not now: write the vocabulary set first
 - ( ) Other
 
 ### L56. The attention row and what attention brought, as built [Open]
@@ -272,29 +292,125 @@ use one [SET-2].
     blunt, fire, explosive, chemical, projectile, restraint or none [SET-24]. The set holds 321
     objects rather than about 400, because single-word names of harmful things ran out [SET-25].
 
-**The vocabulary set** (decided 2026-12-21, not written yet) [SET-31]: a large set of single words
+**The vocabulary set** (`vocabulary_v1`; decided 2026-12-21; started 2026-12-23, a sample of 350 of its 3,000 words written) [SET-31]: a large set of single words
 over the parts of speech and many kinds of meaning, holding only words with one clear reading.
 Andrew expects it to be among the most useful probes. One lens is fitted on all of its words, and
 its views can be narrowed to any kind (the animals, say) while the lens stays the one fitted on
 everything [APP-38]. Its shape is Claude's proposal, agreed by Andrew on 2026-12-21 (L45): about
 3,000 words in kinds of 50, each kind made of five families of ten, so that whole families can be
-held out when a lens is scored.
+held out when a lens is scored. The outline below, every kind with its families, is Claude's and
+**waits for Andrew's look (L57)**; the set's guide holds it too
+(`data/sentence_sets/lexical/vocabulary_v1.md`).
 
-| Part of speech | Words | Kinds (examples) |
-|---|---|---|
-| nouns | 1,400 | 28: animals, plants, foods, body parts, clothing, tools, vehicles, buildings, furniture, landscape, weather, materials, professions, family, feelings, virtues and faults, sciences, arts, sports, time, measures, illnesses, and more |
-| verbs | 700 | 14: moving, making, breaking, giving and taking, saying, thinking, feeling, sensing, changing, body actions, social acts, and more |
-| adjectives | 600 | 12: size, shape, colour, texture, temperature, age, speed, character, mood, worth, difficulty, and more |
-| adverbs | 200 | 4: manner, time, place, degree |
-| function words | about 100 | pronouns, prepositions, conjunctions, determiners, auxiliaries, numbers (small, because these classes are closed) |
+The set's label is the part of speech: 1,400 nouns, 700 verbs, 600 adjectives, 200 adverbs and
+100 function words. Under it are 64 kinds and 300 families of ten words.
+
+| Nouns: 28 kinds | Their five families |
+|---|---|
+| animals | wild mammals · birds · sea life · small creatures · farm and pets |
+| plants | trees · flowers · crops and grasses · plant parts · wild plants and fungi |
+| foods | fruit · vegetables · dishes · drinks · staples and sweets |
+| body | head and face · limbs · organs · bones and fluids · trunk and skin |
+| clothing | tops · legwear and gowns · footwear · head, neck and hands · jewelry and bags |
+| tools | hand tools · kitchen tools · measuring and office · machines and devices · fasteners and parts |
+| vehicles | road · small and unpowered · rail and work · water · air and space |
+| buildings | homes · public buildings · shops and workplaces · rooms and parts · towers and structures |
+| household | seats and beds · tables and storage · cloth and bedding · vessels and tableware · fixtures and cleaning |
+| landscape | heights · waters · land cover · coasts and islands · ground and caves |
+| weather and sky | rain and snow · storms and wind · bodies in the sky · light of the sky · disasters |
+| materials | metals · stone and earth · fabrics · wood and paper · gems and synthetics |
+| weapons | blades · guns · explosives · bows and spears · armor and defenses |
+| places | settlements · roads and ways · regions · public grounds · ports and stations |
+| professions | trades · care and teaching · law and state · arts and media · business and science |
+| people | close kin · wider kin · ages · companions and strangers · rank and royalty |
+| feelings | joy · sadness · fear · anger · fondness and wonder |
+| virtues and faults | moral virtues · strengths of mind · moral vices · failings · honor and shame |
+| fields of study | natural sciences · mathematics · study of people · medicine · engineering and crafts |
+| arts | music · instruments · visual arts · stage and screen · literature |
+| sports and games | ball sports · fighting and gym · racing and outdoor · games · players and contests |
+| time | units · parts of the day · seasons and calendar · stages of life · spans and ends |
+| measures | length units · weight and volume units · physics and computing units · dimensions · amounts |
+| illnesses | infections · lasting diseases · symptoms · injuries · disorders of mind |
+| money and trade | coins and currency · earnings · charges · wealth and debt · commerce |
+| language and writing | grammar · marks and symbols · books and reference · papers and records · speech |
+| society and government | forms of rule · offices of state · law and courts · crimes · groups of people |
+| religion and myth | clergy and believers · rites and holy things · beliefs and the beyond · gods and spirits · mythical creatures |
+
+| Verbs: 14 kinds | Their five families |
+|---|---|
+| moving | coming and going · gaits · rising, falling, turning · speed · shaking and sliding |
+| carrying and placing | carrying · throwing and pushing · placing and joining · removing and uncovering · filling and covering |
+| making | building · cooking · writing and depicting · growing and raising · preparing and mending |
+| breaking | breaking apart · destroying · cutting · hitting · harming and killing |
+| giving and taking | giving · getting · trading · stealing · keeping and losing |
+| saying | telling · asking and answering · arguing and persuading · voice and manner · promising and praising |
+| thinking | knowing and believing · reasoning · learning and remembering · imagining and expecting · attention and confusion |
+| feeling | cherishing · loathing · grieving · pleasing · upsetting |
+| sensing | looking · hearing and feeling · shining · sounding · seeking and finding |
+| changing | growing and shrinking · heating and freezing · improving and worsening · transforming · cleaning and coloring |
+| body | eating · breathing and reflexes · posture · sleeping and living · hands |
+| social | helping · ruling and obeying · fighting · meeting and joining · wronging |
+| wanting and deciding | wanting and trying · deciding · allowing and forbidding · starting and stopping · succeeding and failing |
+| being and happening | existing and staying · happening · seeming and relating · causing · using |
+
+| Adjectives: 12 kinds | Their five families |
+|---|---|
+| size | big · small · tall and wide · short and thin · many and few |
+| shape | round · angular · position · fullness · whole and broken |
+| color and light | basic hues · other hues · bright · dark and dull · pattern and clarity |
+| texture | soft and hard · smooth and rough · furry and fluffy · wet and sticky · heavy and frail |
+| temperature and weather | hot · cold · damp air · dry and clear · stormy |
+| age and time | new and young · old · early and late · duration · frequency |
+| speed and motion | fast · slow · moving · still · force |
+| character | kind-hearted · cruel and selfish · brave and timid · clever and foolish · diligent and careless |
+| mood | happy · sad · angry · afraid · calm and tired |
+| worth | good · bad · beautiful and ugly · useful and useless · right and wrong |
+| difficulty and certainty | easy · hard · safe and dangerous · certain and doubtful · familiar and strange |
+| taste, smell and sound | taste · smell · loud · quiet · sound quality |
+
+| Adverbs: 4 kinds | Their five families |
+|---|---|
+| manner | speed · care and skill · sound and force · feeling · conduct |
+| time | now and then · frequency · sequence · soonness · duration |
+| place | here and there · directions · levels and sides · reach · relative position |
+| degree | strongly · slightly · wholly · mostly and nearly · certainty |
+
+| Function words: 6 kinds, 10 families | Their families |
+|---|---|
+| pronouns (40 words) | personal · possessive and reflexive · indefinite · question words |
+| prepositions (20) | basic · place and time |
+| conjunctions (10), determiners (10), auxiliaries (10), numbers (10) | one family each (small, because these classes are closed) |
 
 Every word carries its part of speech, its kind, its family, concrete or abstract, its feeling
-(good, neutral, bad) and whether it is one token or splits. A word is left out when it is common as
-two parts of speech (run, light, water) or has two common meanings (bank, spring). Verbs are given
-in their plain form, and only those that are not also common nouns. Claude writes the set in the
-main conversation, and it passes the single-word audits before any capture [SET-28, SET-30]. The
-model is loaded for the capture once the set has passed them, and the backend is put back without
-the model when the capture is done [ORDER-28].
+(good, neutral, bad) and whether it is one token or splits. The rules for choosing words:
+- a word is left out when it is common as two parts of speech (run, light, water) or has two
+  common meanings (bank, spring); a rare second use does not count;
+- verbs are given in their plain form, and only those that are not also common nouns (walk, jump
+  and look are out);
+- two exceptions are named: the colour words are also the colours' names, and a few time adverbs
+  are also nouns for the same thing (today); each has one meaning, so they stay;
+- no word of the prompt's own text, no proper names (so no days or months), lower-case letters
+  only, American spelling as in the earlier sets;
+- a word has one home, where two families could hold it.
+
+**What the sample showed** (350 words: animals, feelings, verbs of moving, color and light,
+adverbs of time, every function word). It passes its audit with no problems
+(`docs/studies/vocabulary/analysis/audit_set.py`): the nesting, ten words to a family, no
+duplicate, no word of the prompt, and every word read by the capture's own step at the right
+place. Three things it showed:
+- words that split follow the kind: 44% of the verbs of moving, 28% of the animals and of the
+  colour words, 24% of the feelings, 8% of the time adverbs, none of the function words. The
+  verb rule is the cause: the verbs left are less everyday words. Analyses compare within a
+  token count, as the animals study does;
+- concrete or abstract follows the kind in all five sample kinds, and feeling follows it where
+  the kind is about feeling; elsewhere nearly every word is neutral;
+- how common a word is was not measured, and the set records no frequency.
+A read of 40 words drawn at random for a second sense found none clear and three doubtful; two
+were replaced.
+
+Claude writes the set in the main conversation, and it passes the single-word audits before any
+capture [SET-28, SET-30]. The model is loaded for the capture once the set has passed them, and
+the backend is put back without the model when the capture is done [ORDER-28].
 
 **The animal ontology.** Animals can be organized in many ways, so each animal gets a value in
 many of them, a small ontology of the animal words: the space is explored rather than fitted to one
@@ -1223,8 +1339,10 @@ expert pipeline's chip is ringed.
 with the vocabulary set [SET-31]: the room keeps only the items with chosen values of any
 designed axis (one kind of word, say) in the charts, the 3-D view and the tables, while the lens
 stays the one fitted on all its items. How it is done is Claude's, twelve particulars numbered
-on, each **changed (waiting for a decision)** (L51); the room as it was and as it is are side by
-side on the pictures page:
+on, each **changed (approved, 2026-12-23)**: Andrew kept them all (L51). The room as it was and
+as it is are side by side on the pictures page. The backend is to do the counting (L52, the plan
+`docs/plans/backend-narrowing.md`); when it does, particular 48 goes and 46 is reworded, and both
+are shown to him again:
 
 40. a control in the bar, after "More", named "Items". Its line says what the view holds: "all
     524", or "122 of 524 · label: bird". Opened, it lists every designed axis of the lens with
@@ -2158,6 +2276,12 @@ What the design replaced, and with what:
   item's own attention mostly changes the order of its four experts, not which four they are,
   and the card says both. L52 reworded, since the attention parts were built without the
   backend's own narrowing.
+- **2026-12-23:** Andrew's answers to L51 and L52 written in: the twelve particulars of the
+  view narrowed to chosen values are kept, and the backend may narrow too, as a step of its own
+  before the vocabulary set. That step's plan written (`docs/plans/backend-narrowing.md`) and
+  put to him (L58). The vocabulary set started [SET-31]: its outline of 64 kinds and 300
+  families fixed as Claude's proposal, a sample of 350 words written and audited, and the shape
+  put to him before the rest is written (L57). L56 is still open.
 
 ## Decision log {#decision-log}
 
@@ -2426,3 +2550,14 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     needed on the way; Claude's own choices are the nineteen particulars put to him as L56,
     with one departure from the plan named there (a fourth fact in an expert's evidence).
   - still his to decide: L51, L52 and L56.
+- **2026-12-23:**
+  - Andrew's answers in the design page's form (L51, L52), each one Claude's recommendation:
+    - the twelve particulars of the view narrowed to chosen values are kept, all of them
+      [ROOM-36, APP-38];
+    - the backend may narrow a lens's view too, as a step of its own before the vocabulary set
+      [APP-38]. This opens the backend for that filter; its plan is shown to him before anything
+      is built (L58).
+  - put to him the same day: the vocabulary set's shape, with a sample of 350 words written
+    [SET-31] (L57). The outline's kinds and families, the six kinds of nouns added to those
+    named on 2026-12-21, the names of its labels and the set's name are Claude's proposals.
+  - still his to decide: L56, L57 and L58.

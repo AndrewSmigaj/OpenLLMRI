@@ -1179,9 +1179,12 @@ requirements:
     nouns (1,400), verbs (700), adjectives (600), adverbs (200) and function words (about 100);
     every word labelled with its part of speech, kind, family, concrete or abstract, feeling, and
     one token or split; words common as two parts of speech or with two common meanings left out.
+    Started on 2026-12-23 as vocabulary_v1: the outline of 64 kinds and 300 families of ten is
+    fixed as Claude's proposal, and a sample of 350 words is written and audited; the rest waits
+    for Andrew's look at the shape (L57).
   status: decided
-  built: no
-  dates: [2026-12-21]
+  built: partly
+  dates: [2026-12-21, 2026-12-23]
   source: L43.1; L45, L45.1; the shape by Claude
   from: []
   section: design.md#sets
@@ -2429,12 +2432,13 @@ requirements:
     one fitted on all its items. Asked for with the vocabulary set (SET-31). How the control sits
     beside the legend's click (ROOM-32) is Claude's to propose. Built in the observatory on
     2026-12-22 (ROOM-36), in the app: what needs each item's gate weights (the expert chart at
-    all four ranks, the fingerprint, an expert's mean weight) stays whole until the backend may
-    narrow too (L52).
+    all four ranks, the fingerprint, an expert's mean weight) stays whole until the backend
+    narrows too. Andrew answered on 2026-12-23 that it may, as a step of its own before the
+    vocabulary set (L52); its plan is docs/plans/backend-narrowing.md, not built.
   status: decided
-  built: yes
-  dates: [2026-12-21, 2026-12-22]
-  source: L43.1
+  built: partly
+  dates: [2026-12-21, 2026-12-22, 2026-12-23]
+  source: L43.1; L52
   from: []
   section: design.md#layers
 
@@ -4810,12 +4814,12 @@ requirements:
     latent space, which say so. A value shown alone from the legend (ROOM-32) can be turned into
     the narrowing in one press. What the app cannot narrow says so in its place: the expert chart
     at all four ranks, the fingerprint, an expert's mean weight and part of the output column's
-    make-up. How each is done is Claude's, twelve particulars in the design document, waiting for
-    Andrew's decision (L51).
-  status: proposed
+    make-up. How each is done is Claude's, twelve particulars in the design document; Andrew kept
+    them all on 2026-12-23 (L51).
+  status: decided
   built: yes
-  dates: [2026-12-22]
-  source: Claude, from L43.1 (the labelling's plan, step A5)
+  dates: [2026-12-22, 2026-12-23]
+  source: L43.1 (the labelling's plan, step A5); the particulars by Claude, kept in L51
   from: []
   section: design.md#layers
 - id: ROOM-37
