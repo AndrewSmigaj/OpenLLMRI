@@ -69,6 +69,7 @@ interface FoldStackProps {
   orientation: 'horizontal' | 'vertical'
   panels: StackPanel[]
   className?: string
+  layoutKey?: string // the stack is laid out again when this changes (a panel now needs another height at least)
 }
 
 const DIVIDER = 4 // pixels
@@ -78,7 +79,7 @@ const dividers = {
 }
 
 // A resizable stack of panels, some of which fold
-export function FoldStack({ orientation, panels, className }: FoldStackProps) {
+export function FoldStack({ orientation, panels, className, layoutKey }: FoldStackProps) {
   const group = useGroupRef()
   const element = useRef<HTMLDivElement | null>(null)
   const box = useElementSize(element)
@@ -88,11 +89,12 @@ export function FoldStack({ orientation, panels, className }: FoldStackProps) {
     share: dragged.current[p.id] ?? p.share, least: p.least }))
   const folds = panels.map(p => (p.folded ? p.id : '')).join(' ')
 
-  // The page's state leads: lay the stack out again when a panel folds or opens, or the room resizes
+  // The page's state leads: lay the stack out again when a panel folds or opens, the room resizes, or
+  // the page says so
   useEffect(() => {
     if (along > 0) group.current?.setLayout(stackLayout(shares(), along))
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `folds` stands for the panels' fold states
-  }, [folds, along, group])
+  }, [folds, along, group, layoutKey])
 
   return (
     <Group orientation={orientation} groupRef={group} elementRef={element} className={className}

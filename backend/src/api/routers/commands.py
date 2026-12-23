@@ -23,7 +23,7 @@ router = APIRouter()
 
 # The app's view state (frontend/src/hooks/useViewState.ts), plus which workspace shows it
 VIEW_KEYS = {"session", "lens", "legacy", "layer", "zoom", "color", "color2", "fade", "stripes", "only", "keep",
-             "gradient", "rank", "top", "sel", "step", "tab", "d3", "fill", "fold", "workspace"}
+             "attn", "gradient", "rank", "top", "sel", "step", "tab", "d3", "fill", "fold", "workspace"}
 
 
 class Command(BaseModel):

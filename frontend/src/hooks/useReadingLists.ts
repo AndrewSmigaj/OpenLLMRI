@@ -2,7 +2,10 @@
 // node's or a link's from the backend, a pipeline's and a read step's from the capture's sentences;
 // in a narrowed view a node's and a link's kept members too, since the backend lists every member),
 // the item picked from a list, the card the details panel shows, and which reports belong to it.
+// A selection in the attention row (L3A2, L3A2>L4A0; APP-37) is a node or a route of the row's lens:
+// its members, its card, its node details and its report are read from that lens, where it is L3C2.
 import { useMemo, useState } from 'react'
+import { asClusterSelection, isAttentionSelection } from '../utils/attentionRow'
 import { cardIdFor, splitCardFor } from '../utils/cardId'
 import { atStep, litItems } from '../utils/lighting'
 import { membersQuery, parseNodeId, parseSelection, probeSelection } from '../utils/selection'
@@ -26,8 +29,13 @@ export function useReadingLists(view: ViewState, update: UpdateView, data: Readi
     update({ sel: probeSelection(probeId) })
   }
   const narrowed = data.narrowing.kept !== null
-  const query = listSelection && !narrowed ? membersQuery(listSelection, layers[layers.length - 1] ?? 0, view.rank) : null
-  const members = useSelectionMembers(view.session, view.lens, view.legacy, query)
+  // The lens the list's selection is read in: the row's for a selection in the row, else the lens in view
+  const rowLens = data.attention.lens?.name
+  const rowRoutes = data.attention.state?.routes ?? null
+  const listInRow = isAttentionSelection(listSel)
+  const asked = listInRow ? parseSelection(asClusterSelection(listSel)) : listSelection
+  const query = asked && !narrowed && !(listInRow && !rowLens) ? membersQuery(asked, layers[layers.length - 1] ?? 0, view.rank) : null
+  const members = useSelectionMembers(view.session, listInRow && rowLens ? rowLens : view.lens, listInRow ? false : view.legacy, query)
 
   const selectedProbe = selection?.kind === 'probe' ? selection.probeId : null
   // An item's card shows the lit item: with a step chosen, its run's item at that step
@@ -36,16 +44,19 @@ export function useReadingLists(view: ViewState, update: UpdateView, data: Readi
   // link's kept ones
   const ownList = useMemo(() => {
     if (!listSelection || listSelection.kind === 'probe' || (listSelection.kind !== 'pipe' && !narrowed)) return null
-    const wanted = new Set(litItems(listSel, routes?.probe_assignments, routes?.output_of, data.expert.routes?.probe_assignments, pipeMembers))
+    const wanted = new Set(litItems(listSel, routes?.probe_assignments, routes?.output_of, data.expert.routes?.probe_assignments, pipeMembers,
+      rowRoutes?.probe_assignments))
     return sentences.filter(sentence => wanted.has(sentence.probe_id))
     // eslint-disable-next-line react-hooks/exhaustive-deps -- listSel stands for the parsed list selection
-  }, [listSel, narrowed, routes, data.expert.routes, pipeMembers, sentences])
+  }, [listSel, narrowed, routes, data.expert.routes, rowRoutes, pipeMembers, sentences])
   const examples = ownList ?? members.items
+  // A selection in the row is carded from the row's flows, as a cluster node or route of its lens
+  const inRow = isAttentionSelection(view.sel)
   const card = useMemo(
     () => (selection ? cardFor(shownProbe ? { kind: 'probe', probeId: shownProbe } : selection,
-                               data.cluster.routes, data.expert.routes, sentences, examples) : null),
+                               inRow ? rowRoutes : data.cluster.routes, data.expert.routes, sentences, examples) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- view.sel stands for the parsed selection
-    [view.sel, shownProbe, data.cluster.routes, data.expert.routes, sentences, examples])
+    [view.sel, shownProbe, inRow, rowRoutes, data.cluster.routes, data.expert.routes, sentences, examples])
   // At a step read through the lens: that step's items the list's selection stands for (every read
   // item when nothing is selected)
   const readList = useMemo(() => {
@@ -70,10 +81,18 @@ export function useReadingLists(view: ViewState, update: UpdateView, data: Readi
   const selectionCard = cardIdFor(selection, view.rank)
   const reportIds = view.legacy ? [] : !selection && view.tab === 'routes' ? ['network', 'routes'] : selectionCard ? [selectionCard] : []
   const splitId = !view.legacy && selection?.kind === 'node' && flows ? splitCardFor(selection.id, flows.nodes, flows.links) : null
+  // The row's selection in its own lens: the lens, the node (for its details) and the report on it
+  const rowSelection = inRow && rowLens ? parseSelection(asClusterSelection(view.sel)) : null
+  const rowCard = rowSelection ? cardIdFor(rowSelection, view.rank) : null
+  const row = rowSelection && rowLens ? {
+    lens: rowLens, sel: asClusterSelection(view.sel),
+    node: rowSelection.kind === 'node' ? parseNodeId(rowSelection.id) : null,
+    reportIds: rowCard ? [rowCard] : [],
+  } : null
 
   return {
     selection, listSel, listSelection, pick, members, shownProbe, card, ownList, readList, shownRead, runSteps, pickedNode,
-    reportIds, splitId,
+    reportIds, splitId, row,
     clusterNode: pickedNode?.kind === 'cluster' ? { layer: pickedNode.layer, node: pickedNode.index } : undefined,
     clusterPath: shownProbe ? routes?.probe_assignments?.[shownProbe] : undefined,
   }

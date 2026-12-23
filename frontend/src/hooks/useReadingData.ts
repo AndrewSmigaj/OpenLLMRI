@@ -5,11 +5,15 @@
 // and the capture's steps. A view narrowed to chosen values (APP-38) is narrowed here, once: the
 // flows, the points, the reading, the outlines and the listed sentences hold the kept items only,
 // and everything after reads them as it reads a whole lens. The axes, the layers and the legend's
-// categories stay the whole lens's.
+// categories stay the whole lens's. With them, the attention row (APP-37): the capture's lenses on
+// attention's write that hold this lens's items, and, while the row is open, the flows, node details
+// and reports of the one it shows.
 import { useCallback, useMemo, useState } from 'react'
 import type { DynamicAxis, ProbeExample } from '../types/api'
+import { asAttentionFlows, pairedAttentionLenses } from '../utils/attentionRow'
 import { isOutputNode, stripOutputPrefix } from '../constants/outputNodes'
 import { flowsToRoutes } from '../utils/flowsToRoutes'
+import { onAttentionWrite } from '../utils/lensSource'
 import { columnsOf, lastFirst, stepsInView } from '../utils/layerGeometry'
 import { formatKeep, isNarrowed, keeps, keptIds, narrowFlows, narrowReading, narrowTrajectory, parseKeep, validKeep, valueCounts,
   type Keep, type Valued } from '../utils/narrowing'
@@ -98,6 +102,29 @@ export function useReadingData(view: ViewState, update: UpdateView) {
     if (!kept) return wholeExpert
     return view.rank === ALL_RANKS && kept.ids.size > 0 ? notDrawn(ALL_RANKS_WHOLE) : narrowed(wholeExpert, kept, view.session, outputOf)
   }, [itemsError, waiting, kept, wholeExpert, view.rank, view.session, outputOf])
+  // The attention row: the lenses that pair with this one, and the flows of the one the address names
+  // (none: the row is folded). Narrowed as the other charts are, then named as the row names its nodes
+  const viewed = view.legacy ? undefined : listing
+  const pairs = useMemo(() => pairedAttentionLenses(viewed, context.lenses), [viewed, context.lenses])
+  const rowLens = pairs.find(lens => lens.name === view.attn) ?? null
+  const rowName = rowLens?.name ?? ''
+  const wholeAttention = useLensFlows(view.session, rowName, false, 'cluster', 1, grouping)
+  const rowFlows = useMemo<LensFlowsState | null>(() => {
+    if (!rowName) return null
+    if (itemsError || waiting) return itemsError ?? WAITING
+    if (kept && kept.ids.size === 0) return notDrawn(NOTHING_KEPT)
+    if (!wholeAttention.flows) return wholeAttention
+    const flows = asAttentionFlows(kept ? narrowFlows(wholeAttention.flows, kept.ids, kept.valued, kept.keep) : wholeAttention.flows)
+    return { ...wholeAttention, flows, routes: flowsToRoutes(flows, view.session) }
+  }, [rowName, itemsError, waiting, kept, wholeAttention, view.session])
+  const rowDetails = useLensDetails(view.session, rowName, false,
+    !!rowLens && !!rowLens.current && !!rowLens.details?.includes(rowLens.current))
+  const rowCards = useCardList(view.session, rowName, !!rowLens)
+  const attention = {
+    viewed, // the lens in view, unless it is a legacy schema
+    onWrite: !!viewed && onAttentionWrite(viewed), // the lens in view is itself on attention's write: no row
+    pairs, lens: rowLens, state: rowFlows, details: rowDetails, cards: rowCards,
+  }
   const routes = cluster.routes
   const trajectory = useMemo(() => (kept && points.data ? { ...points, data: narrowTrajectory(points.data, kept.has) } : points), [kept, points])
   const reading = useMemo(() => (kept && stepReading.reading ? narrowReading(stepReading.reading, kept.has) : stepReading.reading),
@@ -137,7 +164,7 @@ export function useReadingData(view: ViewState, update: UpdateView) {
   const allSteps = useMemo(() => stepsOf(sentences), [sentences])
 
   return {
-    cluster, expert, routes, axes, context, listing, outlined, nodeDetails, stepReading, reading, trajectory, narrowing,
+    cluster, expert, attention, routes, axes, context, listing, outlined, nodeDetails, stepReading, reading, trajectory, narrowing,
     pipes, network, cards, sentences, listed, layers, columns, answers, steps, first, layersInView, allSteps,
     stepLabel: stepLabelOf(sentences), byOutputCategory: grouping.length === 0,
   }

@@ -41,5 +41,19 @@ export function chartHeights(room: number, open: { clusters: boolean; experts: b
   return { clusters, experts: Math.floor(room) - clusters }
 }
 
+// The heights with the attention row under the two charts (APP-37). Folded, the row takes nothing
+// and the two charts share the room as above. Open, it takes three parts in ten, never under `least`
+// and never so much that an open chart falls under `least`; the two charts share the rest as above.
+export const ATTENTION_SHARE = 0.3
+export function rowHeights(room: number, open: { clusters: boolean; experts: boolean; attention: boolean },
+                           least: number): { clusters: number; experts: number; attention: number } {
+  if (!open.attention) return { ...chartHeights(room, open, least), attention: 0 }
+  const others = Number(open.clusters) + Number(open.experts)
+  if (others === 0) return { clusters: 0, experts: 0, attention: Math.max(least, Math.floor(room)) }
+  const attention = room < (others + 1) * least ? least
+    : Math.min(Math.max(least, Math.floor(room * ATTENTION_SHARE)), Math.floor(room) - others * least)
+  return { ...chartHeights(room - attention, open, least), attention }
+}
+
 // The furthest first column, so the last steps still fill the view
 export const lastFirst = (columns: number, steps: number) => Math.max(0, columns - 1 - steps)

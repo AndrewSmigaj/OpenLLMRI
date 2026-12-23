@@ -1,6 +1,6 @@
 // What surrounds a lens on the page: the capture's sentences and target word, the lens described
 // as a schema summary, and for a legacy schema its /analyze reports and written descriptions.
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiClient } from '../api/client'
 import { useShell } from '../components/shell/shellContext'
 import type { ClusteringSchema, SessionDetailResponse } from '../types/api'
@@ -11,14 +11,20 @@ export interface LensContext {
   details: SessionDetailResponse | null
   summary: ClusteringSchema | undefined
   lens?: LensSummary // a lens's own listing (not a legacy schema's): what has been worked out for it
+  lenses: LensSummary[] // the capture's lenses, as listed with it (none for a legacy schema)
   reports: Record<string, string>
   descriptions: Record<string, string>
 }
 
-const EMPTY: LensContext = { details: null, summary: undefined, reports: {}, descriptions: {} }
+// The context, and a way to read the lens's listing again (after a job the page itself followed)
+export type LensContextState = LensContext & { reload: () => void }
 
-export function useLensContext(session: string, lens: string, legacy: boolean): LensContext {
+const NO_LENSES: LensSummary[] = []
+const EMPTY: LensContext = { details: null, summary: undefined, lenses: NO_LENSES, reports: {}, descriptions: {} }
+
+export function useLensContext(session: string, lens: string, legacy: boolean): LensContextState {
   const [context, setContext] = useState<LensContext>(EMPTY)
+  const [reads, setReads] = useState(0)
   const { events } = useShell() // a lens change (validated, worked out, cut, saved) reads the listing again
 
   useEffect(() => {
@@ -41,12 +47,13 @@ export function useLensContext(session: string, lens: string, legacy: boolean): 
       apiClient.listLenses(session)
         .then(all => {
           const found = all.find(l => !l.legacy && l.name === lens)
-          if (current) setContext(c => ({ ...c, summary: found ? lensAsSchema(found) : undefined, lens: found, reports: {}, descriptions: {} }))
+          if (current) setContext(c => ({ ...c, summary: found ? lensAsSchema(found) : undefined, lens: found, lenses: all, reports: {}, descriptions: {} }))
         })
         .catch(() => undefined)
     }
     return () => { current = false }
-  }, [session, lens, legacy, events.lensRevision])
+  }, [session, lens, legacy, events.lensRevision, reads])
 
-  return context
+  const reload = useCallback(() => setReads(n => n + 1), [])
+  return useMemo(() => ({ ...context, reload }), [context, reload])
 }

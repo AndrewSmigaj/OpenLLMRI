@@ -35,52 +35,49 @@ export function litFlows(items: string[], pathOf: PathOf): Lit {
 // How strongly a lit link shows: a single path fully, a bundle's links by their share of the items
 export const litOpacity = (count: number, total: number) => (total > 0 ? 0.35 + 0.6 * Math.min(1, count / total) : 0)
 
-// The cluster chart's path for one item: its node at each layer, then its output node
-export function clusterPath(assignments: Record<string, Record<string, number>> | undefined, layers: number[],
-                            outputOf?: Record<string, string>): PathOf {
-  return item => {
-    const nodes: (string | null)[] = layers.map(layer => {
-      const node = assignments?.[item]?.[String(layer)]
-      return node === undefined ? null : `L${layer}C${node}`
-    })
-    if (outputOf) nodes.push(outputOf[item] !== undefined ? `Generated:${outputOf[item]}` : null)
-    return nodes
-  }
-}
-
-// The expert chart's path for one item at one rank: its expert at each layer, then its output node
-export function expertPath(experts: Record<string, Record<string, number>> | undefined, layers: number[],
-                           outputOf?: Record<string, string>): PathOf {
-  return item => {
-    const nodes: (string | null)[] = layers.map(layer => {
-      const expert = experts?.[item]?.[String(layer)]
-      return expert === undefined ? null : `L${layer}E${expert}`
-    })
-    if (outputOf) nodes.push(outputOf[item] !== undefined ? `Generated:${outputOf[item]}` : null)
-    return nodes
-  }
-}
-
 type Assignments = Record<string, Record<string, number>>
 
+// One chart's path for an item: its node at each layer, named with the chart's letter (C for a
+// cluster, E for an expert, A for a node of the attention row), then its output node
+export function nodePath(letter: 'C' | 'E' | 'A', nodeOf: Assignments | undefined, layers: number[],
+                         outputOf?: Record<string, string>): PathOf {
+  return item => {
+    const nodes: (string | null)[] = layers.map(layer => {
+      const node = nodeOf?.[item]?.[String(layer)]
+      return node === undefined ? null : `L${layer}${letter}${node}`
+    })
+    if (outputOf) nodes.push(outputOf[item] !== undefined ? `Generated:${outputOf[item]}` : null)
+    return nodes
+  }
+}
+
+// The cluster chart's path for one item: its node at each layer, then its output node
+export const clusterPath = (assignments: Assignments | undefined, layers: number[], outputOf?: Record<string, string>): PathOf =>
+  nodePath('C', assignments, layers, outputOf)
+
+// The expert chart's path for one item at one rank: its expert at each layer, then its output node
+export const expertPath = (experts: Assignments | undefined, layers: number[], outputOf?: Record<string, string>): PathOf =>
+  nodePath('E', experts, layers, outputOf)
+
 // The items a selection stands for: an item; a cluster node's, an expert's (at the chart's rank)
-// or a link's members; an output node's items; a pipeline's members
+// or a link's members; an output node's items; a pipeline's members; and, where the page has an
+// attention row, the members of one of its nodes or links (`attention`: each item's node there)
 export function litItems(selection: string, assignments: Assignments | undefined,
                          outputOf?: Record<string, string>, experts?: Assignments,
-                         pipelines?: Record<string, string[]>): string[] {
+                         pipelines?: Record<string, string[]>, attention?: Assignments): string[] {
   if (!selection) return []
   if (selection.startsWith('probe:')) return [selection.slice('probe:'.length)]
   if (selection.startsWith('pipe:')) return pipelines?.[selection.slice('pipe:'.length)] ?? []
-  const items = Object.keys(assignments ?? experts ?? {})
+  const items = Object.keys(assignments ?? experts ?? attention ?? {})
   const at = (id: string): ((item: string) => boolean) | null => {
     if (id.startsWith('Generated:')) {
       const value = id.slice('Generated:'.length)
       return item => outputOf?.[item] === value
     }
-    const found = /^L(\d+)([CE])(\d+)$/.exec(id)
+    const found = /^L(\d+)([CEA])(\d+)$/.exec(id)
     if (!found) return null
     const [, layer, kind, index] = found
-    const source = kind === 'C' ? assignments : experts
+    const source = kind === 'C' ? assignments : kind === 'E' ? experts : attention
     return item => source?.[item]?.[layer] === Number(index)
   }
   if (selection.includes('>')) {

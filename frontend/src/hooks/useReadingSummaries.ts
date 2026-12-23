@@ -2,10 +2,12 @@
 // and a band of the cluster chart and of the expert chart, and for a 3-D mark. It is built from what
 // the page already holds: the flows, the written reports' headlines (a legacy schema's descriptions),
 // and a cluster node's worked-out details. Output nodes and the weighted view of all four ranks keep
-// the chart's own lines.
+// the chart's own lines. A bar or a band of the attention row (APP-37) is summed up from the row's
+// lens: its flows, its reports' headlines and its nodes' details.
 import { useCallback, useMemo } from 'react'
 import { isOutputNode } from '../constants/outputNodes'
 import type { RouteAnalysisResponse } from '../types/api'
+import { asClusterSelection, isAttentionSelection, toClusterId } from '../utils/attentionRow'
 import { cardIdFor } from '../utils/cardId'
 import { linkKey } from '../utils/lighting'
 import { nodeSummary, routeSummary } from '../utils/nodeSummary'
@@ -27,8 +29,12 @@ const indexOf = (routes: RouteAnalysisResponse | null) => ({
 export function useReadingSummaries(view: ViewState, data: ReadingData): Describe {
   const clusterRoutes = data.cluster.routes
   const expertRoutes = data.expert.routes
-  const index = useMemo(() => ({ cluster: indexOf(clusterRoutes), expert: indexOf(expertRoutes) }), [clusterRoutes, expertRoutes])
+  const rowRoutes = data.attention.state?.routes ?? null
+  const index = useMemo(() => ({ cluster: indexOf(clusterRoutes), expert: indexOf(expertRoutes), row: indexOf(rowRoutes) }),
+    [clusterRoutes, expertRoutes, rowRoutes])
   const details = data.nodeDetails.details
+  const rowDetails = data.attention.details.details
+  const rowHeadlines = data.attention.cards.titles
   const descriptions = data.context.descriptions // a legacy schema's
   const headlines = data.cards.titles // a lens's written reports'
   const axis = data.axes.input.axis
@@ -37,19 +43,21 @@ export function useReadingSummaries(view: ViewState, data: ReadingData): Describ
 
   return useCallback((kind, id) => {
     const first = kind === 'node' ? id : id.split('>')[0]
-    const at = isOutputNode(first) ? null : parseNodeId(first)
+    const inRow = isAttentionSelection(first) // read in the row's lens, where the node is a cluster
+    const at = isOutputNode(first) ? null : parseNodeId(inRow ? toClusterId(first) : first)
     if (!at || (at.kind === 'expert' && rank === 0)) return undefined
-    const chart = index[at.kind]
-    const card = cardIdFor(parseSelection(id), rank)
-    const written = card ? headlines?.get(card) : undefined
+    const chart = inRow ? index.row : index[at.kind]
+    const card = cardIdFor(parseSelection(inRow ? asClusterSelection(id) : id), rank)
+    const written = card ? (inRow ? rowHeadlines : headlines)?.get(card) : undefined
     if (kind === 'node') {
       const record = chart.nodes.get(id)
       if (!record) return undefined
-      const worked = at.kind === 'cluster' && details?.kind === 'umap' ? details.layers[String(at.layer)]?.nodes[String(at.index)] : undefined
+      const from = inRow ? rowDetails : details
+      const worked = at.kind === 'cluster' && from?.kind === 'umap' ? from.layers[String(at.layer)]?.nodes[String(at.index)] : undefined
       return nodeSummary({
         id, count: record.token_count, total: chart.total, of, axis, counts: countsOf(record),
         tokens: worked?.logit_lens.distinctive.map(([token]) => token),
-        description: written || descriptions[`${at.kind}-${at.index}-L${at.layer}`],
+        description: written || (inRow ? undefined : descriptions[`${at.kind}-${at.index}-L${at.layer}`]),
       })
     }
     const link = chart.links.get(id)
@@ -58,7 +66,7 @@ export function useReadingSummaries(view: ViewState, data: ReadingData): Describ
     if (!link || !source || !target || isOutputNode(link.target)) return undefined
     return routeSummary({
       source: link.source, target: link.target, count: link.value, sourceCount: source.token_count, targetCount: target.token_count,
-      axis, counts: countsOf(link), description: written || descriptions[`route-${link.route_signature}`],
+      axis, counts: countsOf(link), description: written || (inRow ? undefined : descriptions[`route-${link.route_signature}`]),
     })
-  }, [index, details, descriptions, headlines, axis, rank, of])
+  }, [index, details, rowDetails, descriptions, headlines, rowHeadlines, axis, rank, of])
 }

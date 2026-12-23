@@ -3,6 +3,7 @@ import '../../test/dom'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import type { ReadingData } from '../../hooks/useReadingData'
 import type { ReadingLight } from '../../hooks/useReadingLight'
 import type { ReadingLists } from '../../hooks/useReadingLists'
@@ -11,7 +12,7 @@ import { parseSelection } from '../../utils/selection'
 import DetailsSide from './DetailsSide'
 
 // Each part is tested where it lives; here only their order matters
-vi.mock('../analysis/AnalysisReport', () => ({ default: ({ label }: { label: string }) => <p>{label}</p> }))
+vi.mock('../analysis/AnalysisReport', () => ({ default: ({ label, lens, cardId }: { label: string; lens: string; cardId: string }) => <p data-lens={lens} data-card={cardId}>{label}</p> }))
 vi.mock('../analysis/ContextSensitiveCard', () => ({ default: ({ children }: { children: ReactNode }) => <div><p>the figures</p>{children}<p>the examples</p></div> }))
 vi.mock('../analysis/SchemaSummary', () => ({ default: () => <p>the lens</p> }))
 vi.mock('../layers/NodeDetails', () => ({ default: () => <p>the node's details</p> }))
@@ -24,9 +25,11 @@ const data = {
 const light = { maps: { experts: {}, outputOf: {} } } as unknown as ReadingLight
 const nothing = { card: null, pickedNode: null, shownProbe: null, shownRead: -1, reportIds: ['lens'], splitId: null, selection: null, clusterPath: {}, runSteps: [] }
 
-function renderSide(lists: Partial<ReadingLists>, sel = '') {
-  render(<DetailsSide view={{ ...DEFAULT_VIEW, session: 's1', lens: 'tank', sel }} update={() => undefined} data={data} light={light}
+function renderSide(lists: Partial<ReadingLists>, sel = '', extra: Partial<ReadingData> = {}) {
+  const update = vi.fn()
+  render(<DetailsSide view={{ ...DEFAULT_VIEW, session: 's1', lens: 'tank', sel }} update={update} data={{ ...data, ...extra }} light={light}
     lists={{ ...nothing, ...lists } as unknown as ReadingLists} visitor={false} filled={false} onFill={() => undefined} />)
+  return { update }
 }
 // whether the first text comes before the second in the page
 const before = (a: string, b: string) => !!(screen.getByText(a).compareDocumentPosition(screen.getByText(b)) & Node.DOCUMENT_POSITION_FOLLOWING)
@@ -53,5 +56,21 @@ describe("the observatory's details", () => {
     renderSide({})
     expect(screen.getByText('Report on this lens')).toBeTruthy()
     expect(screen.queryByText('the figures')).toBeNull()
+  })
+
+  it("cards a node of the attention row from the row's lens: its report and details there, and the way into that lens", async () => {
+    const attention = { cards: { ids: new Set(['L12C2']), reload: () => undefined }, details: {} }
+    const { update } = renderSide({
+      card: { type: 'cluster', data: { clusterId: 2, layer: 12 } }, pickedNode: null, reportIds: [], selection: parseSelection('L12A2'),
+      row: { lens: 'tank-attention', sel: 'L12C2', node: { kind: 'cluster', layer: 12, index: 2 }, reportIds: ['L12C2'] },
+    } as unknown as Partial<ReadingLists>, 'L12A2', { attention } as unknown as Partial<ReadingData>)
+    const report = screen.getByText('Report on L12A2') // named as the row names the node
+    expect([report.getAttribute('data-lens'), report.getAttribute('data-card')]).toEqual(['tank-attention', 'L12C2']) // and read where it is L12C2
+    expect(before('the figures', 'Report on L12A2')).toBe(true)
+    expect(before('Report on L12A2', "the node's details")).toBe(true)
+    expect(before("the node's details", 'the examples')).toBe(true)
+    expect(screen.getByText(/is read in/).textContent).toContain('tank-attention')
+    await userEvent.click(screen.getByRole('button', { name: 'Open that lens' }))
+    expect(update).toHaveBeenLastCalledWith({ lens: 'tank-attention', legacy: false, sel: 'L12C2', attn: '' })
   })
 })

@@ -5,14 +5,17 @@
 // chart's own controls (the rank, how many links and what share of the routing they draw) sit on its
 // header, and each chart's header offers its strongest pipelines as chips: cluster pipelines on the
 // cluster chart, expert pipelines on the expert chart. A chip marked with a ring lines up with the
-// pipeline chosen in the other chart.
+// pipeline chosen in the other chart. Under the two, the attention row (APP-37): one title line until
+// it is opened, then a third chart on the same columns, of the lens on attention's write that holds
+// the same items; opened, it takes its part of the panel's height.
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import type * as echarts from 'echarts'
 import type { LensFlowsState } from '../../hooks/useLensFlows'
 import { useElementSize } from '../../hooks/useElementSize'
 import { ALL_RANKS, RANKS, ZOOMS, type UpdateView, type ViewState } from '../../hooks/useViewState'
 import type { ExportFormat } from '../../utils/exportFigure'
-import { LEFT, NODE_WIDTH, RIGHT, STRIPED_NODE_WIDTH, chartHeights, chartWidth, columnsOf, lastFirst, spacingFor, stepsInView } from '../../utils/layerGeometry'
+import { isAttentionSelection } from '../../utils/attentionRow'
+import { LEFT, NODE_WIDTH, RIGHT, STRIPED_NODE_WIDTH, chartWidth, columnsOf, lastFirst, rowHeights, spacingFor, stepsInView } from '../../utils/layerGeometry'
 import type { Lit } from '../../utils/lighting'
 import type { PipelineChip } from '../../utils/network'
 import type { FlowKind } from '../../utils/readingExport'
@@ -22,17 +25,9 @@ import { shareDrawn, topLinks, type SankeyColours } from '../charts/sankeyOption
 import ExportMenu from '../common/ExportMenu'
 import { Segmented, Slider } from '../controls'
 import { LayerHeader } from '../layers/LayerStrip'
-import { LINE, PanelLine } from '../rooms/panels'
-
-const CHART_HEADER = 24
-const LAYER_HEADER = 20
-const GAP = 8
-const MIN_CHART = 120
-export const FLOWS_FOLDED = LINE + 2 * CHART_HEADER + 2 // pixels: the panel with both charts folded
-// The panel's height at which both charts are in view whole, at their smallest, without scrolling; and
-// what one of them folded takes off it
-export const FLOWS_LEAST = LINE + LAYER_HEADER + 2 * CHART_HEADER + GAP + 2 * MIN_CHART + 2
-export const FLOWS_ONE_CHART = GAP + MIN_CHART
+import { PanelLine } from '../rooms/panels'
+import AttentionLine, { type AttentionRowView } from './AttentionLine'
+import { CHART_HEADER, GAP, LAYER_HEADER, MIN_CHART } from './flowsSizes'
 
 export type Chart = 'clusters' | 'experts'
 const KIND: Record<Chart, FlowKind> = { clusters: 'cluster', experts: 'expert' }
@@ -45,7 +40,9 @@ interface FlowsPanelProps {
   update: UpdateView
   colours: SankeyColours
   outlined?: Record<string, number> // cluster nodes holding items raw space groups differently
-  lit: { cluster: Lit | null; expert: Lit | null } // what the selection lights in each chart
+  attention: AttentionRowView | null // the row under the charts; null where the lens in view has none
+  clusterNote?: string // said beside the cluster chart's title (a lens that is itself on attention's write)
+  lit: { cluster: Lit | null; expert: Lit | null; attention: Lit | null } // what the selection lights in each chart
   ghosts: { cluster: Lit | null; expert: Lit | null } // what only read items take, in each chart
   pipelines: { cluster: PipelineChip[]; expert: PipelineChip[] } // the strongest of each network, as chips on its chart's header
   describe?: (kind: 'node' | 'link', id: string) => string[] | undefined // what a hover says of a bar or a band
@@ -55,6 +52,7 @@ interface FlowsPanelProps {
   onFill: () => void
   visitor: boolean
   onExport: (kind: FlowKind, format: ExportFormat, chart: echarts.ECharts | null) => void
+  onBuilt: (lens: string) => void // the attention row built its lens
 }
 
 // A chart with no flows to draw: still loading, failed, or left out on purpose (a narrowed view says
@@ -110,11 +108,11 @@ function Chips({ chips, selected, onPick }: { chips: PipelineChip[]; selected: s
   )
 }
 
-export default function FlowsPanel({ cluster, expert, columns: lensColumns, view, update, colours, outlined, lit, ghosts, pipelines, describe,
-                                     folded, onFold, filled, onFill, visitor, onExport }: FlowsPanelProps) {
+export default function FlowsPanel({ cluster, expert, attention, clusterNote, columns: lensColumns, view, update, colours, outlined, lit, ghosts,
+                                     pipelines, describe, folded, onFold, filled, onFill, visitor, onExport, onBuilt }: FlowsPanelProps) {
   const scroller = useRef<HTMLDivElement>(null)
   const box = useElementSize(scroller)
-  const charts = useRef<Record<FlowKind, echarts.ECharts | null>>({ cluster: null, expert: null })
+  const charts = useRef<Record<FlowKind, echarts.ECharts | null>>({ cluster: null, expert: null, attention: null })
   const fromScroll = useRef<number | null>(null) // the layer the user's own scrolling last set
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const now = useRef({ layer: view.layer, spacing: 1 }) // as of the latest draw, for a handler that runs later
@@ -125,15 +123,27 @@ export default function FlowsPanel({ cluster, expert, columns: lensColumns, view
   const nodeWidth = colours.stripes ? STRIPED_NODE_WIDTH : NODE_WIDTH
   const spacing = spacingFor(box.width, steps, nodeWidth)
   const width = chartWidth(columns.length, spacing, nodeWidth)
-  const open = (folded.clusters ? 0 : 1) + (folded.experts ? 0 : 1)
-  const room = box.height - LAYER_HEADER - 2 * CHART_HEADER - GAP
-  const heights = chartHeights(room, { clusters: !folded.clusters, experts: !folded.experts }, MIN_CHART)
+  const rowOpen = !!attention?.lens
+  const open = (folded.clusters ? 0 : 1) + (folded.experts ? 0 : 1) + (rowOpen ? 1 : 0)
+  // every title line, and a gap between each open chart and the next
+  const room = box.height - LAYER_HEADER - (attention ? 3 : 2) * CHART_HEADER - GAP * Math.max(1, open - 1)
+  const heights = rowHeights(room, { clusters: !folded.clusters, experts: !folded.experts, attention: rowOpen }, MIN_CHART)
   const geometry = { width, left: LEFT, right: RIGHT, nodeWidth, showLabels: view.zoom <= 12 }
   // what share of the routing the expert chart's strongest links carry, when it draws only those
   const drawn = useMemo(() => (view.top !== null && expert.routes
     ? shareDrawn(expert.routes.links, topLinks(expert.routes.links, view.top)) : null), [expert.routes, view.top])
   const first = Math.min(view.layer, lastFirst(columns.length, steps))
   now.current = { layer: view.layer, spacing }
+
+  // In a short window three open charts are taller than their panel, which then scrolls. The row is the
+  // last of them: when it opens (by a press, or with the address) the panel is brought to its foot. It
+  // comes before the next effect, whose glide to a layer a later jump would cut short
+  const rowDrawn = rowOpen && !!attention?.state
+  const sized = box.height > 0
+  useEffect(() => {
+    const element = scroller.current
+    if (element && rowDrawn && sized) element.scrollTop = element.scrollHeight - element.clientHeight
+  }, [rowDrawn, sized])
 
   // The address's first layer brings that column into view, unless the user's scrolling set it
   useEffect(() => {
@@ -163,7 +173,7 @@ export default function FlowsPanel({ cluster, expert, columns: lensColumns, view
   }
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
 
-  const header = (title: string, chart: Chart, extra?: ReactNode) => {
+  const header = (title: string, chart: Chart, extra?: ReactNode, note?: string) => {
     const shut = folded[chart]
     return (
       <div className="sticky left-0 z-10 flex items-center gap-2 overflow-hidden bg-panel px-1.5"
@@ -175,6 +185,7 @@ export default function FlowsPanel({ cluster, expert, columns: lensColumns, view
           <span aria-hidden className={`inline-block text-ink-faint transition-transform ${shut ? '' : 'rotate-90'}`}>▸</span>
           {title}
         </button>
+        {note && <span className="shrink-0 text-[11px] text-ink-muted" role="note">{note}</span>}
         {!shut && extra}
         {!shut && (
           <ExportMenu formats={['png', 'svg', 'csv', 'json']} disabled={!(chart === 'clusters' ? cluster : expert).routes}
@@ -211,6 +222,9 @@ export default function FlowsPanel({ cluster, expert, columns: lensColumns, view
     </>
   )
   const select = (sel: string) => update({ sel })
+  // A node of the row belongs to the row's lens, so a selection in the row ends when the row folds or
+  // shows another lens
+  const showRow = (lens: string) => update({ attn: lens, ...(isAttentionSelection(view.sel) ? { sel: '' } : {}) })
   const clusterControls = (
     <>
       <Chips chips={pipelines.cluster} selected={view.sel} onPick={select} />
@@ -244,17 +258,31 @@ export default function FlowsPanel({ cluster, expert, columns: lensColumns, view
               <LayerHeader columns={columns} left={LEFT} spacing={spacing} width={width} />
             </div>
           )}
-          {header('Clusters', 'clusters', clusterControls)}
+          {header('Clusters', 'clusters', clusterControls, clusterNote)}
           {!folded.clusters && (cluster.routes
             ? <AllLayerSankeyView routes={cluster.routes} geometry={{ ...geometry, height: heights.clusters }} colours={colours} outlined={outlined} lit={lit.cluster}
                 ghosts={ghosts.cluster} selected={view.sel} tidy describe={describe} onSelect={select} onChartReady={chart => { charts.current.cluster = chart }} />
             : <Status state={cluster} height={heights.clusters} width={box.width} />)}
-          {open === 2 && <div style={{ height: GAP }} />}
+          {!folded.clusters && !folded.experts && <div style={{ height: GAP }} />}
           {header('Experts', 'experts', expertControls)}
           {!folded.experts && (expert.routes
             ? <AllLayerSankeyView routes={expert.routes} geometry={{ ...geometry, height: heights.experts }} colours={colours} top={view.top} keepOrder lit={lit.expert}
                 ghosts={ghosts.expert} selected={view.sel} tidy describe={describe} onSelect={select} onChartReady={chart => { charts.current.expert = chart }} />
             : <Status state={expert} height={heights.experts} width={box.width} />)}
+          {attention && (
+            <>
+              {rowOpen && open > 1 && <div style={{ height: GAP }} />}
+              <AttentionLine row={attention} height={CHART_HEADER} width={box.width} visitor={visitor} onShow={showRow} onBuilt={onBuilt}>
+                <ExportMenu formats={['png', 'svg', 'csv', 'json']} disabled={!attention.state?.routes}
+                  onExport={format => onExport('attention', format, charts.current.attention)} />
+              </AttentionLine>
+              {rowOpen && attention.state && (attention.state.routes
+                ? <AllLayerSankeyView routes={attention.state.routes} geometry={{ ...geometry, height: heights.attention }} colours={colours}
+                    lit={attention.quiet ? null : lit.attention} selected={view.sel} tidy describe={describe} onSelect={select}
+                    onChartReady={chart => { charts.current.attention = chart }} />
+                : <Status state={attention.state} height={heights.attention} width={box.width} />)}
+            </>
+          )}
         </div>
       </div>
     </div>

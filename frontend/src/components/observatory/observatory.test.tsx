@@ -8,8 +8,11 @@ import type { LensFlowsState } from '../../hooks/useLensFlows'
 import type { ReadingData } from '../../hooks/useReadingData'
 import type { StepReading } from '../../hooks/useStepReading'
 import { DEFAULT_VIEW, type ViewState } from '../../hooks/useViewState'
+import { apiClient } from '../../api/client'
 import type { RouteAnalysisResponse } from '../../types/api'
+import type { LensSummary } from '../../types/lens'
 import type { Keep } from '../../utils/narrowing'
+import type { AttentionRowView } from './AttentionLine'
 import FlowsPanel from './FlowsPanel'
 import NarrowControl from './NarrowControl'
 import ViewBar from './ViewBar'
@@ -17,9 +20,15 @@ import ViewBar from './ViewBar'
 // jsdom has no canvas: the charts themselves are checked in the browser
 vi.mock('../charts/AllLayerSankeyView', () => ({ default: ({ top }: { top?: number | null }) => <p>a chart{top === undefined ? '' : `, links ${top ?? 'all'}`}</p> }))
 
+// the row's build is followed by the app's job runner, which the shell provides: here only what it is asked to start
+const runner = vi.hoisted(() => ({ start: vi.fn() }))
+vi.mock('../../hooks/useJobRunner', () => ({
+  useJobRunner: () => ({ job: null, error: null, starting: false, running: false, start: runner.start, cancel: () => undefined }),
+}))
+
 const routes = { nodes: [], links: [], window_layers: [0, 1, 2, 3] } as unknown as RouteAnalysisResponse
 const flows: LensFlowsState = { flows: null, routes, loading: false, error: null }
-const DARK = { cluster: null, expert: null }
+const DARK = { cluster: null, expert: null, attention: null }
 const colours = { input: { axis: 'label', values: ['a', 'b'], gradient: 'red-blue' as const }, output: null, stripes: false }
 
 function renderFlows(view: Partial<ViewState> = {}, extra: Partial<Parameters<typeof FlowsPanel>[0]> = {}) {
@@ -28,7 +37,7 @@ function renderFlows(view: Partial<ViewState> = {}, extra: Partial<Parameters<ty
   render(<FlowsPanel cluster={flows} expert={flows} view={{ ...DEFAULT_VIEW, session: 's1', lens: 'tank', ...view }} update={update}
     colours={colours} lit={DARK} ghosts={DARK} pipelines={{ cluster: [{ id: 'CP1', title: 'CP1: L3–L9, 30 members', marked: true }], expert: [{ id: 'P1', title: 'P1: L2–L9, 40 members', marked: false }] }}
     folded={{ clusters: false, experts: false }} onFold={onFold} filled={false} onFill={() => undefined} visitor={false}
-    onExport={() => undefined} {...extra} />)
+    attention={null} onExport={() => undefined} onBuilt={() => undefined} {...extra} />)
   return { update, onFold }
 }
 
@@ -115,6 +124,88 @@ describe("the observatory's charts", () => {
     renderFlows({}, { visitor: true })
     expect(screen.getByRole('radio', { name: 'top' }).hasAttribute('disabled')).toBe(true)
     expect(screen.getByRole('radio', { name: 'Rank 2' }).hasAttribute('disabled')).toBe(false) // looking at another rank is looking
+  })
+})
+
+const lensOf = (name: string, source: string, extra: Partial<LensSummary> = {}): LensSummary => ({
+  name, kind: 'umap', legacy: false, session_id: 's1', n_items: 400, current: 'v1', settings: { n_neighbors: 15, dimensions: 6, min_dist: 0.1, metric: 'euclidean', seed: 42 },
+  site: { source, token_position: 1 }, filters: { last_occurrence_only: true }, k_per_layer: [3, 2, 4, 6], ...extra,
+})
+const VIEWED = lensOf('framing', 'residual_stream')
+const PAIR = lensOf('framing-attention', 'attention_write')
+const rowOf = (extra: Partial<AttentionRowView> = {}): AttentionRowView => ({ viewed: VIEWED, pairs: [PAIR], lens: null, state: null, quiet: false, ...extra })
+
+describe('the attention row', () => {
+  it('is one line under the expert chart until it is opened', async () => {
+    const { update } = renderFlows({}, { attention: rowOf() })
+    expect(screen.getAllByText(/^a chart/)).toHaveLength(2)
+    expect(screen.getByText('framing-attention')).toBeTruthy()
+    expect(screen.queryByRole('combobox', { name: "The lens on attention's write" })).toBeNull() // one lens pairs: nothing to choose
+    await userEvent.click(screen.getByRole('button', { name: 'Open Attention' }))
+    expect(update).toHaveBeenLastCalledWith({ attn: 'framing-attention' })
+  })
+
+  it('opened, is a third chart; folding it ends a selection in the row, and no other', async () => {
+    const { update } = renderFlows({ attn: 'framing-attention', sel: 'L3A2' }, { attention: rowOf({ lens: PAIR, state: flows }) })
+    expect(screen.getAllByText(/^a chart/)).toHaveLength(3)
+    await userEvent.click(screen.getByRole('button', { name: 'Fold Attention' }))
+    expect(update).toHaveBeenLastCalledWith({ attn: '', sel: '' })
+    cleanup()
+    const kept = renderFlows({ attn: 'framing-attention', sel: 'L3C1' }, { attention: rowOf({ lens: PAIR, state: flows }) })
+    await userEvent.click(screen.getByRole('button', { name: 'Fold Attention' }))
+    expect(kept.update).toHaveBeenLastCalledWith({ attn: '' })
+  })
+
+  it('stays open with both charts folded, and says why a loading or a narrowed row is not drawn', () => {
+    const waiting = { flows: null, routes: null, loading: false, error: null, note: 'No item of the lens has these values.' }
+    renderFlows({ attn: 'framing-attention' }, { attention: rowOf({ lens: PAIR, state: waiting }), folded: { clusters: true, experts: true } })
+    expect(screen.queryAllByText(/^a chart/)).toHaveLength(0)
+    expect(screen.getByRole('status').textContent).toBe('No item of the lens has these values.')
+    expect(screen.getByRole('button', { name: 'Fold Attention' })).toBeTruthy()
+  })
+
+  it('lists the lenses when several pair, the newest first, and shows the one chosen', async () => {
+    const older = lensOf('framing-attention-k6', 'attention_write')
+    const { update } = renderFlows({}, { attention: rowOf({ pairs: [PAIR, older] }) })
+    const list = screen.getByRole('combobox', { name: "The lens on attention's write" }) as HTMLSelectElement
+    expect([...list.options].map(option => option.value)).toEqual(['framing-attention', 'framing-attention-k6'])
+    expect(list.value).toBe('framing-attention')
+    await userEvent.selectOptions(list, 'framing-attention-k6')
+    expect(update).toHaveBeenLastCalledWith({ attn: 'framing-attention-k6' })
+  })
+
+  it('offers to build one when no lens pairs, with the lens in view\'s recipe', async () => {
+    const build = vi.spyOn(apiClient, 'buildLens').mockResolvedValue({ job_id: 'job_1', session_id: 's1', name: 'framing-attention' })
+    renderFlows({}, { attention: rowOf({ pairs: [] }) })
+    expect(screen.getByText("no lens on attention's write holds these items")).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Open Attention' }).hasAttribute('disabled')).toBe(true) // nothing to open
+    await userEvent.click(screen.getByRole('button', { name: 'Build one' }))
+    expect(runner.start).toHaveBeenCalledTimes(1)
+    await runner.start.mock.calls[0][0]() // what the runner is asked to start
+    expect(build).toHaveBeenCalledWith(expect.objectContaining({
+      session_id: 's1', name: 'framing-attention', source: 'attention_write', token_position: 1, k_per_layer: [3, 2, 4, 6],
+      n_neighbors: 15, dimensions: 6, seed: 42, created_by: 'app',
+    }))
+    build.mockRestore()
+  })
+
+  it('keeps the build from a visitor', () => {
+    renderFlows({}, { attention: rowOf({ pairs: [] }), visitor: true })
+    const offer = screen.getByRole('button', { name: 'Build one' })
+    expect(offer.hasAttribute('disabled')).toBe(true)
+    expect(offer.getAttribute('title')).toMatch(/^Visitors look/)
+  })
+
+  it('says that a step read through the lens is not placed in the row', () => {
+    renderFlows({ attn: 'framing-attention' }, { attention: rowOf({ lens: PAIR, state: flows, quiet: true }) })
+    expect(screen.getByText('the step read through the lens is not placed here')).toBeTruthy()
+  })
+
+  it("has no row on a lens that is itself on attention's write: its cluster chart says so", () => {
+    renderFlows({}, { attention: null, clusterNote: "of what attention writes: this lens is built on attention's write" })
+    expect(screen.getByText("of what attention writes: this lens is built on attention's write")).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Attention/ })).toBeNull()
+    expect(screen.getAllByText(/^a chart/)).toHaveLength(2)
   })
 })
 

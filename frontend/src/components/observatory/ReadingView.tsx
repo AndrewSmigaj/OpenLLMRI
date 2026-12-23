@@ -4,7 +4,8 @@
 // and what is read beside them on the right (the details of the selection over the tables). The 3-D
 // view's scene is as wide as its panel at the spread it starts with, so past the height that scene
 // takes the room goes to the charts (ROOM-29, ROOM-33). Which panels are folded, and everything else
-// about the view, is kept in the address.
+// about the view, is kept in the address. Under the expert chart sits the attention row (APP-37): a
+// lens on attention's write for the same items, one line until it is opened.
 import type * as echarts from 'echarts'
 import { useMemo } from 'react'
 import type { Fill, Fold, UpdateView, ViewState } from '../../hooks/useViewState'
@@ -22,7 +23,8 @@ import { parseSelection } from '../../utils/selection'
 import type { TrajectoryExport } from '../charts/TrajectorySpace'
 import { FoldStack, STRIP, SideStrip } from '../rooms/panels'
 import DetailsSide, { SIDE } from './DetailsSide'
-import FlowsPanel, { FLOWS_FOLDED, FLOWS_LEAST, FLOWS_ONE_CHART } from './FlowsPanel'
+import FlowsPanel from './FlowsPanel'
+import { FLOWS_ONE_CHART, flowsFolded, flowsLeast } from './flowsSizes'
 import SpacePanel from './SpacePanel'
 import TablesPanel from './TablesPanel'
 import ViewBar from './ViewBar'
@@ -83,8 +85,20 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
   }, [view.sel, network])
   const pipelines = useMemo(() => pipelineChips(light.pipelines ?? [], network, view.sel, PIPELINE_CHIPS),
     [light.pipelines, network, view.sel])
-  const flowsOut = (kind: FlowKind, format: ExportFormat, chart: echarts.ECharts | null) =>
-    exportFlows(view, axes, kind, kind === 'cluster' ? data.cluster : data.expert, format, chart)
+  // The attention row: for a UMAP lens that is not itself on attention's write
+  const { attention } = data
+  const row = useMemo(() => (attention.viewed?.kind === 'umap' && !attention.onWrite
+    ? { viewed: attention.viewed, pairs: attention.pairs, lens: attention.lens, state: attention.state, quiet: !!data.reading } : null),
+    [attention.viewed, attention.onWrite, attention.pairs, attention.lens, attention.state, data.reading])
+  // The lens the row built is listed again, and the row opens on it
+  const rowBuilt = (lens: string) => {
+    data.context.reload()
+    update({ attn: lens })
+  }
+  const flowsOut = (kind: FlowKind, format: ExportFormat, chart: echarts.ECharts | null) => {
+    const state = kind === 'cluster' ? data.cluster : kind === 'expert' ? data.expert : attention.state
+    if (state) exportFlows(view, axes, kind, state, format, chart, data.cluster.flows?.recipe)
+  }
   const spaceOut = (format: ExportFormat, handle: TrajectoryExport) => exportTrajectories(format, {
     view, colours: axes, handle, layers: data.layersInView, lens: data.cluster.flows?.recipe, lit: light.litList.length,
     frame: { fit: space.trajectory.data?.fit, note: space.frameNote, share: space.trajectory.data?.share },
@@ -97,10 +111,11 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
         onStep: step => update({ step }), reading: data.stepReading } : null} />
   )
   const flows = (
-    <FlowsPanel cluster={data.cluster} expert={data.expert} columns={data.columns} view={view} update={update} colours={colours}
+    <FlowsPanel cluster={data.cluster} expert={data.expert} attention={row} columns={data.columns} view={view} update={update} colours={colours}
+      clusterNote={attention.onWrite ? 'of what attention writes: this lens is built on attention\'s write' : undefined}
       outlined={data.outlined} lit={light.lit} ghosts={light.ghosts} pipelines={pipelines} describe={describe} visitor={visitor}
       folded={{ clusters: folded('clusters'), experts: folded('experts') }} onFold={(chart, on) => fold(chart)(on)}
-      filled={filled('charts')} onFill={fill('charts')} onExport={flowsOut} />
+      filled={filled('charts')} onFill={fill('charts')} onExport={flowsOut} onBuilt={rowBuilt} />
   )
   // A panel that fills the room is open, whatever the address says of its fold
   const space3d = (
@@ -131,10 +146,12 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
   const main = (
     <div className="flex h-full min-w-0 flex-col">
       {bar}
-      <FoldStack orientation="vertical" className="min-h-0 flex-1" panels={[
+      <FoldStack orientation="vertical" className="min-h-0 flex-1" layoutKey={row?.lens ? 'row' : ''} panels={[
         // the charts are given the height that shows each open one whole; the 3-D view takes the rest
-        { id: 'charts', share: CHARTS_SHARE, minSize: 150, least: FLOWS_LEAST - (folded('clusters') || folded('experts') ? FLOWS_ONE_CHART : 0),
-          folded: chartsFolded(folds), onFold: fold('charts'), foldedSize: FLOWS_FOLDED, children: flows },
+        // an open attention row keeps the panel open while both charts are folded
+        { id: 'charts', share: CHARTS_SHARE, minSize: 150,
+          least: flowsLeast(!!row, !!row?.lens) - (folded('clusters') || folded('experts') ? FLOWS_ONE_CHART : 0),
+          folded: chartsFolded(folds) && !row?.lens, onFold: fold('charts'), foldedSize: flowsFolded(!!row), children: flows },
         { id: 'd3', share: SPACE_SHARE, minSize: 110, least: SPACE_LEAST, folded: !folds.d3, onFold: fold('d3'), children: space3d },
       ]} />
     </div>

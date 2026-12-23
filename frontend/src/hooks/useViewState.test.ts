@@ -20,6 +20,13 @@ describe('the view state in the address', () => {
     expect(parse(viewQuery(view).toString())).toEqual(view)
   })
 
+  it("keeps the attention row's lens: none while the row is folded", () => {
+    expect(parse('').attn).toBe('')
+    const view = { ...DEFAULT_VIEW, session: 's1', lens: 'tank', attn: 'tank-attention', sel: 'L3A2>L4A0' }
+    expect(viewQuery(view).toString()).toBe('session=s1&lens=tank&attn=tank-attention&sel=L3A2%3EL4A0')
+    expect(parse(viewQuery(view).toString())).toEqual(view)
+  })
+
   it('names the folded panels in a fixed order, and drops what is no panel', () => {
     expect(viewQuery({ ...DEFAULT_VIEW, fold: ['experts', 'side'] }).toString()).toBe('fold=experts+side')
     expect(parse('fold=side+clusters').fold).toEqual(['clusters', 'side'])

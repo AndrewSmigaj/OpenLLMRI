@@ -3,12 +3,15 @@
 // what the lens is (a section that folds), then the selection's card: its figures first (its size and
 // what it holds), the LLM reports on it after, then a lens node's details or an item's path, and its
 // examples (ROOM-34). With nothing selected the report is the lens's own, or its two networks' while
-// the pipes and hubs are open. Last, a legacy schema's reports.
+// the pipes and hubs are open. A node or a route of the attention row (APP-37) is carded from the
+// row's lens: its report and its node details are that lens's, and a link opens it as the lens in
+// view. Last, a legacy schema's reports.
 import type { ReadingData } from '../../hooks/useReadingData'
 import type { ReadingLight } from '../../hooks/useReadingLight'
 import type { ReadingLists } from '../../hooks/useReadingLists'
 import type { UpdateView, ViewState } from '../../hooks/useViewState'
 import { nameOf, reportTitle } from '../../utils/readingNames'
+import { parseSelection } from '../../utils/selection'
 import { descriptionKey } from '../../utils/selectionCard'
 import AnalysisReport from '../analysis/AnalysisReport'
 import ContextSensitiveCard from '../analysis/ContextSensitiveCard'
@@ -36,17 +39,38 @@ interface DetailsSideProps {
 
 export default function DetailsSide({ view, update, data, light, lists, visitor, onFold, filled, onFill }: DetailsSideProps) {
   const { context, axes, cards, reading, stepLabel } = data
-  const { card, pickedNode, shownProbe, shownRead, reportIds, splitId } = lists
+  const { card, pickedNode, shownProbe, shownRead, reportIds, splitId, row } = lists
   const selectionName = nameOf(lists.selection)
   const key = card ? descriptionKey(card) : ''
-  // each report is marked with its card, so a link elsewhere in the room can bring the one it names into view
-  const reportOn = (id: string, label: string) => (
+  // each report is marked with its card, so a link elsewhere in the room can bring the one it names into view;
+  // `of` is the lens the report is on (the lens in view, or the attention row's)
+  const reportOn = (id: string, label: string, of = { lens: view.lens, cards }) => (
     <div key={id} data-report={id}>
       <PanelErrorBoundary name="Report">
-        <AnalysisReport session={view.session} lens={view.lens} cardId={id} label={label}
-          listed={cards.ids ? cards.ids.has(id) : undefined} onWritten={cards.reload} disabled={visitor} />
+        <AnalysisReport session={view.session} lens={of.lens} cardId={id} label={label}
+          listed={of.cards.ids ? of.cards.ids.has(id) : undefined} onWritten={of.cards.reload} disabled={visitor} />
       </PanelErrorBoundary>
     </div>
+  )
+  // What a selection in the attention row adds to its card: where it is read, the way into that lens,
+  // its report and, for a node, its details
+  const inRow = row && (
+    <>
+      <p className="text-[11px] text-ink-muted" data-attention-card>
+        {selectionName} is read in <span className="font-medium text-ink">{row.lens}</span>, the lens on attention's write for the same
+        items; there it is {nameOf(parseSelection(row.sel))}.{' '}
+        <button type="button" className="text-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus"
+          onClick={() => update({ lens: row.lens, legacy: false, sel: row.sel, attn: '' })}>
+          Open that lens
+        </button>
+      </p>
+      {row.reportIds.map(id => reportOn(id, `Report on ${selectionName}`, { lens: row.lens, cards: data.attention.cards }))}
+      {row.node && (
+        <PanelErrorBoundary name="Node details">
+          <NodeDetails state={data.attention.details} layer={row.node.layer} node={row.node.index} disabled={visitor} />
+        </PanelErrorBoundary>
+      )}
+    </>
   )
   // the reports on the selection: inside its card, under the figures; on their own when there is no card
   const reports = reportIds.length > 0 && (
@@ -72,6 +96,7 @@ export default function DetailsSide({ view, update, data, light, lists, visitor,
               gradient={axes.gradient} elementDescription={context.descriptions[key]} clusterAssignments={lists.clusterPath}
               legacyHint={view.legacy} onClose={() => update({ sel: '' })}>
               {reports}
+              {inRow}
               {!view.legacy && pickedNode?.kind === 'cluster' && (
                 <PanelErrorBoundary name="Node details">
                   <NodeDetails state={data.nodeDetails} layer={pickedNode.layer} node={pickedNode.index} disabled={visitor} />

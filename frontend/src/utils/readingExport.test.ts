@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { stepLabelOf, stepsOf } from '../hooks/useReadingData'
 import { frameNoteOf } from '../hooks/useReadingSpace'
 import { DEFAULT_VIEW } from '../hooks/useViewState'
 import type { ProbeExample } from '../types/api'
 import type { LensTrajectory } from '../types/lens'
-import { flowsFigure, flowsFileName, recipeFor, trajectoriesFileName } from './readingExport'
+import type { LensFlowsState } from '../hooks/useLensFlows'
+import { exportFlows, flowsFigure, flowsFileName, recipeFor, trajectoriesFileName } from './readingExport'
 import { nameOf, ordinal, reportTitle } from './readingNames'
 
 const VIEW = { ...DEFAULT_VIEW, session: 'session_1', lens: 'tank-k5', rank: 2 }
@@ -32,6 +33,39 @@ describe("the observatory's names and exports", () => {
     expect(flowsFigure('expert', 2)).toBe('expert flows at rank 2, all layers')
     expect(flowsFigure('cluster', 2)).toBe('cluster flows, all layers')
     expect(trajectoriesFileName(VIEW, [3, 4, 5, 6])).toBe('session_1_tank-k5_trajectories_L3-6')
+  })
+
+  it("names the attention row's figure by both lenses, and puts both recipes in what it exports", () => {
+    const view = { ...VIEW, attn: 'tank-k5-attention' }
+    expect(flowsFileName(view, 'attention')).toBe('session_1_tank-k5_attention_tank-k5-attention')
+    expect(flowsFigure('attention', 2, view.attn)).toBe("cluster flows of tank-k5-attention, a lens on attention's write for the same items, all layers")
+    const colours = { input: { axis: 'label', values: ['a', 'b'], gradient: 'red-blue' as const }, output: null, stripes: false, shapeAxisId: 'none' }
+    const state = { flows: { recipe: { name: 'tank-k5-attention', source: 'attention_write' } }, routes: { nodes: [], links: [] }, loading: false, error: null } as unknown as LensFlowsState
+    const saved: Blob[] = []
+    const url = { made: URL.createObjectURL, dropped: URL.revokeObjectURL }
+    URL.createObjectURL = (blob: Blob | MediaSource) => { saved.push(blob as Blob); return 'blob:x' }
+    URL.revokeObjectURL = () => undefined
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined)
+    vi.useFakeTimers()
+    exportFlows(view, colours, 'attention', state, 'json', null, { name: 'tank-k5', source: 'residual_stream' })
+    vi.runAllTimers() // the download lets its address go a moment later
+    vi.useRealTimers()
+    URL.createObjectURL = url.made
+    URL.revokeObjectURL = url.dropped
+    click.mockRestore()
+    expect(saved).toHaveLength(1)
+    const read = new Promise<string>(resolve => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result))
+      reader.readAsText(saved[0])
+    })
+    return read.then(text => {
+      const { recipe } = JSON.parse(text)
+      expect(recipe.lens).toEqual({ name: 'tank-k5', source: 'residual_stream' }) // the lens in view
+      expect(recipe.attention_lens).toEqual({ name: 'tank-k5-attention', source: 'attention_write' }) // the lens drawn
+      expect(recipe.view.attn).toBe('tank-k5-attention')
+      expect(recipe.figure).toMatch(/^cluster flows of tank-k5-attention/)
+    })
   })
 
   it("puts the view, the colours and the lens's own recipe in a figure's recipe", () => {

@@ -16,21 +16,27 @@ export function recipeFor(view: ViewState, colours: Colours, figure: string, len
   }
 }
 
-export type FlowKind = 'cluster' | 'expert'
+export type FlowKind = 'cluster' | 'expert' | 'attention' // 'attention': the attention row's chart (APP-37)
 
-export const flowsFigure = (kind: FlowKind, rank: number) =>
-  kind === 'cluster' ? 'cluster flows, all layers' : `expert flows at rank ${rank}, all layers`
+export const flowsFigure = (kind: FlowKind, rank: number, attn = '') =>
+  kind === 'cluster' ? 'cluster flows, all layers' : kind === 'expert' ? `expert flows at rank ${rank}, all layers`
+    : `cluster flows of ${attn}, a lens on attention's write for the same items, all layers`
 
 export const flowsFileName = (view: ViewState, kind: FlowKind) =>
-  kind === 'cluster' ? `${view.session}_${view.lens}_clusters` : `${view.session}_${view.lens}_experts_rank${view.rank}`
+  kind === 'cluster' ? `${view.session}_${view.lens}_clusters` : kind === 'expert' ? `${view.session}_${view.lens}_experts_rank${view.rank}`
+    : `${view.session}_${view.lens}_attention_${view.attn}`
 
 export const trajectoriesFileName = (view: ViewState, layers: number[]) =>
   `${view.session}_${view.lens}_trajectories_L${layers[0]}-${layers[layers.length - 1]}`
 
+// `viewed` is the recipe of the lens in view: the attention row's figure is drawn from another lens,
+// so its recipe names both (`lens`, the one in view, and `attention_lens`, the one drawn)
 export function exportFlows(view: ViewState, colours: Colours, kind: FlowKind, state: LensFlowsState, format: ExportFormat,
-                            chart: echarts.ECharts | null): void {
+                            chart: echarts.ECharts | null, viewed?: Record<string, unknown>): void {
   if (!state.routes || !state.flows) return
-  const made = recipeFor(view, colours, flowsFigure(kind, view.rank), state.flows.recipe)
+  const made = kind === 'attention'
+    ? { ...recipeFor(view, colours, flowsFigure(kind, view.rank, view.attn), viewed), attention_lens: state.flows.recipe }
+    : recipeFor(view, colours, flowsFigure(kind, view.rank), state.flows.recipe)
   const name = flowsFileName(view, kind)
   if (format === 'png' && chart) download(`${name}.png`, chartPng(chart, made))
   if (format === 'svg' && chart) download(`${name}.svg`, chartSvg(chart, made))

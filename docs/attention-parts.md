@@ -12,7 +12,9 @@ One line per step: ticked when its check has passed and it is committed.
   label (2026-12-22: the built lens gives the study's scores at every layer, with no difference)
 - [x] 2. Brought by attention, in the backend (2026-12-22: all 158 of the study's expert nodes
   on the tank lens reproduced; expert 5 at layer 2 reads 48 of 54)
-- [ ] 3. The attention row in the observatory, but for the table
+- [x] 3. The attention row in the observatory, but for the table (2026-12-22: the walk's 98
+  lines pass at both window sizes, 12 of them the row's; a row node's members are what it lights
+  in the other two charts)
 - [ ] 4. Brought by attention on the expert card and the hover
 - [ ] 5. The table crossing any two of the three views
 - [ ] 6. The reports' lines
@@ -79,3 +81,57 @@ captured four beside.
   `routes.json` files were left as they are: working the routes out again would add two keys
   under `rules` and could mark cards out of date, so the record was written by its own function.
 - The backend's suite: 345 passed. Lint and the type check clean.
+
+**Step 3, 2026-12-22.** The row in the observatory: one title line under the expert chart naming
+the lens on attention's write that holds the same items; opened, a third chart on the other two
+charts' columns. Its functions are in `frontend/src/utils/attentionRow.ts` (pairing, the row's
+node ids, the build offer), its line in `components/observatory/AttentionLine.tsx`, and the
+address key is `attn` (the row's lens; empty when folded), which a `show` accepts.
+- **How a row selection is read.** `L3A2` is node 2 at layer 3 of the row's lens, where it is
+  `L3C2`: its members, card, node details and report are read from that lens, and the card has a
+  link that opens it as the lens in view. The parsers the Layers page shares were left as they
+  are; an id with an A is nothing to them.
+- **Unit and component tests:** 19 for the row's functions (pairing, ids, one selection through
+  three charts, the narrowed row, the build offer), 4 for the three-way heights, the address key,
+  the export's file name and both recipes; 8 component tests for the row's line (folded, opened
+  and folding ending a row selection, open with both other charts folded and saying why it is
+  not drawn, several paired lenses as a list, no pair with the offer and its recipe, a visitor's
+  offer off, a read step not placed in the row, a lens on attention's write having none) and one
+  for the card. The app's suite: 286 tests of this step pass (299 with step 4's first two test
+  files, written while the walk ran). Type check and lint clean.
+- **The walk** (`docs/testing/walks/observatory.js`), on the framing lens, six new checks at each
+  size: the folded line (24 pixels, under the expert chart, above the 3-D view, nothing
+  scrolling); the opened row (three charts starting at the same place, every layer's column at
+  the same x in all three, folding it leaves the room exactly as it was); a row node (the 104
+  members of `L3A2`, taken from the row lens's own record, light exactly the bars the two other
+  lenses' records put them in, are listed, and are carded from the row's lens; the link opens
+  that lens at `L3C2`); a route of the row; the row narrowed with the view, and a `show` with
+  `attn`; the build offer on a lens with no pair (not pressed), and no row on a lens that is
+  itself on attention's write. All 98 lines pass, with no refused request and no console error.
+- **Measured.** At 1600 by 900 the folded line takes its 24 pixels from the two charts (211 and
+  141 pixels, from 226 and 151) and the 3-D view keeps its 267. Opened, the three charts are 122,
+  120 and 120 pixels and the 3-D view gives up 17. At 1280 by 800 folded: 166 and 120 (from 186
+  and 125). Opened there, three charts at their least of 120 are 81 pixels taller than their
+  panel, which scrolls; the panel is brought to its foot when the row opens, so the row is in
+  view and the cluster chart is partly scrolled out. Filling the room with the charts shows all
+  three whole.
+- **The build offer, used once.** The tank lens had no lens on attention's write (L55 names it
+  for one), so it was built through the offer itself: `tank-k5-n15-attention`, with the line
+  showing each stage, and the row opening when it was done. It is not validated yet.
+- **Not in the walk, and why.** The walk cannot be a visitor (the MUD is down, and a visitor
+  comes from the room's role), so the visitor's offer is a component test. It starts no job, so
+  the build's progress on the line was seen once, by hand, in the build above, and has no test.
+  No lens today has two lenses on attention's write, so the list is a component test too.
+- **Departures from the plan's words, each changed (waiting for a decision):**
+  - the plan had the room open one line taller; the line's 24 pixels come out of the two charts
+    instead, because the 3-D view was given more room on purpose in step 6 of the new app;
+  - in a short window the opened row makes its panel scroll (above);
+  - a row node gets no split-point card (the split is the row lens's own, a link away);
+  - the offer copies a tuned lens's lens-wide settings, not its per-layer ones, as the plan says,
+    so the row's lens of a tuned lens is not tuned itself.
+- **Shared code, additions only:** `useLensContext` also returns the capture's lens list and a
+  `reload`; `lighting.ts` has one `nodePath` behind the cluster and expert paths and takes the
+  row's assignments; `FoldStack` takes a `layoutKey` so that a panel needing another height is
+  laid out again; `layerGeometry.ts` has `rowHeights`. The Layers page is as it was.
+- The backend's suite: 345 passed, 1 expected failure (the one change is `attn` in the list of
+  view fields). Lint, the type check and the MUD's gate pass.

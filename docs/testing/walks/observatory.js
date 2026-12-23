@@ -4,7 +4,8 @@
 // three window sizes. Run it with the Playwright tool's
 // "run code" call (filename: this file) while the backend (no model needed) and the app are up. It
 // reads three lenses that are in this lake: a saved lens with its validation and node details, a lens
-// on an agent's ticks with a reading of another tick, and a legacy schema. It changes nothing in the
+// on an agent's ticks with a reading of another tick, and a legacy schema; and, for the attention row,
+// the framing capture's lens with its lens on attention's write. It changes nothing in the
 // lake: it starts no job and writes no report. Its `show` commands reach every open app, so close
 // other windows of the app first. It returns one line per check: ok, or what went wrong.
 async (page) => {
@@ -13,6 +14,8 @@ async (page) => {
   const TANK = 'session=session_1434a9be&lens=tank-k5-n15'
   const LEGACY = 'session=session_1434a9be&lens=tank_polysemy_k6_n15&legacy=1'
   const TICKS = 'session=session_b629b6c5&lens=friend-foe-t1'
+  const FRAMING = 'session=session_673360a5&lens=framing-k4-auto-levels'
+  const FRAMING_ROW = 'framing-k4-auto-levels-attention' // the framing capture's lens on attention's write
   const SIZES = [{ name: '1600', width: 1600, height: 900 }, { name: '1280', width: 1280, height: 800 }]
   const results = []
   const errors = []
@@ -967,6 +970,138 @@ async (page) => {
       await page.getByText(/Could not load/).first().waitFor({ timeout: 15000 })
       await seen(page.getByRole('button', { name: 'Fold 3-D' }), 'the room fell with its charts')
       await seen(page.getByRole('combobox', { name: 'Lens' }), 'the top bar fell')
+    })
+
+    // The attention row (APP-37): each of the room's charts as the page drew it, read from the charts
+    // themselves: where each layer's column falls, which bars are lit, and how many items a layer holds
+    const chartsNow = () => page.evaluate(async () => {
+      const url = performance.getEntriesByType('resource').map(entry => entry.name).find(name => /deps\/echarts\.js/.test(name))
+      const echarts = await import(/* @vite-ignore */ url)
+      return [...document.querySelectorAll('[data-panel][id="charts"] div')].map(div => echarts.getInstanceByDom(div)).filter(Boolean).map(chart => {
+        const data = chart.getOption().series?.[0]?.data ?? []
+        const columns = {}
+        chart.getModel().getSeriesByIndex(0).getGraph().eachNode(node => {
+          const layer = /^L(\d+)/.exec(node.id)?.[1] ?? 'output'
+          if (!(layer in columns)) columns[layer] = Math.round(10 * node.getLayout().x) / 10
+        })
+        const frame = chart.getDom().getBoundingClientRect()
+        return {
+          left: Math.round(frame.left), top: Math.round(frame.top), height: Math.round(frame.height), columns,
+          lit: data.filter(node => node.itemStyle?.opacity === 1).map(node => node.name).sort(),
+          first: data.filter(node => /^L0\D/.test(node.name)).reduce((sum, node) => sum + node.value, 0),
+        }
+      })
+    })
+    const rowLine = () => page.locator('[data-attention-line]')
+    const api = async path => (await page.request.get(`http://localhost:8000/api/sessions/session_673360a5/lenses/${path}`)).json()
+
+    await check(size, 'the attention row: one line under the expert chart when the room opens, naming the lens on attention\'s write', async () => {
+      await open(FRAMING)
+      await seen(rowLine().getByText(FRAMING_ROW), 'the row does not name its lens')
+      expect(param('attn') === null, 'the row is open in the address')
+      const charts = await chartsNow()
+      expect(charts.length === 2, `${charts.length} charts are drawn with the row folded`)
+      const line = await rowLine().boundingBox()
+      const d3 = await space().boundingBox()
+      expect(line.height === 24, `the row's line is ${line.height} pixels`)
+      expect(line.y >= charts[1].top + charts[1].height - 1 && line.y + line.height <= d3.y + 1,
+        `the line is at ${line.y}, the expert chart ends at ${charts[1].top + charts[1].height}, the 3-D view starts at ${d3.y}`)
+      const scroller = await page.evaluate(() => { const box = document.querySelector('[data-attention-line]').parentElement.parentElement; return [box.clientHeight, box.scrollHeight] })
+      expect(scroller[1] <= scroller[0], `the chart panel scrolls with the row folded (${scroller[1]} in ${scroller[0]})`)
+      await shot(size, 'attention-folded')
+    })
+
+    await check(size, 'the attention row opened: a third chart on the other charts\' columns; folded again, the room is as it was', async () => {
+      await open(FRAMING)
+      const before = await chartsNow()
+      await page.getByRole('button', { name: 'Open Attention' }).click()
+      await address('attn', FRAMING_ROW)
+      await drawn(3)
+      let charts
+      await until(async () => (charts = await chartsNow()).length === 3 && Object.keys(charts[2].columns).length > 20, 'the row\'s chart is not drawn')
+      const [cluster, expert, row] = charts
+      expect(row.left === cluster.left && row.left === expert.left, `the charts start at ${cluster.left}, ${expert.left} and ${row.left}`)
+      const off = Object.keys(cluster.columns).filter(layer => Math.abs(cluster.columns[layer] - row.columns[layer]) > 0.5
+        || Math.abs(expert.columns[layer] - row.columns[layer]) > 0.5)
+      expect(Object.keys(row.columns).length === Object.keys(cluster.columns).length && off.length === 0,
+        `the row's columns are off the others' at ${off.join(', ') || 'none'}; it has ${Object.keys(row.columns).length} of ${Object.keys(cluster.columns).length}`)
+      expect(row.top > expert.top + expert.height && Math.min(cluster.height, expert.height, row.height) >= 120,
+        `heights ${cluster.height}, ${expert.height}, ${row.height}`)
+      await page.waitForTimeout(600)
+      await shot(size, 'attention-open')
+      await page.getByRole('button', { name: 'Fold Attention' }).click()
+      await address('attn', null)
+      let after
+      await until(async () => JSON.stringify(after = await chartsNow()) === JSON.stringify(before),
+        () => `folded again, the charts are ${JSON.stringify((after || []).map(c => [c.top, c.height]))}, they were ${JSON.stringify(before.map(c => [c.top, c.height]))}`)
+    })
+
+    await check(size, 'a node of the attention row: its members are what it lights in the other two charts, are listed, and are carded from the row\'s lens', async () => {
+      // what the lenses themselves say: the row's node 2 at layer 3, and where its members sit in the lens in view
+      const [own, rowFlows, experts] = [await api('framing-k4-auto-levels/flows'), await api(`${FRAMING_ROW}/flows`),
+        await api('framing-k4-auto-levels/expert-flows?rank=1')]
+      const members = Object.keys(rowFlows.assignments).filter(item => rowFlows.assignments[item]['3'] === 2)
+      expect(members.length > 0, 'the row\'s lens has no node 2 at layer 3')
+      const taken = (assignments, letter) => [...new Set(members.flatMap(item => [
+        ...own.layers.map(layer => `L${layer}${letter}${assignments[item][String(layer)]}`),
+        ...(own.output_of?.[item] !== undefined ? [`Generated:${own.output_of[item]}`] : [])]))].sort()
+      await open(`${FRAMING}&attn=${FRAMING_ROW}&sel=L3A2&zoom=24`, 3)
+      let charts
+      await until(async () => (charts = await chartsNow()).length === 3 && charts[2].lit.length > 0, 'the row\'s node lights nothing')
+      const [cluster, expert, row] = charts
+      expect(JSON.stringify(cluster.lit) === JSON.stringify(taken(own.assignments, 'C')),
+        `the cluster chart lights ${cluster.lit.length} bars; the node's ${members.length} members take ${taken(own.assignments, 'C').length}`)
+      expect(JSON.stringify(expert.lit) === JSON.stringify(taken(experts.assignments, 'E')),
+        `the expert chart lights ${expert.lit.length} bars; the members take ${taken(experts.assignments, 'E').length}`)
+      expect(JSON.stringify(row.lit) === JSON.stringify(taken(rowFlows.assignments, 'A')),
+        `the row lights ${row.lit.length} bars; the members take ${taken(rowFlows.assignments, 'A').length}`)
+      await seen(tables().getByText(new RegExp(`of ${members.length}$`)), `the list does not hold the node's ${members.length} members`)
+      await seen(side().getByText(`Report on L3A2`), 'no report on the row\'s node')
+      await seen(side().locator('[data-attention-card]').getByText(FRAMING_ROW), 'the card does not say which lens the node is read in')
+      await shot(size, 'attention-node')
+      await side().getByRole('button', { name: 'Open that lens' }).click()
+      await address('lens', FRAMING_ROW)
+      await address('sel', 'L3C2')
+      await address('attn', null)
+    })
+
+    await check(size, 'a route of the attention row lights the items along it; folding the row ends a selection in it', async () => {
+      const rowFlows = await api(`${FRAMING_ROW}/flows`)
+      const link = rowFlows.links.filter(l => l.source.startsWith('L3C')).sort((a, b) => b.count - a.count)[0]
+      const sel = `${link.source.replace('C', 'A')}>${link.target.replace('C', 'A')}`
+      await open(`${FRAMING}&attn=${FRAMING_ROW}&sel=${encodeURIComponent(sel)}`, 3)
+      await seen(tables().getByText(new RegExp(`of ${link.count}$|^${link.count}$`)), `the list does not hold the route's ${link.count} items`)
+      let charts
+      await until(async () => (charts = await chartsNow()).length === 3 && charts[0].lit.length > 0 && charts[1].lit.length > 0, 'the route lights nothing in the other charts')
+      await page.getByRole('button', { name: 'Fold Attention' }).click()
+      await address('attn', null)
+      await address('sel', null)
+    })
+
+    await check(size, 'the attention row narrows with the view, and a show with attn opens it', async () => {
+      await open(`${FRAMING}&attn=${FRAMING_ROW}&keep=${encodeURIComponent('label:roleplay')}`, 3)
+      let charts
+      await until(async () => (charts = await chartsNow()).length === 3 && charts[2].first > 0, 'the narrowed row is not drawn')
+      expect(charts[2].first === charts[0].first && charts[0].first < 400, `the row holds ${charts[2].first} items at its first layer, the cluster chart ${charts[0].first}`)
+      await shot(size, 'attention-narrowed')
+      await open(FRAMING)
+      await show({ session: 'session_673360a5', lens: 'framing-k4-auto-levels', attn: FRAMING_ROW })
+      await address('attn', FRAMING_ROW)
+      await drawn(3)
+    })
+
+    await check(size, 'a lens with no lens on attention\'s write offers to build one; a lens on attention\'s write has no row and says so', async () => {
+      await open(TICKS)
+      await seen(rowLine().getByText("no lens on attention's write holds these items"), 'the row does not say that no lens pairs')
+      const offer = rowLine().getByRole('button', { name: 'Build one' })
+      expect(await offer.isEnabled(), 'the build offer is off')
+      expect(/friend-foe-t1-attention/.test(await offer.getAttribute('title')), 'the offer does not name the lens it would build')
+      expect(await rowLine().getByRole('button', { name: 'Open Attention' }).isDisabled(), 'a row with no lens can be opened')
+      await shot(size, 'attention-no-pair')
+      await open(`session=session_673360a5&lens=${FRAMING_ROW}`)
+      await seen(page.getByText("of what attention writes: this lens is built on attention's write"), 'the cluster chart does not say what the lens is built on')
+      expect((await rowLine().count()) === 0, 'a lens on attention\'s write has a row')
+      await shot(size, 'attention-own-lens')
     })
 
     await check(size, 'the hints when no capture or no lens is chosen', async () => {
