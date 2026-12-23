@@ -4,6 +4,12 @@ states, in capture order.
 Captures store one row per probe, layer and token position, probe by probe, so the item order is
 the same at every layer. A lens keeps that order: refitting today's settings reproduces today's
 clusterings exactly.
+
+A lens is built on one of three sources at its token. Two are stored: the layer's output (the
+residual stream) and the experts' write. The third, attention's write, is worked out from them:
+each decoder layer adds attention's output and the experts' output to the token's state, nothing
+scaled, so attention's part is the layer's output minus the layer before minus the experts' write
+(DESIGN.md C5; docs/research/attention_and_experts.md).
 """
 
 from __future__ import annotations
@@ -25,10 +31,13 @@ from services.experiments.token_filters import pick_last_occurrence, subsample_p
 
 Array = np.ndarray[Any, Any]
 
-SOURCES: Dict[str, tuple[str, str]] = {
+STORED: Dict[str, tuple[str, str]] = {  # the sources a capture stores: file, column
     "residual_stream": ("residual_streams.parquet", "residual_stream"),
     "expert_output": ("embeddings.parquet", "embedding"),
 }
+ATTENTION_WRITE = "attention_write"  # worked out from the two stored sources, at the read token
+READ_POSITION = 1  # the read token: the one whose id captures store (tokens.parquet, target_token_id)
+SOURCES: tuple[str, ...] = (*STORED, ATTENTION_WRITE)
 
 
 class LensFilters(BaseModel):
@@ -145,10 +154,52 @@ def load_states(session_id: str, probe_ids: Sequence[str], source: str = "residu
                 lake: Optional[Path] = None) -> Dict[int, Array]:
     """{layer: [N, 2880] float32} for the items, in their order. The captures hold fp16 values,
     so float32 loses nothing."""
-    if source not in SOURCES:
+    folder = session_dir(session_id, lake)
+    if source == ATTENTION_WRITE:
+        return _attention_write(folder, probe_ids, token_position, layers)
+    if source not in STORED:
         raise ValueError(f"unknown source {source!r}; one of {sorted(SOURCES)}")
-    file, column = SOURCES[source]
-    return _scan(session_dir(session_id, lake) / file, column, probe_ids, token_position, layers)
+    file, column = STORED[source]
+    return _scan(folder / file, column, probe_ids, token_position, layers)
+
+
+def _attention_write(folder: Path, probe_ids: Sequence[str], token_position: int,
+                     layers: Optional[Sequence[int]]) -> Dict[int, Array]:
+    """What attention added to the read token at each layer: the layer's output, minus the output
+    of the layer before (the token's embedding row before layer 0), minus the experts' write.
+    Worked out in float64 from the stored values and handed on as float32. Each stored layer is
+    let go once the layer after it is done, so two columns are held at the most."""
+    if token_position != READ_POSITION:
+        raise ValueError(f"attention's write is worked out at the read token only (token position {READ_POSITION}): "
+                         "layer 0 starts from the token's embedding row, and captures store the read token's id alone")
+    wanted = None if layers is None else sorted({int(layer) for layer in layers})
+    with_before = None if wanted is None else sorted({*wanted, *(layer - 1 for layer in wanted if layer > 0)})
+    output_file, output_column = STORED["residual_stream"]
+    experts_file, experts_column = STORED["expert_output"]
+    outputs = _scan(folder / output_file, output_column, probe_ids, token_position, with_before)
+    experts = _scan(folder / experts_file, experts_column, probe_ids, token_position, wanted)
+    written: Dict[int, Array] = {}
+    for layer in sorted(experts):
+        if layer > 0 and layer - 1 not in outputs:
+            raise ValueError(f"attention's write at layer {layer} needs layer {layer - 1}'s output, which this capture does not hold")
+        if layer not in outputs:
+            raise ValueError(f"{output_file} has no layer {layer}, which {experts_file} has")
+        before = outputs.pop(layer - 1).astype(np.float64) if layer > 0 else read_token_embeddings(folder, probe_ids)
+        written[layer] = (outputs[layer].astype(np.float64) - before - experts.pop(layer)).astype(np.float32)
+    return written
+
+
+def read_token_embeddings(folder: Path, probe_ids: Sequence[str]) -> Array:
+    """[N, hidden] float64: each item's read token's row of the model's embedding table, the
+    token's state before layer 0. Read from the model's files on the CPU."""
+    from services.lenses.model_weights import ModelWeights
+
+    table = pq.read_table(folder / "tokens.parquet", columns=["probe_id", "target_token_id"])
+    token_of = dict(zip(table.column("probe_id").to_pylist(), table.column("target_token_id").to_pylist()))
+    missing = [pid for pid in probe_ids if token_of.get(pid) is None]
+    if missing:
+        raise ValueError(f"{len(missing)} of {len(probe_ids)} items have no read token id (first: {missing[0]})")
+    return ModelWeights().embedding_rows([int(token_of[pid]) for pid in probe_ids])
 
 
 def load_routing(session_id: str, probe_ids: Sequence[str], token_position: int = 1,

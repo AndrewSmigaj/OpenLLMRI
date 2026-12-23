@@ -2993,7 +2993,8 @@ requirements:
     observatory shows the network since 2026-12-21 (ROOM-35). The analysts' test was run again
     at the present prompts on 2026-12-22, on Andrew's word: Sonnet 5.5 passed; Opus 5.5, on which
     the reports are planned, did not, because the test's decoy network still held a real pattern
-    (the two networks lined up); the decoy is corrected and Opus's test is to be run again. The
+    (the two networks lined up); the decoy was corrected and Opus passed on it the same evening,
+    on Andrew's yes. The
     first card on the network of latent space was written that day on the tank lens, by Sonnet
     5.5. Not written yet: the other lenses' network reports.
   status: decided
@@ -3008,7 +3009,8 @@ requirements:
     analysts' test (LLM-3); if it fails, the choice of model comes back to Andrew. Every cluster
     gets a card, and every route of 10 items or more. Sonnet 5.5 passed the test on 2026-12-21, at
     the prompts as they were then, and again on 2026-12-22 at the prompts as the network of latent
-    space changed them (version dd54d5ba812a).
+    space changed them (version dd54d5ba812a). Opus 5.5, which writes the reports, passed at that
+    version the same evening, once the test's decoy network was corrected.
   status: decided
   built: no
   dates: [2026-12-21, 2026-12-22]

@@ -62,7 +62,8 @@ at the new prompts passed on Sonnet 5.5 and did not pass on Opus 5.5 [LLM-19]: O
 decoy network a clear pattern, and what it read there was real, because shuffling the designed
 values left each cluster pipeline and each expert pipeline holding the items it held, so the two
 networks still lined up. The decoy is corrected (the expert pipelines' members are dealt out
-again), and Opus's test is run again on his yes of the same evening. The first card on the network of
+again), and on his yes of the same evening Opus's test was run again and passed (18 calls), so
+both analysts hold a pass at the present prompts. The first card on the network of
 latent space is written on the tank lens, by Sonnet 5.5, the analyst that passed [LLM-18]. The
 three skill files have their lines. The plan for the two attention parts is written
 (`docs/plans/attention-parts.md`). Later that evening he said yes to the four things Claude had

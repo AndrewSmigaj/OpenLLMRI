@@ -11,11 +11,11 @@ changed: a vocabulary run on single words first, the five demonstration lenses a
 - [x] A2. The analysts' test for Sonnet 5.5 on the tank lens (2026-12-21: passed)
 - [x] A3. The backend: the network of latent space, its card, token use per call (2026-12-21: built and checked without an analyst)
 - [x] A3, the part that starts analysts (Andrew's yes, 2026-12-22): the analysts' test at the new prompts (version `dd54d5ba812a`) run on Sonnet 5.5 (passed) and Opus 5.5 (not passed: the decoy network held a real pattern; corrected); the network card written on the tank lens by Sonnet 5.5
-- [ ] A3, left over: Opus 5.5's test once more, with the corrected decoy (waits for Andrew's yes: 16 to 29 calls)
+- [x] A3, left over: Opus 5.5's test once more, with the corrected decoy (2026-12-22, on Andrew's yes: **passed** at `dd54d5ba812a`, 18 calls, about 0.17 million tokens; the note is under "2026-12-22, late evening")
 - [x] A4. The observatory: cluster pipelines' chips, one hover card, the network report's tab, clusters against experts (2026-12-21, night: built and walked; its ten particulars kept by Andrew on 2026-12-22, L49)
 - [x] A5. The observatory: a view narrowed to chosen values (2026-12-22: built in the app and walked; its twelve particulars are L51, and whether the backend may narrow too is L52)
 
-Between Part A and Part B (L50): the two attention parts, on a plan of their own, shown to Andrew before anything is built. The plan is `docs/plans/attention-parts.md` (written 2026-12-22; with him as L53 to L55).
+Between Part A and Part B (L50): the two attention parts, on a plan of their own, shown to Andrew before anything is built. The plan is `docs/plans/attention-parts.md` (written 2026-12-22 and approved by him in chat that evening; its run log is `docs/attention-parts.md`).
 
 ## Part B: the vocabulary run (answered by L45 on 2026-12-21; after Part A)
 
@@ -242,3 +242,21 @@ Between Part A and Part B (L50): the two attention parts, on a plan of their own
   alone. Named in the skill; not changed.
   **The plan for the two attention parts** is written (`docs/plans/attention-parts.md`), read
   at source first. Nothing of it is built.
+
+## 2026-12-22, late evening: Opus 5.5's test once more
+
+On Andrew's yes. Job `job_20261223T045242717757_671d28`, the tank lens at layer 13, a budget of
+28 calls, prompts' version `dd54d5ba812a`, with the decoy corrected (the shuffled lens's expert
+pipelines dealt out again).
+
+- **Passed.** 18 calls. Tokens: input 36, output 43,487, cache read 31,592, cache creation
+  93,711 (about 0.17 million).
+- **Decoys:** the two random nodes and the shuffled lens were called no pattern; the shuffled
+  lens's pipes and hubs and its network were called weak. None was called clear. The decoy
+  network that failed the first run now reads as mild leans in small groups, which is what a
+  shuffled lens holds.
+- **Planted:** all five named (aquarium, vehicle, septic at their nodes; vehicle among the
+  expert pipelines; clothing among the cluster pipelines).
+- **Predictive descriptions:** mean accuracy 0.883, as in its first run.
+- Both analysts now hold a pass at the present prompts: Sonnet 5.5 (cards) and Opus 5.5
+  (reports). The first network card stays as Sonnet wrote it.

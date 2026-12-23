@@ -327,12 +327,18 @@ def write_routes(session_id: str, name: str, family_field: Optional[str] = None,
 
 
 def routes_job(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
-    """The `lens_routes` job: write a lens's routes."""
+    """The `lens_routes` job: write a lens's routes, then which of its items their own attention
+    brought to their experts (`brought.json`; left out, with the reason in the result, when it
+    can't be worked out)."""
+    from services.lenses.brought import try_write_brought
+
     ctx.progress("routes", 0, 1)
     routes = write_routes(params["session_id"], params["name"], params.get("family_field"),
                           params.get("whole_families"))
+    ctx.progress("brought by attention", 0, 1)
+    brought = try_write_brought(params["session_id"], params["name"])
     return {"session_id": params["session_id"], "name": params["name"], "pipelines": len(routes["pipelines"]),
-            "hubs": len(routes["hubs"]), "seconds": routes["seconds"]}
+            "hubs": len(routes["hubs"]), "seconds": routes["seconds"], "brought": brought}
 
 
 def serve_routes(view: LensView, routes: Dict[str, Any], version: Optional[str] = None) -> Dict[str, Any]:

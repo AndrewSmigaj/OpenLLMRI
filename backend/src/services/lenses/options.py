@@ -18,7 +18,14 @@ from core.parquet_reader import read_records
 from schemas.tokens import ProbeRecord
 from services.jobs.workers import default_workers
 from services.lenses.build import MAX_ITEMS
-from services.lenses.data import SOURCES, LensFilters, load_items, session_dir
+from services.lenses.data import (
+    ATTENTION_WRITE,
+    READ_POSITION,
+    STORED,
+    LensFilters,
+    load_items,
+    session_dir,
+)
 from services.lenses.store import METRICS, HoldoutDesign, UmapSettings, declared_holdout
 from services.lenses.versions import AUTO_METHODS
 
@@ -45,15 +52,18 @@ def capture_options(session_id: str, lake: Optional[Path] = None) -> Dict[str, A
     folder = session_dir(session_id, lake)
     records = read_records(str(folder / "tokens.parquet"), ProbeRecord)
     steps = Counter(s for r in records if (s := r.turn_id if r.turn_id is not None else r.sentence_index) is not None)
-    sources = {name: _positions(folder / file) for name, (file, _) in SOURCES.items() if (folder / file).exists()}
+    sources = {name: _positions(folder / file) for name, (file, _) in STORED.items() if (folder / file).exists()}
     values: Dict[str, set[str]] = {}
     for r in records:
         for key, value in (json.loads(r.categories_json) if r.categories_json else {}).items():
             values.setdefault(key, set()).add(str(value))
     declared = declared_holdout(session_id, lake)
-    stored = next((folder / file for file, _ in SOURCES.values() if (folder / file).exists()), None)
+    stored = next((folder / file for file, _ in STORED.values() if (folder / file).exists()), None)
     layers = sorted(int(v) for v in pc.unique(pq.read_table(stored, columns=["layer"]).column(0)).to_pylist()) \
         if stored else []
+    # attention's write is worked out from both stored sources, at the read token, from layer 0 up
+    if all(READ_POSITION in sources.get(name, []) for name in STORED) and layers == list(range(len(layers))):
+        sources[ATTENTION_WRITE] = [READ_POSITION]
     return {
         "session_id": folder.name,
         "n_records": len(records),

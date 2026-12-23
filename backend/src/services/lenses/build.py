@@ -117,8 +117,20 @@ def build_lens(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     shutil.rmtree(tmp / "work")
     os.replace(tmp, final)
     _write_routes(p.session_id, p.name, ctx)
+    _write_brought(p.session_id, p.name, ctx)
     return {"session_id": p.session_id, "name": p.name, "version": "v1",
             "n_items": len(items), "seconds": round(time.time() - started, 1)}
+
+
+def _write_brought(session_id: str, name: str, ctx: Any) -> None:
+    """Which of the new lens's items their own attention brought to their experts (seconds; it
+    reads the model's files on the CPU). The lens is already whole, so a failure is logged and
+    leaves it to the `lens_routes` job."""
+    from services.lenses.brought import try_write_brought
+
+    ctx.progress("brought by attention", 0, 1)
+    done = try_write_brought(session_id, name)
+    ctx.log("brought by attention: " + (f"written in {done['seconds']} s" if done["written"] else f"left out ({done['why']})"))
 
 
 def _write_routes(session_id: str, name: str, ctx: Any) -> None:

@@ -1084,4 +1084,33 @@ The meetings (L47) were built first, in the backend. What the work showed:
 - **The reports are planned on Opus 5.5, which has not passed at the present prompts.** The
   first network card was written on Sonnet 5.5, which has. **Suggestion:** run Opus's test again
   with the corrected decoy before the reports of Part B and Part C; if it does not pass, the
-  reports go to Sonnet or the prompts are looked at.
+  reports go to Sonnet or the prompts are looked at. **Done the same evening, on his yes:** Opus
+  passed on the corrected decoy (18 calls).
+
+## 2026-12-22, late evening — the attention parts' backend, and the GitHub check
+
+- **The backend's check on GitHub now runs to its tests, and one fails there.** With the runner
+  named, set-up, compiling, lint and the type check pass. `test_every_study_names_a_department_of_the_layout`
+  fails because GitHub has no lake: the studies list checks each study's lenses through
+  `lens_dir`, which raises for a capture that is not in the lake, and `_has_lens` does not catch
+  it (the capture check two lines above it does). On a clone without the lake the studies room's
+  list would fail the same way, so it is a fault in the code and not only in the test. It was
+  hidden since October because the check stopped at set-up. **Suggestion:** `_has_lens` answers
+  no for a capture that is not there (two lines in `backend/src/services/studies.py`). That file
+  is not among those opened, so it waits for Andrew's word; the check stays red until then.
+- **At rank 1, an item's own attention mostly reorders its four experts.** On the tank lens
+  99.6% of the items whose first expert changes without their own attention keep that expert
+  among their four; all 48 items brought to expert 5 at layer 2 are of that kind. The October
+  study counted the first expert only and did not look. "Brought" then means "made its first",
+  not "brought in from outside", at rank 1. **Suggestion:** the card says both numbers (built so
+  in step 4), and the design's words for it are looked at with Andrew when he sees the card.
+- **Working a lens's routes out again changes its `routes.json` a little.** Today's code writes
+  two keys under `rules` that files from before lack; everything else comes out the same.
+  Whether that marks a lens's cards out of date was not tested. The records of what attention
+  brought were therefore written by their own function for the seven lenses, and their routes
+  left alone. **Suggestion:** before the bulk run of Part C, work one lens's routes out again
+  on a copy and read whether its cards go out of date.
+- **The file reader's peak is the larger part of a lens load's memory.** Loading 1,119 items
+  peaks at 2.45 GB and holds 0.29 GB after; the peak follows the capture's file, not the lens's
+  size. **Suggestion:** none now; worth a look if two jobs are ever to load at once.
+

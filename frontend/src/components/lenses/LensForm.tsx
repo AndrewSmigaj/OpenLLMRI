@@ -13,6 +13,7 @@ import type {
 import JobProgress from './JobProgress'
 import LayerPreview from './LayerPreview'
 import { useJobRunner } from '../../hooks/useJobRunner'
+import { sourceLabel } from '../../utils/lensSource'
 
 // A lens to rebuild with other settings: everything the form can carry over from it
 export interface LensFormStart {
@@ -264,7 +265,7 @@ export default function LensForm({ session, options, methods, takenNames, disabl
                     setSource(e.target.value)
                     if (!next.includes(position)) setPosition(next[0])
                   }}>
-                    {sources.map(s => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}
+                    {sources.map(s => <option key={s} value={s}>{sourceLabel(s)}</option>)}
                   </select>
                 </label>
                 <label className={field}>

@@ -671,6 +671,25 @@ def lens_routes(session_id: str, name: str, legacy: bool = False, version: Optio
         raise _fail(e)
 
 
+@router.get("/sessions/{session_id}/lenses/{name}/brought")
+def lens_brought(session_id: str, name: str) -> Dict[str, Any]:
+    """Brought by attention (DESIGN.md C5): for each of the lens's items at each layer, its four
+    experts as captured and the four it would have with its own attention at that layer replaced
+    by the items' mean, for the reader to count by node and rank. A lens keeps the record in
+    `brought.json` (written by its build or the `lens_routes` job)."""
+    from services.lenses.brought import serve_brought
+    from services.lenses.store import lens_dir
+
+    view = _open(session_id, name, False, None)
+    try:
+        path = lens_dir(session_id, name) / "brought.json"
+        if not path.exists():
+            raise FileNotFoundError(f"Lens '{name}' has no record of what attention brought yet: POST its routes to work it out")
+        return serve_brought(view, json.loads(path.read_text(encoding="utf-8")))
+    except (FileNotFoundError, ValueError) as e:
+        raise _fail(e)
+
+
 @router.get("/sessions/{session_id}/lenses/{name}/network")
 def lens_network(session_id: str, name: str, legacy: bool = False, version: Optional[str] = None) -> Dict[str, Any]:
     """The network of latent space at `version` (DESIGN.md C7): the lens's cluster pipelines and

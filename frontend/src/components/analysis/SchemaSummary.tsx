@@ -40,6 +40,7 @@ function formatEmbeddingSource(source: string): string {
   switch (source) {
     case 'residual_stream': return 'residual stream'
     case 'expert_output':   return 'expert output'
+    case 'attention_write': return "attention's write"
     default:                return source.replace(/_/g, ' ')
   }
 }

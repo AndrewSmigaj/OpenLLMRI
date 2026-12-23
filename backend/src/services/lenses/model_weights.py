@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Iterator, Tuple
+from typing import Any, Dict, Iterator, Sequence, Tuple
 
 import numpy as np
 
@@ -22,7 +22,7 @@ CHUNK_ROWS = 16384
 
 
 class ModelWeights:
-    """gpt-oss-20b's norms, routers and unembedding, by name from its safetensors index."""
+    """gpt-oss-20b's norms, routers, embedding and unembedding, by name from its safetensors index."""
 
     def __init__(self, folder: Path = MODEL_DIR) -> None:
         self.folder = folder
@@ -47,6 +47,20 @@ class ModelWeights:
 
     def final_norm(self) -> Array:
         return self.tensor("model.norm.weight")
+
+    def embedding_rows(self, token_ids: Sequence[int]) -> Array:
+        """[len(token_ids), hidden] float64: the embedding table's rows for these tokens, each
+        distinct row read alone and cast to fp16 as the loaded model holds it."""
+        from safetensors import safe_open
+
+        name = "model.embed_tokens.weight"
+        rows: Dict[int, Array] = {}
+        with safe_open(str(self.folder / self.index[name]), framework="pt") as f:  # type: ignore[no-untyped-call]
+            table = f.get_slice(name)
+            for token in sorted({int(t) for t in token_ids}):
+                rows[token] = table[token:token + 1].float().numpy()[0]
+        stacked: Array = np.stack([rows[int(t)] for t in token_ids]).astype(np.float16).astype(np.float64)
+        return stacked
 
     def unembedding_chunks(self, rows: int = CHUNK_ROWS) -> Iterator[Tuple[int, Array]]:
         """(first token id, rows of the unembedding) in chunks, float32."""
