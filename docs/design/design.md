@@ -101,6 +101,33 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
+### L59. The narrowed view, counted by the backend: two particulars changed [Open]
+
+The backend now counts a narrowed view, as you said it may (L52) and by the plan you passed (L58)
+[APP-38, ROOM-36]. Everything the room said it could not narrow is narrowed: the expert chart at
+all four ranks, the fingerprint, an expert's mean weight, the output column's make-up on every
+output axis, and a hub's press. Before and after are on the pictures page. Two of the twelve
+particulars you kept (L51) changed with it; they are under
+[Reading a lens across its layers](design.md#layers):
+
+- **46, reworded:** the backend counts the charts, the fingerprint and a selection's members; the
+  room still filters the 3-D view, a reading and the outlines itself. A change of the choice now
+  asks the backend again: on the largest lens, about a twentieth of a second for a chart at one
+  rank and a fifth of a second for all four ranks. Nothing is kept in memory for it; measured, it
+  was not needed. A selection's members now come fifty at a time with a press for more, as in the
+  whole lens; narrowed, the room used to list them all at once;
+- **48, replaced:** it listed what could not be narrowed. One choice of Claude's is left in its
+  place: in a narrowed view, the fingerprint set "by class" outlines no expert, with a line saying
+  why (the experts involved are worked out on every item). The other way is to keep those
+  outlines and say they are the whole lens's.
+
+What attention brought is as before: counted for the items shown, against the whole lens's mean.
+
+- ( ) Keep both as built (Claude's recommendation)
+- ( ) Keep the whole lens's outlines in a narrowed fingerprint, with a line saying whose they are
+- ( ) Change something else (say what in the note)
+- ( ) Other
+
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -1262,10 +1289,10 @@ expert pipeline's chip is ringed.
 with the vocabulary set [SET-31]: the room keeps only the items with chosen values of any
 designed axis (one kind of word, say) in the charts, the 3-D view and the tables, while the lens
 stays the one fitted on all its items. How it is done is Claude's, twelve particulars numbered
-on, each **changed (approved, 2026-12-23)**: Andrew kept them all (L51). The room as it was and
-as it is are side by side on the pictures page. The backend is to do the counting (L52, the plan
-`docs/plans/backend-narrowing.md`); when it does, particular 48 goes and 46 is reworded, and both
-are shown to him again:
+on, each **changed (approved, 2026-12-23)**: Andrew kept them all (L51). Since 2026-12-25 the
+backend does the counting (L52, L58; the plan `docs/plans/backend-narrowing.md`), which changed
+two of them: 46 is reworded and 48 is replaced, each **changed (waiting for a decision)** (L59).
+The room as it was and as it is are side by side on the pictures page:
 
 40. a control in the bar, after "More", named "Items". Its line says what the view holds: "all
     524", or "122 of 524 · label: bird". Opened, it lists every designed axis of the lens with
@@ -1283,20 +1310,23 @@ are shown to him again:
 45. while a value of the legend is shown alone, a press beside the legend, "leave the rest
     out", turns it into the narrowing. The legend's press greys the rest [ROOM-32]; the
     narrowing leaves it out;
-46. counted again for the kept items, from each item's own path: both charts' bars and bands
-    with their make-up on every designed axis, the output column and its table, the outlines,
-    the 3-D view's points, lines and cluster marks, the sentences listed, a selection's members
-    and what it lights, the table of clusters against experts, and a read step's items. A
-    node's size and its share are the kept items', and its hover says the share is "of the
-    items shown";
+46. counted for the kept items by the backend, which the room asks with the choice: both
+    charts' bars and bands with their make-up on every designed axis, at any rank and at all four
+    ranks; an expert's mean weight; the output column with its make-up on every output axis; the
+    fingerprint; and a selection's members. Filtered in the room, item by item: the outlines, the
+    3-D view's points, lines and cluster marks, the sentences listed, what a selection lights, the
+    table of clusters against experts, and a read step's items. A node's size and its share are
+    the kept items', and its hover says the share is "of the items shown". A change of the choice
+    asks the backend again: on the largest lens (524 items), about a twentieth of a second for a
+    chart at one rank and a fifth of a second for all four. A selection's members come fifty at a
+    time with a press for more, as in the whole lens;
 47. the lens itself is not changed: the nodes, their names and their written reports are the
     whole lens's, and a report's numbers speak of every item;
-48. what the app cannot narrow says so in its place, because the app does not hold each item's
-    gate weights. The expert chart at all four ranks is not drawn, with a line saying why and
-    what to press; the fingerprint has a line saying it is every item's; an expert's card leaves
-    out its mean weight; the output column's make-up on an output axis it is not grouped by is
-    given only where one value holds the whole bar. A hub's press sets all four ranks, so in a
-    narrowed view it meets that line (L52);
+48. (replaced 2026-12-25: it listed what the app could not narrow, which the backend now
+    counts) in a narrowed view the fingerprint is of the items shown, and its "every item" reads
+    "every item shown". Set by class against the rest, it outlines no expert, with a line saying
+    why: the experts involved are worked out on every item. A hub's press, which sets all four
+    ranks, works in a narrowed view;
 49. the pipes and hubs, the network of latent space and the experts involved stay the lens's,
     worked out on every item, with a line saying so; a pipeline lights and lists its kept
     members;
@@ -1305,10 +1335,12 @@ are shown to him again:
     choice does not squeeze it. At laptop width the bar is no taller than it was. Visitors see
     what the view is narrowed to and change nothing.
 
-Checked against the backend on the five demonstration lenses, at the cluster chart and at
-expert ranks 1 and 3: with every item kept, each bar and band and its make-up equal the
-backend's own; with one value of the label kept, each equals what the backend counts for that
-value.
+Before the app's own counting was removed (2026-12-25), the backend's narrowed answers were set
+against it on the five demonstration lenses, at the cluster chart and at expert ranks 1 and 3,
+for one value of the label and for two axes chosen together: 3,704 bars and 7,548 bands with
+their make-up, all equal. The rule for which items are kept is in the backend (a lens's items)
+and in the app (a reading's items, the 3-D view), and both are tested on one list of cases
+(`docs/testing/cases/keep-rule.json`).
 
 **The attention row and what attention brought** [ROOM-37, APP-37, LENS-55, LENS-56, LENS-57] (built
 2026-12-22, by the plan `docs/plans/attention-parts.md`; why they exist is under
@@ -2209,8 +2241,12 @@ What the design replaced, and with what:
 - **2026-12-25:** Andrew's answers of 2026-12-24 to L56, L57 and L58 written in, each one Claude's
   recommendation: the nineteen particulars of the attention row and what attention brought are
   kept; the rest of the vocabulary set is written as shown; the backend's narrowing goes ahead by
-  its plan. No card is open but the standing last one. In chat he allowed the repair to the
-  studies list, which answered with an error on a clone without the lake.
+  its plan. In chat he allowed the repair to the studies list, which answered with an error on a
+  clone without the lake; it is made. The backend's narrowing built the same day, in five steps,
+  with no agent and without the model [APP-38, ROOM-36]: a lens's view can be cut down to the
+  kept items, four routes take the choice, and the app asks the backend where it counted by
+  itself or said it could not. Two of the narrowed view's particulars changed with it (46, 48)
+  and are put to him (L59).
 
 ## Decision log {#decision-log}
 
@@ -2502,3 +2538,10 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
   - his word in chat: the repair to the studies list may be made (the file
     `backend/src/services/studies.py`, which had not been opened). His message names the repair
     and not a push, so the local commits stay unpushed until he says.
+  - built the same day on his answers: the studies repair, and the backend's narrowing by its
+    plan [APP-38]. No decision of his was needed on the way. Claude's own choices in it: the
+    names (`keep` on the routes, `narrowed`), a file of shared cases for the rule in its two
+    places, and that a narrowed fingerprint outlines no expert by class.
+  - put to him the same day: the two particulars of the narrowed view that the build changed
+    (L59) [ROOM-36].
+  - still his to decide: L59.

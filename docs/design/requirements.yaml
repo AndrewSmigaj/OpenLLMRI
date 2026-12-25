@@ -2432,14 +2432,16 @@ requirements:
     the charts, the 3-D view and the tables then hold only those items, while the lens stays the
     one fitted on all its items. Asked for with the vocabulary set (SET-31). How the control sits
     beside the legend's click (ROOM-32) is Claude's to propose. Built in the observatory on
-    2026-12-22 (ROOM-36), in the app: what needs each item's gate weights (the expert chart at
-    all four ranks, the fingerprint, an expert's mean weight) stays whole until the backend
-    narrows too. Andrew answered on 2026-12-23 that it may, as a step of its own before the
-    vocabulary set (L52); its plan is docs/plans/backend-narrowing.md, not built.
+    2026-12-22 (ROOM-36), first in the app alone. Andrew answered on 2026-12-23 that the backend
+    may narrow too, as a step of its own before the vocabulary set (L52), and passed its plan on
+    2026-12-24 (L58; docs/plans/backend-narrowing.md). Built on 2026-12-25: a lens's view can be
+    cut down to the items with the chosen values, and the cluster flows, the expert flows at one
+    rank and at all four, the fingerprint and the members take the choice (keep) and answer for
+    the kept items, in the whole lens's node names, axes and expert order.
   status: decided
-  built: partly
-  dates: [2026-12-21, 2026-12-22, 2026-12-23]
-  source: L43.1; L52
+  built: yes
+  dates: [2026-12-21, 2026-12-22, 2026-12-23, 2026-12-24, 2026-12-25]
+  source: L43.1; L52; L58
   from: []
   section: design.md#layers
 
@@ -4807,20 +4809,21 @@ requirements:
     it lists every designed axis with its values and how many of the lens's items have each, with
     a box that filters an axis of more than twelve values. An item is kept when, on every axis
     with a choice, its value is one of those chosen. The choice is kept in the address (the key
-    keep). Both charts' bars and bands with their make-up, the output column and its table, the
-    outlines, the 3-D view, the lists, a selection's members and what it lights, the table of
-    clusters against experts and a read step's items are counted again for the kept items, in the
-    app, from each item's path; a node's share is of the items shown. The lens, its nodes and
-    its written reports stay the whole lens's, and so do the pipes and hubs and the network of
-    latent space, which say so. A value shown alone from the legend (ROOM-32) can be turned into
-    the narrowing in one press. What the app cannot narrow says so in its place: the expert chart
-    at all four ranks, the fingerprint, an expert's mean weight and part of the output column's
-    make-up. How each is done is Claude's, twelve particulars in the design document; Andrew kept
-    them all on 2026-12-23 (L51).
+    keep). The backend counts for the kept items (since 2026-12-25): both charts' bars and bands
+    with their make-up, at any rank and at all four, an expert's mean weight, the output column
+    with its make-up on every output axis, the fingerprint and a selection's members. The room
+    filters item by item: the outlines, the 3-D view, the lists, what a selection lights, the
+    table of clusters against experts and a read step's items. A node's share is of the items
+    shown. The lens, its nodes and its written reports stay the whole lens's, and so do the pipes
+    and hubs and the network of latent space, which say so. A value shown alone from the legend
+    (ROOM-32) can be turned into the narrowing in one press. A narrowed fingerprint outlines no
+    expert by class, and says why. How each is done is Claude's, twelve particulars in the design
+    document; Andrew kept them all on 2026-12-23 (L51). Two changed when the backend took over
+    the counting (46 and 48) and wait for his decision (L59).
   status: decided
   built: yes
-  dates: [2026-12-22, 2026-12-23]
-  source: L43.1 (the labelling's plan, step A5); the particulars by Claude, kept in L51
+  dates: [2026-12-22, 2026-12-23, 2026-12-25]
+  source: L43.1 (the labelling's plan, step A5); the particulars by Claude, kept in L51; two changed, L59
   from: []
   section: design.md#layers
 - id: ROOM-37

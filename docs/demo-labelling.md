@@ -13,15 +13,15 @@ changed: a vocabulary run on single words first, the five demonstration lenses a
 - [x] A3, the part that starts analysts (Andrew's yes, 2026-12-22): the analysts' test at the new prompts (version `dd54d5ba812a`) run on Sonnet 5.5 (passed) and Opus 5.5 (not passed: the decoy network held a real pattern; corrected); the network card written on the tank lens by Sonnet 5.5
 - [x] A3, left over: Opus 5.5's test once more, with the corrected decoy (2026-12-22, on Andrew's yes: **passed** at `dd54d5ba812a`, 18 calls, about 0.17 million tokens; the note is under "2026-12-22, late evening")
 - [x] A4. The observatory: cluster pipelines' chips, one hover card, the network report's tab, clusters against experts (2026-12-21, night: built and walked; its ten particulars kept by Andrew on 2026-12-22, L49)
-- [x] A5. The observatory: a view narrowed to chosen values (2026-12-22: built in the app and walked; its twelve particulars kept by Andrew on 2026-12-23, L51; the backend may narrow too, L52, on the plan `docs/plans/backend-narrowing.md`)
+- [x] A5. The observatory: a view narrowed to chosen values (2026-12-22: built in the app and walked; its twelve particulars kept by Andrew on 2026-12-23, L51; the backend may narrow too, L52: built on 2026-12-25 by the plan `docs/plans/backend-narrowing.md`)
 
 Between Part A and Part B (L50): the two attention parts, on a plan of their own, shown to Andrew before anything is built. The plan is `docs/plans/attention-parts.md` (written 2026-12-22 and approved by him in chat that evening; its run log is `docs/attention-parts.md`).
 
 ## Part B: the vocabulary run (answered by L45 on 2026-12-21; after Part A)
 
-Before Part B's capture (L52, 2026-12-23): the backend narrows a lens's view, a step of its own. Its plan is `docs/plans/backend-narrowing.md` (waits for Andrew's word, L58; run log `docs/backend-narrowing.md`).
+Before Part B's capture (L52, 2026-12-23): the backend narrows a lens's view, a step of its own. Its plan is `docs/plans/backend-narrowing.md` (he said go ahead on 2026-12-24, L58; built on 2026-12-25; run log `docs/backend-narrowing.md`, report `docs/testing/reports/backend-narrowing.md`).
 
-- [ ] B1. The set written and audited (2026-12-23: started. The outline of 64 kinds and 300 families is fixed as Claude's proposal; a sample of 350 words is written and passes its audit; the rest waits for Andrew's look at the shape, L57)
+- [ ] B1. The set written and audited (2026-12-23: started. The outline of 64 kinds and 300 families is fixed as Claude's proposal; a sample of 350 words is written and passes its audit. 2026-12-24: he agreed the shape, L57; the other 2,650 words are next)
 - [ ] B2. The capture
 - [ ] B3. The lens built, validated, saved
 - [ ] B4. Its cards

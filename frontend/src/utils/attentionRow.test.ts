@@ -4,7 +4,6 @@ import { asAttentionFlows, asClusterSelection, attentionBuild, attentionLensName
   pairedAttentionLenses, sameItems, toAttentionId, toClusterId } from './attentionRow'
 import { flowsToRoutes } from './flowsToRoutes'
 import { clusterPath, expertPath, linkKey, litFlows, litItems } from './lighting'
-import { keptIds, narrowFlows, type Valued } from './narrowing'
 
 const FILTERS = { labels: null, steps: null, last_occurrence_only: true, max_items: null }
 const lens = (name: string, extra: Partial<LensSummary> = {}): LensSummary => ({
@@ -164,12 +163,18 @@ describe('one selection lights three charts', () => {
 })
 
 describe('the narrowed row', () => {
-  const item = (probe_id: string, label: string): Valued => ({ probe_id, label, categories: {} })
-  const items = [item('a', 'x'), item('b', 'x'), item('c', 'y'), item('d', 'y')]
-  const keep = { label: ['y'] }
-  const narrowed = asAttentionFlows(narrowFlows(rowFlows, keptIds(items, keep), new Map(items.map(i => [i.probe_id, i])), keep))
+  // the row lens's flows as the backend sends them for the kept items (c and d, of label y)
+  const sent: LensFlows = {
+    ...rowFlows, assignments: { c: row.c, d: row.d }, output_of: { c: 'no', d: 'no' },
+    nodes: [{ id: 'L0C0', layer: 0, index: 0, count: 1, counts: NONE }, { id: 'L0C1', layer: 0, index: 1, count: 1, counts: NONE },
+      { id: 'L1C1', layer: 1, index: 1, count: 2, counts: NONE }],
+    links: [{ source: 'L0C0', target: 'L1C1', count: 1 }, { source: 'L0C1', target: 'L1C1', count: 1 }],
+    output: { axes: {}, nodes: [{ id: 'Generated:no', layer: 2, index: -1, count: 2, counts: NONE, value: 'no' }],
+      links: [{ source: 'L1C1', target: 'Generated:no', count: 2 }] },
+  }
+  const narrowed = asAttentionFlows(sent)
 
-  it('holds the kept items only, counted again, in the row\'s ids', () => {
+  it("names the kept items' bars and bands in the row's ids", () => {
     expect(narrowed.nodes.map(n => [n.id, n.count])).toEqual([['L0A0', 1], ['L0A1', 1], ['L1A1', 2]])
     expect(narrowed.links.map(l => [l.source, l.target, l.count])).toEqual([['L0A0', 'L1A1', 1], ['L0A1', 'L1A1', 1]])
     expect(narrowed.output?.links.map(l => [l.source, l.target, l.count])).toEqual([['L1A1', 'Generated:no', 2]])

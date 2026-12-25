@@ -1,5 +1,6 @@
 // A lens's flows over every layer (its clusters, or the experts at one rank), in the route shape
 // the charts, cards and contingency table read. Legacy schemas come through the same endpoints.
+// With `keep`, the choice of a narrowed view (APP-38), the backend counts them for the kept items.
 import { useEffect, useState } from 'react'
 import { apiClient } from '../api/client'
 import type { RouteAnalysisResponse } from '../types/api'
@@ -17,8 +18,9 @@ export interface LensFlowsState {
 const EMPTY: LensFlowsState = { flows: null, routes: null, loading: false, error: null }
 
 // `outputAxes` groups the output column by those output axes (the output colour and blend axes).
+// `keep` is a narrowed view's choice as the address writes it; '' asks for every item.
 export function useLensFlows(session: string, lens: string, legacy: boolean, kind: 'cluster' | 'expert',
-                             rank = 1, outputAxes: string[] = []): LensFlowsState {
+                             rank = 1, outputAxes: string[] = [], keep = ''): LensFlowsState {
   const [state, setState] = useState<LensFlowsState>(EMPTY)
   const rankKey = kind === 'expert' ? rank : 0 // cluster flows don't depend on the rank
   const axesKey = outputAxes.join(',')
@@ -32,8 +34,8 @@ export function useLensFlows(session: string, lens: string, legacy: boolean, kin
     setState(s => ({ ...s, loading: true, error: null }))
     const grouped = axesKey ? axesKey.split(',') : []
     const request = kind === 'cluster'
-      ? apiClient.getLensFlows(session, lens, legacy, grouped)
-      : apiClient.getLensExpertFlows(session, lens, legacy, rankKey, grouped)
+      ? apiClient.getLensFlows(session, lens, legacy, grouped, keep)
+      : apiClient.getLensExpertFlows(session, lens, legacy, rankKey, grouped, keep)
     request
       .then(flows => {
         if (current) setState({ flows, routes: flowsToRoutes(flows, session), loading: false, error: null })
@@ -42,7 +44,7 @@ export function useLensFlows(session: string, lens: string, legacy: boolean, kin
         if (current) setState({ ...EMPTY, error: err instanceof Error ? err.message : String(err) })
       })
     return () => { current = false }
-  }, [session, lens, legacy, kind, rankKey, axesKey])
+  }, [session, lens, legacy, kind, rankKey, axesKey, keep])
 
   return state
 }

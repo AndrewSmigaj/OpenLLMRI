@@ -431,6 +431,7 @@ export interface MembersQuery {
   output?: string
   offset?: number
   limit?: number
+  keep?: string // a narrowed view's choice, as the address writes it: the members among the kept items
 }
 
 // What a capture offers a lens (GET /captures/{sid}/lens-options)
@@ -561,7 +562,8 @@ export interface Fingerprint {
 }
 
 // Every item, a node at a layer, or an axis value
-export type Population = { layer?: number; node?: number; axis?: string; value?: string }
+// `keep` is a narrowed view's choice, as the address writes it: the population is taken among the kept items
+export type Population = { layer?: number; node?: number; axis?: string; value?: string; keep?: string }
 
 // The self-check every build runs: planted classes found, nothing found in noise
 export interface SelfCheck {

@@ -2,7 +2,8 @@
 // from the model's own top-four weights (each row sums to 1). With a second population the grid
 // shows their difference. Populations: every item, the selected node, or one value of an axis; an
 // axis value can be set against the rest of the items (by class), with the experts whose weight
-// differs beyond chance outlined (the lens's experts involved, DESIGN.md C7).
+// differs beyond chance outlined (the lens's experts involved, DESIGN.md C7). With `keep`, the
+// choice of a narrowed view, every population is taken among the kept items.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as echarts from 'echarts'
 import { apiClient } from '../../api/client'
@@ -19,6 +20,8 @@ interface FingerprintPanelProps {
   follow?: boolean // the first population is the selected node while there is one, until another is chosen by hand
   offerEveryItem?: boolean // one press sets the first population against every item, while nothing is taken from it
   involved?: LensRoutes['involved'] // the experts beyond chance per axis value, outlined by class
+  keep?: string // a narrowed view's choice, as the address writes it: the populations are taken among the kept items
+  every?: string // what the population of all items is called ("every item"; a narrowed view names its own)
 }
 
 const ALL = 'all'
@@ -36,8 +39,8 @@ function populationOf(choice: string, selectedNode?: { layer: number; node: numb
   return null
 }
 
-function describe(choice: string, selectedNode?: { layer: number; node: number }): string {
-  if (choice === ALL) return 'every item'
+function describe(choice: string, selectedNode?: { layer: number; node: number }, every = 'every item'): string {
+  if (choice === ALL) return every
   if (choice === NODE) return selectedNode ? `node L${selectedNode.layer}C${selectedNode.node}` : 'the selected node'
   return choice.startsWith('axis:') ? choice.slice(5).replace('=', ' = ') : ''
 }
@@ -67,7 +70,8 @@ function heatmapOption(grid: number[][], layers: number[], difference: boolean, 
   }
 }
 
-export default function FingerprintPanel({ session, lens, legacy, axes, selectedNode, involved, follow, offerEveryItem }: FingerprintPanelProps) {
+export default function FingerprintPanel({ session, lens, legacy, axes, selectedNode, involved, follow, offerEveryItem, keep,
+                                           every }: FingerprintPanelProps) {
   // The first population: what was chosen by hand, which holds for the selection it was chosen under;
   // otherwise every item, or the selected node when the panel follows the selection
   const under = selectedNode ? `L${selectedNode.layer}C${selectedNode.node}` : ''
@@ -86,12 +90,12 @@ export default function FingerprintPanel({ session, lens, legacy, axes, selected
   useEffect(() => {
     let current = true
     const get = (key: string) => (key === 'null' ? Promise.resolve(null)
-      : apiClient.getLensFingerprint(session, lens, legacy, JSON.parse(key) as Population))
+      : apiClient.getLensFingerprint(session, lens, legacy, { ...(JSON.parse(key) as Population), ...(keep ? { keep } : {}) }))
     Promise.all([get(keyA), get(keyB)])
       .then(([fa, fb]) => { if (current) { setPrints({ a: fa, b: fb }); setError(null) } })
       .catch(err => { if (current) setError(err instanceof Error ? err.message : String(err)) })
     return () => { current = false }
-  }, [session, lens, legacy, keyA, keyB])
+  }, [session, lens, legacy, keyA, keyB, keep])
 
   const difference = !!(prints.a && prints.b)
   const grid = useMemo(() => {
@@ -112,8 +116,9 @@ export default function FingerprintPanel({ session, lens, legacy, axes, selected
     const layers = prints.a.layers
     return new Set((involved?.[axis]?.[value]?.experts ?? []).map(c => `${layers.indexOf(c.layer)}:${c.expert}`))
   }, [byClass, a, involved, prints.a])
-  const title = !prints.a ? '' : byClass ? `${describe(a, selectedNode)} − the rest${outlined.size ? ' (outlined: beyond chance)' : ''}`
-    : difference ? `${describe(a, selectedNode)} − ${describe(b, selectedNode)}` : `${describe(a, selectedNode)} (${prints.a.n_items} items)`
+  const named = (choice: string) => describe(choice, selectedNode, every)
+  const title = !prints.a ? '' : byClass ? `${named(a)} − the rest${outlined.size ? ' (outlined: beyond chance)' : ''}`
+    : difference ? `${named(a)} − ${named(b)}` : `${named(a)} (${prints.a.n_items} items)`
 
   useEffect(() => {
     if (!box.current || !grid || !prints.a) return
@@ -132,7 +137,7 @@ export default function FingerprintPanel({ session, lens, legacy, axes, selected
     if (!grid || !prints.a) return
     const recipe = {
       app: 'OpenLLMRI', figure: 'expert fingerprint', link: window.location.href, exported_at: new Date().toISOString(),
-      populations: { a: describe(a, selectedNode), b: byClass ? 'the rest' : difference ? describe(b, selectedNode) : null },
+      populations: { a: named(a), b: byClass ? 'the rest' : difference ? named(b) : null },
       outlined: byClass ? [...outlined] : undefined,
       lens: prints.a.recipe,
     }
@@ -145,8 +150,8 @@ export default function FingerprintPanel({ session, lens, legacy, axes, selected
   }
 
   const choices = [
-    { id: ALL, label: 'every item' },
-    ...(selectedNode ? [{ id: NODE, label: describe(NODE, selectedNode) }] : []),
+    { id: ALL, label: named(ALL) },
+    ...(selectedNode ? [{ id: NODE, label: named(NODE) }] : []),
     ...Object.entries(axes).flatMap(([axis, values]) =>
       values.map(value => ({ id: `axis:${axis}=${value}`, label: `${axis} = ${value}` }))),
   ]

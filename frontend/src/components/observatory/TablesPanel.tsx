@@ -3,8 +3,8 @@
 // fingerprints under a table of clusters against experts (with the attention row open, of any two of
 // the three views: clusters, experts, attention's nodes; APP-37). Only the open tab is drawn; which one is
 // open is kept in the address. Folded, the tabs stay on the panel's line, and choosing one opens the
-// panel. In a narrowed view (APP-38) the tables count the kept items; the two that stay the whole
-// lens's (the networks, the fingerprint grid) say so.
+// panel. In a narrowed view (APP-38) the tables count the kept items, the fingerprint among them;
+// the networks stay the whole lens's and say so.
 import { useMemo, useState, type ReactNode } from 'react'
 import { apiClient } from '../../api/client'
 import { useJobRunner } from '../../hooks/useJobRunner'
@@ -13,6 +13,7 @@ import type { ReadingLight } from '../../hooks/useReadingLight'
 import type { ReadingLists } from '../../hooks/useReadingLists'
 import type { LowerTab, UpdateView, ViewState } from '../../hooks/useViewState'
 import { isAttentionSelection, toClusterId } from '../../utils/attentionRow'
+import { formatKeep } from '../../utils/narrowing'
 import { CROSS_PAIRS, isClusterPipe, type CrossPair } from '../../utils/network'
 import { nameOf, reportTitle } from '../../utils/readingNames'
 import { parseNodeId, selectionKind, type Selection } from '../../utils/selection'
@@ -36,7 +37,7 @@ const NO_VALUES: string[] = []
 
 // What stays the whole lens's while the view is narrowed
 export const NETWORKS_WHOLE = "The pipelines, meetings and hubs are the lens's, worked out on every item. In this narrowed view a pipeline lights its kept members."
-export const FINGERPRINT_WHOLE = "The fingerprint below is every item's: the app does not hold each item's gate weights, so it cannot be narrowed yet. The table above counts the items shown."
+export const FINGERPRINT_KEPT = 'The fingerprint below is of the items shown. By class it outlines no expert: the experts involved are worked out on every item.'
 const whole = (text: string) => <p className="rounded-control bg-line-soft px-2 py-1 text-[11px] text-ink-muted" role="note">{text}</p>
 
 // The two networks the pipes and hubs are of: latent space's (clusters) and the experts'
@@ -154,9 +155,10 @@ export default function TablesPanel({ view, update, data, light, lists, visitor,
           pair={crossed} onPair={sides.attention ? setChosen : undefined} rows={sides[crossed.rows]} columns={sides[crossed.columns]}
           rank={view.rank || 1} layers={layers} startLayer={layerOf(lists.selection) ?? layers[data.first] ?? 0} under={view.sel}
           titleOf={titleOf} selected={view.sel} onSelect={select} />
-        {narrowed && whole(FINGERPRINT_WHOLE)}
+        {narrowed && whole(FINGERPRINT_KEPT)}
         <FingerprintPanel session={view.session} lens={view.lens} legacy={view.legacy} axes={axes.axisValues}
-          selectedNode={lists.clusterNode} involved={data.pipes.routes?.involved} follow offerEveryItem />
+          selectedNode={lists.clusterNode} involved={narrowed ? undefined : data.pipes.routes?.involved} follow offerEveryItem
+          keep={narrowed ? formatKeep(data.narrowing.keep) : undefined} every={narrowed ? 'every item shown' : undefined} />
       </div>
     ),
   }

@@ -227,3 +227,8 @@ address key is `attn` (the row's lens; empty when folded), which a `show` accept
   built on, and the record of what attention brought) and the `/app` skill (`attn`). The
   pictures page has a first section for the attention parts.
 
+## 2026-12-24: his answer
+
+Andrew kept all nineteen particulars (L56 on the design page), the row's place under the expert
+chart among them. Each is now changed (approved, 2026-12-24) in the design document, and APP-35
+is built as it stands.

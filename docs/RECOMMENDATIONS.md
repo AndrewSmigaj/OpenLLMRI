@@ -1187,3 +1187,37 @@ The meetings (L47) were built first, in the backend. What the work showed:
 - **What attention brought, against the kept items' own mean,** is not a filter: it needs the
   items' states again. Left out of the narrowing's plan; worth a job of its own only if a
   narrowed reading of it is wanted.
+
+## 2026-12-25 — the backend's narrowing built
+
+- **The time was not the problem it might have been.** Measured before anything was changed: a
+  lens opens from its files in six to eight thousandths of a second once the files have been
+  read once, so views kept in memory were not needed. Narrowed, the largest lens (524 items)
+  answers a chart at one rank in about 0.05 s and all four ranks in 0.14 to 0.2 s.
+- **The expert chart at all four ranks is the slow one, whole.** On 524 items it takes 1.0 to
+  1.8 s and sends 3.2 MB. Its make-up on each axis is added up item by item, in Python, for
+  every bar and band (`weighted_expert_flows` in `backend/src/services/lenses/flows.py`). The
+  vocabulary lens will hold about six times the items and six axes; nothing says how long that
+  takes, since no lens of that size exists, but by the shape of the code it is likely several
+  seconds a request. **Suggestion:** time it on the first vocabulary lens, and if it is slow,
+  add the make-up up with one matrix product per axis (a small change to one function, with the
+  hand-counted tests already there to hold it); narrowed to one kind of word it will be fast
+  either way. The backend is closed again now that the narrowing is built, so this needs
+  Andrew's word.
+- **A narrowed fingerprint outlines no expert by class.** The experts involved in each value are
+  worked out on every item of the lens, so outlining them in a fingerprint of the kept items
+  would put a whole-lens finding on a part's picture. The room says so in a line. The other way,
+  keeping the outlines and saying whose they are, is a choice for Andrew (L59).
+- **The rule for which items are kept lives in two places:** the backend (a lens's items) and
+  the app (a reading's items, the 3-D view's points, the lists). One file of fifteen cases,
+  `docs/testing/cases/keep-rule.json`, is tested by both suites, so the two cannot drift
+  unnoticed. A change to the rule goes into that file first.
+- **A reading is still filtered in the app.** A read step's items are not a lens's, so the
+  backend's narrowing does not reach them; the app keeps the same rule for them. If readings
+  grow large (a whole agent run through a lens), the reading route could take the choice too.
+- **What attention brought stays as it was:** counted for the items shown, against the whole
+  lens's mean (the entry of 2026-12-23 holds).
+- **The check that the two countings agree cannot be run again as it was:** it set the backend
+  against the app's own counting, which is removed. The hand-counted backend tests and the
+  shared cases stand in its place.
+

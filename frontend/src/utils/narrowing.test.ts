@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
+import shared from '../../../docs/testing/cases/keep-rule.json?raw'
 import { flowsToRoutes } from './flowsToRoutes'
 import { litItems } from './lighting'
 import type { AxisCounts, LensFlows, LensMarks, LensReading, LensTrajectory } from '../types/lens'
-import { describeKeep, formatKeep, isNarrowed, keeps, keptIds, narrowFlows, narrowMarks, narrowReading, narrowTrajectory,
-  parseKeep, toggleKept, validKeep, valueCounts, type Valued } from './narrowing'
+import { describeKeep, formatKeep, isNarrowed, keeps, keptIds, narrowMarks, narrowReading, narrowTrajectory,
+  parseKeep, toggleKept, validKeep, valueCounts, type Keep, type Valued } from './narrowing'
+
+// The cases the backend's rule is tested on too (backend/tests/test_lens_narrowing.py)
+interface SharedCase { name: string; text: string; keep: Keep; valid: Keep; kept: string[] }
+const CASES = JSON.parse(shared) as { items: Valued[]; axes: Record<string, string[]>; cases: SharedCase[] }
 
 // Six items over three layers. Their paths, counted by hand:
 //   a x r1  C0 C0 C0  yes      d y r1  C1 C1 C1  no
@@ -12,10 +17,9 @@ import { describeKeep, formatKeep, isNarrowed, keeps, keptIds, narrowFlows, narr
 const item = (probe_id: string, label: string, register?: string): Valued =>
   ({ probe_id, label, categories: register ? { register } : {} })
 const items = [item('a', 'x', 'r1'), item('b', 'x', 'r2'), item('c', 'x', 'r1'), item('d', 'y', 'r1'), item('e', 'y', 'r2'), item('f', 'y')]
-const valued = new Map(items.map(i => [i.probe_id, i]))
 const paths: Record<string, number[]> = { a: [0, 0, 0], b: [0, 0, 1], c: [0, 1, 1], d: [1, 1, 1], e: [1, 1, 0], f: [1, 0, 0] }
 const outputs: Record<string, string> = { a: 'yes', b: 'yes', c: 'no', d: 'no', e: 'no' }
-const NONE: AxisCounts = {} // the whole lens's make-up is not read when the flows are counted again
+const NONE: AxisCounts = {} // the make-up is not read by these tests
 
 const whole = (kind: 'cluster' | 'expert'): LensFlows => {
   const p = kind === 'cluster' ? 'C' : 'E'
@@ -88,63 +92,18 @@ describe('the items a choice keeps', () => {
   })
 })
 
-describe('the flows counted again for the kept items', () => {
-  const keep = { label: ['x'] }
-  const narrowed = narrowFlows(whole('cluster'), keptIds(items, keep), valued, keep)
-
-  it('counts every bar from the kept items, with its make-up on each designed axis', () => {
-    expect(narrowed.nodes).toEqual([
-      { id: 'L0C0', layer: 0, index: 0, count: 3, counts: { label: { x: 3 }, register: { r1: 2, r2: 1 } } },
-      { id: 'L1C0', layer: 1, index: 0, count: 2, counts: { label: { x: 2 }, register: { r1: 1, r2: 1 } } },
-      { id: 'L1C1', layer: 1, index: 1, count: 1, counts: { label: { x: 1 }, register: { r1: 1 } } },
-      { id: 'L2C0', layer: 2, index: 0, count: 1, counts: { label: { x: 1 }, register: { r1: 1 } } },
-      { id: 'L2C1', layer: 2, index: 1, count: 2, counts: { label: { x: 2 }, register: { r1: 1, r2: 1 } } },
-    ])
+describe('the rule the backend keeps too', () => {
+  it.each(CASES.cases)('$name', ({ text, keep, valid, kept }) => {
+    expect(parseKeep(text)).toEqual(keep)
+    const honoured = validKeep(parseKeep(text), CASES.axes)
+    expect(honoured).toEqual(valid)
+    expect(Object.entries(honoured).map(([, values]) => values)).toEqual(Object.keys(honoured).map(axis => valid[axis])) // in the lens's order
+    expect([...keptIds(CASES.items, honoured)]).toEqual(kept)
+    expect(isNarrowed(honoured)).toBe(Object.keys(valid).length > 0)
   })
 
-  it('counts every band, and leaves out the ones no kept item takes', () => {
-    expect(narrowed.links.map(l => [l.source, l.target, l.count])).toEqual([
-      ['L0C0', 'L1C0', 2], ['L0C0', 'L1C1', 1], ['L1C0', 'L2C0', 1], ['L1C0', 'L2C1', 1], ['L1C1', 'L2C1', 1],
-    ])
-    expect(narrowed.links[0].counts).toEqual({ label: { x: 2 }, register: { r1: 1, r2: 1 } })
-  })
-
-  it('counts the output column, and an output axis only where one value holds every item', () => {
-    expect(narrowed.output?.nodes.map(n => [n.id, n.count, n.output_counts])).toEqual([
-      ['Generated:no', 1, {}], // mixed and neg in the whole lens: which the kept item has is not known here
-      ['Generated:yes', 2, { sentiment: { pos: 2 } }],
-    ])
-    expect(narrowed.output?.links.map(l => [l.source, l.target, l.count, l.output_counts])).toEqual([
-      ['L2C0', 'Generated:yes', 1, { sentiment: { pos: 1 } }],
-      ['L2C1', 'Generated:yes', 1, { sentiment: { pos: 1 } }],
-      ['L2C1', 'Generated:no', 1, { sentiment: { neg: 1 } }],
-    ])
-    expect(narrowed.output?.nodes[0].counts).toEqual({ label: { x: 1 }, register: { r1: 1 } })
-  })
-
-  it("keeps the whole lens's axes, the kept items' paths and outputs, and says so in the recipe", () => {
-    expect(narrowed.axes).toEqual({ label: ['x', 'y'], register: ['r1', 'r2'] })
-    expect(Object.keys(narrowed.assignments ?? {})).toEqual(['a', 'b', 'c'])
-    expect(narrowed.output_of).toEqual({ a: 'yes', b: 'yes', c: 'no' })
-    expect(narrowed.recipe).toEqual({ lens: 'planted', narrowed: { keep, items: 3, of: 6 } })
-  })
-
-  it("gives the whole lens's bars and bands when every item is kept, and nothing when none is", () => {
-    const all = narrowFlows(whole('cluster'), keptIds(items, {}), valued, {})
-    expect(all.nodes.map(n => [n.id, n.count])).toEqual(whole('cluster').nodes.map(n => [n.id, n.count]))
-    expect(all.links.map(l => [l.source, l.target, l.count])).toEqual(whole('cluster').links.map(l => [l.source, l.target, l.count]))
-    expect(all.output?.nodes.map(n => n.count)).toEqual([3, 2])
-    expect(all.nodes[0].counts).toEqual({ label: { x: 3 }, register: { r1: 2, r2: 1 } })
-    const none = narrowFlows(whole('cluster'), new Set(), valued, { label: ['z'] })
-    expect([none.nodes, none.links, none.output?.nodes, none.output?.links]).toEqual([[], [], [], []])
-  })
-
-  it("counts the expert chart the same way, from each item's expert and the cluster flows' outputs, without a mean weight", () => {
-    const experts = narrowFlows(whole('expert'), keptIds(items, { label: ['y'] }), valued, { label: ['y'] }, outputs)
-    expect(experts.nodes.map(n => [n.id, n.count])).toEqual([['L0E1', 3], ['L1E0', 1], ['L1E1', 2], ['L2E0', 2], ['L2E1', 1]])
-    expect(experts.nodes.every(n => n.weight === undefined)).toBe(true)
-    expect(experts.output?.nodes.map(n => [n.id, n.count])).toEqual([['Generated:no', 2]]) // f has no output
-    expect(experts.output_of).toBeUndefined()
+  it('writes a choice so that it reads back the same', () => {
+    for (const { valid } of CASES.cases) expect(parseKeep(formatKeep(valid))).toEqual(valid)
   })
 })
 
@@ -152,8 +111,10 @@ describe('what else is narrowed with the flows', () => {
   const kept = keeps({ label: ['x'] })
 
   it("lights a node's, a band's and an output's kept items alone, through the routes the room reads", () => {
-    const keep = { label: ['x'] }
-    const routes = flowsToRoutes(narrowFlows(whole('cluster'), keptIds(items, keep), valued, keep), 's1')
+    // the flows as the backend sends them for label x: the kept items' paths and outputs only
+    const path = (id: string) => ({ 0: paths[id][0], 1: paths[id][1], 2: paths[id][2] })
+    const sent: LensFlows = { ...whole('cluster'), assignments: { a: path('a'), b: path('b'), c: path('c') }, output_of: { a: 'yes', b: 'yes', c: 'no' } }
+    const routes = flowsToRoutes(sent, 's1')
     expect(litItems('L1C1', routes.probe_assignments, routes.output_of)).toEqual(['c']) // d and e sit there too, and are left out
     expect(litItems('L0C0>L1C0', routes.probe_assignments, routes.output_of)).toEqual(['a', 'b'])
     expect(litItems('Generated:no', routes.probe_assignments, routes.output_of)).toEqual(['c'])

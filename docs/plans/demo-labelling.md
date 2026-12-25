@@ -19,8 +19,9 @@ day he placed the two attention parts after Part A and before Part B (L50); they
 their own, shown to him first. A5 is planned in its own section and was built the same day
 (2026-12-22), in the app alone; he kept its twelve particulars and answered that the backend may
 narrow too, as a step of its own before the vocabulary set (L51, L52, 2026-12-23; the plan is
-`docs/plans/backend-narrowing.md`). B1 was started that day: the set's outline and a sample of
-350 words, its shape put to him before the rest is written (L57). That evening he gave his word for the analysts' part of A3: the test was run
+`docs/plans/backend-narrowing.md`, passed by him on 2026-12-24, L58, and built on 2026-12-25).
+B1 was started that day: the set's outline and a sample of 350 words, its shape put to him
+before the rest is written (L57; he agreed it on 2026-12-24). That evening he gave his word for the analysts' part of A3: the test was run
 again at the new prompts (Sonnet 5.5 passed; Opus 5.5 did not, on a decoy that held a real
 pattern and is now corrected) and the first network card was written on the tank lens by Sonnet
 5.5. Later that evening, on his yes, Opus 5.5's test was run again on the corrected decoy and

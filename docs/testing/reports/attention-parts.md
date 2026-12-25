@@ -87,10 +87,11 @@ hashing thirteen packets under three versions of the code.
 - **The near-quote scan** over every changed file: only lines that were there before.
   **The pages' check:** every marked line cited, no citation fault.
 
-## Waiting for Andrew's decision
+## Andrew's decision
 
 Everything about how the parts are done is Claude's: nineteen particulars, numbered 52 to 70 in
-the design document, each **changed (waiting for a decision)**, in one question card (L56).
+the design document, put to him in one question card (L56). He kept them all on 2026-12-24, so
+each is **changed (approved, 2026-12-24)**.
 Three stand out:
 
 - the row sits under the expert chart and above the 3-D view; it was first set below the 3-D

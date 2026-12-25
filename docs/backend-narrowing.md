@@ -9,9 +9,10 @@ One line per step: ticked when its check has passed and it is committed.
   what cannot be narrowed (2026-12-25)
 - [x] 1. The backend: the narrowed view, and `keep` on the four routes (2026-12-25)
 - [x] 2. Agreement with the app's own counting on the five demonstration lenses (2026-12-25)
-- [ ] 3. The app: narrowed flows, fingerprint and members from the backend; its own counting and
-  the four lines removed
-- [ ] 4. The records, the two skills, the report
+- [x] 3. The app: narrowed flows, fingerprint and members from the backend; its own counting and
+  the four lines removed (2026-12-25)
+- [x] 4. The records, the two skills, the report (2026-12-25:
+  `docs/testing/reports/backend-narrowing.md`)
 
 ## Notes
 
@@ -102,3 +103,65 @@ experts' order, and the recipe's "N of M".
 3,704 bars and 7,548 bands, all equal. An expert's mean weight is left out of the comparison:
 the app never had it. Narrowed requests on the animals lens (122 of 524 items kept): 0.05 s for
 a chart at one rank, 0.14 to 0.2 s for all four ranks, 0.013 s for the fingerprint.
+
+### Step 3: the app
+
+The room now sends the choice with its requests and the backend counts: the cluster chart, the
+expert chart at any rank and at all four, the attention row, the fingerprint and a selection's
+members. The app's own counting of the flows is gone from `utils/narrowing.ts`, with the lines
+that said all four ranks and the fingerprint could not be narrowed. What the room still filters
+itself: the 3-D view, a reading's items, the outlines, the sentences listed, what a selection
+lights. The charts still wait for the items' values, so a narrowed chart is never drawn beside
+lists that are not yet narrowed.
+
+Departures from the plan's list of files: `hooks/useReadingLists.ts` and `types/lens.ts` changed
+where the plan named `hooks/useSelectionMembers.ts`, which already asks again when its question
+changes; `FlowsPanel.tsx`, `DetailsSide.tsx`, `ReadingView.tsx` and the backend's `experts.py`
+needed no change. The panel the Layers page shares, `FingerprintPanel.tsx`, got two optional
+properties and nothing else.
+
+One thing the plan did not settle: a fingerprint set by class outlines the experts involved in
+each value, and those are worked out on every item. In a narrowed view the outlines are left
+off, with a line saying why. It is put to Andrew (L59).
+
+One thing that changed without being meant to, and is told to him in the same card: narrowed, a
+selection's members now come fifty at a time with a press for more, as in the whole lens. The
+app used to filter the whole list itself and show it all.
+
+Checks: the app's type check and lint clean; its unit suite, 38 files and 319 tests, passes,
+with the fifteen shared cases of the rule among them.
+
+The walk (`docs/testing/walks/observatory.js`) has six new lines in the narrowed view's check and
+one new check: the fingerprint is asked for with the choice and is of the selected node's kept
+members; it says it is of the items shown and offers "every item shown"; all four ranks are
+drawn, the backend's first layer holding a weight equal to the number of kept items; nothing
+says it cannot be narrowed; an expert at all four ranks lists the kept members the backend
+counts; its card gives a weight; and on the friend-or-foe lens kept to friends, the unknown
+answers' card gives the four kept items' ground truth. Run at both window sizes: 103 of its 104
+lines passed, with no refused request and no console error. The one that failed was a new line
+whose expectation was wrong: it summed the chart's own bars at the first layer and expected the
+number of kept items, but the chart gives a bar of less than one item's weight one item's
+height, so its sum read 99.7 for 99 items. The backend's answer was right (99.0). The line now
+checks the backend's sum and allows the chart's floor; that check was run again alone at both
+sizes and passes. The whole walk was not run a second time.
+
+The Layers page: its requests carry no choice (`flows?legacy=false`,
+`expert-flows?legacy=false&rank=1`), and its picture is the same as the original's.
+
+Pictures, before and after, in `screens/new-app/observatory/before-backend-narrowing/` and
+`after-backend-narrowing/` (not tracked), and as the first section of the pictures page.
+
+### Step 4: the records
+
+The design document: particulars 46 and 48 of the narrowed view rewritten, each changed (waiting
+for a decision), one question card (L59), the day's entries in the changes log and the decision
+log. The requirements: APP-38 built, ROOM-36 brought up to date. The roadmap. The `/cluster`
+skill (the `keep` parameter, under OP-L3) and the `/app` skill (one clause on `keep`). The
+labelling's plan and run log, the attention parts' run log and report, and the vocabulary set's
+guide and the lexical README, for his answers of 2026-12-24 (L56, L57, L58). The report. The
+recommendations: the expert chart at all four ranks is the slow one whole, and should be timed
+on the first vocabulary lens.
+
+The near-quote scan found only the known older lines; the pages' check gave its healthy marks
+line and the 25 known lines.
+

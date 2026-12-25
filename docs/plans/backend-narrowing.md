@@ -5,10 +5,11 @@ docs/plans/demo-labelling.md (this step sits before its Part B's capture),
 docs/architecture/plan.md (the roadmap), .claude/skills/app/SKILL.md and
 .claude/skills/cluster/SKILL.md (updated at the end)
 
-Status: **written 2026-12-23; waits for Andrew's word (L58).** He answered on 2026-12-23 that the
-backend may narrow too, as a step of its own before the vocabulary set (L52). That answer opens
-the backend for this filter; this plan says what would change, and nothing is built before he has
-seen it. The run log is `docs/backend-narrowing.md`.
+Status: **built 2026-12-25.** He answered on 2026-12-23 that the backend may narrow too, as a
+step of its own before the vocabulary set (L52), and on 2026-12-24 to go ahead with this plan as
+written (L58). The run log is `docs/backend-narrowing.md`; the report is
+`docs/testing/reports/backend-narrowing.md`. The plan below is as he passed it; where the build
+left it, the run log says so.
 
 The names in this plan (`keep` as a route's parameter, `narrowed`) are Claude's proposals.
 
@@ -136,7 +137,8 @@ Weakest link: the time. It is measured first, before anything is changed.
 
 ## Open for Andrew
 
-L58 on the design page: go ahead with this plan as written, change it, or leave it.
+L58 was answered on 2026-12-24: go ahead as written. After the build, the two particulars this
+plan changed are put to him with pictures (L59 on the design page).
 
 ## Not in this plan
 

@@ -30,7 +30,7 @@ A view is the app's view state; give only what differs from the defaults, `sessi
 | `layer`, `zoom` | the first layer in view; 6, 12 or 24 steps in view |
 | `color`, `color2`, `fade`, `stripes`, `gradient` | the colour axis, a second axis, the value it fades, stripes, the palette |
 | `only` | one value of the colour axis shown alone, the others greyed (`"only": "scuba"`); the items stay in the view |
-| `keep` | the view narrowed to chosen values of designed axes: `axis:value|value;axis:value`, each name percent-encoded (`"keep": "label:scuba"`); the other items leave the view |
+| `keep` | the view narrowed to chosen values of designed axes: `axis:value|value;axis:value`, each name percent-encoded (`"keep": "label:scuba"`); the other items leave the view, and the backend counts the charts, the fingerprint and a selection's members for the kept items (`/cluster` OP-L3) |
 | `attn` | the observatory's attention row, opened on a lens on attention's write that holds the same items as the lens in view (`"attn": "framing-k4-auto-levels-attention"`; `/cluster` OP-L1 builds one); left out, the row is folded. With it open, `sel` also takes a node or a route of the row, named with an A (`L3A2`, `L3A2>L4A0`), whose members light all three charts |
 | `rank`, `top` | the expert chart's rank (1 to 4, or 0 for all four weighted by the model's own gate weights); expert links kept per layer (null for all) |
 | `sel`, `tab` | the selection, whose path lights up in both charts: a node (`L12C0`, `L12E5`, `Generated:<value>` in the output column), a link (`L12C0>L13C2`), an item (`probe:<id>`), an expert pipeline (`pipe:P3`) or a cluster pipeline (`pipe:CP3`); the lower tab: `members` (the default), `output`, `routes` (pipes and hubs) or `experts` (fingerprints) |

@@ -809,16 +809,34 @@ async (page) => {
       // what stays the whole lens's says so in its place
       await tab('Pipes and hubs').click()
       await seen(tables().getByRole('note'), 'the pipes and hubs do not say they are worked out on every item')
+      // the fingerprint is the kept items', counted by the backend: here the selected node's kept members
+      const printed = page.waitForResponse(r => /\/fingerprint\?/.test(r.url()) && /[?&]keep=/.test(r.url()), { timeout: 8000 })
       await tab('Expert fingerprints').click()
-      await seen(tables().getByRole('note'), "the fingerprint does not say it is every item's")
-      await tab('Members').click()
-      await radio('All four ranks').click()
-      await address('rank', '0')
-      await seen(page.getByRole('status').filter({ hasText: 'cannot be narrowed yet' }), 'all four ranks drawn narrowed, or without saying why not')
+      const print = await (await printed).json()
+      expect(print.n_items === now.node, `the fingerprint of L12C2 is of ${print.n_items} items, and the node holds ${now.node} of the items shown`)
+      await seen(tables().getByRole('note').filter({ hasText: 'The fingerprint below is of the items shown.' }), 'the fingerprint does not say it is of the items shown')
+      await seen(tables().getByRole('option', { name: 'every item shown', exact: true }), 'the fingerprint still offers every item of the lens')
+      await shot(size, 'room-narrowed-fingerprint')
+      // all four ranks are drawn for the kept items: at the first layer the backend's bars hold their whole weight, one
+      // for each item (the chart gives a bar of less than one item's weight one item's height, so its own sum runs over)
+      const weighed = page.waitForResponse(r => /\/expert-flows\?/.test(r.url()) && /rank=0/.test(r.url()) && /[?&]keep=/.test(r.url()), { timeout: 20000 })
+      await open(`${TANK}&layer=10&top=all&rank=0&keep=label:scuba`)
+      const first = (await (await weighed).json()).nodes.filter(node => node.layer === 0)
+      const weight = first.reduce((sum, node) => sum + node.count, 0)
+      expect(Math.abs(weight - kept) < 0.05, `at all four ranks the backend's first layer holds a weight of ${weight}, and ${kept} items are shown`)
+      let ranks
+      await until(async () => (ranks = await held()).expert > kept - 0.05 && ranks.expert <= kept + first.length && ranks.cluster === kept,
+        () => `at all four ranks the expert chart holds ${ranks.expert} at the first layer, and ${kept} items are shown`)
+      expect((await page.getByRole('status').filter({ hasText: 'cannot be narrowed' }).count()) === 0, 'all four ranks still say they cannot be narrowed')
       await shot(size, 'room-narrowed-all-ranks')
-      await radio('Rank 1').click()
-      await address('rank', null)
-      await drawn()
+      // an expert there lists its kept members at any of the four ranks, and its card gives their mean weight
+      await open(`${TANK}&layer=10&rank=0&keep=label:scuba&sel=L12E13`)
+      await seen(tables().getByText('Members of L12E13'), "no heading for the expert's members")
+      const any = await (await page.request.get('http://localhost:8000/api/sessions/session_1434a9be/lenses/tank-k5-n15/members?layer=12&expert=13&rank=0&limit=1&keep=label:scuba')).json()
+      expect(any.total > 0 && any.total < kept, `the backend lists ${any.total} kept members of L12E13 at any rank`)
+      await seen(tables().getByText(new RegExp(`(^|of )${any.total}$`)), () => `the list does not hold the expert's ${any.total} kept members`)
+      await until(async () => /Weight \d+%/.test((await side().innerText()).replace(/\s+/g, ' ')), "a narrowed expert's card does not give the kept items' mean weight")
+      await open(`${TANK}&layer=10&keep=label:scuba&sel=L12C2`)
       // every item again, in one press
       await page.getByRole('button', { name: 'Show every item', exact: true }).click()
       await address('keep', null)
@@ -830,6 +848,17 @@ async (page) => {
       await page.goto(`${APP}/rooms/observatory?session=session_6e485e10&lens=animals-k8-n15-tuned&layer=10&keep=${encodeURIComponent('label:bird;habitat:sea;movement:crawls')}`)
       await seen(page.getByRole('status').filter({ hasText: 'No item of the lens has these values.' }), 'an empty choice does not say that nothing is kept', 2)
       await until(async () => /Items: 0 of 524/.test(await control.textContent()), 'the control does not say that no item is shown')
+    })
+
+    await check(size, "a narrowed view's output column gives the kept items' make-up on every output axis", async () => {
+      // the friend-or-foe run's unknown answers: four of friends and four of foes in the whole lens, so with the
+      // friends kept their ground truth is one value, which only a count of the kept items can say
+      await page.goto(`${APP}/rooms/observatory?${TICKS}&layer=18&keep=label:friend&sel=${encodeURIComponent('Generated:unknown')}`)
+      let card = ''
+      await until(async () => /Output · Ground_truth friend 100%/i.test(card = (await side().innerText()).replace(/\s+/g, ' ')),
+        () => `the unknown answers' card does not give the kept items' ground truth: ${card.slice(0, 200)}`, 40000)
+      expect(/Tokens 4 /.test(card), `the card does not hold the four kept items: ${card.slice(0, 120)}`)
+      await shot(size, 'room-narrowed-output')
     })
 
     await check(size, 'a value shown alone can be turned into the narrowing: the rest left out where it was greyed', async () => {

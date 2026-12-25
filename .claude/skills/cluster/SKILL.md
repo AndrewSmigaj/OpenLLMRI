@@ -114,6 +114,19 @@ curl -s -X POST http://localhost:8000/api/sessions/SID/lenses/NAME/save \
 A legacy schema opens through the same endpoints with `?legacy=true`. Saving freezes a
 version and copies its records into `data/lenses/<session>/<name>/` in the repo.
 
+**A narrowed view.** `flows`, `expert-flows` (any `rank`, and `rank=0` for all four), `fingerprint`
+and `members` take `keep`: chosen values of designed axes as `axis:value|value;axis:value`, each
+name percent-encoded. They then answer for the kept items alone (an item is kept when, on every
+chosen axis, its value is among those chosen), in the whole lens's node names, axes and expert
+order; the recipe says so (`narrowed`: the choice, `items` of `of`). The lens is not refitted.
+An axis or a value the lens lacks is dropped; a choice with nothing left answers for the whole
+lens.
+
+```bash
+curl -s "http://localhost:8000/api/sessions/SID/lenses/NAME/flows?keep=label:scuba"
+curl -s "http://localhost:8000/api/sessions/SID/lenses/NAME/expert-flows?rank=0&keep=label:scuba%7Cseptic;register:casual"
+```
+
 ### OP-L4: Validate a lens (held-out scores and the k profile; a job)
 
 Folds follow the lens's hold-out design (OP-L1): whole families of its families field, or the

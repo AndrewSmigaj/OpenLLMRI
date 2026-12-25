@@ -216,16 +216,20 @@ class ConceptMriApiClient {
   }
 
   // `outputAxes` groups the output column by those output axes instead of the output category.
-  async getLensFlows(sessionId: string, name: string, legacy: boolean, outputAxes: string[] = []): Promise<LensFlows> {
+  // `keep` is the choice of a narrowed view as the address writes it (APP-38): the flows are then
+  // the kept items'; the members and the fingerprint take it in their query.
+  async getLensFlows(sessionId: string, name: string, legacy: boolean, outputAxes: string[] = [], keep = ''): Promise<LensFlows> {
     const params = new URLSearchParams({ legacy: String(legacy) });
     if (outputAxes.length) params.set('output_axes', outputAxes.join(','));
+    if (keep) params.set('keep', keep);
     return this.request<LensFlows>(`/sessions/${sessionId}/lenses/${encodeURIComponent(name)}/flows?${params}`);
   }
 
   async getLensExpertFlows(sessionId: string, name: string, legacy: boolean, rank: number,
-                           outputAxes: string[] = []): Promise<LensFlows> {
+                           outputAxes: string[] = [], keep = ''): Promise<LensFlows> {
     const params = new URLSearchParams({ legacy: String(legacy), rank: String(rank) });
     if (outputAxes.length) params.set('output_axes', outputAxes.join(','));
+    if (keep) params.set('keep', keep);
     return this.request<LensFlows>(`/sessions/${sessionId}/lenses/${encodeURIComponent(name)}/expert-flows?${params}`);
   }
 

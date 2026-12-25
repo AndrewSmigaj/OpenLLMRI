@@ -6,8 +6,8 @@ docs/plans/demo-labelling.md (Part B: this set, its capture and its lens),
 docs/studies/vocabulary/analysis/audit_set.py (its audit)
 
 **Status (2026-12-23): a sample of 350 of its 3,000 words is written, to show the shape before the
-rest.** Not to be captured as it is. The outline below (every kind and family) is Claude's proposal
-and waits for Andrew's look (L57 on the design page).
+rest.** Not to be captured as it is. The outline below (every kind and family) is Claude's proposal;
+Andrew agreed it on 2026-12-24 (L57), and the rest is being written to it.
 
 ## Purpose
 
