@@ -88,6 +88,13 @@ def test_studies_load_name_what_doesnt_resolve_and_show_a_broken_file(client: An
     assert client.get("/api/studies/nothing").status_code == 404
 
 
+def test_a_lens_of_a_capture_missing_from_the_lake_is_named_not_raised() -> None:
+    from services.studies import Study, problems
+
+    study = Study(id="x", title="x", question="x", lenses=["session_gone/some-lens", "session_gone/Not A Name"])
+    assert problems(study) == ["no lens session_gone/some-lens", "no lens session_gone/Not A Name"]
+
+
 def test_the_repos_studies_load() -> None:
     from services.studies import load_study, studies_root
 

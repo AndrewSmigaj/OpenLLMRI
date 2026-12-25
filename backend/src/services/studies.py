@@ -97,7 +97,10 @@ def _has_lens(ref: str) -> bool:
 
     where, _, version = ref.partition("@")
     session, _, name = where.partition("/")
-    folder = lens_dir(session, name)
+    try:
+        folder = lens_dir(session, name)
+    except (FileNotFoundError, ValueError):  # the capture isn't in the lake, or the name isn't a lens's
+        return False
     return (folder / "lens.json").exists() and (not version or version in read_manifest(folder).versions)
 
 
