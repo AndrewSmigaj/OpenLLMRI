@@ -1180,12 +1180,12 @@ requirements:
     every word labelled with its part of speech, kind, family, concrete or abstract, feeling, and
     one token or split; words common as two parts of speech or with two common meanings left out.
     Started on 2026-12-23 as vocabulary_v1: the outline of 64 kinds and 300 families of ten is
-    fixed as Claude's proposal, and a sample of 350 words is written and audited; the rest waits
-    for Andrew's look at the shape (L57).
+    fixed as Claude's proposal, and a sample of 350 words is written and audited. Andrew saw the
+    shape and said on 2026-12-24 to write the rest as shown (L57).
   status: decided
   built: partly
-  dates: [2026-12-21, 2026-12-23]
-  source: L43.1; L45, L45.1; the shape by Claude
+  dates: [2026-12-21, 2026-12-23, 2026-12-24]
+  source: L43.1; L45, L45.1; the shape by Claude, agreed in L57
   from: []
   section: design.md#sets
 
@@ -1790,11 +1790,11 @@ requirements:
     card also says how many of the brought items would still have the expert among their four:
     at rank 1 it is nearly all of them, so attention there changes the order of an item's four
     experts far more often than which four they are. How it is shown is Claude's, in the design
-    document's particulars 65 to 70, waiting for Andrew's decision (L56).
+    document's particulars 65 to 70, which Andrew kept on 2026-12-24 (L56).
   status: decided
   built: yes
-  dates: [2026-10-19, 2026-10-20, 2026-12-21, 2026-12-22]
-  source: Claude; L35.2, L50
+  dates: [2026-10-19, 2026-10-20, 2026-12-21, 2026-12-22, 2026-12-24]
+  source: Claude; L35.2, L50; the particulars kept in L56
   from: []
   section: design.md#attention-experts
 - id: LENS-57
@@ -2386,12 +2386,13 @@ requirements:
 - id: APP-35
   text: >-
     A row for attention's visualization below the Sankeys and the stepped 3-D trajectory plot.
-    Built on 2026-12-22 in another place, which is Claude's change and waits for Andrew's decision
-    (L56): under the two Sankeys and above the 3-D view, so that its columns line up with theirs.
+    Built on 2026-12-22 in another place, which was Claude's change and which Andrew kept on
+    2026-12-24 (L56): under the two Sankeys and above the 3-D view, so that its columns line up
+    with theirs.
   status: decided
-  built: partly
-  dates: [2026-10-19]
-  source: message
+  built: yes
+  dates: [2026-10-19, 2026-12-24]
+  source: message; the row's place changed in L56
   from: []
   section: design.md#attention
 - id: APP-36
@@ -2417,12 +2418,12 @@ requirements:
     lights its path through all three; with no such lens, the row offers to build one. Every chart
     exports with its recipe. Built on 2026-12-22 in the observatory, folded until opened; while it
     is open, the table over the fingerprints crosses any two of the three views. How each part is
-    done is Claude's, in the design document's particulars 52 to 64, waiting for Andrew's decision
-    (L56).
+    done is Claude's, in the design document's particulars 52 to 64, which Andrew kept on
+    2026-12-24 (L56).
   status: decided
   built: yes
-  dates: [2026-10-20, 2026-12-21, 2026-12-22]
-  source: Claude, from Andrew's idea (LENS-57); L35.1, L50
+  dates: [2026-10-20, 2026-12-21, 2026-12-22, 2026-12-24]
+  source: Claude, from Andrew's idea (LENS-57); L35.1, L50; the particulars kept in L56
   from: []
   section: design.md#attention-row
 - id: APP-38
@@ -4839,12 +4840,12 @@ requirements:
     at the rank in view, with the items whose worked-out routing differs from the captured one
     left out and counted; the bar's hover says it in one line. An expert's evidence packet holds
     the same counts as facts, and every packet of a lens on a write says what the lens groups.
-    How each is done is Claude's, nineteen particulars in the design document, waiting for
-    Andrew's decision (L56).
-  status: proposed
+    How each is done is Claude's, nineteen particulars in the design document; Andrew kept them
+    all on 2026-12-24 (L56).
+  status: decided
   built: yes
-  dates: [2026-12-22]
-  source: Claude, from L35.1 and L35.2 (the attention parts' plan)
+  dates: [2026-12-22, 2026-12-24]
+  source: Claude, from L35.1 and L35.2 (the attention parts' plan); the particulars kept in L56
   from: []
   section: design.md#layers
 

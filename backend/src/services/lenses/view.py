@@ -3,15 +3,19 @@
 A view holds the items (in capture order), each item's node at every layer, and each item's top
 four experts with the model's own weights. Flows, members and fingerprints are computed from it,
 so legacy schemas open in the new Layers view without being rebuilt.
+
+A view can be narrowed to the items with chosen values of the designed axes (`narrowed`): the same
+shape with fewer rows, so everything computed from a view is computed for the kept items.
 """
 
 from __future__ import annotations
 
 import functools
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+from urllib.parse import unquote
 
 import numpy as np
 
@@ -31,6 +35,49 @@ class LensView:
     weights: Array  # [N, L, 4] float32, each row sums to 1
     settings: Dict[str, Any] = field(default_factory=dict)
     provenance: Dict[str, Any] = field(default_factory=dict)
+    narrowing: Optional[Narrowing] = None  # set on a view cut down to chosen values
+
+
+@dataclass(frozen=True)
+class Narrowing:
+    """What a narrowed view was cut by and from: the choice (each axis's kept values, in the lens's
+    own order) and the whole view. What must not move with the choice is read from the whole: the
+    axes with all their values (so a value keeps its colour), whether there is an output column,
+    the lens's item count."""
+    keep: Dict[str, List[str]]
+    whole: LensView
+
+
+def parse_keep(text: Optional[str]) -> Dict[str, List[str]]:
+    """The choice as the app's address writes it, `axis:value|value;axis:value`, each name
+    percent-encoded on its own (so one holding a separator reads back as it was). A part without
+    an axis or without a value is dropped."""
+    keep: Dict[str, List[str]] = {}
+    for part in (text or "").split(";"):
+        axis, colon, values = part.partition(":")
+        chosen = list(dict.fromkeys(unquote(value) for value in values.split("|") if value))
+        if axis and colon and chosen:
+            keep[unquote(axis)] = chosen
+    return keep
+
+
+def narrowed(view: LensView, keep: Dict[str, List[str]]) -> LensView:
+    """The view of the items that have the chosen values: on every axis with a choice an item's
+    value is one of those chosen, and an item with no value on such an axis is left out. An axis
+    or a value the lens does not have is dropped from the choice; with nothing left of it, the
+    view comes back whole. The lens is not changed: nodes keep their ids, and the result remembers
+    the whole view (`narrowing`)."""
+    from services.lenses.flows import axes_of, value_of
+
+    valid = {axis: [value for value in values if value in keep.get(axis, ())] for axis, values in axes_of(view).items()}
+    wanted = {axis: set(values) for axis, values in valid.items() if values}
+    if not wanted:
+        return view
+    rows = [i for i, item in enumerate(view.items)
+            if all(value_of(item, axis) in values for axis, values in wanted.items())]
+    return replace(view, items=[view.items[i] for i in rows], nodes=view.nodes[rows], experts=view.experts[rows],
+                   weights=view.weights[rows],
+                   narrowing=Narrowing(keep={axis: valid[axis] for axis in wanted}, whole=view))
 
 
 def _item_dict(row: Dict[str, Any]) -> Dict[str, Any]:

@@ -4,6 +4,10 @@ a new k, save a version.
 Every lens endpoint takes `legacy=true` to open a clustering built the old way through the same
 shapes. Responses that draw a view carry a `recipe`: what lens, version and settings made it, and
 the commits that built and served it, so any figure can be made again exactly.
+
+The flows, the fingerprint and the members take `keep`, the choice of a narrowed view written as
+the app's address writes it (`axis:value|value;axis:value`): they then answer for the items that
+have those values, in the whole lens's node names, axes and expert order.
 """
 
 import json
@@ -38,6 +42,14 @@ def _open(session_id: str, name: str, legacy: bool, version: Optional[str]) -> L
         raise _fail(e)
 
 
+def _kept(view: LensView, keep: Optional[str]) -> LensView:
+    """The view narrowed to the choice `keep` writes; the view itself when it names nothing the
+    lens has."""
+    from services.lenses.view import narrowed, parse_keep
+
+    return narrowed(view, parse_keep(keep)) if keep else view
+
+
 def _announce(request: Request, session_id: str, name: str, change: str) -> None:
     """Tell the open apps a lens changed (the event stream's `lens` event)."""
     events = getattr(request.app.state, "events", None)
@@ -53,11 +65,15 @@ def _recipe(view: LensView, **params: Any) -> Dict[str, Any]:
     from services.lenses.store import git_state
 
     commit, dirty = git_state()
-    return {"lens": {"session_id": view.session_id, "name": view.name, "legacy": view.legacy,
-                     "version": view.version},
-            "settings": view.settings, "built": view.provenance,
-            "served": {"commit": commit, "dirty": dirty},
-            "view": {key: value for key, value in params.items() if value is not None}}
+    recipe = {"lens": {"session_id": view.session_id, "name": view.name, "legacy": view.legacy,
+                       "version": view.version},
+              "settings": view.settings, "built": view.provenance,
+              "served": {"commit": commit, "dirty": dirty},
+              "view": {key: value for key, value in params.items() if value is not None}}
+    if view.narrowing:
+        recipe["narrowed"] = {"keep": view.narrowing.keep, "items": len(view.items),
+                              "of": len(view.narrowing.whole.items)}
+    return recipe
 
 
 def _legacy_summaries(session_id: str) -> List[Dict[str, Any]]:
@@ -104,28 +120,31 @@ def get_lens(session_id: str, name: str, legacy: bool = False) -> Dict[str, Any]
 
 @router.get("/sessions/{session_id}/lenses/{name}/flows")
 def lens_flows(session_id: str, name: str, legacy: bool = False, version: Optional[str] = None,
-               output_axes: Optional[str] = None) -> Dict[str, Any]:
+               output_axes: Optional[str] = None, keep: Optional[str] = None) -> Dict[str, Any]:
     """Cluster nodes and links for every layer, plus the output column (grouped by the
-    comma-separated `output_axes` when given)."""
+    comma-separated `output_axes` when given). With `keep`, for the items that have those values."""
     from services.lenses.flows import cluster_flows
 
-    view = _open(session_id, name, legacy, version)
+    view = _kept(_open(session_id, name, legacy, version), keep)
     grouped = _axes_list(output_axes)
     return cluster_flows(view, grouped) | {"recipe": _recipe(view, kind="cluster", output_axes=grouped or None)}
 
 
 @router.get("/sessions/{session_id}/lenses/{name}/expert-flows")
 def lens_expert_flows(session_id: str, name: str, rank: int = 1, legacy: bool = False,
-                      version: Optional[str] = None, output_axes: Optional[str] = None) -> Dict[str, Any]:
+                      version: Optional[str] = None, output_axes: Optional[str] = None,
+                      keep: Optional[str] = None) -> Dict[str, Any]:
     """Expert nodes and links at one rank (1 to 4), with the model's own weights; rank 0 draws all
-    four ranks at once, weighted by those weights."""
+    four ranks at once, weighted by those weights. With `keep`, for the items that have those
+    values, in the order worked out from every item (so an expert keeps its place)."""
     from services.lenses.flows import expert_flows, weighted_expert_flows
 
-    view = _open(session_id, name, legacy, version)
+    whole = _open(session_id, name, legacy, version)
+    view = _kept(whole, keep)
     grouped = _axes_list(output_axes)
     try:
-        found = (weighted_expert_flows(view, grouped, _expert_order(view)) if rank == 0
-                 else expert_flows(view, rank, grouped, _expert_order(view)))
+        found = (weighted_expert_flows(view, grouped, _expert_order(whole)) if rank == 0
+                 else expert_flows(view, rank, grouped, _expert_order(whole)))
         return found | {"recipe": _recipe(view, kind="expert", rank=rank, output_axes=grouped or None)}
     except ValueError as e:
         raise _fail(e)
@@ -150,12 +169,14 @@ def _expert_order(view: LensView) -> List[List[int]]:
 @router.get("/sessions/{session_id}/lenses/{name}/fingerprint")
 def lens_fingerprint(session_id: str, name: str, legacy: bool = False, version: Optional[str] = None,
                      layer: Optional[int] = None, node: Optional[int] = None,
-                     axis: Optional[str] = None, value: Optional[str] = None) -> Dict[str, Any]:
+                     axis: Optional[str] = None, value: Optional[str] = None,
+                     keep: Optional[str] = None) -> Dict[str, Any]:
     """A population's mean gate weight on each expert at each layer (each row sums to 1): every
-    item, a node (`layer` and `node`), or an axis value (`axis` and `value`)."""
+    item, a node (`layer` and `node`), or an axis value (`axis` and `value`). With `keep`, the
+    population is taken among the items that have those values."""
     from services.lenses.experts import fingerprint, population
 
-    view = _open(session_id, name, legacy, version)
+    view = _kept(_open(session_id, name, legacy, version), keep)
     try:
         mask = population(view, layer=layer, node=node, axis=axis, value=value)
     except ValueError as e:
@@ -173,13 +194,14 @@ def lens_members(session_id: str, name: str, layer: int, node: Optional[int] = N
                  expert: Optional[int] = None, rank: int = 1, to_node: Optional[int] = None,
                  to_expert: Optional[int] = None, output: Optional[str] = None,
                  offset: int = 0, limit: int = 50, legacy: bool = False,
-                 version: Optional[str] = None) -> Dict[str, Any]:
+                 version: Optional[str] = None, keep: Optional[str] = None) -> Dict[str, Any]:
     """The items in a node or routed to an expert at a rank; with `to_node` or `to_expert`, a link;
-    with `output`, those whose generated output is that category."""
+    with `output`, those whose generated output is that category. With `keep`, those among the
+    items that have those values."""
     from services.lenses.data import display_fields
     from services.lenses.flows import members
 
-    view = _open(session_id, name, legacy, version)
+    view = _kept(_open(session_id, name, legacy, version), keep)
     try:
         page = members(view, layer, node=node, expert=expert, rank=rank, to_node=to_node,
                        to_expert=to_expert, output=output, offset=offset, limit=min(limit, 500))

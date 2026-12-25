@@ -23,9 +23,15 @@ def value_of(item: Dict[str, Any], axis: str) -> Optional[str]:
     return None if raw is None else str(raw)
 
 
+def _whole(view: LensView) -> LensView:
+    """Every item of the lens: the view itself, or the one a narrowed view was cut from."""
+    return view.narrowing.whole if view.narrowing else view
+
+
 def axes_of(view: LensView) -> Dict[str, List[str]]:
-    """The designed axes (the label and every category) with their values."""
-    return axes_of_items(view.items)
+    """The designed axes (the label and every category) with their values. A narrowed view has its
+    whole lens's, so a value keeps its place and its colour whatever is kept."""
+    return axes_of_items(_whole(view).items)
 
 
 def axes_of_items(items: Sequence[Dict[str, Any]]) -> Dict[str, List[str]]:
@@ -69,9 +75,11 @@ def _flows(view: LensView, codes: Array, prefix: str, kind: str,
 
 
 def output_axes_of(view: LensView) -> Dict[str, List[str]]:
-    """The generated outputs' own axes (from their categorization), with their values."""
-    names = sorted({key for item in view.items for key in item.get("output_categories", {})})
-    return {name: sorted({str(v) for item in view.items
+    """The generated outputs' own axes (from their categorization), with their values: the whole
+    lens's, as the designed axes are."""
+    items = _whole(view).items
+    names = sorted({key for item in items for key in item.get("output_categories", {})})
+    return {name: sorted({str(v) for item in items
                           if (v := item.get("output_categories", {}).get(name)) is not None})
             for name in names}
 
@@ -82,6 +90,12 @@ def _output_key(item: Dict[str, Any], group_by: Sequence[str]) -> Optional[str]:
         return item.get("output_category") or None
     values = item.get("output_categories") or {}
     return "_".join(str(values.get(axis, "unknown")) for axis in group_by) if values else None
+
+
+def _has_output(view: LensView, group_by: Sequence[str]) -> bool:
+    """Whether the lens has an output column at all: a narrowed view keeps the column its lens has,
+    even when no kept item reaches it."""
+    return any(_output_key(item, group_by) for item in _whole(view).items)
 
 
 def _output_counts(view: LensView, members: Array, out_axes: Dict[str, List[str]]) -> Dict[str, Dict[str, int]]:
@@ -96,14 +110,15 @@ def _output_counts(view: LensView, members: Array, out_axes: Dict[str, List[str]
 def _output_column(view: LensView, codes: Array, prefix: str, axes: Dict[str, List[str]],
                    group_by: Sequence[str] = ()) -> Optional[Dict[str, Any]]:
     """The column after the last layer: each item's generated output, by its category or by its
-    values on the chosen output axes (every combination of their values gets a node, as before).
+    values on the chosen output axes (every combination of their values gets a node, as before;
+    a narrowed view has only the nodes its kept items reach, as it has only their bars).
     Nodes and links count the designed axes (`counts`) and the output axes (`output_counts`)."""
-    keys = [_output_key(item, group_by) for item in view.items]
-    if not any(keys):
+    if not _has_output(view, group_by):
         return None
+    keys = [_output_key(item, group_by) for item in view.items]
     out_axes = output_axes_of(view)
     totals = Counter(k for k in keys if k)
-    if group_by:
+    if group_by and view.narrowing is None:
         for combo in itertools.product(*(out_axes.get(axis, ["unknown"]) for axis in group_by)):
             totals.setdefault("_".join(combo), 0)
     last = view.layers[-1]
@@ -208,9 +223,9 @@ def _weighted_output(view: LensView, weights: Array, axes: Dict[str, List[str]],
                      group_by: Sequence[str]) -> Optional[Dict[str, Any]]:
     """The output column for the weighted view: each item reaches its output with all its weight
     on the last layer's experts."""
-    keys = [_output_key(item, group_by) for item in view.items]
-    if not any(keys):
+    if not _has_output(view, group_by):
         return None
+    keys = [_output_key(item, group_by) for item in view.items]
     out_axes = output_axes_of(view)
     last = view.layers[-1]
     nodes = []

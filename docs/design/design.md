@@ -101,83 +101,6 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L57. The vocabulary set's shape [Open]
-
-The vocabulary set is started [SET-31]: its whole outline is fixed as a proposal, and 350 of its
-3,000 words are written as a sample, so you can see the shape before the rest is written. The
-outline, the rules and what the sample showed are under [Sentence sets](design.md#sets). In short:
-
-- **five parts of speech** (the set's label): 1,400 nouns, 700 verbs, 600 adjectives, 200 adverbs,
-  100 function words;
-- **64 kinds** (28 of nouns, 14 of verbs, 12 of adjectives, 4 of adverbs, 6 of function words),
-  50 words each but for the function words;
-- **300 families of ten words,** five to a kind, held out whole when a lens is scored;
-- **each word** carries its kind, its family, concrete or abstract, its feeling (good, neutral,
-  bad) and one token or several;
-- **the sample** is animals and feelings (nouns), moving (verbs), color and light (adjectives),
-  time (adverbs) and every function word. It passes its audit with no problems.
-
-Three things are worth your eye:
-
-- **the six kinds of nouns Claude added** to those named on 2026-12-21: weapons, places, money
-  and trade, language and writing, society and government, religion and myth;
-- **verbs cost most.** A verb that is also a common noun is left out (walk, jump, look), so the
-  verb kinds lean on less everyday words (saunter, hasten, loiter). Those split into several
-  tokens more often: 44% of the verbs of moving, against 28% of the animals and none of the
-  function words;
-- **concrete or abstract follows the kind,** not the word, in every sample kind. It is kept as a
-  label, and a finding about it is a finding about kinds.
-
-- ( ) Write the rest as shown (Claude's recommendation)
-- ( ) Change some kinds or families (say which in the note)
-- ( ) Change the rules or the labels (say which in the note)
-- ( ) Other
-
-### L58. The backend's narrowing: its plan [Open]
-
-You answered that the backend may narrow a lens's view, as a step of its own before the
-vocabulary set (L52). Its plan is `docs/plans/backend-narrowing.md`, on the plan page. One filter
-on the lens's view and one parameter on four routes; the app then asks the backend where it
-counted by itself or said it could not. Four things come right: the expert chart at all four
-ranks, the fingerprint, an expert's mean weight and the output column's make-up, each for the
-kept items. Two things to know:
-
-- **what attention brought stays as it is,** counted for the items shown against the whole lens's
-  mean. The earlier card said it would narrow with the rest. It cannot by a filter: it would need
-  every kept item's states again, a job of its own;
-- **a change of the choice will ask the backend again,** where the app recounted at once. The plan
-  measures the time first, before anything is changed.
-
-- ( ) Go ahead as written (Claude's recommendation)
-- ( ) Change it (say what in the note)
-- ( ) Not now: write the vocabulary set first
-- ( ) Other
-
-### L56. The attention row and what attention brought, as built [Open]
-
-The two attention parts are built [LENS-55, LENS-56, LENS-57, APP-37, ROOM-37]: a lens can be
-built on what attention writes, the observatory shows such a lens as a third chart under the
-experts, an expert's card says how many of its items their own attention brought there, and the
-table over the fingerprints can cross any two of the three views. What they do follows your
-answers (L35.1, L35.2) and the plan; how each part is done is Claude's, nineteen particulars
-numbered 52 to 70 under [Reading a lens across its layers](design.md#layers). The room before
-and after is on the pictures page. Three are worth your eye first:
-
-- **where the row sits (52):** under the expert chart and above the 3-D view. You first set it
-  below both [APP-35]; Claude put it with the charts because its columns line up with theirs, and
-  read your yes of 2026-12-22 as covering it. It can move;
-- **a short window (53):** at 1280 by 800 the three charts do not fit above the 3-D view, so
-  their panel scrolls and comes to rest on the row;
-- **what "brought" means (65):** at rank 1, nearly every item that attention brings to an expert
-  would still have that expert among its four. On the tank lens, 48 of the 54 items of expert 5
-  at layer 2 are brought there, and all 48 would still have it among their four. So the card
-  gives both numbers, and calls the second a change of order.
-
-- ( ) Keep them all (Claude's recommendation)
-- ( ) Keep them, but move the row below the 3-D view
-- ( ) Change some (say which in the note)
-- ( ) Other
-
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -298,9 +221,9 @@ Andrew expects it to be among the most useful probes. One lens is fitted on all 
 its views can be narrowed to any kind (the animals, say) while the lens stays the one fitted on
 everything [APP-38]. Its shape is Claude's proposal, agreed by Andrew on 2026-12-21 (L45): about
 3,000 words in kinds of 50, each kind made of five families of ten, so that whole families can be
-held out when a lens is scored. The outline below, every kind with its families, is Claude's and
-**waits for Andrew's look (L57)**; the set's guide holds it too
-(`data/sentence_sets/lexical/vocabulary_v1.md`).
+held out when a lens is scored. The outline below, every kind with its families, is Claude's;
+Andrew saw it with a sample of 350 words and said on 2026-12-24 to write the rest as shown (L57).
+The set's guide holds it too (`data/sentence_sets/lexical/vocabulary_v1.md`).
 
 The set's label is the part of speech: 1,400 nouns, 700 verbs, 600 adjectives, 200 adverbs and
 100 function words. Under it are 64 kinds and 300 families of ten words.
@@ -707,7 +630,7 @@ shares their selection, so an item, a node or a branch lights its path through a
 by attention shows on the expert node cards. Every chart exports with its recipe [APP-17]. With no
 such lens, the row offers to build one.
 
-Built on 2026-12-22, **changed (waiting for a decision)** (L56): the row sits under the expert
+Built on 2026-12-22, **changed (approved, 2026-12-24)** (L56): the row sits under the expert
 chart and above the 3-D view, not below it as APP-35 set. How it works is in particulars 52 to
 64 under [Reading a lens across its layers](design.md#layers).
 
@@ -794,7 +717,7 @@ Claude's proposal [ORDER-21]:
 2. **with the observatory** (decided 2026-12-21, L35.1 and L35.2): attention's write as a lens
    input, its Sankey as the row, and brought by attention on the expert node cards. **Built on
    2026-12-22**; its particulars are numbered 52 to 70 under
-   [Reading a lens across its layers](design.md#layers) and wait for Andrew's decision (L56).
+   [Reading a lens across its layers](design.md#layers); Andrew kept them all on 2026-12-24 (L56).
    Its place was decided on 2026-12-22 (L50): after the labelling's observatory steps and
    before the vocabulary set, with a plan of its own shown to Andrew first. The plan was written
    the same day (`docs/plans/attention-parts.md`), and he gave his word for it that evening, in
@@ -1391,7 +1314,8 @@ value.
 2026-12-22, by the plan `docs/plans/attention-parts.md`; why they exist is under
 [Attention in the analysis](design.md#attention)). What they do was decided on 2026-12-21 (L35.1,
 L35.2). How each part is done is Claude's, nineteen particulars numbered on, each **changed
-(waiting for a decision)** (L56); the room before and after is on the pictures page:
+(approved, 2026-12-24)**: Andrew kept them all (L56). The room before and after is on the
+pictures page:
 
 52. the row is one title line under the expert chart and above the 3-D view, naming the lens
     on attention's write that holds the same items. It is folded until opened; opened, it is a
@@ -2282,6 +2206,11 @@ What the design replaced, and with what:
   put to him (L58). The vocabulary set started [SET-31]: its outline of 64 kinds and 300
   families fixed as Claude's proposal, a sample of 350 words written and audited, and the shape
   put to him before the rest is written (L57). L56 is still open.
+- **2026-12-25:** Andrew's answers of 2026-12-24 to L56, L57 and L58 written in, each one Claude's
+  recommendation: the nineteen particulars of the attention row and what attention brought are
+  kept; the rest of the vocabulary set is written as shown; the backend's narrowing goes ahead by
+  its plan. No card is open but the standing last one. In chat he allowed the repair to the
+  studies list, which answered with an error on a clone without the lake.
 
 ## Decision log {#decision-log}
 
@@ -2561,3 +2490,15 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     [SET-31] (L57). The outline's kinds and families, the six kinds of nouns added to those
     named on 2026-12-21, the names of its labels and the set's name are Claude's proposals.
   - still his to decide: L56, L57 and L58.
+- **2026-12-24:**
+  - Andrew's answers in the design page's form (L56, L57, L58), each one Claude's recommendation:
+    - the nineteen particulars of the attention row and of what attention brought are kept, all
+      of them, the row's place under the expert chart among them [ROOM-37, APP-37, APP-35];
+    - the rest of the vocabulary set is written as shown: the outline of 64 kinds and 300
+      families, the rules for choosing words and the five labels [SET-31];
+    - the backend's narrowing goes ahead as its plan is written
+      (`docs/plans/backend-narrowing.md`) [APP-38].
+- **2026-12-25:**
+  - his word in chat: the repair to the studies list may be made (the file
+    `backend/src/services/studies.py`, which had not been opened). His message names the repair
+    and not a push, so the local commits stay unpushed until he says.
