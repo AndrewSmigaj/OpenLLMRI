@@ -385,3 +385,25 @@ counted with the tokenizer first (no model loaded).
 - **Not done:** no corpus count under the line (a suggestion of mine, in the guide's "Not yet");
   no study file yet; the model was not loaded.
 
+
+## 2026-12-26: the capture's first try (B2), given up for lack of room, then set aside
+
+- **What was tried:** at 08:46 the capture's run took the graphics card's lock through `mlock`
+  and looked for room before stopping anything. For fifteen minutes the card had 3.0 to 3.3 GB
+  in use by other programs on the computer (4.5 to 4.6 GB while another session's page was
+  drawing); the model takes 14.3 GB of the card's 16. The run gave up as written: the backend
+  without the model was not stopped, and the model was not loaded.
+- **Set aside by Andrew the same morning:** his other work has the computer and comes first, so
+  the capture runs when he says. A watch I had started (it read the card every two minutes,
+  holding no lock, to run the capture once at most 2,200 MiB was in use) was stopped on that
+  word, after about a quarter of an hour. The 2,200 is my figure, from the card's size less the
+  model's 14.3 GB; it is not measured.
+- **To run it later:** take the graphics card's lock and a heavy slot through `mlock`, look for
+  room before stopping anything, stop the backend without the model, start it with the model
+  (`/server` OP-3, OP-4), send the sentence route one request for `vocabulary_v1` with
+  `generate_output` false and the date pinned to 2026-09-16 as every single-word capture has,
+  stop the backend and start it again without the model.
+- **The checks are ready:** the capture's files against the set (every word once, its label
+  and categories, its recorded token count against its `tokens` value, one row per item and
+  layer, every vector finite). Tried on the animals capture: no problems; the word starts after
+  token 63 of a 67-token prompt there, and the same is expected here, since both pin one date.

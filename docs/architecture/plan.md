@@ -92,8 +92,12 @@ eight local commits were pushed. The rest of the vocabulary set was written that
 words, passing the audit. A read of 100 words drawn at random found six with a common second
 use, which were replaced. On 2026-12-26 the whole set was read for second senses (Claude's
 addition, from that result): 131 words replaced, where the line was drawn written into the
-set's guide as Claude's judgment, and the audit passing again. Next: its capture. The lens
-workshop (step 7) follows, and takes the new kinds of lens into its plan.
+set's guide as Claude's judgment, and the audit passing again. Its capture was tried the same
+day and given up before anything was stopped or loaded: other programs held 3 GB or more of the
+graphics card, and the model takes 14.3 GB of its 16. Andrew then set the capture aside: his
+other work on the computer comes first, so the capture runs when he says, and what comes next
+is planned meanwhile [ORDER-28]. The lens workshop (step 7) takes the new kinds of lens into
+its plan.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -1464,6 +1468,10 @@ The plan's own decisions, by date. The design's decisions are in its
   other 2,650 words written, and the audit passes on all 3,000; six of 100 drawn words had a
   common second use and were replaced, so the whole set is read before its capture [SET-31].
   That evening he gave that read, and the capture after it, his go-ahead.
+- **2026-12-26:** the vocabulary set's capture tried and given up for lack of room on the
+  graphics card, with nothing stopped or loaded; Andrew set the capture aside while his other
+  work has the computer: it runs when he says, and the next step is planned meanwhile
+  [ORDER-28].
 - **2026-12-26:** the vocabulary set read whole for second senses, family by family: 131 words
   with a common second use replaced (29 nouns, 70 verbs, 31 adjectives, one adverb); the line
   drawn is Claude's judgment and is written into the set's guide; the audit passes again

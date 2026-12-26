@@ -4324,10 +4324,12 @@ requirements:
   text: >-
     The model is loaded for the vocabulary set's capture once the set has passed its audits, and
     the backend is put back without the model when the capture is done (Claude's recommendation,
-    chosen by Andrew).
+    chosen by Andrew). On 2026-12-26 the set had passed its audits and the capture was tried, but
+    the graphics card had no room beside the other work on the computer; Andrew set the capture
+    aside, to run when he says.
   status: decided
   built: no
-  dates: [2026-12-21]
+  dates: [2026-12-21, 2026-12-26]
   source: L45.2
   from: []
   section: design.md#sets

@@ -2553,4 +2553,9 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     common second use lies (shares estimated from reading, not counted), each of the 131
     replacements, and two more classes of shared forms kept (nouns in -ing that name their
     verb's activity; metals and gems that name their colour).
+  - the capture was tried after it and given up for lack of room on the graphics card, before
+    anything was stopped or loaded (the try is in the labelling's run log).
+  - his decision that day: the capture is set aside while his other work has the computer,
+    which comes first; it runs when he says, and the next step is planned meanwhile
+    [ORDER-28].
   - nothing of the design is open but the standing last question (L25).
