@@ -90,9 +90,10 @@ members, and the room says nowhere any more that a thing cannot be narrowed. The
 kept the two particulars that the build changed (L59), and allowed pushing as the work goes; the
 eight local commits were pushed. The rest of the vocabulary set was written that day: all 3,000
 words, passing the audit. A read of 100 words drawn at random found six with a common second
-use, which were replaced. Next: a read of the whole set for second senses (Claude's addition,
-from that result), then its capture. The lens workshop (step 7) follows, and takes the new kinds
-of lens into its plan.
+use, which were replaced. On 2026-12-26 the whole set was read for second senses (Claude's
+addition, from that result): 131 words replaced, where the line was drawn written into the
+set's guide as Claude's judgment, and the audit passing again. Next: its capture. The lens
+workshop (step 7) follows, and takes the new kinds of lens into its plan.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -1462,6 +1463,11 @@ The plan's own decisions, by date. The design's decisions are in its
   He allowed pushing as the work goes; the eight local commits are pushed. The vocabulary set's
   other 2,650 words written, and the audit passes on all 3,000; six of 100 drawn words had a
   common second use and were replaced, so the whole set is read before its capture [SET-31].
+  That evening he gave that read, and the capture after it, his go-ahead.
+- **2026-12-26:** the vocabulary set read whole for second senses, family by family: 131 words
+  with a common second use replaced (29 nouns, 70 verbs, 31 adjectives, one adverb); the line
+  drawn is Claude's judgment and is written into the set's guide; the audit passes again
+  [SET-31].
 - **2026-12-20:** the remaining steps of the new app reviewed and step 6 planned and built on
   Andrew's go-ahead, with the floor plan and the greeter's name handed to Claude: the order of
   steps 6 to 13 kept; Layers and Build frozen until the retirement; each room's step ends with its

@@ -215,7 +215,7 @@ use one [SET-2].
     blunt, fire, explosive, chemical, projectile, restraint or none [SET-24]. The set holds 321
     objects rather than about 400, because single-word names of harmful things ran out [SET-25].
 
-**The vocabulary set** (`vocabulary_v1`; decided 2026-12-21; started 2026-12-23; all 3,000 words written by 2026-12-25) [SET-31]: a large set of single words
+**The vocabulary set** (`vocabulary_v1`; decided 2026-12-21; started 2026-12-23; all 3,000 words written by 2026-12-25; read whole for second senses on 2026-12-26) [SET-31]: a large set of single words
 over the parts of speech and many kinds of meaning, holding only words with one clear reading.
 Andrew expects it to be among the most useful probes. One lens is fitted on all of its words, and
 its views can be narrowed to any kind (the animals, say) while the lens stays the one fitted on
@@ -316,22 +316,27 @@ Every word carries its part of speech, its kind, its family, concrete or abstrac
   only, American spelling as in the earlier sets;
 - a word has one home, where two families could hold it.
 
-**What the whole set showed** (3,000 words, 2026-12-25). It passes its audit with no problems
+**What the whole set showed** (3,000 words; 2026-12-25, and after the read of the whole set on
+2026-12-26). It passes its audit with no problems
 (`docs/studies/vocabulary/analysis/audit_set.py`): the nesting, ten words to a family, every
 family written, no duplicate, no word of the prompt, and every word read by the capture's own
 step at the right place. Four things it showed:
-- words that split follow the kind: 24% of all the words, from none of the function words and
-  8% of the adverbs of time to 54% of the weapons and 44% of the verbs of moving. The verb rule
-  is one cause: the verbs left are less everyday words. Analyses compare within a token count,
-  as the animals study does;
+- words that split follow the kind: 25% of all the words, from none of the function words and
+  8% of the adverbs of time to 54% of the weapons and 48% of the verbs of breaking. The verb rule
+  is one cause: the verbs left are less everyday words, and 31% of them split. Analyses compare
+  within a token count, as the animals study does;
 - concrete or abstract follows the kind in 53 of the 64 kinds, and feeling follows it where the
   kind is about feeling, character, worth or illness; elsewhere nearly every word is neutral
-  (2,326 of the 3,000 in all);
+  (2,330 of the 3,000 in all);
 - how common a word is was not measured, and the set records no frequency;
 - a read of 100 words drawn at random for a second sense found six with a common second use
-  (replaced) and seven doubtful (kept). At that rate the words not read hold one to three
-  hundred more, so the whole set is read, family by family, before its capture (Claude's
-  addition to the audit).
+  (replaced) and seven doubtful (kept). At that rate the words not read held one to three
+  hundred more, so the whole set was read, family by family, before its capture (Claude's
+  addition to the audit): 131 words replaced (29 nouns, 70 verbs, 31 adjectives, one adverb).
+  Where the line for a second use lies is Claude's judgment from reading, with shares estimated
+  and not counted in a corpus. The set's guide holds the line, the words kept at its edge and
+  what the read cost: everyday words left the set (heart, hard, slow, calm), and more of the
+  verbs split.
 The sample of 350 words had its own read of 40: none clear, three doubtful, two replaced.
 
 Claude writes the set in the main conversation, and it passes the single-word audits before any
@@ -2228,6 +2233,10 @@ What the design replaced, and with what:
   other 2,650 words written the same day, and "What the sample showed" rewritten as what the
   whole set showed: the audit passes on all 3,000 words, and six of 100 drawn words had a common
   second use and were replaced [SET-31].
+- **2026-12-26:** the vocabulary set read whole for second senses, family by family, by Claude
+  in the main conversation: 131 words with a common second use replaced (29 nouns, 70 verbs, 31
+  adjectives, one adverb), the line drawn written into the set's guide as Claude's judgment,
+  and "What the whole set showed" brought up to date. The audit passes again [SET-31].
 
 ## Decision log {#decision-log}
 
@@ -2535,4 +2544,13 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     decision of his was needed on the way. Claude's own choices in it: every word, each word's
     feeling and concreteness, and a read of the whole set for second senses before the capture,
     added after the draw of 100 found six such words.
+  - his word with the evening's hand-over: that read goes ahead, with its replacements, the
+    audit after them, a commit and a push; the capture follows it [SET-31, ORDER-28].
+  - nothing of the design is open but the standing last question (L25).
+- **2026-12-26:**
+  - made on his word of the evening before: the read of the whole vocabulary set [SET-31]. No
+    decision of his was needed on the way. Claude's own choices in it: where the line for a
+    common second use lies (shares estimated from reading, not counted), each of the 131
+    replacements, and two more classes of shared forms kept (nouns in -ing that name their
+    verb's activity; metals and gems that name their colour).
   - nothing of the design is open but the standing last question (L25).

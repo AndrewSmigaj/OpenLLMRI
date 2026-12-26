@@ -1183,10 +1183,12 @@ requirements:
     fixed as Claude's proposal, and a sample of 350 words is written and audited. Andrew saw the
     shape and said on 2026-12-24 to write the rest as shown (L57). All 3,000 words were written
     by 2026-12-25 and pass the audit. A read of 100 words drawn at random found six with a common
-    second use (replaced), so the whole set is read for second senses before its capture.
+    second use (replaced), so the whole set is read for second senses before its capture. That
+    read was made on 2026-12-26: 131 words replaced, at a line that is Claude's judgment and is
+    written into the set's guide; the audit passes again.
   status: decided
   built: partly
-  dates: [2026-12-21, 2026-12-23, 2026-12-24, 2026-12-25]
+  dates: [2026-12-21, 2026-12-23, 2026-12-24, 2026-12-25, 2026-12-26]
   source: L43.1; L45, L45.1; the shape by Claude, agreed in L57
   from: []
   section: design.md#sets

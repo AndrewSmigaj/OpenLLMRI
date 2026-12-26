@@ -22,7 +22,7 @@ Between Part A and Part B (L50): the two attention parts, on a plan of their own
 Before Part B's capture (L52, 2026-12-23): the backend narrows a lens's view, a step of its own. Its plan is `docs/plans/backend-narrowing.md` (he said go ahead on 2026-12-24, L58; built on 2026-12-25; run log `docs/backend-narrowing.md`, report `docs/testing/reports/backend-narrowing.md`).
 
 - [x] B1. The set written and audited (2026-12-23: started. The outline of 64 kinds and 300 families is fixed as Claude's proposal; a sample of 350 words is written and passes its audit. 2026-12-24: he agreed the shape, L57. 2026-12-25: all 3,000 words written; the audit passes with `--complete`; 100 drawn words read, six replaced)
-- [ ] B1b. The whole set read for second senses, family by family (Claude's addition on 2026-12-25, from the draw's result; before the capture)
+- [x] B1b. The whole set read for second senses, family by family (Claude's addition on 2026-12-25, from the draw's result; before the capture. 2026-12-26: all 300 families read; 131 words replaced; the audit passes with `--complete`)
 - [ ] B2. The capture
 - [ ] B3. The lens built, validated, saved
 - [ ] B4. Its cards
@@ -324,4 +324,64 @@ entries written.
   bungle, stable (also a noun) by anchored.
 - **Not done:** B1b; no study file yet (`docs/studies/vocabulary/` holds only the audit, so the
   studies list does not show it); the model was not loaded.
+
+## 2026-12-26: the whole set read for second senses (B1b)
+
+That evening he gave the step his go-ahead with the hand-over, and the capture after it. All 300
+families were read in the main conversation against the guide's rule for one clear reading, with
+no agent and no script for the data: each replacement is one line edited by hand, its candidates
+counted with the tokenizer first (no model loaded).
+
+- **The line drawn** (my judgment from reading; shares estimated, not counted in a corpus; the
+  guide's "Choosing the words" holds it): a word went when its other part of speech is about a
+  third or more of the plain form's uses, when another word spelled the same is in everyday
+  use, or when the family's sense is not the word's commonest. Forms shared with one meaning
+  stay, and two classes joined them: nouns in -ing that name their verb's activity, and metals
+  and gems that name their colour.
+- **Replaced: 131 words** (29 nouns, 70 verbs, 31 adjectives, one adverb, no function word). A
+  star marks a replacement with another token count than the word it replaced.
+  - **nouns:** spruce→fir, blossom→seed, heart→pancreas, hinge→cog, shore→inlet,
+    drizzle→raindrop*, landslide→sandstorm, catapult→longbow, shield→bunker, harbor→pier,
+    cobbler→welder, adolescent→child, newborn→preschooler*, stranger→outsider,
+    melancholy→heartbreak, harmony→octave, tragedy→movie, fencing→jujitsu*,
+    generation→millennium, meter→cubit*, plague→smallpox*, sprain→whiplash, wage→paycheck,
+    fare→postage, bribe→kickback, wholesale→commodity, clause→prefix, minister→envoy,
+    ritual→pilgrimage
+  - **verbs:** hurry→quicken*, skid→glide, shiver→wriggle, haul→retrieve, fling→lob,
+    thrust→expel*, nudge→budge, spill→engulf, construct→weld, boil→sear*, tend→nourish,
+    raise→thresh, repair→tighten, shred→unravel, crush→pulverize*, chop→mow, trim→shear,
+    slash→lop, slit→whittle*, smack→clobber*, bash→thrash*, jab→swat*, thump→stomp*,
+    whack→trample, barter→repay, loot→ransack*, plunder→extort, swindle→defraud,
+    hoard→withhold, hum→croon*, shriek→bawl, recall→instruct, daydream→foretell, relish→revel,
+    hate→condemn, dislike→spurn*, distrust→begrudge*, sob→rue, brood→mope*, gaze→examine,
+    peek→gape, caress→nuzzle, gleam→scintillate, twinkle→fluoresce, clang→resonate,
+    hiss→blare*, buzz→reverberate*, beep→resound*, rumble→jangle, thaw→liquefy*, char→combust,
+    gulp→gobble*, sip→ingest, gasp→exhale*, blush→perspire*, squat→straddle*, slump→cower*,
+    nod→beckon*, stoop→hunker, dwell→reside, slumber→die*, grasp→seize, clasp→yank,
+    clutch→wrest, fumble→pluck, submit→capitulate*, endeavor→undertake, abide→persist,
+    employ→invoke, reuse→expend
+  - **adjectives:** little→undersized*, lofty→towering, oval→elliptical, spiral→coiled*,
+    pointed→spiky*, sharp→serrated*, cubic→boxy*, blunt→tapered, lower→outer,
+    spotted→patterned, hard→brittle, tough→sturdy, tender→pliable*, rough→rugged,
+    gritty→grainy*, fuzzy→fleecy*, cool→chilled, juvenile→teenage, fledgling→nascent,
+    antique→prehistoric, brief→ephemeral, slow→crawling, fixed→dormant, mad→hostile,
+    calm→tranquil, correct→ethical, treacherous→precarious, bitter→acidic,
+    booming→boisterous*, piercing→strident*, faint→unheard
+  - **adverb:** underground→uphill
+- **Each line's values kept true:** 39 words went from one token to several and two the other way
+  (stomp, die). Feeling changed for ten: seed, pancreas, octave, movie, glide, wriggle and lop
+  are neutral where the old word was not; trample, cower and die are bad. Concreteness changed
+  for none. The diff against the last commit is 131 lines.
+- **The audit** (`audit_set.py --complete`): 0 problems, 300 of 300 families written. 760 words
+  split (25%): nouns 340, verbs 219, adjectives 160, adverbs 41. 246 good, 2,330 neutral, 424
+  bad; 1,658 concrete and 1,342 abstract, as before.
+- **What it cost:** everyday words left the set (heart, little, hard, slow, cool, calm, correct,
+  hate, raise, repair), and the replacements are less everyday words. The verbs' split share
+  rose from 28% to 31% and the adjectives' from 25% to 27%; 19 families now have more than five
+  split words, and nine of the ten verbs of sounding split.
+- **Its limits:** one reader, one pass. The draw's seven doubtful words were looked at again and
+  kept. The words kept at the line's edge are named in the guide; another reader would move
+  some across it, either way.
+- **Not done:** no corpus count under the line (a suggestion of mine, in the guide's "Not yet");
+  no study file yet; the model was not loaded.
 

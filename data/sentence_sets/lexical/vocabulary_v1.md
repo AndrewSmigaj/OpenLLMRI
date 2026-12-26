@@ -5,11 +5,11 @@ Related: data/sentence_sets/GUIDE.md (set format and doctrine), data/sentence_se
 docs/plans/demo-labelling.md (Part B: this set, its capture and its lens),
 docs/studies/vocabulary/analysis/audit_set.py (its audit)
 
-**Status (2026-12-25): all 3,000 words are written, and the audit passes with no problems.** Not
-yet captured. The outline below (every kind and family) is Claude's proposal; Andrew agreed it on
-2026-12-24 (L57), and the words were written to it. A read of 100 words drawn at random found six
-with a common second use (replaced), so some words of that sort are still in the set: see
-"What the whole set showed".
+**Status (2026-12-26): all 3,000 words are written, the whole set has been read for second senses
+(131 words replaced), and the audit passes with no problems.** Not yet captured. The outline
+below (every kind and family) is Claude's proposal; Andrew agreed it on 2026-12-24 (L57), and the
+words were written to it. Where the line for a second use was drawn is Claude's judgment: see
+"Choosing the words" and "What the whole set showed".
 
 ## Purpose
 
@@ -133,6 +133,21 @@ Function words (6 kinds, 10 families, because these classes are closed):
 - **One clear reading.** A word is left out when it is common as two parts of speech (run, light,
   water, walk, drink, fear, love) or has two common meanings (bank, spring, bat, seal, bark, palm,
   calf). A rare second use does not count (to parrot, a climb).
+- **Where the line is drawn** (set for the read of the whole set on 2026-12-26; Claude's judgment
+  from reading each word, with shares estimated and not counted in a corpus):
+  - *another part of speech:* a word is out when its other part of speech is about a third or
+    more of the plain form's uses (hurry, repair and gaze as nouns; calm, slow and correct as
+    verbs). Between about a quarter and a third, the word went when a clean substitute was at
+    hand;
+  - *another word spelled the same:* out when the other meaning is in everyday use, even at a
+    smaller share (to spruce up, to shore up, to wage war, a meter that measures, fencing as
+    fences);
+  - *several senses of one word:* kept when the family's sense is the commonest, out when it is
+    not (heart among the organs, hard and tough among the textures, cool among the cold words,
+    submit among ruling and obeying);
+  - *kept as the rarer use,* for example: hammer, shovel, nurse, honey, stew, bruise, anger and
+    tax (nouns); climb, toss, wash, freeze, stare, yell and die (verbs); cold, sweet, dry, dark
+    and wrong (adjectives). Another reader could draw this line elsewhere.
 - **Verbs in their plain form,** and only those that are not also common nouns. This is the rule
   that costs most: English makes a noun of most everyday verbs (a walk, a jump, a look), so the
   verb kinds lean on less everyday words (saunter, hasten, loiter), which also split more often.
@@ -155,12 +170,16 @@ Function words (6 kinds, 10 families, because these classes are closed):
 - **Forms shared with one meaning stay:** adjectives that are participles in common use (frozen,
   polished, boiling; the verbs are in their plain form, so no form is entered twice), adjectives
   that are also adverbs (daily, early), and adverbs of place that are also prepositions (near,
-  underneath, atop).
+  underneath, atop). The read of the whole set kept two more classes on the same ground
+  (Claude's choice): nouns in -ing that name the activity of their verb (boxing, sailing,
+  painting), and metals and gems that also name their colour (gold, silver, emerald).
 - **Split words:** each family's candidates were counted with the tokenizer before its ten were
-  chosen, aiming at two or three split words a family where the words allow. Some families have
-  none (amounts, commerce), some more than half (voice and manner, destroying).
+  chosen, aiming at two or three split words a family where the words allow. After the read of
+  the whole set, 166 of the 300 families have two and 47 have three; 22 have none (amounts,
+  commerce) and 19 have more than five (voice and manner, destroying, posture; nine of the ten
+  verbs of sounding).
 
-## What the whole set showed (2026-12-25)
+## What the whole set showed (2026-12-26, after the read of the whole set)
 
 3,000 words in 300 families of ten. The audit passes with no problems: shape, nesting, ten words
 to a family, every declared family written, no duplicate, no word of the prompt, and every word
@@ -168,9 +187,9 @@ read by the capture's own step at the user's word.
 
 | Part of speech | Words | Split | Mean length | Concrete | Abstract | Good | Neutral | Bad |
 |---|---|---|---|---|---|---|---|---|
-| noun | 1,400 | 335 (24%) | 6.8 | 918 | 482 | 105 | 1,115 | 180 |
-| verb | 700 | 197 (28%) | 6.2 | 350 | 350 | 48 | 542 | 110 |
-| adjective | 600 | 150 (25%) | 6.7 | 340 | 260 | 85 | 389 | 126 |
+| noun | 1,400 | 340 (24%) | 6.8 | 918 | 482 | 102 | 1,119 | 179 |
+| verb | 700 | 219 (31%) | 6.3 | 350 | 350 | 48 | 542 | 110 |
+| adjective | 600 | 160 (27%) | 6.8 | 340 | 260 | 85 | 389 | 126 |
 | adverb | 200 | 41 (20%) | 7.8 | 50 | 150 | 11 | 180 | 9 |
 | function | 100 | 0 | 4.5 | 0 | 100 | 0 | 100 | 0 |
 
@@ -178,11 +197,15 @@ The audit prints the same counts for each of the 64 kinds.
 
 **Known covariates:**
 - **Split words follow the kind.** From none of the function words and 8% of the adverbs of time
-  to 54% of the weapons, 44% of the verbs of moving, 42% of temperature and weather and 40% of
-  the verbs of breaking and of taste, smell and sound. Within a kind they follow the family too
-  (six of ten birds split, none of the farm animals). Analyses compare within a token count, as
-  the animals study does.
-- **Feeling follows the kind.** 2,326 of the 3,000 words are neutral. The feeling nouns and the
+  to 54% of the weapons, 48% of the verbs of breaking, 46% of the verbs of moving, 44% of taste,
+  smell and sound, and 42% of temperature and weather and of the verbs of sensing. Within a kind
+  they follow the family too (six of ten birds split, none of the farm animals). Analyses
+  compare within a token count, as the animals study does.
+- **Split words follow the part of speech too, more than before the read of the whole set:** 31%
+  of the verbs (28% before), 27% of the adjectives (25%), 24% of the nouns, 20% of the adverbs.
+  The read is the cause: a verb that is not also a common noun is a less everyday word, and
+  those split more often.
+- **Feeling follows the kind.** 2,330 of the 3,000 words are neutral. The feeling nouns and the
   virtues and faults have no neutral word; 49 of the 50 illnesses are bad; character, mood and
   worth have 8, 4 and 5 neutral adjectives of 50. A claim about feeling is mostly a claim about
   these kinds.
@@ -194,7 +217,30 @@ The audit prints the same counts for each of the 64 kinds.
 - **How common a word is was not measured.** The verbs and the rarer hues are less common than the
   animals. The set records no frequency, because none was measured here.
 
-**The second-sense read.** 100 words drawn at random (seed 1), read by Claude:
+**The read of the whole set (2026-12-26).** All 300 families were read by Claude against the
+rule for one clear reading, at the line drawn under "Choosing the words":
+- **131 words had a common second use and were replaced:** 29 nouns, 70 verbs, 31 adjectives,
+  one adverb and no function word. The run log lists each with its replacement
+  (`docs/demo-labelling.md`, 2026-12-26).
+- **Why they went:** most for another part of speech (verbs that are also common nouns: hurry,
+  repair, gaze, nod, sip, buzz; nouns that are also common verbs or adjectives: shield, harbor,
+  blossom, newborn; adjectives that are also verbs or nouns: slow, calm, correct, brief,
+  antique); some for another word spelled the same (spruce, shore, wage, meter); some because
+  the family's sense is not the word's commonest (heart, harmony, hard, tough, cool, sharp,
+  submit, raise).
+- **What it cost:** everyday words left the set (heart, little, hard, slow, cool, calm, correct,
+  hate, raise, repair), and their replacements are less everyday words that split more often.
+  39 of the 131 went from one token to several and two the other way, so the verbs' split share
+  rose from 28% to 31% and the adjectives' from 25% to 27%. Feeling changed for ten words,
+  concreteness for none.
+- **Beside the draw's estimate:** 131 of 3,000 is 4.4%, inside the interval the draw gave (3% to
+  12%) and toward its low end. The draw's own line was not written down, so the two counts are
+  not strictly one measure.
+- **Its limits:** one reader, one pass, and shares estimated from reading, not counted in a
+  corpus. Borderline words were kept ("Choosing the words" gives examples); another reader would
+  move some words across the line, either way.
+
+**The draw before it (2026-12-25).** 100 words drawn at random (seed 1), read by Claude:
 - **Six had a common second use and were replaced:** mobile (of phones) by drifting, certain (as
   in "certain people") by undeniable, excel (a spreadsheet's name) by thrive, legend (a chart's
   key, a famous person) by anthology, mention (also a common noun) by notify, erect (also a
@@ -204,7 +250,7 @@ The audit prints the same counts for each of the 64 kinds.
   family's is the commonest).
 - **What that says of the rest:** six in a hundred puts the share of such words between about 3%
   and 12% (a 95% interval), so the 2,900 words not read probably hold one to three hundred of
-  them. The draw is a measure, not a repair.
+  them. The draw is a measure, not a repair; the read of the whole set, above, is the repair.
 
 The sample of 350 words (2026-12-23) had its own read of 40 words: none clear, three doubtful
 (delight, stagger, turquoise); the first two were replaced (contentment, saunter).
@@ -224,8 +270,8 @@ for the second-sense read.
 
 ## Not yet
 
-- A second-sense read of the whole set, family by family, before the capture (Claude's proposal,
-  from the draw's result: a word replaced after the lens is built costs a new capture, lens and
-  cards).
+- A count, in a tagged corpus, of how each word's uses divide between parts of speech, to put
+  numbers under the line the read drew by estimate (a suggestion of Claude's, not decided; it
+  needs a download).
 - The capture (the model is loaded only once the whole set has passed its audits), the lens, its
   cards and reports: `docs/plans/demo-labelling.md`, Part B.
