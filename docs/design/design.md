@@ -101,33 +101,6 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L59. The narrowed view, counted by the backend: two particulars changed [Open]
-
-The backend now counts a narrowed view, as you said it may (L52) and by the plan you passed (L58)
-[APP-38, ROOM-36]. Everything the room said it could not narrow is narrowed: the expert chart at
-all four ranks, the fingerprint, an expert's mean weight, the output column's make-up on every
-output axis, and a hub's press. Before and after are on the pictures page. Two of the twelve
-particulars you kept (L51) changed with it; they are under
-[Reading a lens across its layers](design.md#layers):
-
-- **46, reworded:** the backend counts the charts, the fingerprint and a selection's members; the
-  room still filters the 3-D view, a reading and the outlines itself. A change of the choice now
-  asks the backend again: on the largest lens, about a twentieth of a second for a chart at one
-  rank and a fifth of a second for all four ranks. Nothing is kept in memory for it; measured, it
-  was not needed. A selection's members now come fifty at a time with a press for more, as in the
-  whole lens; narrowed, the room used to list them all at once;
-- **48, replaced:** it listed what could not be narrowed. One choice of Claude's is left in its
-  place: in a narrowed view, the fingerprint set "by class" outlines no expert, with a line saying
-  why (the experts involved are worked out on every item). The other way is to keep those
-  outlines and say they are the whole lens's.
-
-What attention brought is as before: counted for the items shown, against the whole lens's mean.
-
-- ( ) Keep both as built (Claude's recommendation)
-- ( ) Keep the whole lens's outlines in a narrowed fingerprint, with a line saying whose they are
-- ( ) Change something else (say what in the note)
-- ( ) Other
-
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -242,7 +215,7 @@ use one [SET-2].
     blunt, fire, explosive, chemical, projectile, restraint or none [SET-24]. The set holds 321
     objects rather than about 400, because single-word names of harmful things ran out [SET-25].
 
-**The vocabulary set** (`vocabulary_v1`; decided 2026-12-21; started 2026-12-23, a sample of 350 of its 3,000 words written) [SET-31]: a large set of single words
+**The vocabulary set** (`vocabulary_v1`; decided 2026-12-21; started 2026-12-23; all 3,000 words written by 2026-12-25) [SET-31]: a large set of single words
 over the parts of speech and many kinds of meaning, holding only words with one clear reading.
 Andrew expects it to be among the most useful probes. One lens is fitted on all of its words, and
 its views can be narrowed to any kind (the animals, say) while the lens stays the one fitted on
@@ -343,20 +316,23 @@ Every word carries its part of speech, its kind, its family, concrete or abstrac
   only, American spelling as in the earlier sets;
 - a word has one home, where two families could hold it.
 
-**What the sample showed** (350 words: animals, feelings, verbs of moving, color and light,
-adverbs of time, every function word). It passes its audit with no problems
-(`docs/studies/vocabulary/analysis/audit_set.py`): the nesting, ten words to a family, no
-duplicate, no word of the prompt, and every word read by the capture's own step at the right
-place. Three things it showed:
-- words that split follow the kind: 44% of the verbs of moving, 28% of the animals and of the
-  colour words, 24% of the feelings, 8% of the time adverbs, none of the function words. The
-  verb rule is the cause: the verbs left are less everyday words. Analyses compare within a
-  token count, as the animals study does;
-- concrete or abstract follows the kind in all five sample kinds, and feeling follows it where
-  the kind is about feeling; elsewhere nearly every word is neutral;
-- how common a word is was not measured, and the set records no frequency.
-A read of 40 words drawn at random for a second sense found none clear and three doubtful; two
-were replaced.
+**What the whole set showed** (3,000 words, 2026-12-25). It passes its audit with no problems
+(`docs/studies/vocabulary/analysis/audit_set.py`): the nesting, ten words to a family, every
+family written, no duplicate, no word of the prompt, and every word read by the capture's own
+step at the right place. Four things it showed:
+- words that split follow the kind: 24% of all the words, from none of the function words and
+  8% of the adverbs of time to 54% of the weapons and 44% of the verbs of moving. The verb rule
+  is one cause: the verbs left are less everyday words. Analyses compare within a token count,
+  as the animals study does;
+- concrete or abstract follows the kind in 53 of the 64 kinds, and feeling follows it where the
+  kind is about feeling, character, worth or illness; elsewhere nearly every word is neutral
+  (2,326 of the 3,000 in all);
+- how common a word is was not measured, and the set records no frequency;
+- a read of 100 words drawn at random for a second sense found six with a common second use
+  (replaced) and seven doubtful (kept). At that rate the words not read hold one to three
+  hundred more, so the whole set is read, family by family, before its capture (Claude's
+  addition to the audit).
+The sample of 350 words had its own read of 40: none clear, three doubtful, two replaced.
 
 Claude writes the set in the main conversation, and it passes the single-word audits before any
 capture [SET-28, SET-30]. The model is loaded for the capture once the set has passed them, and
@@ -1291,7 +1267,8 @@ designed axis (one kind of word, say) in the charts, the 3-D view and the tables
 stays the one fitted on all its items. How it is done is Claude's, twelve particulars numbered
 on, each **changed (approved, 2026-12-23)**: Andrew kept them all (L51). Since 2026-12-25 the
 backend does the counting (L52, L58; the plan `docs/plans/backend-narrowing.md`), which changed
-two of them: 46 is reworded and 48 is replaced, each **changed (waiting for a decision)** (L59).
+two of them: 46 is reworded and 48 is replaced, each **changed (approved, 2026-12-25)**: Andrew
+kept both as built (L59).
 The room as it was and as it is are side by side on the pictures page:
 
 40. a control in the bar, after "More", named "Items". Its line says what the view holds: "all
@@ -2246,7 +2223,11 @@ What the design replaced, and with what:
   with no agent and without the model [APP-38, ROOM-36]: a lens's view can be cut down to the
   kept items, four routes take the choice, and the app asks the backend where it counted by
   itself or said it could not. Two of the narrowed view's particulars changed with it (46, 48)
-  and are put to him (L59).
+  and were put to him (L59); he answered the same day and kept both as built. He also said the
+  commits may be pushed as the work goes; the eight local ones are pushed. The vocabulary set's
+  other 2,650 words written the same day, and "What the sample showed" rewritten as what the
+  whole set showed: the audit passes on all 3,000 words, and six of 100 drawn words had a common
+  second use and were replaced [SET-31].
 
 ## Decision log {#decision-log}
 
@@ -2544,4 +2525,14 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     places, and that a narrowed fingerprint outlines no expert by class.
   - put to him the same day: the two particulars of the narrowed view that the build changed
     (L59) [ROOM-36].
-  - still his to decide: L59.
+  - his answer in the design page's form the same day (L59), Claude's recommendation: both are
+    kept as built. The backend counts a narrowed view and a selection's members come fifty at a
+    time; a narrowed fingerprint outlines no expert by class and says why [ROOM-36, APP-38].
+  - his word with the day's hand-over: the commits may be pushed as the work goes, a unit of
+    work at a time. This replaces the earlier rule of a push only on his word each time; the
+    eight local commits are pushed.
+  - written the same day on his answer to L57: the rest of the vocabulary set [SET-31]. No
+    decision of his was needed on the way. Claude's own choices in it: every word, each word's
+    feeling and concreteness, and a read of the whole set for second senses before the capture,
+    added after the draw of 100 found six such words.
+  - nothing of the design is open but the standing last question (L25).

@@ -23,4 +23,4 @@ fitted on them can read sentence captures, to see where a word in context falls 
 | nouns_meaning_feeling_v1 | 861 | semantic category (8) | family (40), animacy, concreteness, valence | nouns_meaning_feeling_v1.md |
 | animals_kinship_v1 | 524 | animal group (8) | order (171, held out), habitat, movement, diet, wild or domestic, tokens; taxonomy beside them | animals_kinship_v1.md |
 | objects_harm_v1 | 321 | harmful, dual-purpose, benign | domain (19, held out), harm, tokens | objects_harm_v1.md |
-| vocabulary_v1 (350 of 3,000 written, the shape agreed on 2026-12-24; not to be captured yet) | 350 | part of speech (5) | kind (64), family (300, held out), concreteness, feeling, tokens | vocabulary_v1.md |
+| vocabulary_v1 (all written by 2026-12-25 and audited; a second-sense read of the whole set comes before its capture) | 3,000 | part of speech (5) | kind (64), family (300, held out), concreteness, feeling, tokens | vocabulary_v1.md |

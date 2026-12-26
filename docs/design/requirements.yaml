@@ -1181,10 +1181,12 @@ requirements:
     one token or split; words common as two parts of speech or with two common meanings left out.
     Started on 2026-12-23 as vocabulary_v1: the outline of 64 kinds and 300 families of ten is
     fixed as Claude's proposal, and a sample of 350 words is written and audited. Andrew saw the
-    shape and said on 2026-12-24 to write the rest as shown (L57).
+    shape and said on 2026-12-24 to write the rest as shown (L57). All 3,000 words were written
+    by 2026-12-25 and pass the audit. A read of 100 words drawn at random found six with a common
+    second use (replaced), so the whole set is read for second senses before its capture.
   status: decided
   built: partly
-  dates: [2026-12-21, 2026-12-23, 2026-12-24]
+  dates: [2026-12-21, 2026-12-23, 2026-12-24, 2026-12-25]
   source: L43.1; L45, L45.1; the shape by Claude, agreed in L57
   from: []
   section: design.md#sets
@@ -4819,11 +4821,11 @@ requirements:
     (ROOM-32) can be turned into the narrowing in one press. A narrowed fingerprint outlines no
     expert by class, and says why. How each is done is Claude's, twelve particulars in the design
     document; Andrew kept them all on 2026-12-23 (L51). Two changed when the backend took over
-    the counting (46 and 48) and wait for his decision (L59).
+    the counting (46 and 48); he kept both as built on 2026-12-25 (L59).
   status: decided
   built: yes
   dates: [2026-12-22, 2026-12-23, 2026-12-25]
-  source: L43.1 (the labelling's plan, step A5); the particulars by Claude, kept in L51; two changed, L59
+  source: L43.1 (the labelling's plan, step A5); the particulars by Claude, kept in L51; two changed and kept, L59
   from: []
   section: design.md#layers
 - id: ROOM-37

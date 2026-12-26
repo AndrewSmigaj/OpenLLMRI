@@ -86,9 +86,13 @@ recommended: the attention row's particulars are kept (L56), the rest of the set
 shown (L57), and the backend's narrowing goes ahead (L58). On 2026-12-25, on his word in chat,
 the studies list was mended (it failed whole on a clone without the lake), and the backend's
 narrowing was built by its plan: the backend counts a narrowed view's charts, fingerprint and
-members, and the room says nowhere any more that a thing cannot be narrowed. Next: the rest of
-the vocabulary set (2,650 words), its audit, then its capture. The lens workshop (step 7)
-follows, and takes the new kinds of lens into its plan.
+members, and the room says nowhere any more that a thing cannot be narrowed. The same day he
+kept the two particulars that the build changed (L59), and allowed pushing as the work goes; the
+eight local commits were pushed. The rest of the vocabulary set was written that day: all 3,000
+words, passing the audit. A read of 100 words drawn at random found six with a common second
+use, which were replaced. Next: a read of the whole set for second senses (Claude's addition,
+from that result), then its capture. The lens workshop (step 7) follows, and takes the new kinds
+of lens into its plan.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -184,20 +188,15 @@ capture work.
   Claude drafted) and the observatory beside today's Layers, with pictures of both on
   [the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU); the observatory he has
   looked at and kept (2026-12-21);
-- **his look at the narrowed view now that the backend counts it** (L59 on the design page;
-  report `docs/testing/reports/backend-narrowing.md`): two of its particulars changed, with
-  pictures before and after;
-- **his word for a push:** the commits since 2026-12-22 are local;
 - **the guests' cards and the greeter's,** which are still drafts on the roster page; and the
   conversation about discordant studies, when he is ready;
 - the two documents' review, section by section, through the boxes under each section.
 
 ## Decisions needed {#decisions-needed}
 
-None is open on this page. One is open on [the design page](design.md#decisions-needed), beside
-its standing last question: the two particulars of the narrowed view that changed when the
-backend took over the counting (L59). L51 and L52 were answered on 2026-12-23 and L56, L57 and
-L58 on 2026-12-24; they are in [the design's decision log](design.md#decision-log).
+None is open on this page, and none on [the design page](design.md#decisions-needed) but its
+standing last question. L51 and L52 were answered on 2026-12-23, L56, L57 and L58 on 2026-12-24
+and L59 on 2026-12-25; they are in [the design's decision log](design.md#decision-log).
 
 ## How we work {#how-we-work}
 
@@ -892,8 +891,9 @@ plan the step and build it; the plan is `docs/plans/new-app-step-6.md`, its repo
     was removed (3,704 bars and 7,548 bands, all equal); the rule for which items are kept, which
     now lives in the backend and in the app, on one shared list of fifteen cases; the walk at
     both window sizes;
-  - **for his decision:** two of the narrowed view's twelve particulars changed (46 reworded, 48
-    replaced), among them that a narrowed fingerprint outlines no expert by class (L59);
+  - **his decision (2026-12-25, L59):** the two particulars of the narrowed view that changed
+    (46 reworded, 48 replaced) are kept as built, among them that a narrowed fingerprint
+    outlines no expert by class;
 - **not built:** depth heatmaps and the runs through a node (still to come in the design).
 
 **Tests:** the carried-over unit tests keep passing; a test that the layout file is whole (every
@@ -1458,7 +1458,10 @@ The plan's own decisions, by date. The design's decisions are in its
   particulars kept (L56) [ROOM-37, APP-37, APP-35], the vocabulary set's shape agreed (L57)
   [SET-31], the backend's narrowing to go ahead (L58) [APP-38]. On his word in chat the studies
   list was mended. The backend's narrowing built in five steps [APP-38, ROOM-36]; two
-  particulars of the narrowed view changed with it and are put to him (L59).
+  particulars of the narrowed view changed with it; he kept both as built the same day (L59).
+  He allowed pushing as the work goes; the eight local commits are pushed. The vocabulary set's
+  other 2,650 words written, and the audit passes on all 3,000; six of 100 drawn words had a
+  common second use and were replaced, so the whole set is read before its capture [SET-31].
 - **2026-12-20:** the remaining steps of the new app reviewed and step 6 planned and built on
   Andrew's go-ahead, with the floor plan and the greeter's name handed to Claude: the order of
   steps 6 to 13 kept; Layers and Build frozen until the retirement; each room's step ends with its

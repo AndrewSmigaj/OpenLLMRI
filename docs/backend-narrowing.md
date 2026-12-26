@@ -165,3 +165,10 @@ on the first vocabulary lens.
 The near-quote scan found only the known older lines; the pages' check gave its healthy marks
 line and the 25 known lines.
 
+### After the plan: his answer and the push (2026-12-25)
+
+He kept the two changed particulars as built (L59), and allowed pushing as the work goes. The
+eight local commits were pushed (`origin/main` at `0b8e53f`). GitHub's checks on `0b8e53f` both
+pass: the backend check (4 min 58 s), which had failed on the studies list since 2026-12-23, and
+the app's check (50 s).
+

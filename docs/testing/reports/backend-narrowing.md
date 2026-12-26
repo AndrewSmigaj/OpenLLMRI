@@ -6,8 +6,8 @@ cases), docs/design/design.md (`#layers`, particulars 40 to 51), docs/architectu
 roadmap)
 
 2026-12-25. Planned on 2026-12-23, passed by Andrew on 2026-12-24 (L58), and built the next day in
-five steps, with no helper agent and without the model loaded. Two local commits; nothing is
-pushed.
+five steps, with no helper agent and without the model loaded. Two commits (`0992f0d`, `0b8e53f`), pushed on
+2026-12-25 once Andrew allowed pushing as the work goes.
 
 ## What changed
 
@@ -81,9 +81,10 @@ tracked), and as the first section of the private pictures page: the expert char
 ranks, the fingerprint, an expert's card, and the output column's make-up on the friend-or-foe
 lens.
 
-## Waiting for Andrew's decision
+## Andrew's decision
 
-Two of the narrowed view's twelve particulars changed (L59 on the design page):
+Two of the narrowed view's twelve particulars changed. He kept both as built on 2026-12-25 (L59
+on the design page):
 
 - **46, reworded:** the backend counts the charts, the fingerprint and a selection's members. A
   change of the choice asks the backend again, and a selection's members come fifty at a time
@@ -98,5 +99,5 @@ Two of the narrowed view's twelve particulars changed (L59 on the design page):
   since no such lens exists yet. Suggested: time it on the first vocabulary lens, and add the
   make-up up by matrix products if it is slow (`docs/RECOMMENDATIONS.md`, 2026-12-25).
 - **What attention brought** is still counted for the items shown against the whole lens's mean.
-- **A push:** the commits since 2026-12-22 are local and wait for Andrew's word. GitHub's backend
-  check, which failed on the studies list, has not run on the repair.
+- **GitHub's backend check,** which failed on the studies list: the repair was pushed with these
+  commits on 2026-12-25, and the check passes on `0b8e53f` (the run log's last section).

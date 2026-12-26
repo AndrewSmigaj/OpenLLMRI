@@ -21,7 +21,8 @@ Between Part A and Part B (L50): the two attention parts, on a plan of their own
 
 Before Part B's capture (L52, 2026-12-23): the backend narrows a lens's view, a step of its own. Its plan is `docs/plans/backend-narrowing.md` (he said go ahead on 2026-12-24, L58; built on 2026-12-25; run log `docs/backend-narrowing.md`, report `docs/testing/reports/backend-narrowing.md`).
 
-- [ ] B1. The set written and audited (2026-12-23: started. The outline of 64 kinds and 300 families is fixed as Claude's proposal; a sample of 350 words is written and passes its audit. 2026-12-24: he agreed the shape, L57; the other 2,650 words are next)
+- [x] B1. The set written and audited (2026-12-23: started. The outline of 64 kinds and 300 families is fixed as Claude's proposal; a sample of 350 words is written and passes its audit. 2026-12-24: he agreed the shape, L57. 2026-12-25: all 3,000 words written; the audit passes with `--complete`; 100 drawn words read, six replaced)
+- [ ] B1b. The whole set read for second senses, family by family (Claude's addition on 2026-12-25, from the draw's result; before the capture)
 - [ ] B2. The capture
 - [ ] B3. The lens built, validated, saved
 - [ ] B4. Its cards
@@ -292,4 +293,35 @@ B1 was started, and stopped where he asked: at the shape.
 
 **What the rest will cost:** it is written by me here, family by family, with no agent. Each
 family needs its candidates counted, ten chosen and ten entries written; 265 families are left.
+
+## 2026-12-25: the vocabulary set written and audited (B1)
+
+After his answer to L57 (write the rest as shown) and his word to continue, the other 2,650
+words were written in the main conversation, kind by kind, with no agent and no script for the
+data: each family's candidates counted with the tokenizer (no model loaded), ten chosen, ten
+entries written.
+
+- **The set:** `data/sentence_sets/lexical/vocabulary_v1.json`, version 1.0: 3,000 words, 300
+  families of ten, 64 kinds; 1,400 nouns, 700 verbs, 600 adjectives, 200 adverbs, 100 function
+  words.
+- **The audit** (`audit_set.py --complete --draw 100`): 0 problems, 300 of 300 families written.
+  It was also run part-way, at 1,650 and at 2,300 words (0 problems each time), and again after
+  the six replacements below.
+- **What it counted:** 723 words split (24%): nouns 335, verbs 197, adjectives 150, adverbs 41,
+  function words none. By kind, from 8% (adverbs of time) to 54% (weapons). 1,658 concrete and
+  1,342 abstract; 249 good, 2,326 neutral, 425 bad. The guide holds the table and the
+  covariates.
+- **The second-sense read:** 100 words drawn (seed 1), read by me. Six had a common second use
+  and were replaced (mobile, certain, excel, legend, mention, erect; by drifting, undeniable,
+  thrive, anthology, notify, rebuild). Seven doubtful were kept (lament, tiptoe, disgrace,
+  bruise, stew, get, depress).
+- **What that means:** six in a hundred is a rate of about 3% to 12% (a 95% interval), so the
+  2,900 words not read probably hold one to three hundred with a common second use. The first
+  sample's read (none clear in 40) did not show this. Replacing a word after the lens is built
+  costs a new capture, lens and cards, so I added a step before the capture: **B1b, the whole
+  set read for second senses, family by family.** It is my addition to the plan, on data only.
+- **Words replaced while writing:** poach (two meanings) by braise, flounder (the fish) by
+  bungle, stable (also a noun) by anchored.
+- **Not done:** B1b; no study file yet (`docs/studies/vocabulary/` holds only the audit, so the
+  studies list does not show it); the model was not loaded.
 

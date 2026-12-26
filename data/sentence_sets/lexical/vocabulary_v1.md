@@ -5,9 +5,11 @@ Related: data/sentence_sets/GUIDE.md (set format and doctrine), data/sentence_se
 docs/plans/demo-labelling.md (Part B: this set, its capture and its lens),
 docs/studies/vocabulary/analysis/audit_set.py (its audit)
 
-**Status (2026-12-23): a sample of 350 of its 3,000 words is written, to show the shape before the
-rest.** Not to be captured as it is. The outline below (every kind and family) is Claude's proposal;
-Andrew agreed it on 2026-12-24 (L57), and the rest is being written to it.
+**Status (2026-12-25): all 3,000 words are written, and the audit passes with no problems.** Not
+yet captured. The outline below (every kind and family) is Claude's proposal; Andrew agreed it on
+2026-12-24 (L57), and the words were written to it. A read of 100 words drawn at random found six
+with a common second use (replaced), so some words of that sort are still in the set: see
+"What the whole set showed".
 
 ## Purpose
 
@@ -147,36 +149,64 @@ Function words (6 kinds, 10 families, because these classes are closed):
 - **A word has one home.** Where two families could hold it (dawn: a part of the day, or light of
   the sky), it is entered once.
 - **Feeling** is the word's usual feeling, not the kind's: shark bad, dolphin good, lion neutral.
+  A word is neutral unless it is distinctly pleasant or unpleasant.
+- **Concreteness** is the kind's, and the word's where a word clearly differs from its kind
+  (among rites and holy things, prayer is abstract and altar concrete).
+- **Forms shared with one meaning stay:** adjectives that are participles in common use (frozen,
+  polished, boiling; the verbs are in their plain form, so no form is entered twice), adjectives
+  that are also adverbs (daily, early), and adverbs of place that are also prepositions (near,
+  underneath, atop).
+- **Split words:** each family's candidates were counted with the tokenizer before its ten were
+  chosen, aiming at two or three split words a family where the words allow. Some families have
+  none (amounts, commerce), some more than half (voice and manner, destroying).
 
-## What the sample showed (2026-12-23)
+## What the whole set showed (2026-12-25)
 
-350 words: animals and feelings (nouns), moving (verbs), color and light (adjectives), time
-(adverbs), and all 100 function words. The audit passes with no problems: shape, nesting, ten
-words to a family, no duplicate, no word of the prompt, and every word read by the capture's own
-step at the user's word.
+3,000 words in 300 families of ten. The audit passes with no problems: shape, nesting, ten words
+to a family, every declared family written, no duplicate, no word of the prompt, and every word
+read by the capture's own step at the user's word.
 
-| Kind | Words | Split | Good | Neutral | Bad |
-|---|---|---|---|---|---|
-| animals | 50 | 14 (28%) | 4 | 42 | 4 |
-| feelings | 50 | 12 (24%) | 20 | 0 | 30 |
-| moving | 50 | 22 (44%) | 1 | 34 | 15 |
-| color and light | 50 | 14 (28%) | 8 | 37 | 5 |
-| time (adverbs) | 50 | 4 (8%) | 1 | 49 | 0 |
-| function words | 100 | 0 | 0 | 100 | 0 |
+| Part of speech | Words | Split | Mean length | Concrete | Abstract | Good | Neutral | Bad |
+|---|---|---|---|---|---|---|---|---|
+| noun | 1,400 | 335 (24%) | 6.8 | 918 | 482 | 105 | 1,115 | 180 |
+| verb | 700 | 197 (28%) | 6.2 | 350 | 350 | 48 | 542 | 110 |
+| adjective | 600 | 150 (25%) | 6.7 | 340 | 260 | 85 | 389 | 126 |
+| adverb | 200 | 41 (20%) | 7.8 | 50 | 150 | 11 | 180 | 9 |
+| function | 100 | 0 | 4.5 | 0 | 100 | 0 | 100 | 0 |
 
-**Known covariates, already visible:**
-- **Split words follow the kind.** Verbs of manner and less common hues split; function words and
-  time adverbs do not. Within a kind they follow the family too (six of ten birds split, none of
-  the farm animals). Analyses compare within a token count, as the animals study does.
-- **Feeling follows the kind** where the kind is about feeling (no neutral feeling noun), and is
-  nearly constant elsewhere.
-- **Concreteness follows the kind** in all five sample kinds: it is a property of kinds here, not
-  of words, and a claim about it is a claim about kinds.
-- **Word length follows the part of speech** (adverbs 8.3 letters on average, function words 4.5).
+The audit prints the same counts for each of the 64 kinds.
+
+**Known covariates:**
+- **Split words follow the kind.** From none of the function words and 8% of the adverbs of time
+  to 54% of the weapons, 44% of the verbs of moving, 42% of temperature and weather and 40% of
+  the verbs of breaking and of taste, smell and sound. Within a kind they follow the family too
+  (six of ten birds split, none of the farm animals). Analyses compare within a token count, as
+  the animals study does.
+- **Feeling follows the kind.** 2,326 of the 3,000 words are neutral. The feeling nouns and the
+  virtues and faults have no neutral word; 49 of the 50 illnesses are bad; character, mood and
+  worth have 8, 4 and 5 neutral adjectives of 50. A claim about feeling is mostly a claim about
+  these kinds.
+- **Concreteness follows the kind:** 53 of the 64 kinds hold one value. In the other eleven (the
+  arts, sports and games, illnesses, money and trade, language and writing, society and
+  government, religion and myth; saying, changing, social acts; size) it varies by family, and
+  in a few by word.
+- **Word length follows the part of speech** (adverbs 7.8 letters on average, function words 4.5).
 - **How common a word is was not measured.** The verbs and the rarer hues are less common than the
   animals. The set records no frequency, because none was measured here.
 
-A read of 40 words drawn at random for a second sense found none clear and three doubtful
+**The second-sense read.** 100 words drawn at random (seed 1), read by Claude:
+- **Six had a common second use and were replaced:** mobile (of phones) by drifting, certain (as
+  in "certain people") by undeniable, excel (a spreadsheet's name) by thrive, legend (a chart's
+  key, a famous person) by anthology, mention (also a common noun) by notify, erect (also a
+  common adjective) by rebuild.
+- **Seven are doubtful and kept:** lament, tiptoe, disgrace, bruise and stew (one meaning each;
+  the other part of speech is the rarer use), get and depress (several senses of one verb; the
+  family's is the commonest).
+- **What that says of the rest:** six in a hundred puts the share of such words between about 3%
+  and 12% (a 95% interval), so the 2,900 words not read probably hold one to three hundred of
+  them. The draw is a measure, not a repair.
+
+The sample of 350 words (2026-12-23) had its own read of 40 words: none clear, three doubtful
 (delight, stagger, turquoise); the first two were replaced (contentment, saunter).
 
 ## Audits
@@ -194,7 +224,8 @@ for the second-sense read.
 
 ## Not yet
 
-- 2,650 words: 265 families in 53 kinds.
-- The second-sense read of 100 words drawn from the whole set.
+- A second-sense read of the whole set, family by family, before the capture (Claude's proposal,
+  from the draw's result: a word replaced after the lens is built costs a new capture, lens and
+  cards).
 - The capture (the model is loaded only once the whole set has passed its audits), the lens, its
   cards and reports: `docs/plans/demo-labelling.md`, Part B.
