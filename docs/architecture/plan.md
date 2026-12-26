@@ -97,7 +97,9 @@ day and given up before anything was stopped or loaded: other programs held 3 GB
 graphics card, and the model takes 14.3 GB of its 16. Andrew then set the capture aside: his
 other work on the computer comes first, so the capture runs when he says, and what comes next
 is planned meanwhile [ORDER-28]. The lens workshop (step 7) takes the new kinds of lens into
-its plan.
+its plan. That plan is written (2026-12-26; `docs/plans/new-app-step-7.md`, summed up under
+[Step 7, the lens workshop: the plan](plan.md#step-7)). Nothing of it is built: it waits for his
+answers to L60 to L63.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -199,9 +201,17 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-None is open on this page, and none on [the design page](design.md#decisions-needed) but its
-standing last question. L51 and L52 were answered on 2026-12-23, L56, L57 and L58 on 2026-12-24
-and L59 on 2026-12-25; they are in [the design's decision log](design.md#decision-log).
+Four are open, all on [the design page](design.md#decisions-needed), about
+[the lens workshop's plan](plan.md#step-7):
+
+- **L60:** whether the room is built as planned, with one word added to the backend;
+- **L61:** the room's layout: a list of lenses beside a bench for the chosen one, or Build's
+  shape kept;
+- **L62:** the new kinds of lens (PCA; spectral and k-means), which need the backend opened;
+- **L63:** the layers at a glance, a row of small flat plots, one per layer.
+
+L51 and L52 were answered on 2026-12-23, L56, L57 and L58 on 2026-12-24 and L59 on 2026-12-25; they
+are in [the design's decision log](design.md#decision-log).
 
 ## How we work {#how-we-work}
 
@@ -496,7 +506,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 4 | The characters | a character written for each non-player character (the greeter, an AI with a form, L38.3; each department's AI scientists), each placed in its room as a character visitors can look at and read about; their minds come with slice 11 [MUD-31, ROOM-18]. Reshaped by Andrew on 2026-10-28: a roster of scientists of many views, brainstormed with him department by department, and a cold storage room (below) [MUD-33 to MUD-38, ROOM-27, ORDER-25] |
 | 5 | The studies room | every study from `GET /api/studies`, with its question, sets, captures, lenses, findings, ledger, status, showcase and department [STUDY-3, STUDY-4, ROOM-17]. **Done 2026-10-29:** list plus details, notes read in the room (`GET /api/studies/<id>/notes`, only the notes a study names), the showcase figure, `study <name>` in the jump box, a board of every study in the MUD's studies room, and study files for the three studies that had none (Andrew's answers to four questions) |
 | 6 | The observatory | everything in Layers, laid out with folding panels and the details panel; attention's write as a lens source with its Sankey as the attention row, and brought by attention on the expert node cards (approved 2026-12-21, L35.1 and L35.2) [ROOM-3, LENS-55, LENS-56, APP-37]. **Built 2026-12-20** (below) and kept as built 2026-12-21; the network of latent space shown in it since 2026-12-21 [ROOM-35]; the attention row and the share brought by attention built on 2026-12-22 by a plan of their own (L50) [ORDER-21, ROOM-37] |
-| 7 | The lens workshop | everything in Build [ROOM-4] |
+| 7 | The lens workshop | everything in Build [ROOM-4]; the new kinds of lens with it [LENS-58, LENS-59]. **Planned 2026-12-26**, waiting for Andrew's approval ([below](plan.md#step-7)); nothing built |
 | 8 | The departments | the four department rooms, each opening the shared rooms with its own studies loaded and showing its boards; the polysemy lab stays its own room inside linguistics, with its view [ROOM-15, ROOM-17, ROOM-21] |
 | 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24] |
 | 10 | The library | the papers and articles we write [ROOM-5] |
@@ -928,6 +938,110 @@ Andrew's passes, his walk passes, and the deletion list is approved and carried 
 - the polishing passes and description passes take Andrew's time; they come first and last, so
   nothing is built twice;
 - visual quality could disappoint: design tokens, screenshots and Andrew's walks answer it.
+
+### Step 7, the lens workshop: the plan {#step-7}
+
+**Status: planned on 2026-12-26; waits for Andrew's approval (L60 to L63). Nothing is built.** The
+whole plan, with its steps, checks and files, is `docs/plans/new-app-step-7.md`. Pictures of Build
+today, and a drawing of the proposed room, are on the pictures page.
+
+The plan has two parts. **The room** is everything in Build, in the workshop: the app only, but
+for one word in the backend. **The new kinds of lens** [LENS-58, LENS-59] need the backend, which
+is closed, so they start only when Andrew opens it, and the room does not wait for them. No agent
+is started by either part.
+
+**What Build is today.** One page that scrolls: the build form (one row, with "Advanced" and a
+one-layer preview opening under it), the mass-mean form, Compare, the analysts' test status, then a
+card for every lens (ten on the tank capture). A row of buttons on each card opens sections inside
+it: validation, axes, report, tuning, tune, k per layer, "rebuild with…", "Open in Layers". Every
+number is typed into a box. Which sections are open is forgotten on reload.
+
+**The room: the original and the proposal.** As in the original: every control, chart, table,
+export, warning and job of Build, and what each form sends. The parts that show results are the
+same components Build uses, so they look and behave as now. Changed (folding panels, visual controls
+and a details area are the approved shape of a room [ROOM-12, APP-2]; the particulars are Claude's
+[ROOM-38]):
+
+| # | Original | Proposal | Why |
+|---|---|---|---|
+| 1 | a screen of its own, `/build` | the workshop's room page, with its accent band; the terminal folded when the room opens, as in the observatory | rooms are the app's places [ROOM-1, ROOM-33] |
+| 2 | one long page: the forms, then a card for every lens | two columns: **the list** of the capture's lenses (name, version, headline badge; legacy schemas apart), and **the bench** with the chosen lens and its sections. The list folds to a strip | the layout chosen for the studies room; a lens's validation no longer sits a screen below its card [ROOM-12, ORDER-18] |
+| 3 | the page's lens list and the top bar's lens picker are separate | one chosen lens for the list, the top bar and the observatory; the top bar lists mass-mean lenses on this page | one state, in the address |
+| 4 | buttons on each card open sections inside it | each section a folding panel on the bench, its title line saying its state while folded ("not validated", "κ 0.62 at L13", "not run") | the kit's folding panel [ARCH-11] |
+| 5 | the two forms always on top; Compare under them | "Build a lens", "Mass-mean lens" and "Compare lenses" as folding panels at the top of the bench, opened from three buttons over the list; the build form open on a capture with no lenses | the bench shows what is being worked on |
+| 6 | open sections forgotten on reload | open panels kept in the address (a new key, `open`): a link, a reload or a `show` command reopens them | deep links [ROOM-13]; needs one word in the backend's list of view keys |
+| 7 | neighbours, dimensions, minimum distance and k typed into boxes | sliders with the value beside them, still typeable; the metric, the source and "k per layer by" as the kit's choices. Names, seeds and the cap on items stay typed | values set visually [APP-2] |
+| 8 | the tune form's grid typed as lists with commas | values to switch on and off, with a box to add one | the same |
+| 9 | the preview opens under the form's first row | beside the form on a wide window, under it on a narrow one | settings and what they do in view together |
+| 10 | k per layer in a table of 24 boxes | the table stays; on a validated lens the k profile is drawn above it and a click on a cell sets that layer's k | new: a chart to click in place of typing [APP-2, APP-6] |
+| 11 | "Open in Layers"; a finished build opens Layers | the observatory in both places | the room that replaced Layers |
+| 12 | blue buttons, grey boxes | the kit's controls in the room's accent | one look per room |
+
+Two faults of the original are mended: the k profile's legend drawn over its layer labels, and the
+folds' line saying "scene families" whatever field names the families.
+
+**Removed, for his yes (L61).** Build stays whole at `/build` until the retirement (step 13).
+
+| What goes | On purpose or missed | Needed? | What replaces it |
+|---|---|---|---|
+| sections of two different lenses open at once | on purpose: the bench holds one lens | seldom | Compare, for scores per layer on one chart; a second window for the rest |
+| the forms always in view | on purpose | no | the three buttons over the list; the build form opens by itself on a capture with no lenses |
+
+The other layout, if he prefers it: Build's shape kept (one column of cards, the forms on top, each
+card's sections folding inside it). Rows 1 and 6 to 12 still apply, and nothing is removed.
+
+**The room's steps,** each with its check, a commit and a push:
+
+1. records and references: the rest of the original's pictures at both sizes, and how long a
+   small lens's jobs take here;
+2. the room's state and the shell: the new key, the top bar's pickers, the jump box's
+   `lens build`, the studies room's links;
+3. the forms' rules as pure, tested modules (Build's forms have no tests today);
+4. the kit's two additions: a slider whose number can be typed, and values that switch on and off;
+5. the list and the bench, holding Build's own results components;
+6. the forms in the room: build, preview, mass-mean, tune, and the versions with the k profile to
+   click;
+7. the walk: every line of [the checklist](plan.md#new-app-checklist) for the workshop, at both
+   sizes, with pictures beside Build; jobs started from the room on one small throwaway lens;
+8. records and the report.
+
+**Two ideas parked for this room** [ROOM-34] are one thing here: **the layers at a glance**, a row
+of small flat plots of the chosen lens, one per layer (the 3-D view without perspective, and the
+small per-layer plots). Claude's recommendation: one more step after the walk. Not built without
+his yes (L63).
+
+**The new kinds of lens: what comes first** (Claude's proposal; his to choose, L62):
+
+| | First | Why | Later, and why |
+|---|---|---|---|
+| Reductions | **PCA** beside UMAP: standardized, then a chosen number of components (50 to start) | linear, exact and the same on every run; a capture is read through it by one multiplication; and a PCA lens with Ward at 50 components must give the line the validation already draws for raw space, which checks the new code against the old | a sparse dictionary or an autoencoder's features: other instruments, each with its own validation |
+| Groupings | **spectral** and **k-means** beside Ward | spectral is the second raw-space line, already written and scored; k-means is the plainest method, and the last step of spectral | density methods and mixtures: they choose their own number of groups or leave items out, which breaks "k per layer" |
+
+Any reduction goes with any grouping: six kinds of lens, of which UMAP with Ward is today's. A
+grouping without a tree keeps its groups for every k from the build, so a new k is still a new
+version with no refit. Its steps: read and design first (the two interfaces written down, and the
+plan redone if the reading changes it); reductions; groupings; everything that reads a lens
+(validation, tuning, reading another capture, the axes); the workshop's form and the labels; the
+`/cluster` skill, which is how an agent sets the new options [LENS-59]; the first lenses on the
+tank capture, compared with its UMAP lens.
+
+**How sure:**
+
+| Claim | Rests on | How sure |
+|---|---|---|
+| Nothing in Build is lost | Build read against the checklist; results shown by the same components; Build running beside the room for the walk | 90%; the walk raises it |
+| The forms send what Build's send | the rules moved into pure modules, each tested from the original's code | 88% |
+| A list beside a bench reads better | the studies room's layout; ten cards on one capture | 75%: his look |
+| Sliders suit these numbers | short ranges, but neighbours run from 2 to 200 with the useful values low | 70% for neighbours: tried in the kit's step before the form is built on it |
+| The walk's jobs stay small | not measured; measured in the first step | 75% until then |
+| PCA fits behind the same interface as UMAP | fitting happens in one function with four callers, read | 85% |
+| Groupings without a tree keep "a new k needs no refit" | the versions code assumes a tree today | 75%; designed in the reading step |
+| Tuning works for a PCA lens | the search is shaped around UMAP's settings; outline read, not the whole | 65%: the lowest; read whole before anything is built, and it can follow the rest |
+
+**What needs his word:** the go-ahead for the room, with the one word in the backend (L60); the
+layout and the two removals (L61); opening the backend for the new kinds of lens, and the first
+set (L62); the layers at a glance (L63). The walk's three throwaway lenses on the tank capture
+(named `walk-…`) are lake data and stay until he says what to do with them.
 
 ### Then {#then}
 
@@ -1468,6 +1582,9 @@ The plan's own decisions, by date. The design's decisions are in its
   other 2,650 words written, and the audit passes on all 3,000; six of 100 drawn words had a
   common second use and were replaced, so the whole set is read before its capture [SET-31].
   That evening he gave that read, and the capture after it, his go-ahead.
+- **2026-12-26:** step 7 of the new app, the lens workshop, planned and put to Andrew, with the
+  new kinds of lens as its second part [ROOM-38, LENS-58]; nothing is built before his answers
+  (L60 to L63).
 - **2026-12-26:** the vocabulary set's capture tried and given up for lack of room on the
   graphics card, with nothing stopped or loaded; Andrew set the capture aside while his other
   work has the computer: it runs when he says, and the next step is planned meanwhile

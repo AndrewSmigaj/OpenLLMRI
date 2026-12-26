@@ -1818,10 +1818,12 @@ requirements:
     PCA as a lens of its own, and other ways of clustering than Ward's, beside the UMAP lens: the
     same capture read through each and shown in the same charts. They are built with the lens
     workshop, the new app's next step (Claude's recommendation, chosen by Andrew); which
-    reductions and methods come first is Claude's to propose in that step's plan.
+    reductions and methods come first is Claude's to propose in that step's plan. Proposed there
+    on 2026-12-26 and waiting for his decision (L62): PCA beside UMAP; spectral and k-means beside
+    Ward; any reduction with any grouping; density methods and mixtures later.
   status: decided
   built: no
-  dates: [2026-12-21]
+  dates: [2026-12-21, 2026-12-26]
   source: L43.1; L45.3
   from: []
   section: design.md#lenses
@@ -4326,7 +4328,8 @@ requirements:
     the backend is put back without the model when the capture is done (Claude's recommendation,
     chosen by Andrew). On 2026-12-26 the set had passed its audits and the capture was tried, but
     the graphics card had no room beside the other work on the computer; Andrew set the capture
-    aside, to run when he says.
+    aside, to run when he says. The new app's step 7, the lens workshop, is planned meanwhile, and
+    its plan is put to him before any of it is built.
   status: decided
   built: no
   dates: [2026-12-21, 2026-12-26]
@@ -4857,6 +4860,25 @@ requirements:
   source: Claude, from L35.1 and L35.2 (the attention parts' plan); the particulars kept in L56
   from: []
   section: design.md#layers
+- id: ROOM-38
+  text: >-
+    The lens workshop as planned (the new app's step 7; ROOM-4): the capture's lenses in a list
+    at the left, and at the right a bench with the lens chosen in the list, its sections as
+    folding panels whose title lines say their state; the build form, the mass-mean form and
+    Compare as panels at the top of the bench, opened from buttons over the list; one chosen lens
+    for the list, the top bar and the observatory; the open panels kept in the address; sliders
+    for neighbours, dimensions, minimum distance and k, with the value still typeable; the tune
+    form's grid as values switched on and off; the one-layer preview beside the form; a click on
+    the k profile setting a layer's k. Two things of Build's go with the list and the bench:
+    sections of two lenses open at once, and the forms always in view. The parts that show
+    results are Build's own components. All of it is Claude's proposal; nothing is built before
+    Andrew's answers (L60, L61).
+  status: proposed
+  built: no
+  dates: [2026-12-26]
+  source: Claude (the plan docs/plans/new-app-step-7.md); L60, L61
+  from: []
+  section: design.md#rooms
 
 # ---- ARCH: architecture decisions (the plans Andrew approved, and Claude's new proposals) ----
 - id: ARCH-1

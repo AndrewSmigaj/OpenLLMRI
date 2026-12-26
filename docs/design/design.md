@@ -101,6 +101,101 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
+### L60. The lens workshop: build the room as planned? [Open]
+
+The next room of the new app is the lens workshop: everything in today's Build screen, in a room
+[ROOM-4, ROOM-38]. Its plan is written and nothing is built. The plan is on the plan page under
+[Step 7, the lens workshop: the plan](plan.md#step-7), with the original beside the proposal, row by
+row; pictures of Build today and a drawing of the proposed room are on the pictures page.
+
+A go-ahead here covers the room only:
+
+- its eight steps, each checked, committed and pushed: the reference pictures; the room's state in
+  the address; the forms' rules as tested modules; two additions to the control kit; the list and
+  the bench; the forms; the walk against Build at both window sizes; the records;
+- one word added to the backend's list of view keys, so that the room's open panels are kept in the
+  address like the rest of the view. Without it the room still works, but it forgets which panels
+  were open when you leave it, and a `show` command cannot open them;
+- three small throwaway lenses that the walk builds on the tank capture (named `walk-…`). They
+  stay, listed in the report, until you say what to do with them;
+- no agents: no critics and no analysts. The walk does not press the two buttons that start
+  analysts.
+
+Build stays whole at its own address until the retirement, so the two can be compared.
+
+- ( ) Go ahead as planned, with the one word in the backend (recommended)
+- ( ) Go ahead, and leave the backend untouched
+- ( ) Not yet: change the plan first (say what in the note)
+- ( ) Other
+
+### L61. The lens workshop's layout [Open]
+
+Build is one long page: two forms, then a card for every lens (ten on the tank capture), each
+card's sections opening inside it. Claude's proposal is the layout you chose for the studies room,
+a list beside details [ROOM-38]:
+
+- **left, the list:** the capture's lenses, each with its name, version and headline badge;
+- **right, the bench:** the lens chosen in the list, with its summary, badges and buttons, and its
+  sections under it as folding panels (validation, k per layer and versions, tune, tuning, axes,
+  report). Three buttons over the list open the build form, the mass-mean form and Compare, as
+  panels at the top of the bench.
+
+Two things of Build's go with it:
+
+| What goes | Needed? | What replaces it |
+|---|---|---|
+| sections of two different lenses open at once (two cards' validations, one under the other) | seldom: to compare two lenses' charts by eye | Compare, for scores per layer on one chart; a second browser window for the rest |
+| the forms always in view at the top | no | the three buttons over the list; on a capture with no lenses the build form is open |
+
+The other choice keeps Build's shape: one column of lens cards with the forms on top, each card's
+sections folding inside it. The sliders, the preview beside the form and the k profile to click
+come either way, and nothing is removed.
+
+- ( ) A list of lenses beside a bench for the chosen one, with the two removals (recommended)
+- ( ) Build's shape kept: one column of lens cards, the forms on top
+- ( ) Other
+
+### L62. New kinds of lens: PCA, spectral and k-means [Open]
+
+You placed PCA and other ways of clustering with this room, and left what comes first to its plan
+[LENS-58]. They need changes to the backend, which is closed, so they are the plan's second part
+and start only on your word. Claude's proposal for the first set:
+
+- **reductions:** PCA beside UMAP. It is linear, exact and the same on every run, and a capture
+  is read through it by one multiplication. A PCA lens with Ward at 50 components must give the
+  very line a lens's validation already draws for raw space, which checks the new code against the
+  old;
+- **groupings:** spectral and k-means beside Ward. Spectral is the second raw-space line, already
+  written and scored; k-means is the plainest method and the last step of spectral;
+- **any reduction with any grouping:** six kinds of lens, of which UMAP with Ward is today's;
+- **later:** density methods (HDBSCAN) and mixtures, which choose their own number of groups or
+  leave items out and so break "k per layer"; sparse dictionaries, which are another instrument.
+
+An agent sets the new options through the routes a person's form uses, and the `/cluster` skill
+says how [LENS-59]. The part begins with a reading step that writes the design down and shows you
+anything that changes the plan; its least sure piece is tuning for a PCA lens (65%), which can
+follow the rest. It would start after the room's walk, so that the room is first compared with
+Build like with like.
+
+- ( ) Open the backend for it after the room's walk, with this first set (recommended)
+- ( ) Open the backend for it, with another first set (say which in the note)
+- ( ) Not now: the room only, and this planned apart later
+- ( ) Other
+
+### L63. The layers at a glance [Open]
+
+Two suggestions from the critics' round on the observatory were parked for this room [ROOM-34]:
+the 3-D view without perspective, and a row of small per-layer plots. In the workshop they are one
+thing: a row of small flat plots of the chosen lens, one per layer, coloured by node or by the
+colour axis, drawn from the data the 3-D view already fetches. Flat plots have no perspective to
+mislead, and they show at once which layers separate anything. It is new, the app only, and one
+step.
+
+- ( ) Build it as one more step after the room's walk (recommended)
+- ( ) Later, after the departments
+- ( ) Not at all
+- ( ) Other
+
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -393,7 +488,9 @@ building [LENS-1].
   the comparison inside a lens's validation. They are built with the lens workshop, the next step
   of the new app, where lenses are built and tuned (Claude's recommendation, chosen by Andrew on
   2026-12-21, L45.3); which reductions and methods come first is Claude's to propose in that
-  step's plan.
+  step's plan. Proposed there on 2026-12-26, and waiting for his decision (L62): PCA beside UMAP;
+  spectral and k-means beside Ward; any reduction with any grouping; density methods and mixtures
+  later, because they choose their own number of groups.
 - **An agent can tinker** [LENS-59]: whatever a person can set when building a lens (the reduction,
   its settings per layer, the way of clustering, k), an agent such as Claude Code can set, try and
   compare through the same routes. The build, tune, validate and read operations already work this
@@ -2233,6 +2330,10 @@ What the design replaced, and with what:
   other 2,650 words written the same day, and "What the sample showed" rewritten as what the
   whole set showed: the audit passes on all 3,000 words, and six of 100 drawn words had a common
   second use and were replaced [SET-31].
+- **2026-12-26:** the new app's step 7, the lens workshop, planned on Andrew's word and put to
+  him before anything is built: everything in Build in a room, as a list of lenses beside a bench
+  for the chosen one [ROOM-38], and the new kinds of lens as its second part [LENS-58]. Four
+  questions are open on it (L60 to L63).
 - **2026-12-26:** the vocabulary set read whole for second senses, family by family, by Claude
   in the main conversation: 131 words with a common second use replaced (29 nouns, 70 verbs, 31
   adjectives, one adverb), the line drawn written into the set's guide as Claude's judgment,
@@ -2558,4 +2659,10 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
   - his decision that day: the capture is set aside while his other work has the computer,
     which comes first; it runs when he says, and the next step is planned meanwhile
     [ORDER-28].
-  - nothing of the design is open but the standing last question (L25).
+  - his word later that day: the step to plan is the new app's step 7, the lens workshop, and
+    its plan is put to him before any of it is built [ORDER-28].
+  - made on that word: the plan, `docs/plans/new-app-step-7.md`, in two parts, the room and the
+    new kinds of lens. Nothing is built. Claude's own choices in it, all waiting for him: the
+    room's layout and its eleven other particulars [ROOM-38]; the first new kinds of lens (PCA;
+    spectral and k-means) [LENS-58]; the layers at a glance as an added step [ROOM-34].
+  - open: the four questions on that plan (L60 to L63), and the standing last question (L25).
