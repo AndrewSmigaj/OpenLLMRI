@@ -24,12 +24,13 @@ adds actions lists them beside the route and the skill operation an agent uses [
 is laid out for ordinary desktop screens, 1600 by 900 and down to 1280 by 800 [APP-39].
 
 Throwaway lenses made by this plan are named `walk-…`, on the tank capture
-(`session_1434a9be`). They are lake data, there is no route that deletes a lens, and they stay
-until Andrew says. Each is listed under "Lenses this plan made".
+(`session_1434a9be`). They are lake data and there is no route that deletes a lens. They stay
+until this plan is finished and are removed then, by hand (his answer to L65, 2026-12-27). Each is
+listed under "Lenses this plan made".
 
 ## State
 
-Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Two questions are with Andrew on the design page: L64 (Build's charts following their box) and L65 (the six throwaway lenses). Next is the layers at a glance, then Part B.
+Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Andrew answered L64 and L65 the same evening, each the recommended choice: Build's charts keep following their box, and the six throwaway lenses stay until this plan is finished, then go. The layers at a glance is built and walked the same evening (its entry is the last below); one question on two small additions to it is with him (L66). Next is Part B, starting with B0, its reading and design.
 
 ## In flight
 
@@ -50,7 +51,7 @@ Part A, the room:
 
 After the walk:
 
-- [ ] The layers at a glance: a row of small flat plots of the chosen lens, one per layer
+- [x] The layers at a glance: a row of small flat plots of the chosen lens, one per layer
 
 Part B, the new kinds of lens (the backend opened for it alone):
 
@@ -64,7 +65,7 @@ Part B, the new kinds of lens (the backend opened for it alone):
 
 ## Lenses this plan made
 
-All on the tank capture (`session_1434a9be`), about 100 items each (the axis: the 200 items of its two labels); they stay until Andrew says.
+All on the tank capture (`session_1434a9be`), about 100 items each (the axis: the 200 items of its two labels); they stay until this plan is finished, then are removed (L65).
 
 | Lens | Made by | For |
 |---|---|---|
@@ -96,6 +97,7 @@ Filled in as steps add actions: the room's action, the route it calls, the skill
 | Set a layer's k from the k profile, or take a row of suggestions | read `GET …/validation` (`layers[L][k].heldout.label.ami`) and `GET /api/sessions/SID/lenses/NAME` (`manifest.suggestions`); send `POST …/versions` with `k_per_layer`, or `k_auto` (`elbow`, `silhouette`, `levels`, `heldout`) | `/cluster` OP-L3 and OP-L4 | A5 |
 | Tune over chosen values | `POST …/tune` with `grid` (lists: `n_neighbors`, `dimensions`, `min_dist`, `metric`), `k_min`, `k_max`, `test_share`, `n_folds`, `family_field`, `seed`, `draws` | `/cluster` OP-L7 (the `metric` list and the smallest search: step A7) | A5 |
 | open the new-lens form with its preview | `show` with `open: ["build", "preview"]` | `/app` OP-1 (`preview` is in its table) | A5 |
+| the layers at a glance: a flat plot of each layer, by node or by item on the colour axis (it shows; it changes nothing) | read `GET …/trajectory` (`points` as `[item][layer]`, `share`) and `GET …/flows` (`assignments`); open it with `show` and `open: ["layers"]`, `color` | `/cluster`'s table of panels and OP-L3; `/app` OP-1 | the layers at a glance |
 
 The gaps, closed at step A7 (its entry says what the skill already had): `/cluster` OP-L1 now
 names `filters` and `seed` and how a rebuild's fields are read from a lens's listing; OP-L11 names
@@ -529,3 +531,40 @@ Seen while looking at the pictures, left: on Build's tune form the estimate read
 nine settings and the room's reads 55 for six, as each should; the room's picture has one value
 switched off by the walk.
 
+### The layers at a glance (2026-12-27)
+
+Andrew's answers read first, from the design page's form: L64, keep the mend (Build's charts
+follow their box too); L65, the six throwaway lenses stay until this plan is finished, then go.
+Both are Claude's recommendation. Nothing was removed.
+
+- **Read before building:** how the 3-D view gets its points (`useLensTrajectory`, the route
+  `…/trajectory`, `services/lenses/frame.py`), where each item's node comes from (the flows'
+  `assignments`), how the observatory colours a point (`useReadingSpace`), the room's one-layer
+  preview. The check decision was written above before any code.
+- **Measured before building:** the share of each layer's spread the 3-D frame's first two
+  directions hold, against the layer's own two main directions, on `tank-k5-n15`,
+  `tank-k5-n15-tuned`, `objects-k3-n15-tuned` and `framing-k4-auto-levels`. From the front: 0.98
+  at L0 falling to 0.41 on the tank lens, 0.34 to 0.51 over L3 to L15 of its tuned lens, 0.08 at
+  L1 of the framing lens. The layer's own plane: 0.82 to 0.99 everywhere. That decided what a
+  plot draws.
+- **Built:** `utils/layerGlance.ts` (the plane, the turn, the grid, the colours, the chart, the
+  hover, the export), `components/workshop/GlancePanel.tsx`, the id `layers` in the address's open
+  panels and in the bench's rules, first among a lens's sections. The colour axis and the value
+  shown alone come through the observatory's own colour hook and legend, used as they are.
+- **Mended while looking:** the first row's names were cut at the top (the chart library draws a
+  title's letters a little above the `top` it is given); each name is now set down within its
+  line.
+- **Checks:** 26 unit cases for the rules, 4 for the section in jsdom, 2 more for the page, 3
+  lines in the panels' rules; the suite is 468 in 49 files, all passing; types and lint clean; the
+  MUD's gate passed (its live smoke not run: the containers are stopped). The walk has a new part
+  (`glance`, after the jobs at each size): 7 checks at each size, all passing on the second run.
+  The first run failed one check at both sizes, and the fault was the check's own: it expected
+  the hover's designed values in another order. The room's first check, which lists the title
+  lines, was changed for the new section and passes. The walk's other checks were not run again.
+- **Pictures:** `screens/new-app/workshop/new/workshop-{1600,1280}-glance-{node,item,register,only,tuned,3d}.png`.
+- **The skills' lines, run as written:** `/cluster` (the section in the table of panels; the read
+  command for the points, which answered with 24 layers, 499 items and three numbers a point);
+  `/app` (`layers` in the `open` field; a `show` command for it, delivered to the open app).
+- **Not built (L66, with Andrew):** a click on a point opening the observatory there; a held-out
+  score in each plot's corner.
+- **Not tested:** a lens larger than 499 items; see the report.

@@ -33,15 +33,16 @@ export type LensPanel = Exclude<OpenPanel, TopPanel>
 
 export const PANEL_TITLES: Record<OpenPanel, string> = {
   build: 'New lens', massmean: 'New lens', preview: 'Preview one layer', compare: 'Compare lenses',
-  results: 'Results', validation: 'Validation', versions: 'k per layer and versions', tune: 'Tune',
+  results: 'Results', layers: 'Layers at a glance', validation: 'Validation', versions: 'k per layer and versions', tune: 'Tune',
   tuning: 'Tuning', axes: 'Axes', report: 'Report',
 }
 
-const NODE_PANELS: LensPanel[] = ['validation', 'versions', 'tune', 'tuning', 'axes', 'report']
+const NODE_PANELS: LensPanel[] = ['layers', 'validation', 'versions', 'tune', 'tuning', 'axes', 'report']
 
-// The sections the bench shows for a lens, top to bottom. A lens with nodes has its validation, its k
-// per layer and versions, the tune form, the search that made it (a tuned lens only), the axes
-// analysis and its report; a mass-mean lens has its results; a legacy schema has none.
+// The sections the bench shows for a lens, top to bottom. A lens with nodes has its layers at a
+// glance (a small flat plot of each), its validation, its k per layer and versions, the tune form,
+// the search that made it (a tuned lens only), the axes analysis and its report; a mass-mean lens
+// has its results; a legacy schema has none.
 export function lensPanels(lens: LensSummary): LensPanel[] {
   const approach = approachOf(lens)
   if (approach === 'legacy') return []
@@ -74,6 +75,10 @@ export function panelState(lens: LensSummary, panel: LensPanel): string {
     }
     case 'axes':
       return lens.axes ? 'run' : 'not run'
+    case 'layers': {
+      const count = lens.k_per_layer?.length
+      return count ? `${count} flat plots` : ''
+    }
     case 'tune':
     case 'report':
       return ''

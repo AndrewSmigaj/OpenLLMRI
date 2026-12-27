@@ -62,8 +62,8 @@ describe("a lens's line in the list", () => {
 
 describe("the bench's sections", () => {
   it('shows a lens with nodes its sections, with the search only when it was tuned', () => {
-    expect(lensPanels(PLAIN)).toEqual(['validation', 'versions', 'tune', 'axes', 'report'])
-    expect(lensPanels(TUNED)).toEqual(['validation', 'versions', 'tune', 'tuning', 'axes', 'report'])
+    expect(lensPanels(PLAIN)).toEqual(['layers', 'validation', 'versions', 'tune', 'axes', 'report'])
+    expect(lensPanels(TUNED)).toEqual(['layers', 'validation', 'versions', 'tune', 'tuning', 'axes', 'report'])
   })
 
   it('shows a mass-mean lens its results, and a legacy schema nothing', () => {
@@ -86,6 +86,8 @@ describe("the bench's sections", () => {
     expect(panelState(TUNED, 'axes')).toBe('run')
     expect(panelState(AXIS, 'results')).toBe('accuracy 0.912 at L9')
     expect(panelState(lens('z', { kind: 'mass_mean' }), 'results')).toBe('no held-out scores')
+    expect(panelState(lens('w', { k_per_layer: [5, 5, 6] }), 'layers')).toBe('3 flat plots')
+    expect(panelState(lens('w', { k_per_layer: null }), 'layers')).toBe('')
     expect(panelState(PLAIN, 'tune')).toBe('')
     expect(panelState(PLAIN, 'report')).toBe('')
   })
@@ -95,6 +97,7 @@ describe('opening and folding panels', () => {
   it('opens and folds a section, keeping the bench’s order', () => {
     expect(toggleOpen([], 'versions')).toEqual(['versions'])
     expect(toggleOpen(['versions'], 'validation')).toEqual(['validation', 'versions'])
+    expect(toggleOpen(['validation', 'versions'], 'layers')).toEqual(['layers', 'validation', 'versions']) // first among a lens's sections
     expect(toggleOpen(['validation', 'versions'], 'validation')).toEqual(['versions'])
     expect(toggleOpen(['versions'], 'versions', true)).toEqual(['versions']) // asked open, already open
     expect(toggleOpen(['versions'], 'axes', false)).toEqual(['versions']) // asked folded, already folded

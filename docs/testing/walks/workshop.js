@@ -9,7 +9,8 @@
 // one, the lens on attention's write and a legacy schema; on the objects capture a mass-mean axis and
 // a lens whose axes analysis has run. Its last part starts jobs from the room's own forms, on about
 // 100 items of the tank capture: a preview of one layer, a build, a validation, a new version cut from
-// a click on the k profile, the smallest search, the axes analysis and a mass-mean axis. That part
+// a click on the k profile, the smallest search, the axes analysis and a mass-mean axis. After the
+// jobs at each size comes the layers at a glance (the flat plots; nothing is started). The jobs' part
 // leaves three small lenses in the lake (MADE below; no route deletes a lens), once: a later run finds
 // them and reads them without starting the job again. It never presses Save, a report's Write button
 // or the analysts' test, each of which starts analysts.
@@ -145,7 +146,7 @@ async (page) => {
         await seen(box.getByRole('button', { name, exact: true }), `no "${name}" button`)
       const lines = (await triggers(bench()).allInnerTexts())
         .map(line => line.replace(/\s+/g, ' ').replace(/^▸ ?/, '').trim())
-      const want = [/^New lens$/, /^Compare lenses \d+ validated$/, /^Validation κ 0\.62 at L13 \(k 5\) · weaker folds$/,
+      const want = [/^New lens$/, /^Compare lenses \d+ validated$/, /^Layers at a glance 24 flat plots$/, /^Validation κ 0\.62 at L13 \(k 5\) · weaker folds$/,
         /^k per layer and versions v1 saved · 1 version$/, /^Tune$/, /^Axes (not run|run)$/, /^Report$/]
       expect(lines.length === want.length && want.every((line, i) => line.test(lines[i])), `the title lines read: ${lines.join(' | ')}`)
       expect((param('open') ?? '') === '', `open is "${param('open')}" on a plain link`)
@@ -734,6 +735,162 @@ async (page) => {
     })
   }
 
+  // The layers at a glance: a lens with nodes as one small flat plot per layer. Nothing is started.
+  const plots = () => bench().getByRole('img', { name: /^The layers at a glance/ })
+  // What is drawn in each plot, read from the chart's canvas in the grid the app lays (utils/layerGlance.ts):
+  // how many pixels hold ink, how many of those the grey of a value not shown, and a spot with a point on it
+  const drawnPlots = () => plots().locator('canvas').evaluate((canvas, { gap, head, least, most }) => {
+    const at = canvas.getBoundingClientRect()
+    const ratio = canvas.width / at.width
+    const rows = Math.ceil(24 / Math.floor((at.width + gap) / (least + gap)))
+    const columns = Math.ceil(24 / rows)
+    const cell = Math.min(most, Math.floor((at.width - gap * (columns - 1)) / columns))
+    const context = canvas.getContext('2d')
+    const cells = []
+    for (let i = 0; i < 24; i++) {
+      const left = (i % columns) * (cell + gap) + 2
+      const top = Math.floor(i / columns) * (cell + head + gap) + head + 2
+      const size = Math.round((cell - 4) * ratio)
+      const { data } = context.getImageData(Math.round(left * ratio), Math.round(top * ratio), size, size)
+      let inked = 0
+      let muted = 0
+      let spot = null
+      for (let p = 0; p < data.length; p += 4) {
+        const [r, g, b] = [data[p], data[p + 1], data[p + 2]]
+        if (r > 244 && g > 244 && b > 244) continue
+        inked++
+        const grey = Math.abs(r - g) < 8 && Math.abs(g - b) < 8 && r > 200
+        if (grey) muted++
+        else if (!spot && Math.max(r, g, b) - Math.min(r, g, b) > 60) {
+          const pixel = p / 4
+          spot = { x: at.x + left + (pixel % size) / ratio, y: at.y + top + Math.floor(pixel / size) / ratio }
+        }
+      }
+      cells.push({ inked, muted, spot })
+    }
+    return { rows, columns, cell, height: at.height, cells }
+  }, { gap: 8, head: 16, least: 110, most: 190 })
+  const colouredBy = what => until(async () => new RegExp(`coloured by ${what}$`).test(await plots().getAttribute('aria-label') ?? ''),
+    async () => `the plots say: ${await plots().getAttribute('aria-label')}`)
+
+  const glance = async (size) => {
+    await check(size, 'the layers at a glance: a flat plot for each of the 24 layers, three rows of eight, points in every one, coloured by node', async () => {
+      await room(query(TANK, VALIDATED, 'layers'))
+      expect(/^Layers at a glance 24 flat plots$/.test(await titleOf('Layers at a glance')), `the title line reads "${await titleOf('Layers at a glance')}"`)
+      await charts('Layers at a glance', 1)
+      await colouredBy('node')
+      await page.waitForTimeout(600)
+      const drawn = await drawnPlots()
+      expect(drawn.rows === 3 && drawn.columns === 8, `${drawn.rows} rows of ${drawn.columns}`)
+      expect(Math.abs(drawn.height - (3 * (drawn.cell + 16) + 16)) <= 1, `the chart is ${drawn.height} px tall for plots of ${drawn.cell}`)
+      const empty = drawn.cells.flatMap((cell, layer) => (cell.inked < 300 ? [`L${layer}`] : []))
+      expect(!empty.length, `nearly nothing is drawn at ${empty.join(', ')}`)
+      const note = await text(panel('Layers at a glance').getByText(/^Each layer on its own two main directions/))
+      expect(/keeps \(\d+–\d+%\)/.test(note) && /are not measures\.$/.test(note), `the note reads "${note}"`)
+      expect(await fits(bench()), 'the bench scrolls sideways')
+      await shotOf(panel('Layers at a glance'), size, 'glance-node', 1)
+    })
+
+    await check(size, 'the layers at a glance: by item on the colour axis, chosen in the panel and kept in the address; a value shown alone from the legend', async () => {
+      await room(query(TANK, VALIDATED, 'layers'))
+      await charts('Layers at a glance', 1)
+      const body = panel('Layers at a glance')
+      await body.getByRole('radio', { name: 'item' }).click()
+      await colouredBy('label')
+      await shotOf(body, size, 'glance-item', 1)
+      const axis = body.getByRole('combobox', { name: /Axis/ })
+      await axis.selectOption('register')
+      await address('color', 'register')
+      await colouredBy('register')
+      await seen(body.getByText('Colour: register'), 'the legend does not name the axis chosen')
+      await shotOf(body, size, 'glance-register', 1)
+      await axis.selectOption('label')
+      await address('color', '')
+      await body.getByRole('button', { name: /septic/ }).click()
+      await address('only', 'septic')
+      await until(async () => (await drawnPlots()).cells.every(cell => cell.muted > cell.inked / 3),
+        'with one value alone, the other values are not greyed in every plot')
+      await shotOf(body, size, 'glance-only', 1)
+      await body.getByRole('button', { name: /septic/ }).click()
+      await address('only', '')
+      await until(async () => (await drawnPlots()).cells.every(cell => cell.muted < cell.inked / 3), 'the other values stay greyed')
+    })
+
+    await check(size, 'the layers at a glance: a hover names the item, its layer, its node and its designed values', async () => {
+      await room(query(TANK, VALIDATED, 'layers'))
+      await charts('Layers at a glance', 1)
+      await colouredBy('node')
+      await page.waitForTimeout(600)
+      await plots().evaluate(el => el.scrollIntoView({ block: 'center' }))
+      await page.waitForTimeout(400)
+      const { spot } = (await drawnPlots()).cells[12]
+      expect(spot, 'no point is drawn at L12')
+      await page.mouse.move(spot.x + 1, spot.y + 1)
+      const tip = plots().locator('div').filter({ hasText: /L12 · node C\d/ }).last()
+      await seen(tip, 'no hover box names a point of L12 and its node')
+      const said = await text(tip)
+      expect(/^\w+ · \S+ L12 · node C\d \w+: \w+ · \w+: \w+$/.test(said), `the hover reads "${said}"`)
+      await page.mouse.move(5, 5)
+    })
+
+    await check(size, 'the layers at a glance: exports the picture, and a row per item and layer with its node and where it is drawn', async () => {
+      await room(query(TANK, VALIDATED, 'layers'))
+      await charts('Layers at a glance', 1)
+      await colouredBy('node')
+      const menu = panel('Layers at a glance').getByRole('button', { name: 'Export ▾' })
+      const csv = await exported(menu, 'CSV table')
+      expect(csv.name === `${TANK}_${VALIDATED}_layers_node.csv`, `the table is saved as ${csv.name}`)
+      const lines = csv.text.trim().split('\n')
+      expect(/^# recipe: .*the layers at a glance.*two main directions/.test(lines[0]), `the table's first line reads "${lines[0].slice(0, 160)}"`)
+      expect(lines[1].startsWith('layer,item,label,node,x,y'), `the table's columns are ${lines[1]}`)
+      expect(lines.length - 2 === 499 * 24, `${lines.length - 2} rows for 499 items at 24 layers`)
+      const json = JSON.parse((await exported(menu, 'JSON data')).text)
+      expect(json.layers.length === 24 && json.layers.every(layer => layer.k === 5 && layer.share > 0.5 && layer.share <= 1),
+        `the layers saved: ${JSON.stringify(json.layers.slice(0, 3))}`)
+      expect(json.recipe.lens === VALIDATED && json.recipe.version === 'v1' && json.recipe.colour_by === 'node', `the recipe: ${JSON.stringify(json.recipe).slice(0, 200)}`)
+      const picture = await exported(menu, 'PNG image')
+      expect(picture.name === `${TANK}_${VALIDATED}_layers_node.png` && picture.text.includes('the layers at a glance'), `the picture is saved as ${picture.name}`)
+    })
+
+    await check(size, `the layers at a glance: the plots follow the lens's current version (${MADE.lens}, whose second version sets its own k at one layer)`, async () => {
+      const made = await lensNamed(MADE.lens)
+      expect(made && made.current !== 'v1', `${MADE.lens} has no second version yet: run this check after the jobs' part`)
+      await room(query(TANK, MADE.lens, 'layers'))
+      await charts('Layers at a glance', 1)
+      const saved = JSON.parse((await exported(panel('Layers at a glance').getByRole('button', { name: 'Export ▾' }), 'JSON data')).text)
+      expect(saved.recipe.version === made.current, `the plots are of ${saved.recipe.version}, the lens is at ${made.current}`)
+      const wrong = saved.layers.flatMap(({ layer, k }, li) => {
+        const nodes = new Set(saved.rows.filter(row => row.layer === layer).map(row => row.node)).size
+        return k === made.k_per_layer[li] && nodes === k ? [] : [`L${layer}: k ${k}, ${nodes} nodes, the version's k ${made.k_per_layer[li]}`]
+      })
+      expect(!wrong.length, wrong.join('; '))
+      expect(new Set(made.k_per_layer).size > 1, `${made.current} of ${MADE.lens} has one k at every layer`)
+    })
+
+    await check(size, 'the layers at a glance: a mass-mean axis and a legacy schema have no such section; a `show` command opens it on a lens and a colour axis', async () => {
+      await room(query(OBJECTS, AXIS, 'layers'))
+      await seen(lensBox(AXIS), 'the axis is not on the bench', 1, 15000)
+      expect((await trigger('Layers at a glance').count()) === 0, 'a mass-mean axis is offered flat plots of nodes it does not have')
+      await room(query(TANK, LEGACY, 'layers', true))
+      await seen(lensBox(LEGACY), 'the legacy schema is not on the bench', 1, 15000)
+      expect((await trigger('Layers at a glance').count()) === 0, 'a legacy schema shows the section')
+      await show({ workspace: 'workshop', session: TANK, lens: TUNED, open: ['layers'], color: 'register' })
+      await until(() => param('lens') === TUNED && param('open') === 'layers' && param('color') === 'register',
+        () => `after the command the address is ${page.url().split('/rooms/')[1]}`)
+      await charts('Layers at a glance', 1)
+      await seen(panel('Layers at a glance').getByText('Colour: register'), 'the legend is not on the axis the command named')
+      await page.waitForTimeout(600)
+      await shotOf(panel('Layers at a glance'), size, 'glance-tuned', 1)
+    })
+
+    await check(size, "picture: the observatory's 3-D view of the same lens, to set beside its flat plots", async () => {
+      await page.goto(`${APP}/rooms/observatory?${query(TANK, VALIDATED)}&fill=d3&zoom=24`)
+      await seen(page.locator('canvas'), 'the 3-D view is not drawn', 1, 30000)
+      await page.waitForTimeout(3500)
+      await shot(size, 'glance-3d')
+    })
+  }
+
   // PARTS
   try {
     for (const size of SIZES) {
@@ -744,6 +901,7 @@ async (page) => {
       // the jobs run once: the first three at the desktop size, the rest at the laptop's
       if (size === SIZES[0]) await making(size)
       else await finishing(size)
+      await glance(size)
     }
   } finally {
     page.off('pageerror', onPageError)

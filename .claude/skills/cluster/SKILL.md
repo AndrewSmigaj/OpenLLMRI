@@ -396,12 +396,26 @@ OP-L3's list); on the right, the bench for the chosen lens. Its panels, by their
 | `preview` | one layer before the build, beside the form | OP-L11 |
 | `massmean` | a new lens of one mass-mean axis | OP-L5 |
 | `compare` | held-out scores per layer for the capture's lenses on one chart (AMI, κ or accuracy, on any axis), with a tuned lens's test line and its source's on the same items; it warns when the lenses were held out differently or hold other items | OP-L4's results, lens by lens |
+| `layers` | the layers at a glance: a small flat plot of each layer, a point in its node's colour or its own on the colour axis (`/app`'s `color`) | the lens's points and flows, read below |
 | `validation` | the held-out scores, the comparison with raw space, Validate | OP-L4 |
 | `versions` | k per layer: the k profile to click, a row of suggestions, cut a version, save one | OP-L3 (a save queues reports) |
 | `tune`, `tuning` | the search's form with its count and estimate; the search behind a tuned lens | OP-L7 |
 | `axes` | the axes analysis | OP-L10 |
 | `report` | the lens's cards | `/analyze` |
 | `results` | a mass-mean lens's scores and its readings: each class's median and middle half along the axis per layer, for its own capture or any other | OP-L5, OP-L6 |
+
+**The points the layers at a glance and the 3-D view draw.** Every item at every layer in the
+lens's own space, on its three main directions, each layer turned to line up with the one before:
+
+```bash
+curl -s "http://localhost:8000/api/sessions/SID/lenses/NAME/trajectory"
+```
+
+It returns `layers`, `items` (each with its `probe_id`, `label` and `categories`), `points`
+(`[item][layer]`, three numbers each) and `share` (per layer, the share of the embedding's spread
+the three directions hold). Each item's node per layer is `assignments` in OP-L3's flows. The
+turning means the first two numbers alone can hold little of a layer: the workshop draws each
+layer on the two main directions of its own three, and says what share of the spread they keep.
 
 A lens with nodes opens in the observatory from the bench (`/app` OP-1 with `workspace:
 "observatory"`). Build (`/build`) holds the same forms until it retires.

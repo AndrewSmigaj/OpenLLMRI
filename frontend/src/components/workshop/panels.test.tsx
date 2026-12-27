@@ -11,22 +11,29 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom'
 import { apiClient } from '../../api/client'
 import type { ShellContext } from '../shell/shellContext'
-import type { JobView, KSuggestion, LayerPreview, LensDetail, LensMethods, LensOptions, LensSummary, Validation } from '../../types/lens'
+import { MUTED, pointColor, type ColourSpec } from '../../color/scheme'
+import { DEFAULT_VIEW, type UpdateView, type ViewState } from '../../hooks/useViewState'
+import type { JobView, KSuggestion, LayerPreview, LensDetail, LensFlows, LensMethods, LensOptions, LensSummary, LensTrajectory,
+  Validation } from '../../types/lens'
 import type { LensFormStart } from '../../utils/lensForm'
 import BuildPanel from './BuildPanel'
+import GlancePanel from './GlancePanel'
 import MassMeanPanel from './MassMeanPanel'
 import TunePanel from './TunePanel'
 import VersionsPanel from './VersionsPanel'
 
-// A chart's click handler is kept, so a test can click a cell of the k profile
-const chart = vi.hoisted(() => ({ click: null as null | ((params: { value: unknown }) => void) }))
+// A chart's click handler is kept, so a test can click a cell of the k profile; and what it was last
+// given to draw, so a test can read the layers at a glance
+const chart = vi.hoisted(() => ({ click: null as null | ((params: { value: unknown }) => void), option: null as unknown }))
 vi.mock('echarts-gl', () => ({}))
 vi.mock('../../hooks/useEChart', () => ({
-  useEChart: (_option: unknown, events: { onClick?: (params: { value: unknown }) => void } = {}) => {
+  useEChart: (option: unknown, events: { onClick?: (params: { value: unknown }) => void } = {}) => {
     if (events.onClick) chart.click = events.onClick
+    chart.option = option
     return { current: null }
   },
 }))
+vi.mock('../../hooks/useElementSize', () => ({ useElementSize: () => ({ width: 1200, height: 0 }) })) // jsdom lays nothing out
 vi.mock('../lenses/LensReport', () => ({ default: ({ label }: { label: string }) => <p>The {label}'s card</p> }))
 
 const HOLDOUT = { family_field: null, whole_families: false, max_folds: null, test_share: 0.2 }
@@ -61,7 +68,7 @@ const typed = (name: string, within_: HTMLElement = document.body) => within(wit
 const retype = async (box: HTMLInputElement, text: string) => { await userEvent.clear(box); await userEvent.type(box, `${text}{Enter}`) }
 const button = (name: string | RegExp) => screen.getByRole('button', { name }) as HTMLButtonElement
 
-afterEach(() => { vi.restoreAllMocks(); chart.click = null })
+afterEach(() => { vi.restoreAllMocks(); chart.click = null; chart.option = null })
 
 describe('the build form', () => {
   const built = vi.fn()
@@ -310,5 +317,105 @@ describe('k per layer and versions', () => {
     expect(screen.queryByText(/^Click a cell/)).toBeNull()
     chart.click?.({ value: [1, 2] })
     expect(k(1)).toBe('5')
+  })
+})
+
+describe('the layers at a glance', () => {
+  // Three items over two layers: at L0 two nodes, one of them mixed; at L1 each value has its own node
+  const item = (id: string, label: string, register: string) => ({ probe_id: id, label, categories: { register }, step: null, target_word: 'tank' })
+  const TRAJECTORY: LensTrajectory = {
+    lens: 'tank-k5', legacy: false, fit: 'lens', layers: [0, 1], share: [0.9, 1],
+    items: [item('a', 'aquarium', 'formal'), item('b', 'vehicle', 'casual'), item('c', 'vehicle', 'formal')],
+    points: [[[0, 0, 0], [1, 0, 0]], [[4, 1, 0], [0, 3, 1]], [[2, -1, 3], [5, 5, 0]]],
+  }
+  const node = (layer: number, index: number, label: Record<string, number>) =>
+    ({ id: `L${layer}C${index}`, layer, index, count: 0, weight: 1, counts: { label } })
+  const FLOWS = {
+    kind: 'cluster', layers: [0, 1], axes: { label: ['aquarium', 'vehicle'], register: ['formal', 'casual'] }, links: [], output: null, recipe: {},
+    nodes: [node(0, 0, { aquarium: 1, vehicle: 1 }), node(0, 1, { vehicle: 1 }), node(1, 0, { aquarium: 1 }), node(1, 1, { vehicle: 2 })],
+    assignments: { a: { 0: 0, 1: 0 }, b: { 0: 0, 1: 1 }, c: { 0: 1, 1: 1 } },
+  } as unknown as LensFlows
+  const LENS = { name: 'tank-k5', kind: 'umap', legacy: false, session_id: 's1', current: 'v1', k_per_layer: [2, 2] } as LensSummary
+  const LABEL: ColourSpec = { axis: 'label', values: ['aquarium', 'vehicle'], gradient: 'red-blue' }
+  const seen: ViewState[] = []
+
+  function Panel({ visitor = false }: { visitor?: boolean }) {
+    const [view, setView] = useState<ViewState>({ ...DEFAULT_VIEW, session: 's1', lens: 'tank-k5' })
+    seen.push(view)
+    const update: UpdateView = patch => setView(now => ({ ...now, ...(typeof patch === 'function' ? patch(now) : patch) }))
+    return <GlancePanel session="s1" lens={LENS} view={view} update={update} disabled={visitor} />
+  }
+  type Drawn = { series: { name: string; data: number[][]; itemStyle: { color: (p: unknown) => string } }[]; title: { text: string }[] }
+  const drawn = () => chart.option as Drawn
+  // each layer's colours in the items' order, whatever order the points are drawn in
+  const coloursAt = (li: number) => {
+    const { data, itemStyle } = drawn().series[li]
+    return [0, 1, 2].map(i => itemStyle.color({ value: data.find(point => point[2] === i) }))
+  }
+  const plots = () => screen.getByRole('img', { name: /^The layers at a glance/ })
+
+  beforeEach(() => {
+    seen.length = 0
+    vi.spyOn(apiClient, 'getLensFlows').mockResolvedValue(FLOWS)
+    vi.spyOn(apiClient, 'getLensTrajectory').mockResolvedValue(TRAJECTORY)
+  })
+
+  it("draws a plot per layer from the 3-D view's points, each point in its node's colour, or in its own", async () => {
+    show(<Panel />)
+    await waitFor(() => expect(chart.option).not.toBeNull())
+    expect(apiClient.getLensTrajectory).toHaveBeenCalledWith('s1', 'tank-k5', false, undefined)
+    expect(apiClient.getLensFlows).toHaveBeenCalledWith('s1', 'tank-k5', false, [], '')
+    expect(drawn().series.map(series => series.name)).toEqual(['L0', 'L1'])
+    expect(drawn().title.map(title => title.text)).toEqual(['L0 · k 2', '90%', 'L1 · k 2', '100%'])
+    const [red, blue] = [pointColor({ label: 'aquarium' }, LABEL), pointColor({ label: 'vehicle' }, LABEL)]
+    // by node: at L0 the first two share a mixed node; at L1 each value has a node of its own
+    expect(coloursAt(0)[0]).toBe(coloursAt(0)[1])
+    expect([red, blue]).not.toContain(coloursAt(0)[0])
+    expect(coloursAt(0)[2]).toBe(blue)
+    expect(coloursAt(1)).toEqual([red, blue, blue])
+    expect(plots().getAttribute('aria-label')).toMatch(/of tank-k5, coloured by node$/)
+
+    await userEvent.click(screen.getByRole('radio', { name: 'item' }))
+    await waitFor(() => expect(coloursAt(0)).toEqual([red, blue, blue]))
+    expect(coloursAt(1)).toEqual([red, blue, blue])
+    expect(plots().getAttribute('aria-label')).toMatch(/coloured by label$/)
+    expect(screen.getByText(/Each layer on its own two main directions/)).toBeTruthy()
+  })
+
+  it('writes the colour axis it is given to the address, and shows one value alone from the legend', async () => {
+    show(<Panel />)
+    const axis = await screen.findByRole('combobox', { name: /Axis/ })
+    await waitFor(() => expect(within(axis).getAllByRole('option').map(o => o.textContent)).toEqual(['label', 'register']))
+    await userEvent.click(screen.getByRole('radio', { name: 'item' }))
+    await userEvent.selectOptions(axis, 'register')
+    await waitFor(() => expect(seen[seen.length - 1].color).toBe('register'))
+    await waitFor(() => expect(plots().getAttribute('aria-label')).toMatch(/coloured by register$/))
+    expect(coloursAt(0)[0]).toBe(coloursAt(0)[2]) // the two formal items
+    expect(coloursAt(0)[0]).not.toBe(coloursAt(0)[1])
+
+    await userEvent.click(screen.getByRole('button', { name: /casual/ }))
+    await waitFor(() => expect(seen[seen.length - 1].only).toBe('casual'))
+    await waitFor(() => expect(coloursAt(0)[0]).toBe(MUTED))
+    expect(coloursAt(0)[1]).not.toBe(MUTED)
+    expect(drawn().series[0].data.map(point => point[2])).toEqual([0, 2, 1]) // the muted ones are drawn under
+  })
+
+  it('lets a visitor look: node or item, with the axis and the legend as the address has them', async () => {
+    show(<Panel visitor />)
+    const axis = await screen.findByRole('combobox', { name: /Axis/ }) as HTMLSelectElement
+    await waitFor(() => expect(chart.option).not.toBeNull())
+    expect(axis.disabled).toBe(true)
+    expect(screen.getByText('vehicle')).toBeTruthy() // the legend still says what the colours are
+    expect(screen.queryByRole('button', { name: /vehicle/ })).toBeNull()
+    await userEvent.click(screen.getByRole('radio', { name: 'item' }))
+    await waitFor(() => expect(plots().getAttribute('aria-label')).toMatch(/coloured by label$/))
+  })
+
+  it("says so when the lens's points can't be read, and draws nothing", async () => {
+    vi.spyOn(apiClient, 'getLensTrajectory').mockRejectedValue(new Error('no points for this lens'))
+    show(<Panel />)
+    expect(await screen.findByText('no points for this lens')).toBeTruthy()
+    expect(chart.option).toBeNull()
+    expect((screen.getByRole('button', { name: /Export/ }) as HTMLButtonElement).disabled).toBe(true)
   })
 })

@@ -39,6 +39,9 @@ vi.mock('../components/workshop/MassMeanPanel', () => ({
   ),
 }))
 vi.mock('../components/lenses/LensBadges', () => ({ default: ({ lens, disabled }: Given) => <p>Badges of {lens.name}{looking(disabled)}</p> }))
+vi.mock('../components/workshop/GlancePanel', () => ({
+  default: ({ lens, view, disabled }: Given & { view: { color: string } }) => <p>Flat plots of {lens.name}, coloured on {view.color}{looking(disabled)}</p>,
+}))
 vi.mock('../components/lenses/LensValidation', () => ({ default: ({ lens }: Given) => <p>Validation charts of {lens.name}</p> }))
 vi.mock('../components/workshop/VersionsPanel', () => ({ default: ({ lens, disabled }: Given) => <p>Versions of {lens.name}{looking(disabled)}</p> }))
 vi.mock('../components/workshop/TunePanel', () => ({
@@ -153,7 +156,7 @@ describe('the lens workshop', () => {
     expect(within(bench).getByText('Badges of tank-k5')).toBeTruthy()
     expect(within(bench).getByText(/v1 saved · 1 version\(s\)/)).toBeTruthy()
     expect(titles(within(bench).getAllByRole('button', { expanded: false }))).toEqual([
-      'Validationκ 0.62 at L13 (k 5) · weaker folds', 'k per layer and versionsv1 saved · 1 version', 'Tune', 'Axesnot run', 'Report'])
+      'Layers at a glance2 flat plots', 'Validationκ 0.62 at L13 (k 5) · weaker folds', 'k per layer and versionsv1 saved · 1 version', 'Tune', 'Axesnot run', 'Report'])
     expect(screen.getByRole('button', { name: /^tank-k5 v1 saved/ }).getAttribute('aria-current')).toBe('true')
     expect(screen.queryByText('Validation charts of tank-k5')).toBeNull() // a folded section isn't drawn
   })
@@ -172,6 +175,18 @@ describe('the lens workshop', () => {
     await userEvent.click(screen.getByRole('button', { name: /^tank-k6/ })) // another lens: the same sections stay open
     expect(await screen.findByText('Versions of tank-k6')).toBeTruthy()
     expect(query().get('open')).toBe('versions axes')
+  })
+
+  it("draws a lens with nodes its layers at a glance, on the address's colour axis; no other approach has them", async () => {
+    renderAt(`${WORKSHOP}?session=s1&lens=tank-k5&color=register&open=layers`)
+    expect(await screen.findByText('Flat plots of tank-k5, coloured on register')).toBeTruthy()
+    expect(titles([panel(/^Layers at a glance/)])).toEqual(['Layers at a glance2 flat plots'])
+    await userEvent.click(screen.getByRole('button', { name: /^harm-axis/ }))
+    const axis = await screen.findByRole('region', { name: 'The lens harm-axis' })
+    expect(within(axis).queryByRole('button', { name: /^Layers at a glance/ })).toBeNull()
+    expect(query().get('open')).toBe('layers') // still open for the next lens with nodes
+    await userEvent.click(screen.getByRole('button', { name: /^tank-k6/ }))
+    expect(await screen.findByText('Flat plots of tank-k6, coloured on register')).toBeTruthy()
   })
 
   it("shows a tuned lens its search, a lens that isn't validated a line in place of charts", async () => {
@@ -276,8 +291,9 @@ describe('the lens workshop', () => {
   })
 
   it("turns a visitor's controls off: they look, and choose and start nothing", async () => {
-    renderAt(`${WORKSHOP}?session=s1&lens=tank-k5&open=build+versions+tune+axes+report`, VISITOR)
+    renderAt(`${WORKSHOP}?session=s1&lens=tank-k5&open=build+layers+versions+tune+axes+report`, VISITOR)
     expect(await screen.findByText('Build form, only looking')).toBeTruthy()
+    expect(screen.getByText('Flat plots of tank-k5, coloured on label, only looking')).toBeTruthy()
     for (const text of ['Badges of tank-k5', 'Versions of tank-k5', 'Tune form of tank-k5', 'Axes of tank-k5', 'Report on tank-k5', 'Analysts on tank-k5']) {
       expect(screen.getByText(`${text}, only looking`)).toBeTruthy()
     }

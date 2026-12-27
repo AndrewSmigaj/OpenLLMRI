@@ -1,4 +1,4 @@
-# Report: the new app, step 7 (the lens workshop), Part A
+# Report: the new app, step 7 (the lens workshop), Part A and the layers at a glance
 
 Related: docs/plans/new-app-step-7.md (the plan), docs/new-app-step-7.md (the run log),
 docs/testing/walks/workshop.js (the walk), docs/testing/walks/build-reference.js (the original's
@@ -7,8 +7,9 @@ pictures), docs/architecture/plan.md "The new app" (the roadmap)
 2026-12-27. Approved that morning (L60 to L63 on the design page, each Claude's recommendation,
 with Andrew's note that one approach to a lens is shown at a time and that agents are the main
 users). Part A, the room, was built and walked the same day in eight commits (`ea1a4b4` to
-`82a5f68`), each pushed. This report covers Part A. Two things of the plan are still to come and
-get their own entries: the layers at a glance (one step) and Part B, the new kinds of lens.
+`82a5f68`), each pushed. This report covers Part A, and, in its own section near the end, the
+layers at a glance, built that evening. Part B, the new kinds of lens, is still to come and gets
+its own report.
 
 ## What changed
 
@@ -171,6 +172,99 @@ Seen and left, each in the run log:
 - **Anything that needs the model.** The backend ran without it throughout. A lens on attention's
   write was read, not built.
 
+## The layers at a glance (added 2026-12-27)
+
+One more step after the room's walk, approved with the plan (L63) and built that evening: the app
+only, no backend change, no job, no agent.
+
+**What it is.** A new section of the bench, first among the sections of a lens with nodes
+(`layers` in the address's `open`): one small flat plot per layer, drawn from what the
+observatory's 3-D view fetches (the lens's points in its own frame, and its flows for each item's
+node). 24 layers make three rows of eight at both window sizes. A point takes its node's colour or
+its own on the colour axis, as in the 3-D view; the axis is the address's, chosen in the section;
+the legend is the observatory's, with a press on a value to show it alone. Each plot is named by
+its layer and the version's k. A hover names the item, its layer, its node and its designed
+values. The figure exports as a picture, a table and data.
+
+**What changed:** about 620 lines in three new files (`utils/layerGlance.ts`, its tests, and
+`components/workshop/GlancePanel.tsx`) and about 150 in six files of the room (the address's list
+of panels, the panels' rules, the bench, the page, their tests); 160 lines of the walk. No shared
+chart, hook or control was changed, and no file of Build's or of Layers'.
+
+**The one finding that shaped it.** The plan said a flat plot of each layer from the 3-D view's
+points. The 3-D frame turns each layer to line up with the one before, so its first two directions
+are not a layer's widest. Measured on four lenses before anything was drawn (the tank lens, its
+tuned lens, the objects lens and the framing lens), the frame seen from the front keeps as little
+as 8% of a layer's spread (framing, L1) and 34 to 48% over most layers of the tuned tank lens; the
+layer's own two main directions keep 82 to 99%. So each plot is its layer on its own two main
+directions, worked out in the app from the three it is given, then turned or mirrored (never
+stretched) to sit like the plot before it, and its corner says what share of the layer's spread it
+keeps. A unit test holds this: a cloud seen edge-on by the frame is drawn whole.
+
+**Check decision, as carried out:**
+
+| Decision | Carried out |
+|---|---|
+| `unit` for the rules | 26 cases: the eigenvectors of a 3 by 3 matrix; the turn onto the plot before (a rotation, a mirror image, no stretch); a tilted flat cloud kept whole, each layer drawn like the one before, the share of a thick cloud; the grid of cells; both colourings; the chart (a square per layer, one length across and down, names and shares, greyed points under the rest, the hover); the note and the export |
+| `unit in jsdom` for the section | 4 cases with the chart replaced: a plot per layer in node colours then item colours; the axis written to the address and one value alone from the legend; a visitor looks and cannot change the axis; a failed read says so. 2 more for the page (the section opens from the address on the address's axis, only for a lens with nodes; a visitor) and 3 lines in the panels' rules |
+| `e2e` | 7 checks at each window size, below |
+| `capture (for the owner)` | 6 pictures at each size, the 3-D view of the same lens among them |
+
+**What ran:**
+
+- The app's suite: **468 tests in 49 files, all passing** (437 before this step). Types and lint
+  clean.
+- The MUD's gate (`make -C mud verify SCENARIO=smoketest`): passed. Its live smoke was not run:
+  the MUD's containers are stopped.
+- **The walk's new part: 14 checks, 7 at 1600 by 900 and 7 at 1280 by 800, all passing**, with no
+  console errors and no refused request. The room's first check was run again with it (the title
+  lines now include the new section). The walk's other checks were not run again: nothing they
+  read was changed, and three would start jobs. The seven:
+  1. a plot for each of the 24 layers, three rows of eight, with points drawn in every one (read
+     from the chart's own pixels), coloured by node, and the bench not scrolling sideways;
+  2. by item, on an axis chosen in the section and kept in the address; one value shown alone from
+     the legend greys the others in every plot, and a second press brings them back;
+  3. a hover on a point of L12 names its item, layer, node and designed values;
+  4. the exports: a table of 11,976 rows (499 items at 24 layers) with each item's node and
+     where it is drawn, the data with a line per layer (its k and its share), and the picture
+     carrying its recipe;
+  5. the plots follow the lens's current version: on `walk-bench`, whose second version sets its
+     own k at one layer, every layer has exactly as many nodes as that version's k there;
+  6. a mass-mean axis and a legacy schema have no such section; a `show` command opens it on a
+     lens and a colour axis;
+  7. a picture of the observatory's 3-D view of the same lens, to set beside the plots.
+- **The skills' lines, each command run as written:** `/cluster` gains the section in its table
+  of the room's panels and the read command for the points the 3-D view and the plots draw
+  (`GET …/trajectory`: 24 layers, 499 items, three numbers a point, a share per layer);
+  `/app` gains `layers` in its `open` field and a `show` command that opens the section on a
+  colour axis (delivered to the open app).
+
+**For agents.** The section adds no action that changes anything. What it shows is two reads
+(`GET …/trajectory` and `GET …/flows`, `/cluster`'s table and OP-L3), and it is opened by `show`
+with `open: ["layers"]` and `color` (`/app` OP-1).
+
+**Particulars decided while building, Claude's:** each plot is its layer's own best flat view
+(above); a node's colour is the mix of its members on the colour axis, as in the 3-D view, because
+a node's number at one layer has nothing to do with the same number at the next, so a colour per
+number would say something untrue across the row; the colour axis is the address's; the section is
+first among a lens's sections; a visitor may switch between node and item, and not change the axis
+or the value shown alone, as in the observatory.
+
+**What was NOT tested, and why:**
+
+- **A large lens.** The largest lens here has 499 items (12,000 points over 24 layers), drawn at
+  once. A lens can hold 4,095 items; the vocabulary set would be 3,000 (72,000 points). Not
+  drawn, because no such lens exists yet; if it is slow, the 3-D view's own answer applies (draw
+  a sample, with a slider).
+- **A lens with a second axis sharing the colour, or a faded value,** in the browser: the unit
+  tests cover the colours; the room has no control for them, and they arrive only by an address.
+- **A legacy schema's own 3-D fit.** A legacy schema has no sections on the bench, as built in
+  Part A, so it has no flat plots either.
+- **A critic's look.** No helper agents, as for the room.
+
+**Left out, as suggestions (L66 on the design page):** a click on a point opening the observatory
+at that layer with its node chosen; a held-out score in each plot's corner.
+
 ## For Andrew
 
 - **His look** at the room beside Build, on the pictures page: the room's pictures are named as
@@ -182,12 +276,14 @@ Seen and left, each in the run log:
   steps), and any value in range can still be typed.
 - **One change reaches Build:** a chart drawn through the shared hook now follows its box when the
   window changes or a panel beside it folds; before, it kept its first width. Build's charts use
-  the same hook, so they follow too. If Build is to stay exactly as it was until it retires, the
-  size-following can be made something a chart asks for: a small change, waiting for his word.
+  the same hook, so they follow too. **He kept it** (L64, answered 2026-12-27).
 - **Throwaway lenses, six, all on the tank capture and about 4 MB together:** `walk-timing`,
   `walk-bench`, `walk-bench-tuned`, `walk-axis` (the timing and the walk), `walk-skill` and
-  `walk-skill-tuned` (the skill's commands run as written). No route deletes a lens; they stay
-  until he says, and then their folders are removed by hand.
+  `walk-skill-tuned` (the skill's commands run as written). No route deletes a lens. **They stay
+  until this plan is finished, and their folders are removed by hand then** (L65, answered
+  2026-12-27).
+- **The layers at a glance:** his look at the plots beside the 3-D view, on the pictures page; its
+  particulars are Claude's (the section above); one question, L66, on two small additions.
 - **Waiting, as before:** the backend's own wording still says scene families whatever field holds
   them, and the analysts' packets carry it; the backend is closed for that.
-- **Next:** the layers at a glance, then Part B.
+- **Next:** Part B, the new kinds of lens, starting with its reading and design.

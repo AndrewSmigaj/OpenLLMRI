@@ -16,11 +16,12 @@ import LensValidation from '../lenses/LensValidation'
 import MassMeanDetails from '../lenses/MassMeanDetails'
 import MassMeanReadings from '../lenses/MassMeanReadings'
 import MassMeanResults from '../lenses/MassMeanResults'
+import GlancePanel from './GlancePanel'
 import NewLensPanel, { type NewLensApproach } from './NewLensPanel'
 import TunePanel from './TunePanel'
 import VersionsPanel from './VersionsPanel'
 import type { CaptureLenses } from '../../hooks/useCaptureLenses'
-import type { OpenPanel } from '../../hooks/useViewState'
+import type { OpenPanel, UpdateView, ViewState } from '../../hooks/useViewState'
 import type { LensSummary } from '../../types/lens'
 import { lensAsSchema } from '../../utils/lensAsSchema'
 import { PANEL_TITLES, approachOf, lensPanels, newLensApproach, panelState, type LensPanel } from '../../utils/workshopPanels'
@@ -32,6 +33,8 @@ interface LensBenchProps {
   named: string // the lens the address names, to say so when the capture has none of that name
   open: OpenPanel[]
   onOpen: (panel: OpenPanel, on: boolean) => void
+  view: ViewState // the address: the layers at a glance take their colour axis from it
+  update: UpdateView
   visitor: boolean // visitors only look
   rebuildFrom: LensSummary | null
   onRebuild: (lens: LensSummary | null) => void
@@ -88,8 +91,8 @@ function LensHeader({ session, lens, visitor, onValidated, onRebuild, onObserve 
   )
 }
 
-export default function LensBench({ session, capture, chosen, named, open, onOpen, visitor, rebuildFrom, onRebuild, onObserve,
-                                    onBuilt, onAxisBuilt, onTuned, scroller }: LensBenchProps) {
+export default function LensBench({ session, capture, chosen, named, open, onOpen, view, update, visitor, rebuildFrom, onRebuild,
+                                    onObserve, onBuilt, onAxisBuilt, onTuned, scroller }: LensBenchProps) {
   const { lenses, methods, reload } = capture
   const taken = (lenses ?? []).map(lens => lens.name)
   const nodes = (lenses ?? []).filter(lens => approachOf(lens) === 'nodes')
@@ -97,6 +100,8 @@ export default function LensBench({ session, capture, chosen, named, open, onOpe
 
   const body = (lens: LensSummary, panel: LensPanel): ReactNode => {
     switch (panel) {
+      case 'layers': // a new version cuts new nodes, so the plots are read again
+        return <GlancePanel key={`${lens.name}:${lens.current}`} session={session} lens={lens} view={view} update={update} disabled={visitor} />
       case 'validation':
         return lens.validation ? <LensValidation session={session} lens={lens} />
           : <p className="text-xs text-ink-muted">Not validated yet. "Validate" in the lens's badges scores it on held-out items at every layer and k.</p>

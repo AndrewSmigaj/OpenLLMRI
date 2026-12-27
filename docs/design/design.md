@@ -101,38 +101,24 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L64. Build's charts now follow their panel's size: keep it, or put Build back? [Open]
+### L66. Two small additions to the layers at a glance: build them? [Open]
 
-The lens workshop's room is built and walked [ROOM-4, ROOM-38]. One change made on the way
-reaches Build, which the plan said would stay as it is until the retirement.
+The layers at a glance are built in the lens workshop: one small flat plot per layer of the chosen
+lens [ROOM-34]. Two things were left out because the approved step did not list them. Both are
+Claude's suggestions, and each is small.
 
-While the room's forms were built, a fault of the original showed: a chart kept the width it was
-first drawn at when the window changed or a panel beside it folded. It was mended in the one piece
-of code that every chart is drawn through, and Build's charts are drawn through it too. So Build's
-charts now follow their box, as the room's do. That piece of code was not on the plan's list of
-changed files. Nothing else of Build changed, and no file of Build's own was touched.
+- **A click on a point opens the observatory there.** A clump in a plot raises the question of what
+  it is. A click on one of its points would open the lens in the observatory at that layer, with
+  the point's node chosen. Today the way there is the button "Open in the observatory" and then
+  finding the layer and the node by hand.
+- **A held-out score in each plot's corner.** On a validated lens, each plot would also say how
+  well that layer's nodes match the label on held-out items (the same number the validation's
+  chart draws), so the picture and its score are read together.
 
-- ( ) Keep it: Build's charts follow their box too (recommended: it mends a fault, and Build goes at the retirement)
-- ( ) Put Build back exactly as it was: only the room's charts follow their box
-- ( ) Other
-
-### L65. The six small throwaway lenses on the tank capture [Open]
-
-The lens workshop's plan made six small lenses on the tank capture, of about 100 items each and
-about 4 MB together: `walk-timing` (how long a small lens's jobs take), `walk-bench`,
-`walk-bench-tuned` and `walk-axis` (the walk's jobs, started from the room's own forms), and
-`walk-skill` and `walk-skill-tuned` (the `/cluster` skill's new commands, each run as written).
-The plan counted three; the timing and the skill's commands needed three more. They show in the
-workshop's list and in the top bar's lens picker for that capture.
-
-No route deletes a lens, so removing them means deleting their folders in the lake by hand, which
-Claude does not do without your word. The walk reads four of them when it is run again, without
-starting their jobs a second time, and the plan's two remaining parts (the layers at a glance; the
-new kinds of lens) each end with a walk.
-
-- ( ) Keep them until the lens workshop's plan is finished, then remove them (recommended)
-- ( ) Remove them now
-- ( ) Keep them
+- ( ) Build both (recommended)
+- ( ) Only the click that opens the observatory
+- ( ) Only the held-out score
+- ( ) Neither
 - ( ) Other
 
 ### L25. Anything else [Open]
@@ -1500,7 +1486,8 @@ Andrew chose Claude's recommendation on all four questions of the plan (L60 to L
 on the evening of 2026-12-26 and then in the form. The plan is `docs/plans/new-app-step-7.md` and
 its report `docs/testing/reports/new-app-step-7.md`; Build stays whole at its own address until
 the retirement, so the two can be compared, and pictures of both are side by side on the pictures
-page. Still to come in that plan: the layers at a glance and the new kinds of lens.
+page. The layers at a glance were added the same day. Still to come in that plan: the new kinds
+of lens.
 
 - **As built:** the room is `/rooms/lens_workshop`. It was walked at 1600 by 900 and at 1280 by
   800, 50 checks in all, with seven jobs started from its own forms on about 100 items of the tank
@@ -1514,13 +1501,13 @@ page. Still to come in that plan: the layers at a glance and the new kinds of le
   each layer's k is chosen is a row of choices with the chosen method's note under it, in place of
   a list of radio buttons; the sliders stop at chosen values (neighbours at every value to 30,
   then in wider steps), and any value in range can still be typed.
-- **Changed (waiting for a decision), L64:** Build's charts follow their box now, through a mend in
-  code both share.
+- **Changed (approved, 2026-12-27), L64:** Build's charts follow their box, as the room's do,
+  through a mend in code both share. Andrew kept it.
 
 - **The layout:** the capture's lenses in a list at the left, grouped by approach, each with its
   name, version and headline badge; at the right a bench for the lens chosen in the list, its
-  sections as folding panels whose title lines say their state (validation, k per layer and
-  versions, tune, tuning, axes, report; results for a mass-mean lens).
+  sections as folding panels whose title lines say their state (the layers at a glance,
+  validation, k per layer and versions, tune, tuning, axes, report; results for a mass-mean lens).
 - **One chosen lens** for the list, the top bar and the observatory, kept in the address with the
   open panels, so a link, a reload or a `show` command reopens the room as it was left. The
   backend's list of view keys gains the one word this needs.
@@ -1535,13 +1522,34 @@ page. Still to come in that plan: the layers at a glance and the new kinds of le
 - **Removed, approved with L61:** sections of two different lenses open at once (Compare and a
   second window replace it), and the forms always in view (the buttons over the list replace it;
   on a capture with no lenses the form is open).
-- **The layers at a glance: new (approved, 2026-12-27)**, L63 [ROOM-34]: a row of small flat
-  plots of the chosen lens, one per layer, coloured by node or by the colour axis. Built as one
-  more step after the room's walk.
+- **The layers at a glance: new (approved, 2026-12-27), built and walked the same day**, L63
+  [ROOM-34]: the first of a lens's sections on the bench, for a lens with nodes. One small flat
+  plot per layer (24 make three rows of eight at both screen sizes), drawn from what the 3-D view
+  fetches, coloured by node or by item on the colour axis. Its particulars are Claude's, decided
+  while building:
+  - **Each plot is its layer's own best flat view.** The 3-D view turns each layer to line up
+    with the one before, so looking at it straight on can hide most of a layer: measured on four
+    lenses, that view keeps as little as 8% of a layer's spread and 34 to 48% over most layers of
+    the tuned tank lens, where the layer's own two main directions keep 82 to 99%. Each plot is
+    drawn on those two directions, turned or mirrored to sit like the plot before it, and says in
+    its corner what share of the layer's spread it keeps.
+  - **The colours are the 3-D view's.** By node, a point takes the mix of its node's members on
+    the colour axis, as the charts draw the node; by item, its own colour. A node's number at one
+    layer has nothing to do with the same number at the next, so a colour per node number would
+    say something untrue across the row. Layers whose nodes hold one value each show clean
+    colours, and layers whose nodes mix values show muddy ones.
+  - **The colour axis is the address's**, chosen in the section, so a link or a `show` command
+    reopens it and the observatory opens coloured the same way. The legend is the observatory's:
+    a press on a value shows it alone.
+  - Each plot is named by its layer and the version's k; a hover names the item, its node and
+    its designed values; the figure exports as a picture, a table and data; a visitor looks and
+    does not change the axis.
+  - **Suggestions, waiting (L66):** a click on a point opening the observatory at that layer with
+    its node chosen; a held-out score in each plot's corner.
 - **The new kinds of lens** follow that, with the backend opened for them alone [LENS-58].
 - No agents are started by the plan, and the walk does not press the buttons that start
   analysts. The plan's six small throwaway lenses on the tank capture, named `walk-…`, stay until
-  Andrew says what to do with them (L65).
+  this plan is finished and are removed then (L65, his answer of 2026-12-27).
 
 ## The builder {#builder}
 
@@ -2352,6 +2360,11 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-27:** Andrew's answers to L64 and L65 written in, each one Claude's recommendation:
+  Build's charts keep following their box, and the six throwaway lenses stay until the lens
+  workshop's plan is finished, then go. The layers at a glance written in as built and walked
+  ([the workshop](design.md#workshop)), with Claude's particulars; one question put to him, on
+  two small additions to it (L66) [ROOM-34, ROOM-38].
 - **2026-12-26:** the vocabulary set read whole for second senses, family by family, by Claude
   in the main conversation: 131 words with a common second use replaced (29 nouns, 70 verbs, 31
   adjectives, one adverb), the line drawn written into the set's guide as Claude's judgment,
@@ -2711,5 +2724,13 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
   - made on his go-ahead, the same day: the room, built and walked [ROOM-4, ROOM-38]. Claude's
     own choices while building: a built axis goes onto the bench with its results open; how each
     layer's k is chosen is a row of choices; the sliders stop at chosen values.
-  - open: whether Build's charts keep following their box (L64); what becomes of the six small
-    throwaway lenses (L65); and the standing last question (L25).
+  - his answers that evening, in the form:
+    - L64: Build's charts keep following their box, as the room's do [ROOM-38];
+    - L65: the six small throwaway lenses stay until the lens workshop's plan is finished, and
+      are removed then [ROOM-38].
+  - made on L63, the same day: the layers at a glance, built and walked [ROOM-34]. Claude's own
+    choices while building: each plot is its layer on its own two main directions, not the 3-D
+    view seen from the front; a point's node colour is the mix of the node's members, as in the
+    3-D view; the colour axis is the address's; the section is first among a lens's sections.
+  - open: two small additions to the layers at a glance (L66), and the standing last question
+    (L25).

@@ -64,6 +64,7 @@ export default function Workshop() {
         children: listFolded ? <SideStrip name={LIST} note={view.lens} side="left" onOpen={() => setListFolded(false)} /> : list },
       { id: 'bench', share: 78, minSize: 520,
         children: <LensBench session={view.session} capture={capture} chosen={chosen} named={view.lens} open={open} onOpen={setOpen}
+          view={view} update={update}
           visitor={visitor} rebuildFrom={rebuildFrom} scroller={bench}
           onRebuild={lens => { setRebuildFrom(lens); if (lens) atTop('build') }}
           onObserve={lens => observe(lens.name, !!lens.legacy)} onBuilt={name => { setRebuildFrom(null); observe(name, false) }}

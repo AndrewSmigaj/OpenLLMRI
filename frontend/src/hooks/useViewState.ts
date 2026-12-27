@@ -26,7 +26,7 @@ export function readFolds(value: unknown): Fold[] {
 // new lens is made in one panel that shows one approach at a time (LENS-60): `build` opens it on the
 // form for nodes per layer, `massmean` on the form for a mass-mean axis; `preview` is the one-layer
 // preview beside the first. The rest are the chosen lens's sections.
-export const OPEN_PANELS = ['build', 'massmean', 'preview', 'compare', 'results', 'validation', 'versions', 'tune',
+export const OPEN_PANELS = ['build', 'massmean', 'preview', 'compare', 'results', 'layers', 'validation', 'versions', 'tune',
   'tuning', 'axes', 'report'] as const
 export type OpenPanel = typeof OPEN_PANELS[number]
 
