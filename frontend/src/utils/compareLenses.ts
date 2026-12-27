@@ -4,6 +4,7 @@
 // and warnings where the lenses can't be compared fairly (other folds, filters or items). A search
 // that drew several test portions gives its test lines their range over the draws (LENS-21).
 import type { LensSearch, LensSummary, Validation } from '../types/lens'
+import { foldsBrief } from './foldsLabel'
 
 export type CompareMeasure = 'ami' | 'kappa' | 'accuracy'
 
@@ -29,9 +30,7 @@ export interface LensComparison {
   warnings: string[]
 }
 
-const foldsOf = (v: Validation) =>
-  `${v.folds.n_folds} folds${v.folds.merged_from ? ` (merged from ${v.folds.merged_from})` : ''}, `
-  + `${v.folds.weaker ? 'stratified' : `whole families by "${v.folds.field ?? 'scene'}"`}`
+const foldsOf = (v: Validation) => foldsBrief(v.folds)
 
 export function compareLenses(chosen: ComparedLens[], axis: string, measure: CompareMeasure): LensComparison {
   const validated = chosen.filter(c => c.validation)

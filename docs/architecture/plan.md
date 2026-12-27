@@ -1136,7 +1136,7 @@ due.
 | CPU jobs slow the model's load from about 30 seconds to 4 to 10 minutes (a search runs six workers on eight cores) | slice 1b | slice 2 (job lanes and limits) |
 | With 6 to 10 nodes per layer, the disagreement outline marks almost every node of a tuned lens; an outline by share would say more | slice 1b | the new app's observatory |
 | The weighted all-ranks expert chart draws all 32 experts per layer for single words, and its labels crowd | slice 1b | the new app's observatory |
-| The folds' label reads "scene families" for any family field | slice 1b | the new app's workshop |
+| The folds' label reads "scene families" for any family field | slice 1b | mended in the app on 2026-12-27 (the workshop's step on the forms' rules): the line over a validation's charts and the badges' hints name the field. The backend's own wording, which the analysts' evidence packets carry, still says it and waits for a time the backend is open |
 | The Layers view took 15 to 30 s to show a lens on its first load while report jobs ran | slice 1c | the new app's observatory |
 | Re-entering the lab disposes and remounts the charts, and ECharts logs a warning | Phase 6 | the new app's polysemy lab |
 | Agent sessions report 0 items in the top bar (their manifest counts an open-ended total of 0) | Phase 7 | the new app's simulator |

@@ -29,7 +29,7 @@ until Andrew says. Each is listed under "Lenses this plan made".
 
 ## State
 
-Approved 2026-12-27. A0 and A1 done; step A2 in hand.
+Approved 2026-12-27. A0 to A2 done; step A3 in hand.
 
 ## In flight
 
@@ -41,7 +41,7 @@ Part A, the room:
 
 - [x] A0. Records and references: this log, the rest of the original's pictures at both sizes, how long a small lens's jobs take
 - [x] A1. The room's state and the shell: `open`, `workspace: workshop`, the pickers, the panels' rules
-- [ ] A2. The forms' rules as pure modules; the k profile moved out with its legend mended; the folds' line
+- [x] A2. The forms' rules as pure modules; the k profile moved out with its legend mended; the folds' line
 - [ ] A3. The kit's two additions: a slider whose number can be typed; values that switch on and off
 - [ ] A4. The list and the bench, holding Build's own results components; the jump box and the links that lead to the room
 - [ ] A5. The forms in the room: the new-lens panel with its switch, the preview, tune, versions with the k profile to click
@@ -152,4 +152,49 @@ containers are stopped, and nothing under `mud/` changed).
 
 Not in this step, moved to A4 as said above: the jump box, the studies room's links, the
 observatory's lines and the room's own page.
+
+**2026-12-27, step A2.** The forms' rules as pure modules, each written as tests from Build's own
+code (read again line by line after the module was written), and the two mends.
+
+- `utils/lensForm.ts`: what the build form starts from (the backend's defaults, or a lens's own
+  values for "rebuild with…", with its table when its layers differ), Basic's values reaching the
+  rows that still hold the form's settings, a row edited by hand, a row filled from a preview, how
+  each layer's k is chosen, the suggested name, the problems that stop a build, and what a build
+  and a preview send. Build's form keeps two switches for how k is chosen (a method's name, and
+  "from the table"); the module keeps one value with three kinds, which sends the same in every
+  case Build's radios can reach.
+- `utils/tuneForm.ts`: what a search starts from, the grid as lists of values switched on and off
+  (kept smallest first), the count of settings, the estimate in Build's own words and arithmetic,
+  the problems, and what is sent.
+- `utils/kProfile.ts`: the k profile's chart moved out of the validation component, which now
+  calls it; the versions panel will draw the same chart with a draft's k, and `cellAt` gives the
+  layer and k under a click.
+- `utils/foldsLabel.ts`: the folds named by the field that holds the families.
+
+The two mends, both of them the original's faults, seen in Build too (pictures of before in
+`screens/new-app/workshop/original/`, of after in `screens/new-app/workshop/after-a2/`, at both
+sizes; the 1280 one looked at):
+
+- The k profile's legend has its own room under the layer labels (it wraps to two lines, and used
+  to be drawn over the labels). The chart is 24 px taller, so its grid keeps its size.
+- The line over a validation's charts, and over a mass-mean lens's results, names the field:
+  "whole families by "order", 12 folds (merged from 41)" on the animals capture, "whole families by
+  "domain", grouped across labels (a family holds more than one label), 5 folds" on the objects
+  capture, "stratified, identical texts kept together, 5 folds (weaker: no families held out)" on
+  the tank capture. The badges' hints say the same. The backend's own wording still says "scene
+  families" whatever the field, and the analysts' evidence packets carry it; the backend is closed,
+  so that waits (noted in the roadmap's parked list).
+
+Three small differences from Build's code, each deliberate:
+
+- A rebuilt lens whose k differs by layer but whose settings do not opens with rows holding Basic's
+  values. Build fills them from the lens's settings or, where one is missing, from 15, 6, 0.1 and
+  euclidean, whatever the backend's defaults are; the two agree unless those defaults change.
+- A mark on the k profile at a k the validation did not score (a version cut at k 1, or above 10)
+  is left out; Build's code placed it at an index that does not exist.
+- The tune form's lists are kept smallest first and without repeats; Build sends them as typed.
+
+Checks: the app's unit tests 381 of 381 in 43 files (51 new: 27 for the build form, 12 for the
+tune form, 8 for the k profile, 4 for the folds' line), lint and type check clean. Build's
+validation opened after the move on three captures at both sizes, with no console error.
 

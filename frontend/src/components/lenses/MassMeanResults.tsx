@@ -5,6 +5,7 @@ import * as echarts from 'echarts'
 import { apiClient } from '../../api/client'
 import type { LensSummary, MassMeanValidation } from '../../types/lens'
 import { exportElementChart } from '../../utils/exportFigure'
+import { foldsLabel } from '../../utils/foldsLabel'
 import ExportMenu from '../common/ExportMenu'
 
 export default function MassMeanResults({ session, lens }: { session: string; lens: LensSummary }) {
@@ -57,7 +58,7 @@ export default function MassMeanResults({ session, lens }: { session: string; le
   return (
     <div className="space-y-1 pt-2 border-t border-gray-100">
       <p className="text-[11px] text-gray-500">
-        {validation.folds.kind}, {validation.folds.n_folds} folds{validation.folds.weaker ? ' (weaker: no scene families)' : ''};
+        {foldsLabel(validation.folds)};
         each fold's axis comes from its training items; held-out items are classified by the sign of their reading
       </p>
       <div className="flex justify-end">

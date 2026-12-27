@@ -4,14 +4,14 @@
 import { apiClient } from '../../api/client'
 import type { Folding, LensSummary } from '../../types/lens'
 import { useJobRunner } from '../../hooks/useJobRunner'
+import { foldsBrief, foldsLabel } from '../../utils/foldsLabel'
 import JobProgress from './JobProgress'
 
 const badge = (tone: 'good' | 'bad' | 'none') => `text-[10px] rounded px-1.5 py-0.5 border ${
   tone === 'good' ? 'bg-green-50 text-green-800 border-green-300'
     : tone === 'bad' ? 'bg-red-50 text-red-800 border-red-300' : 'bg-gray-50 text-gray-600 border-gray-300'}`
 
-const foldsIn = (folds: Folding | undefined) => !folds ? '' : folds.weaker ? ' · weaker folds'
-  : ` · ${folds.n_folds} folds${folds.merged_from ? ` (merged from ${folds.merged_from})` : ''}, whole families by "${folds.field ?? 'scene'}"`
+const foldsIn = (folds: Folding | undefined) => !folds ? '' : folds.weaker ? ' · weaker folds' : ` · ${foldsBrief(folds)}`
 
 interface LensBadgesProps {
   session: string
@@ -31,7 +31,7 @@ export default function LensBadges({ session, lens, disabled, onValidated }: Len
       <div className="flex flex-wrap items-center gap-2">
         {best ? (
           <span className={badge(best.accuracy >= 0.8 ? 'good' : 'none')}
-            title={`${headline?.folds.kind}, ${headline?.folds.n_folds} folds; κ ${best.kappa}, worst fold ${best.worst_fold}`}>
+            title={`${headline ? foldsLabel(headline.folds) : ''}; κ ${best.kappa}, worst fold ${best.worst_fold}`}>
             held out: accuracy {best.accuracy.toFixed(3)} at L{best.layer}
             {foldsIn(headline?.folds)}
           </span>
@@ -52,7 +52,7 @@ export default function LensBadges({ session, lens, disabled, onValidated }: Len
         ) : <span className={badge('none')} title="Built before the self-check existed">no self-check</span>}
         {headline ? (
           <span className={badge(best && best.kappa >= 0.6 ? 'good' : 'none')}
-            title={`${headline.folds.kind}, ${headline.folds.n_folds} folds${headline.folds.weaker ? ' (weaker than scene families)' : ''}`}>
+            title={foldsLabel(headline.folds)}>
             held out: {best ? `κ ${best.kappa.toFixed(2)} at L${best.layer} (k ${best.k})` : 'no label scores'}
             {foldsIn(headline.folds)}
           </span>
