@@ -57,8 +57,9 @@ A lens on the workshop's bench, with its validation and its k per layer open:
 ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s -X POST http://localhost:8000/api/commands -H "Content-Type: application/json" -d '{"verb": "show", "by": "claude-code", "view": {"session": "SESSION_ID", "lens": "LENS", "workspace": "workshop", "open": ["validation", "versions"]}}' | $PY -m json.tool
 ```
 
-The workshop only shows what a lens's routes return (`/cluster` OP-L1 to OP-L10 build, validate,
-tune, cut and save; `/analyze` writes the cards): everything on its bench can be done without it.
+The workshop only shows what a lens's routes return (`/cluster` OP-L1 to OP-L11 build, preview,
+validate, tune, cut and save, with a table of the room's panels beside their operations;
+`/analyze` writes the cards): everything on its bench can be done without it.
 
 ### OP-2: Build a lens
 

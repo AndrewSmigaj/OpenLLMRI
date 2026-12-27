@@ -29,7 +29,7 @@ until Andrew says. Each is listed under "Lenses this plan made".
 
 ## State
 
-Approved 2026-12-27. A0 to A6 done: the room is open, with its own forms (a new lens with its one-layer preview, a mass-mean axis, k per layer with the k profile to click, tuning) and Build's results components, and it is walked at both sizes with jobs run from its forms (50 checks, all passing). Next is step A7, the records: the report, the skills' lines, the three pages.
+Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Two questions are with Andrew on the design page: L64 (Build's charts following their box) and L65 (the six throwaway lenses). Next is the layers at a glance, then Part B.
 
 ## In flight
 
@@ -46,7 +46,7 @@ Part A, the room:
 - [x] A4. The list and the bench, holding Build's own forms and results components; the jump box and the links that lead to the room
 - [x] A5. The forms in the room: the new-lens panel with its switch, the preview, tune, versions with the k profile to click
 - [x] A6. The walk, at both sizes, with pictures beside Build
-- [ ] A7. Records, the report with the table of actions for agents, the skills' lines, the pages
+- [x] A7. Records, the report with the table of actions for agents, the skills' lines, the pages
 
 After the walk:
 
@@ -72,6 +72,8 @@ All on the tank capture (`session_1434a9be`), about 100 items each (the axis: th
 | `walk-bench` (UMAP, 100 items, k 5, L12's settings from a preview; validated; v2 a draft cut from the k profile; axes run; 844 KB) | step A6's walk, from the room's build form, its Validate button, its k profile and its Axes panel | the walk's jobs from the room |
 | `walk-bench-tuned` (the smallest search from `walk-bench`: one setting, one test draw; 732 KB) | step A6's walk, from the room's tune form | the walk's search |
 | `walk-axis` (mass-mean, aquarium at −1 and vehicle at +1; 540 KB) | step A6's walk, from the room's mass-mean form | the walk's axis |
+| `walk-skill` (UMAP, 100 items, k 5; 404 KB) | step A7, the `/cluster` skill's small build run as written | the skill's command |
+| `walk-skill-tuned` (the smallest search from `walk-skill` over two metrics, one test draw; 816 KB) | step A7, the `/cluster` skill's smallest search run as written | the skill's command |
 
 ## Actions for agents
 
@@ -90,15 +92,15 @@ Filled in as steps add actions: the room's action, the route it calls, the skill
 | Report; the analysts' line and its test | `GET …/cards`, `GET …/packets/CARD_ID`, `POST …/cards/CARD_ID`, `POST …/analysis`, `POST /api/analysts/tests` | `/analyze` OP-1 to OP-5 | A4 |
 | a mass-mean lens's Results: scores, readings of a capture, details | `GET …/validation`, `GET …/readings?target=`, `POST` and `GET …/details` | `/cluster` OP-L5 and OP-L6 | A4 |
 | Open in the observatory | `POST /api/commands`, verb `show`, with `workspace: observatory` | `/app` OP-1 | A4 |
-| Preview one layer before a build, in-sample or held out; "Use for L…" copies its settings and k into that layer's row | `POST /api/lenses/preview` (a build's `session_id`, `source`, `token_position`, `filters`, `holdout` and `seed`, with `layer`, `settings`, `k` and `held_out`), `GET /api/jobs/JOB_ID`, then `GET /api/lenses/previews/JOB_ID`; the row is a build's `per_layer` and `k_per_layer` | none yet: `/cluster`, at step A7 | A5 |
+| Preview one layer before a build, in-sample or held out; "Use for L…" copies its settings and k into that layer's row | `POST /api/lenses/preview` (a build's `session_id`, `source`, `token_position`, `filters`, `holdout` and `seed`, with `layer`, `settings`, `k` and `held_out`), `GET /api/jobs/JOB_ID`, then `GET /api/lenses/previews/JOB_ID`; the row is a build's `per_layer` and `k_per_layer` | `/cluster` OP-L11 (the fields a preview shares with its build, and how its result goes into one: step A7) | A5 |
 | Set a layer's k from the k profile, or take a row of suggestions | read `GET …/validation` (`layers[L][k].heldout.label.ami`) and `GET /api/sessions/SID/lenses/NAME` (`manifest.suggestions`); send `POST …/versions` with `k_per_layer`, or `k_auto` (`elbow`, `silhouette`, `levels`, `heldout`) | `/cluster` OP-L3 and OP-L4 | A5 |
-| Tune over chosen values | `POST …/tune` with `grid` (lists: `n_neighbors`, `dimensions`, `min_dist`, `metric`), `k_min`, `k_max`, `test_share`, `n_folds`, `family_field`, `seed`, `draws` | `/cluster` OP-L7 (it names no `metric` list and no `draws`: step A7) | A5 |
+| Tune over chosen values | `POST …/tune` with `grid` (lists: `n_neighbors`, `dimensions`, `min_dist`, `metric`), `k_min`, `k_max`, `test_share`, `n_folds`, `family_field`, `seed`, `draws` | `/cluster` OP-L7 (the `metric` list and the smallest search: step A7) | A5 |
 | open the new-lens form with its preview | `show` with `open: ["build", "preview"]` | `/app` OP-1 (`preview` is in its table) | A5 |
 
-Gaps, for step A7's skill lines: `/cluster` OP-L1 names no `site`, `filters` or `holdout`, which
-a rebuild sends; no operation previews one layer (`POST /api/lenses/preview`); OP-L7 names no
-`metric` list and no `draws`, and its time for a search (about 8 minutes for 500 items) is not what
-this backend's own numbers give (step A5's entry).
+The gaps, closed at step A7 (its entry says what the skill already had): `/cluster` OP-L1 now
+names `filters` and `seed` and how a rebuild's fields are read from a lens's listing; OP-L11 names
+the fields a preview shares with its build; OP-L7 names the `metric` list and how its time divides
+by the job workers. No action of the room is without a skill operation.
 
 ## Entries
 
@@ -478,3 +480,52 @@ Seen and left:
   nodes, as built at step A4.
 - The tank lens's report reads out of date: one of the thirteen cards whose cause is not looked
   into yet.
+
+**2026-12-27, step A7, the records.**
+
+- **The `/cluster` skill.** The gaps listed at step A5 were read from an older copy of the skill;
+  the file itself already had the one-layer preview (OP-L11), the hold-out design, the settings per
+  layer with their sources, and `draws`. What it lacked, now added: under OP-L1, the items a build
+  narrows to (`filters`) and its `seed`, the two routes that say what a capture offers and what the
+  backend's defaults are, a small build of 100 items, and how a rebuild reads its fields from a
+  lens's listing; under OP-L11, the fields a preview shares with its build, how its result goes
+  into a build (`per_layer`, `sources`, `k_per_layer`), and the route that cancels a job; under
+  OP-L7, the `metric` list, `whole_families`, the smallest search, and how the time divides by the
+  job workers (the skill's figures were right for six; with this backend's two the default search
+  is about 83 minutes by the backend's own arithmetic). A table of the room's panels beside their
+  operations replaces the section on Build's rebuild and compare. Two operations were both
+  numbered 11: the network of latent space is OP-L12 now, and `/analyze`'s one mention follows
+  (the labelling's run log keeps its older number, as a record of its day). `/app` OP-1 points at
+  the table.
+- **Each added command run as written**, on the tank capture, under a heavy slot: the capture's
+  options and the backend's methods; the small build (`walk-skill`, 42 s); the held-out preview of
+  L12 on the same 100 items (done within the build's 42 s; 100 items, with held-out scores); a
+  second preview cancelled by the cancel route (it answered cancelled); the smallest search over
+  two metrics with one draw (`walk-skill-tuned`, 118 s with its build and validation; at L12
+  euclidean won at k 8 and cosine is the runner-up). Two more small lenses on the tank capture, so
+  six in all; listed above.
+- **The report:** `docs/testing/reports/new-app-step-7.md`, for Part A, with the table of the
+  room's actions beside their routes and skill operations.
+- **Both documents.** The design document: the workshop's section says built and walked, with the
+  three particulars decided while building; two question cards, L64 (Build's charts follow their
+  box through the shared hook: keep, or put Build back) and L65 (the six throwaway lenses: keep
+  until the plan ends, remove now, or keep); the log and the decision log. The roadmap: the
+  step's status in four places, a paragraph on what was built, the open questions, the log. The
+  requirements: ROOM-4 partly built, ROOM-38 built (with the three particulars), LENS-60 partly
+  built; none new. `docs/PIPELINE.md` says where the workshop stands beside Build.
+- **The pages' check:** the marks line is healthy (all 305 marked lines cited) and no citation
+  problem is left (one list broken across two lines was mended); it prints FAILED for the 25 known
+  older `quotes:` lines alone. The near-quote scan over every changed document finds only the
+  known older phrases in untouched text.
+- **The three pages**, each listed before it was sent: the design page (three open cards: L64,
+  L65 and the standing last question), the plan page (it was one roadmap edit behind), and the
+  pictures page, which has a new first section: Build beside the room in thirteen pairs at
+  1600 by 900, and six of the room's own (one approach at a time, a job queued, the list folded,
+  and three at 1280 by 800). All 32 pictures were looked at before they were sent.
+- **Not run:** the app's and the backend's suites and the MUD's gate, because no code changed in
+  this step (documents and skills only).
+
+Seen while looking at the pictures, left: on Build's tune form the estimate reads 83 minutes for
+nine settings and the room's reads 55 for six, as each should; the room's picture has one value
+switched off by the walk.
+

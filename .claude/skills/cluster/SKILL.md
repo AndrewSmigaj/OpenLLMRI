@@ -91,6 +91,29 @@ whole `scene` families when the items have them, else stratified folds. To set i
 `"holdout":{"family_field":"order","whole_families":true,"max_folds":12,"test_share":0.2}`.
 Family folds beyond `max_folds` merge round-robin, each still holding out whole families.
 
+**Which items.** The capture says what there is to choose from (its labels, steps, sources,
+category fields, declared hold-out and item counts), and the backend its defaults, metrics and
+ways to set k:
+
+```bash
+curl -s http://localhost:8000/api/captures/SID/lens-options
+curl -s http://localhost:8000/api/lenses/methods
+```
+
+`"filters":{"labels":["a","b"],"steps":[1],"last_occurrence_only":true,"max_items":100}` narrows
+the items, each part optional; `max_items` subsamples by class. `"seed"` (42) seeds every fit. A
+small lens for trying settings, about 40 seconds with two job workers:
+
+```bash
+curl -s -X POST http://localhost:8000/api/lenses -H "Content-Type: application/json" \
+  -d '{"session_id":"SID","name":"NAME","k":5,"filters":{"max_items":100},"seed":42,"created_by":"claude-code"}'
+```
+
+**Rebuild a lens with a change.** A lens's entry in OP-L3's list carries what built it: `settings`
+(with `per_layer` and `sources`), `k_per_layer`, `site` (`source` and `token_position`), `filters`
+and `holdout`. Send those back under a new name with the change. In the app: "Rebuild with…" on
+the lens workshop's bench.
+
 ### OP-L2: Follow the job
 
 ```bash
@@ -190,8 +213,11 @@ settings and k as v1, and validates it. It draws `draws` test portions (default 
 first exactly the single portion of earlier searches): the tuned lens comes from draw 1, and the
 others repeat the search to give each layer's test scores a spread (`spread`: mean, lowest,
 highest). The default grid is 9 settings (n_neighbors 5, 15, 50 × dimensions 3, 6, 12): 5 to 8
-minutes a draw for 500 items with six workers, so 25 to 40 at five draws. The CPU lane runs one
-job at a time, so builds queue behind it.
+minutes a draw for 500 items with six workers, so 25 to 40 at five draws. The time divides by the
+job workers (`tuning.workers` in `GET /api/lenses/methods`; `JOB_WORKERS` when the backend
+starts): with two, the same search is about 17 minutes a draw, 83 at five. The backend's own
+estimate is draws × settings × layers × folds × (0.005 × training items + 0.25) seconds, over the
+workers. The CPU lane runs one job at a time, so builds queue behind it.
 
 ```bash
 curl -s -X POST http://localhost:8000/api/sessions/SID/lenses/NAME/tune \
@@ -203,8 +229,19 @@ curl -s http://localhost:8000/api/sessions/SID/lenses/NAME-tuned/search
 test scores of the winner and of the lens it started from, and the raw groupings and ceiling on
 the test portion; `draws` holds every draw and `spread` each score's range over them. Quote the
 test scores with their spread: the tuned lens's own validation reuses items that chose its
-settings. Advanced fields: `grid` (`n_neighbors`, `dimensions`, `min_dist` lists, at most 60
-settings), `k_min`/`k_max`, `test_share`, `n_folds`, `seed`, `draws`, `name`.
+settings. Advanced fields: `grid` (`n_neighbors`, `dimensions`, `min_dist` and `metric` lists, at
+most 60 settings; without `metric` the search keeps the source lens's own), `k_min`/`k_max`,
+`test_share`, `n_folds`, `whole_families`, `seed`, `draws`, `name`.
+
+The smallest search, to try the route or compare two metrics on a small lens (two settings, one
+draw, so no spread): about two minutes on 100 items with two workers, the tuned lens's build
+and validation included.
+
+```bash
+curl -s -X POST http://localhost:8000/api/sessions/SID/lenses/NAME/tune \
+  -H "Content-Type: application/json" \
+  -d '{"target_axis":"label","grid":{"n_neighbors":[15],"dimensions":[6],"min_dist":[0.1],"metric":["euclidean","cosine"]},"draws":1,"created_by":"claude-code"}'
+```
 
 To add draws to a lens tuned before draws existed, re-score it (a job; nothing is built). It
 repeats the stored search, refuses unless draw 1 reproduces the stored test portion and winners,
@@ -306,8 +343,8 @@ curl -s "http://localhost:8000/api/sessions/SID/lenses/NAME/axes"
 
 On a set without families the decoys are random per item, so the decoys' line is low and the
 linear techniques often pass it for every attribute: read the stricter count and the strengths
-(the heatmap), not only the decoys' count. In the app: Build › the lens card's `axes ▾`, with a
-Count selector for the two lines.
+(the heatmap), not only the decoys' count. In the app: the lens workshop's Axes panel (Build's
+`axes ▾` until it retires), with a Count selector for the two lines.
 
 ### OP-L11: Preview one layer (a job, in seconds)
 
@@ -324,21 +361,52 @@ curl -s -X POST http://localhost:8000/api/lenses/preview -H "Content-Type: appli
 curl -s http://localhost:8000/api/lenses/previews/JOB_ID
 ```
 
-In the app: Build › the form › Preview a layer (its 3-D view coloured by node or any axis, with
-exports), and "Use for L…" copies the settings into the form's per-layer table.
+A preview takes what the build it prepares would take, so that it equals that build's layer:
+`source`, `token_position`, `filters`, `holdout` and `seed` (OP-L1), and `n_folds` (2 to 10, 5)
+when held out. On 100 items of a capture, held out:
 
-### In the app: rebuild and compare
+```bash
+curl -s -X POST http://localhost:8000/api/lenses/preview -H "Content-Type: application/json" \
+  -d '{"session_id":"SID","layer":12,"settings":{"n_neighbors":20,"dimensions":6,"min_dist":0.1,"metric":"euclidean"},"k":5,"filters":{"max_items":100},"held_out":true,"created_by":"claude-code"}'
+```
 
-- **Rebuild with…** on each UMAP lens card opens the form filled in from the lens: its settings
-  (per layer if it has them) with their sources, its k per layer, site, filters, seed and hold-out
-  design, under a new name.
-- **compare** above the lens list draws held-out scores per layer for the capture's lenses on one
-  chart (AMI, κ or accuracy, on any axis), with a tuned lens's test line and its source's on the
-  same items, and warns when the lenses were held out differently or hold other items.
-- **A mass-mean lens's results** show its readings: each class's median and middle half along the
-  axis per layer, for its own capture or any other (OP-L5's readings), with exports.
+To build with a previewed layer, put its settings in the build's `per_layer` at that layer, its k
+in `k_per_layer`, and `preview` (or `preview held out`) in `sources` there; the other layers keep
+`form`. A preview's job is cancelled like any job:
 
-### OP-L11: The network of latent space (no job; worked out when asked)
+```bash
+curl -s -X POST http://localhost:8000/api/jobs/JOB_ID/cancel
+```
+
+In the app: the lens workshop's New lens form › Preview a layer (its 3-D view coloured by node or
+any axis, with exports), and "Use for L…" copies the settings and k into the form's per-layer
+table. Build has the same until it retires.
+
+### In the app: the lens workshop
+
+The room at `/rooms/lens_workshop` (`/app` OP-1 opens it on a capture and a lens, with chosen
+panels open) is these operations with forms and charts; it does nothing a route here doesn't.
+On the left, the capture's lenses by approach (lenses with nodes, mass-mean axes, legacy schemas:
+OP-L3's list); on the right, the bench for the chosen lens. Its panels, by their names in `/app`'s
+`open` field:
+
+| Panel | What it does | Operation |
+|---|---|---|
+| `build` | a new lens with nodes per layer: Basic, Advanced, the table per layer; "Rebuild with…" fills it from a lens | OP-L1 |
+| `preview` | one layer before the build, beside the form | OP-L11 |
+| `massmean` | a new lens of one mass-mean axis | OP-L5 |
+| `compare` | held-out scores per layer for the capture's lenses on one chart (AMI, κ or accuracy, on any axis), with a tuned lens's test line and its source's on the same items; it warns when the lenses were held out differently or hold other items | OP-L4's results, lens by lens |
+| `validation` | the held-out scores, the comparison with raw space, Validate | OP-L4 |
+| `versions` | k per layer: the k profile to click, a row of suggestions, cut a version, save one | OP-L3 (a save queues reports) |
+| `tune`, `tuning` | the search's form with its count and estimate; the search behind a tuned lens | OP-L7 |
+| `axes` | the axes analysis | OP-L10 |
+| `report` | the lens's cards | `/analyze` |
+| `results` | a mass-mean lens's scores and its readings: each class's median and middle half along the axis per layer, for its own capture or any other | OP-L5, OP-L6 |
+
+A lens with nodes opens in the observatory from the bench (`/app` OP-1 with `workspace:
+"observatory"`). Build (`/build`) holds the same forms until it retires.
+
+### OP-L12: The network of latent space (no job; worked out when asked)
 
 OP-L9's reading made of the lens's own nodes in place of its experts (DESIGN.md C7). A cluster
 pipeline (CP1, ...) is a chain of nodes over three layers or more that a group of items (5% of the

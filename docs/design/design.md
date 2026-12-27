@@ -101,6 +101,40 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
+### L64. Build's charts now follow their panel's size: keep it, or put Build back? [Open]
+
+The lens workshop's room is built and walked [ROOM-4, ROOM-38]. One change made on the way
+reaches Build, which the plan said would stay as it is until the retirement.
+
+While the room's forms were built, a fault of the original showed: a chart kept the width it was
+first drawn at when the window changed or a panel beside it folded. It was mended in the one piece
+of code that every chart is drawn through, and Build's charts are drawn through it too. So Build's
+charts now follow their box, as the room's do. That piece of code was not on the plan's list of
+changed files. Nothing else of Build changed, and no file of Build's own was touched.
+
+- ( ) Keep it: Build's charts follow their box too (recommended: it mends a fault, and Build goes at the retirement)
+- ( ) Put Build back exactly as it was: only the room's charts follow their box
+- ( ) Other
+
+### L65. The six small throwaway lenses on the tank capture [Open]
+
+The lens workshop's plan made six small lenses on the tank capture, of about 100 items each and
+about 4 MB together: `walk-timing` (how long a small lens's jobs take), `walk-bench`,
+`walk-bench-tuned` and `walk-axis` (the walk's jobs, started from the room's own forms), and
+`walk-skill` and `walk-skill-tuned` (the `/cluster` skill's new commands, each run as written).
+The plan counted three; the timing and the skill's commands needed three more. They show in the
+workshop's list and in the top bar's lens picker for that capture.
+
+No route deletes a lens, so removing them means deleting their folders in the lake by hand, which
+Claude does not do without your word. The walk reads four of them when it is run again, without
+starting their jobs a second time, and the plan's two remaining parts (the layers at a glance; the
+new kinds of lens) each end with a walk.
+
+- ( ) Keep them until the lens workshop's plan is finished, then remove them (recommended)
+- ( ) Remove them now
+- ( ) Keep them
+- ( ) Other
+
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -1461,10 +1495,27 @@ Still to come here:
 
 ### Making and judging lenses: the lens workshop {#workshop}
 
-**Changed (approved, 2026-12-27); being built** [ROOM-4, ROOM-38]. Andrew chose Claude's
-recommendation on all four questions of the plan (L60 to L63), first in chat on the evening of
-2026-12-26 and then in the form. The plan is `docs/plans/new-app-step-7.md`; Build stays whole at
-its own address until the retirement, so the two can be compared.
+**Changed (approved, 2026-12-27); the room built and walked the same day** [ROOM-4, ROOM-38].
+Andrew chose Claude's recommendation on all four questions of the plan (L60 to L63), first in chat
+on the evening of 2026-12-26 and then in the form. The plan is `docs/plans/new-app-step-7.md` and
+its report `docs/testing/reports/new-app-step-7.md`; Build stays whole at its own address until
+the retirement, so the two can be compared, and pictures of both are side by side on the pictures
+page. Still to come in that plan: the layers at a glance and the new kinds of lens.
+
+- **As built:** the room is `/rooms/lens_workshop`. It was walked at 1600 by 900 and at 1280 by
+  800, 50 checks in all, with seven jobs started from its own forms on about 100 items of the tank
+  capture (a preview, a build, a validation, a version cut, the smallest search, the axes, a
+  mass-mean axis). Save, the reports' Write buttons, Ask and the analysts' test were not pressed,
+  because each starts analysts. Every action of the room stands beside its route and its skill
+  operation in the report [LENS-59].
+- **Three particulars decided while building, Claude's** (the choices beyond his note were handed
+  to Claude on 2026-12-27): a built axis goes onto the bench with its results open, and the form
+  stays for the next contrast (Build reloaded its list and left the new axis to be found); how
+  each layer's k is chosen is a row of choices with the chosen method's note under it, in place of
+  a list of radio buttons; the sliders stop at chosen values (neighbours at every value to 30,
+  then in wider steps), and any value in range can still be typed.
+- **Changed (waiting for a decision), L64:** Build's charts follow their box now, through a mend in
+  code both share.
 
 - **The layout:** the capture's lenses in a list at the left, grouped by approach, each with its
   name, version and headline badge; at the right a bench for the lens chosen in the list, its
@@ -1488,9 +1539,9 @@ its own address until the retirement, so the two can be compared.
   plots of the chosen lens, one per layer, coloured by node or by the colour axis. Built as one
   more step after the room's walk.
 - **The new kinds of lens** follow that, with the backend opened for them alone [LENS-58].
-- No agents are started by the plan, and the walk does not press the two buttons that start
-  analysts. The walk's small throwaway lenses on the tank capture, named `walk-…`, stay until
-  Andrew says what to do with them.
+- No agents are started by the plan, and the walk does not press the buttons that start
+  analysts. The plan's six small throwaway lenses on the tank capture, named `walk-…`, stay until
+  Andrew says what to do with them (L65).
 
 ## The builder {#builder}
 
@@ -2297,6 +2348,10 @@ What the design replaced, and with what:
   that no approach is set aside yet and one is shown at a time [LENS-60], that lenses are read
   elsewhere too [LENS-61], and that agents are the main users [LENS-59]; the app is laid out for
   ordinary desktop screens [APP-39]. Building begins with the plan's first step.
+- **2026-12-27:** the lens workshop's room written in as built and walked the same day
+  ([the workshop](design.md#workshop)), with three particulars decided while building; two
+  questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
+  what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
 - **2026-12-26:** the vocabulary set read whole for second senses, family by family, by Claude
   in the main conversation: 131 words with a common second use replaced (29 nouns, 70 verbs, 31
   adjectives, one adverb), the line drawn written into the set's guide as Claude's judgment,
@@ -2653,4 +2708,8 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     lens with a switch for the approach, in place of a panel for each form; the list grouped by
     approach; each step's actions listed beside the route and the skill operation an agent uses;
     for the second part, a lens that says what it can answer [ROOM-38, LENS-61].
-  - open: the standing last question (L25).
+  - made on his go-ahead, the same day: the room, built and walked [ROOM-4, ROOM-38]. Claude's
+    own choices while building: a built axis goes onto the bench with its results open; how each
+    layer's k is chosen is a row of choices; the sliders stop at chosen values.
+  - open: whether Build's charts keep following their box (L64); what becomes of the six small
+    throwaway lenses (L65); and the standing last question (L25).

@@ -149,6 +149,11 @@ Wait for the user's answer.
 
 ## Stage 4: Build a lens
 
+Since 2026-12-27 the lens workshop (http://localhost:5173/rooms/lens_workshop) does everything the
+Build page does, as a list of the capture's lenses beside a bench for the chosen one; Build stays
+until it retires. Where this page says Build, the workshop has the same under the same name
+(`/cluster` has a table of its panels beside their operations).
+
 Build it as a background job and follow it (`/cluster` OP-L1, OP-L2), or let the Build page's form
 do it. A 24-layer lens takes about a minute; the app opens it in Layers when it's done. A new k,
 for every layer or layer by layer, is a new version of the same fit (OP-L3), not a rebuild.

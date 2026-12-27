@@ -1851,7 +1851,7 @@ requirements:
     lens is a course of trials, made by an agent or by a person. The lens workshop keeps every
     approach to hand and shows one at a time, picked and switched, never all of them at once.
   status: decided
-  built: no
+  built: partly
   dates: [2026-12-27]
   source: Andrew's note on the plan page with his answer to L62
   from: []
@@ -4458,9 +4458,10 @@ requirements:
     form, the layer preview, compare, validation and the k profile, the k advisor, versions and
     saving, tuning, the axes analysis, mass-mean lenses and their readings, starting the node
     details, and "Rebuild with…"). The observatory shows the details and routes once worked out.
-    Approved with the new app's plan (L38); its particulars are ROOM-38.
+    Approved with the new app's plan (L38); its particulars are ROOM-38. The room was built and
+    walked on 2026-12-27 with everything in Build; the new kinds of lens are still to come.
   status: decided
-  built: no
+  built: partly
   dates: [2026-10-11, 2026-10-22, 2026-12-27]
   source: Claude; L38; L60
   from: []
@@ -4922,8 +4923,12 @@ requirements:
     (LENS-60), and is Claude's: a new lens is made in one panel with a switch for the approach
     at its head, in place of a panel for each form; Compare is the second panel at the top of
     the bench. The walk's small throwaway lenses stay until he says, and no agents are started.
+    Built and walked on 2026-12-27, with three more particulars of Claude's decided while
+    building: a built axis goes onto the bench with its results open and the form stays; how each
+    layer's k is chosen is a row of choices; the sliders stop at chosen values, and any value in
+    range can still be typed.
   status: decided
-  built: no
+  built: yes
   dates: [2026-12-26, 2026-12-27]
   source: Claude (the plan docs/plans/new-app-step-7.md); L60; L61
   from: []

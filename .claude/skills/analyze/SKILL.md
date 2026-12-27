@@ -50,7 +50,7 @@ descriptions, which the app still shows.
 | `lens` | the lens across its layers: the lens report |
 | `k` | the k profile: which k to cut at each layer (the lens must be validated) |
 | `routes` | the pipes and hubs: the lens's expert pipelines, its hubs and the experts involved in each designed value (`/cluster` OP-L9 works them out; every build does) |
-| `network` | the network of latent space: the version's cluster pipelines, cluster hubs and meetings, and each cluster pipeline read against the expert pipelines (`/cluster` OP-L11 shows it; worked out when asked) |
+| `network` | the network of latent space: the version's cluster pipelines, cluster hubs and meetings, and each cluster pipeline read against the expert pipelines (`/cluster` OP-L12 shows it; worked out when asked) |
 | `L12C0` | cluster node 0 at layer 12 |
 | `L12E5r1` | expert 5 at layer 12, at rank 1 |
 | `L12C0-L13C2` | the route from L12C0 to L13C2 |
