@@ -13,7 +13,8 @@ export type Jump =
   | { kind: 'choose'; rooms: InstituteRoom[]; message: string } // more than one room fits equally
   | { kind: 'answer'; message: string } // no page to go to: why
   | { kind: 'study'; room: InstituteRoom; name: string } // the studies room, with the study typed
-  | { kind: 'lens'; name: string } // the observatory, with that lens of the chosen capture; '' lists them
+  | { kind: 'lens'; name: string } // that lens of the chosen capture, where it is read; '' lists them
+  | { kind: 'build'; room: InstituteRoom } // the lens workshop, with the new-lens panel open
 
 const words = (text: string) => text.toLowerCase().replace(/[_\-.,]/g, ' ').split(/\s+/).filter(Boolean)
 
@@ -65,7 +66,8 @@ export function readJump(text: string, layout: InstituteLayout): Jump {
   const typed = text.trim().toLowerCase()
   if (!typed) return { kind: 'none' }
   if (/^lens\s+build\b/.test(typed)) {
-    return { kind: 'answer', message: 'Lenses are built in Build for now; the lens workshop will take that over.' }
+    const room = layout.rooms.find(r => r.opens === 'workshop')
+    return room ? { kind: 'build', room } : { kind: 'answer', message: 'The institute has no lens workshop.' }
   }
   const lens = /^lens(?:\s+list|\s+show(?:\s+(\S+))?)?$/i.exec(text.trim()) // read from the text as typed: a name keeps its case
   if (lens) return { kind: 'lens', name: lens[1] ?? '' }
@@ -90,21 +92,20 @@ export function readJump(text: string, layout: InstituteLayout): Jump {
   return { kind: 'answer', message: `${list[0].toUpperCase()}${list.slice(1)} ${are} in the MUD, with no page in the app.` }
 }
 
-// The lens a typed name means among a capture's lenses: the name itself, or the only one it starts.
-// A mass-mean lens has no nodes to read across layers, so it isn't opened here. With no name, or one
-// that fits nothing, the answer lists what the capture has.
-export function findLens(name: string, lenses: LensSummary[]): { lens: LensSummary } | { message: string } {
-  const readable = lenses.filter(l => l.legacy || l.kind === 'umap')
-  const listed = readable.length
-    ? `This capture's lenses: ${readable.map(l => (l.legacy ? `${l.name} (legacy)` : l.name)).join(', ')}.`
-    : 'This capture has no lenses yet.'
+// The lens a typed name means among a capture's lenses: the name itself, or the only one it starts,
+// and where it is read. A lens with nodes and a legacy schema are read across layers in the
+// observatory; a mass-mean lens has no nodes, so its results open in the lens workshop. With no name,
+// or one that fits nothing, the answer lists what the capture has.
+export type LensPlace = 'observatory' | 'workshop'
+
+export function findLens(name: string, lenses: LensSummary[]): { lens: LensSummary; place: LensPlace } | { message: string } {
+  const told = (l: LensSummary) => (l.legacy ? `${l.name} (legacy)` : l.kind === 'mass_mean' ? `${l.name} (mass-mean)` : l.name)
+  const listed = lenses.length ? `This capture's lenses: ${lenses.map(told).join(', ')}.` : 'This capture has no lenses yet.'
   if (!name) return { message: listed }
   const typed = name.toLowerCase()
   const exact = lenses.filter(l => l.name.toLowerCase() === typed)
   const found = exact.length ? exact : lenses.filter(l => l.name.toLowerCase().startsWith(typed))
-  const open = found.filter(l => readable.includes(l))
-  if (open.length === 1) return { lens: open[0] }
-  if (open.length > 1) return { message: `"${name}" fits ${open.length} lenses: ${open.map(l => l.name).join(', ')}.` }
-  if (found.length) return { message: `${found[0].name} is a mass-mean lens: it opens in Build.` }
+  if (found.length === 1) return { lens: found[0], place: !found[0].legacy && found[0].kind === 'mass_mean' ? 'workshop' : 'observatory' }
+  if (found.length > 1) return { message: `"${name}" fits ${found.length} lenses: ${found.map(told).join(', ')}.` }
   return { message: `No lens called "${name}". ${listed}` }
 }

@@ -87,20 +87,23 @@ describe('reading the jump box', () => {
     expect(readJump('lens show Tank-k5-n15', LAYOUT)).toEqual({ kind: 'lens', name: 'Tank-k5-n15' }) // the name as typed
     expect(readJump('Lens Show tank', LAYOUT)).toEqual({ kind: 'lens', name: 'tank' })
     for (const text of ['lens', 'lens list', 'lens show']) expect(readJump(text, LAYOUT)).toEqual({ kind: 'lens', name: '' })
-    const build = readJump('lens build tank k=5', LAYOUT)
-    expect(build.kind === 'answer' && build.message).toContain('Build')
+    expect(readJump('lens build tank k=5', LAYOUT)).toMatchObject({ kind: 'build', room: { id: 'lens_workshop' } })
+    const without = { ...LAYOUT, rooms: LAYOUT.rooms.filter(r => r.opens !== 'workshop') }
+    expect(readJump('lens build', without)).toEqual({ kind: 'answer', message: 'The institute has no lens workshop.' })
   })
 
   it('finds the lens a name means among a capture\'s lenses', () => {
     const lens = (name: string, extra: Partial<LensSummary> = {}) => ({ name, kind: 'umap', legacy: false, ...extra }) as LensSummary
     const lenses = [lens('tank-k5-n15'), lens('tank-k5-n15-tuned'), lens('lab-k4-n15'), lens('old_k6', { legacy: true }),
       lens('axis', { kind: 'mass_mean' })]
-    expect(findLens('tank-k5-n15', lenses)).toEqual({ lens: lenses[0] }) // the name itself, though it starts another
-    expect(findLens('LAB', lenses)).toEqual({ lens: lenses[2] }) // or the only one it starts
-    expect(findLens('old', lenses)).toEqual({ lens: lenses[3] })
+    expect(findLens('tank-k5-n15', lenses)).toEqual({ lens: lenses[0], place: 'observatory' }) // the name itself, though it starts another
+    expect(findLens('LAB', lenses)).toEqual({ lens: lenses[2], place: 'observatory' }) // or the only one it starts
+    expect(findLens('old', lenses)).toEqual({ lens: lenses[3], place: 'observatory' })
     expect(findLens('tank', lenses)).toEqual({ message: '"tank" fits 2 lenses: tank-k5-n15, tank-k5-n15-tuned.' })
-    expect(findLens('axis', lenses)).toEqual({ message: 'axis is a mass-mean lens: it opens in Build.' })
-    expect(findLens('', lenses)).toEqual({ message: "This capture's lenses: tank-k5-n15, tank-k5-n15-tuned, lab-k4-n15, old_k6 (legacy)." })
+    expect(findLens('axis', lenses)).toEqual({ lens: lenses[4], place: 'workshop' }) // a mass-mean lens has no nodes to read across layers
+    expect(findLens('a', [...lenses, lens('animals-k8')])).toEqual({ message: '"a" fits 2 lenses: axis (mass-mean), animals-k8.' })
+    expect(findLens('', lenses)).toEqual({
+      message: "This capture's lenses: tank-k5-n15, tank-k5-n15-tuned, lab-k4-n15, old_k6 (legacy), axis (mass-mean)." })
     expect(findLens('nope', lenses)).toMatchObject({ message: expect.stringContaining('No lens called "nope".') })
     expect(findLens('', [])).toEqual({ message: 'This capture has no lenses yet.' })
   })

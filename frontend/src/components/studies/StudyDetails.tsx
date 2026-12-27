@@ -1,6 +1,6 @@
 // A study opened in the studies room (STUDY-3, STUDY-4, ROOM-8): its question and status, its
-// showcase, its sets, captures and lenses (a capture opens in Build until the lens workshop is built, a
-// lens in the observatory), its findings and its ledger, each note readable here; and the references
+// showcase, its sets, captures and lenses (a capture opens in the lens workshop, a lens in the
+// observatory), its findings and its ledger, each note readable here; and the references
 // that don't resolve. Its design changes in its file until the builder edits designs.
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
@@ -8,7 +8,7 @@ import { apiClient } from '../../api/client'
 import type { InstituteLayout } from '../../types/institute'
 import type { Study } from '../../types/studies'
 import { departmentAccent } from '../../theme/accents'
-import { observatoryPath } from '../../utils/rooms'
+import { observatoryPath, workshopPath } from '../../utils/rooms'
 import { lensParts } from '../../utils/studies'
 import { Button } from '../controls'
 
@@ -84,7 +84,7 @@ export default function StudyDetails({ study, layout, read }: StudyDetailsProps)
         <Part title="Captures">
           {study.captures.length ? (
             <ul className="space-y-0.5">
-              {study.captures.map(c => <li key={c}><Link className="text-focus underline" to={`/build?session=${encodeURIComponent(c)}`}><code className="text-xs">{c}</code></Link></li>)}
+              {study.captures.map(c => <li key={c}><Link className="text-focus underline" to={`${workshopPath(layout)}?session=${encodeURIComponent(c)}`}><code className="text-xs">{c}</code></Link></li>)}
             </ul>
           ) : <p className="text-ink-muted">None in this lake.</p>}
         </Part>

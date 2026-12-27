@@ -29,7 +29,7 @@ until Andrew says. Each is listed under "Lenses this plan made".
 
 ## State
 
-Approved 2026-12-27. A0 to A3 done; step A4 in hand.
+Approved 2026-12-27. A0 to A4 done: the room is open and holds Build's own forms and results; step A5 (the room's own forms) in hand.
 
 ## In flight
 
@@ -43,7 +43,7 @@ Part A, the room:
 - [x] A1. The room's state and the shell: `open`, `workspace: workshop`, the pickers, the panels' rules
 - [x] A2. The forms' rules as pure modules; the k profile moved out with its legend mended; the folds' line
 - [x] A3. The kit's two additions: a slider whose number can be typed; values that switch on and off
-- [ ] A4. The list and the bench, holding Build's own results components; the jump box and the links that lead to the room
+- [x] A4. The list and the bench, holding Build's own forms and results components; the jump box and the links that lead to the room
 - [ ] A5. The forms in the room: the new-lens panel with its switch, the preview, tune, versions with the k profile to click
 - [ ] A6. The walk, at both sizes, with pictures beside Build
 - [ ] A7. Records, the report with the table of actions for agents, the skills' lines, the pages
@@ -76,7 +76,20 @@ Filled in as steps add actions: the room's action, the route it calls, the skill
 
 | In the room | Route | Skill operation | Since |
 |---|---|---|---|
-| open the workshop on a capture and a lens, with chosen panels open | `POST /api/commands`, verb `show`, with `workspace: workshop` and `open` (a list, or one string with spaces between) | `/app` OP-1; the skill's lines for the two fields are written with step A4, when the room exists | A1 (the fields); A4 (the room) |
+| open the workshop on a capture and a lens, with chosen panels open | `POST /api/commands`, verb `show`, with `workspace: workshop` and `open` (a list, or one string with spaces between) | `/app` OP-1 (the two fields are in its table, with an example) | A1 (the fields); A4 (the room and the skill's lines) |
+| the list: a capture's lenses by approach, each with its version, its best held-out score and whether it was tuned | `GET /api/sessions/SID/lenses` (`kind`, `legacy`, `current`, `state`, `validation.best`, `tuning`, `contrast`) | `/cluster` OP-L3 | A4 |
+| New lens, nodes per layer; "Rebuild with…" (the same form filled in from a lens's listing: `settings`, `k_per_layer`, `site`, `filters`, `holdout`) | `POST /api/lenses`, then `GET /api/jobs/JOB_ID` | `/cluster` OP-L1 and OP-L2, or `/app` OP-2 | A4 |
+| New lens, one mass-mean axis | `POST /api/lenses/mass-mean` | `/cluster` OP-L5 | A4 |
+| Validate, Validate again; the Validation panel; Compare lenses | `POST` and `GET /api/sessions/SID/lenses/NAME/validate` and `/validation` | `/cluster` OP-L4 | A4 |
+| k per layer and versions: cut a version, save one | `POST …/versions`, `POST …/save` (a save queues reports unless `analysis_budget` is 0) | `/cluster` OP-L3 | A4 |
+| Tune; the Tuning panel | `POST …/tune`, `GET …/search` on the tuned lens | `/cluster` OP-L7 | A4 |
+| Axes | `POST` and `GET …/axes` | `/cluster` OP-L10 | A4 |
+| Report; the analysts' line and its test | `GET …/cards`, `GET …/packets/CARD_ID`, `POST …/cards/CARD_ID`, `POST …/analysis`, `POST /api/analysts/tests` | `/analyze` OP-1 to OP-5 | A4 |
+| a mass-mean lens's Results: scores, readings of a capture, details | `GET …/validation`, `GET …/readings?target=`, `POST` and `GET …/details` | `/cluster` OP-L5 and OP-L6 | A4 |
+| Open in the observatory | `POST /api/commands`, verb `show`, with `workspace: observatory` | `/app` OP-1 | A4 |
+
+Two gaps, for step A7's skill lines: `/cluster` OP-L1 names no `site`, `filters` or `holdout`, which
+a rebuild sends; and no operation previews one layer (`POST /api/lenses/preview`).
 
 ## Entries
 
@@ -223,4 +236,81 @@ to read; they are in the muted ink now.
 Left for step A5, where the sliders are placed: whether a slider from 2 to 200 is fine enough for
 neighbours at its low end, where the usual values sit (5, 15, 50). The number can be typed
 meanwhile.
+
+**2026-12-27, step A4: the room, with its list and its bench.** `/rooms/lens_workshop` is the
+workshop now; the placeholder page that sent people to Build is gone from it.
+
+What the room is (`pages/Workshop.tsx`, `components/workshop/`):
+
+- Left, the list (`LensList`): the capture's lenses under "Lenses with nodes", "Mass-mean axes"
+  and "Legacy schemas", each with one line saying where it stands (its version and state, its best
+  held-out score and layer, whether it was tuned; an axis's contrast and accuracy; a schema's
+  size). Over it, "New lens" and "Compare". The list folds to a strip, as the observatory's side
+  panel does.
+- Right, the bench (`LensBench`): the new-lens panel, the comparison, the analysts' line, then the
+  chosen lens: what it is and its badges as Build's card says them, "Rebuild with…" and "Open in
+  the observatory", and its sections as folding panels whose title lines say the state while
+  folded (validation, k per layer and versions, tune, tuning when it was tuned, axes, report; a
+  mass-mean lens has results; a legacy schema has none and says why).
+- One new-lens panel with a switch for the approach, nodes per layer or one mass-mean axis, so one
+  form is in view at a time [LENS-60]. On a capture with no lenses the form is open.
+- The chosen lens, whether it is a legacy schema, and the open panels are in the address
+  (`lens`, `legacy`, `open`), so a link, a reload or a `show` command reopens the room as it was.
+  Choosing another lens keeps the same sections open.
+- A visitor looks: the list, the forms and the buttons that start work are off, and sections still
+  open and fold.
+
+Decided here, mine to answer for:
+
+- **This step holds Build's own forms inside the room's panels** (`LensForm`, `MassMeanForm`,
+  `LensVersions`, `LensTune`, used as they are, not changed), and step A5 replaces those four with
+  the room's own (sliders with typed numbers, the preview beside the form, switchable tune values,
+  the k profile to click). So the room works whole after each commit, and nothing in it is a
+  placeholder. The results components (validation, tuning, axes, report, comparison, the mass-mean
+  results, the badges, the analysts' line) are Build's and stay.
+- A finished build opens the new lens in the observatory, as Build opens it in Layers; a finished
+  tuning puts the tuned lens on the bench with its search open, as Build does.
+- The analysts' line follows the chosen lens when it has nodes, else the capture's first lens with
+  nodes: as in the original.
+
+The ways in, changed with the room:
+
+- The jump box: `lens build` opens the workshop with the new-lens panel open (it answered that
+  lenses are built in Build); `lens show` on a mass-mean lens opens it in the workshop with its
+  results open (it answered that such a lens opens in Build); `lens` lists mass-mean lenses too,
+  marked.
+- The observatory: its line for no lens links to the workshop; a mass-mean lens chosen there (the
+  workshop's picker offers them) gets a line saying it has no nodes to read across layers, with a
+  link back. The observatory now lists the capture's lenses before it draws (about 15 ms measured),
+  so it never asks for an axis's flows: the first version drew at once and the browser logged
+  seven refused requests each time.
+- The studies room: a study's capture opens in the workshop.
+- A `show` command: `/app` OP-1 has the two fields and an example.
+
+Checks. Unit tests: 13 cases for the room's page on jsdom, with Build's components replaced by
+lines that say what they were given (the list by approach; choosing a lens writes the address;
+panels open from the address and write it; a tuned and an unvalidated lens; a mass-mean lens and a
+legacy schema; one approach at a time; rebuild and a finished build; a finished tuning; a capture
+with no lenses and a name it doesn't hold; a visitor; the list folded; the jump box; the
+observatory's lines), 3 more for the list's lines and the empty capture, the jump box's and the
+observatory's cases brought up to date; the suite 403 of 403 in 44 files, lint and type check
+clean. In the browser at 1600 by 900 and 1280 by 800: twelve states pictured at each size into
+`screens/new-app/workshop/a4/` (the top, each section open, both new-lens forms, a mass-mean
+lens, a legacy schema), and looked at beside Build's in `original/`; choosing, rebuilding,
+switching the approach, folding the list, the jump box's two commands, the observatory's link and
+a `show` naming a mass-mean lens with two panels all did what they should. No page error.
+
+Seen in the pictures, left as they are for now:
+
+- Build's components each draw a rule above themselves (they sat under a card's buttons), so an
+  open section shows a faint second line under its title. The four that step A5 replaces lose it
+  there; the shared ones keep it until Build retires, when the rule can leave the components.
+- At 1280 wide, with the list open, the k table is wider than its panel and scrolls sideways
+  (its last two layers start out of view), as Build's does on a narrower window. Step A5's own
+  panel is to fit it.
+- The axes section asks for an analysis that hasn't been run and the browser logs the refusal
+  (404), as in Build.
+- The tune form's estimate reads about 83 minutes for the default grid on 499 items, Build's own
+  words and arithmetic; the `/cluster` skill says about 8. Not looked into; for step A5, where the
+  tune form becomes the room's.
 

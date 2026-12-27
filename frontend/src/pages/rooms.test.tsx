@@ -143,10 +143,25 @@ describe('the observatory', () => {
     expect(screen.getByText(/Choose a lens in the top bar/)).toBeTruthy()
   })
 
-  it('reads the lens in the address, and visitors only look', () => {
-    renderAt('/rooms/observatory?session=s1&lens=tank').unmount()
+  it('reads the lens in the address once the capture\'s lenses are listed, and visitors only look', async () => {
+    const lens = (name: string, extra: Partial<LensSummary> = {}) => ({ name, kind: 'umap', legacy: false, ...extra }) as LensSummary
+    vi.spyOn(apiClient, 'listLenses').mockResolvedValue([lens('tank'), lens('harm', { kind: 'mass_mean' })])
+    const first = renderAt('/rooms/observatory?session=s1&lens=tank')
+    expect(screen.queryByText('Reading tank')).toBeNull() // not before it knows the lens has nodes to read
+    expect(await screen.findByText('Reading tank')).toBeTruthy()
+    first.unmount()
     renderAt('/rooms/observatory?session=s1&lens=tank', { ...SHELL, room: { role: 'visitor', roomType: 'room', roomId: 'observatory', name: 'Observatory' } })
-    expect(screen.getByText('Reading tank, only looking')).toBeTruthy()
+    expect(await screen.findByText('Reading tank, only looking')).toBeTruthy()
+  })
+
+  it('reads a legacy schema at once, and reads a lens when the list does not come', async () => {
+    const list = vi.spyOn(apiClient, 'listLenses').mockRejectedValue(new Error('down'))
+    const first = renderAt('/rooms/observatory?session=s1&lens=old_k6&legacy=1')
+    expect(screen.getByText('Reading old_k6')).toBeTruthy()
+    first.unmount()
+    renderAt('/rooms/observatory?session=s1&lens=tank')
+    expect(await screen.findByText('Reading tank')).toBeTruthy() // the reading view says what it can't load
+    expect(list).toHaveBeenCalledWith('s1')
   })
 
   it('opens a lens of the chosen capture from the jump box, and lists them', async () => {

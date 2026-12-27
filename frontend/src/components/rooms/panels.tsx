@@ -121,13 +121,14 @@ export function FoldStack({ orientation, panels, className, layoutKey }: FoldSta
   )
 }
 
-// What a folded side panel shows: its name down a narrow strip, which opens it
-export function SideStrip({ name, note, onOpen }: { name: string; note?: string; onOpen: () => void }) {
+// What a folded side panel shows: its name down a narrow strip, which opens it. `side` is the side of
+// the room it is on: a panel on the left opens to the right.
+export function SideStrip({ name, note, onOpen, side = 'right' }: { name: string; note?: string; onOpen: () => void; side?: 'left' | 'right' }) {
   return (
     <button type="button" onClick={onOpen} aria-expanded={false} aria-label={`Open ${name}`} title={`Open ${name}`}
       className="flex h-full w-full flex-col items-center gap-2 bg-panel-quiet pt-1.5 text-xs text-ink hover:bg-line-soft
         focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
-      <span aria-hidden className="text-ink-faint">◂</span>
+      <span aria-hidden className="text-ink-faint">{side === 'left' ? '▸' : '◂'}</span>
       <span className="font-semibold [writing-mode:vertical-rl]">{name}</span>
       {note && <span className="truncate text-ink-muted [writing-mode:vertical-rl]">{note}</span>}
     </button>

@@ -37,7 +37,8 @@ A view is the app's view state; give only what differs from the defaults, `sessi
 | `step` | the tick (agent runs) or context step the selection lights: an item stands for its run's item at that step, a node for its members there. A step the lens wasn't built on lights through a reading of it (`/cluster` OP-L8); omit for every step |
 | `d3`, `fill` | `d3: false` folds the 3-D view of the lens's own space (shown by default, between the charts and the tabs); `fill` makes one panel fill the workspace: `charts`, `d3`, `lower` or `side` |
 | `fold` | the observatory's panels folded to their title lines: a list, or one string with spaces between, of `clusters`, `experts`, `lower`, `side` (the 3-D view's fold is `d3`) |
-| `workspace` | where the view opens: `observatory` (the observatory's room page), `layers` or `build`. Left out, it opens where the viewer is: in the observatory from a room's page, in Layers from Layers, Build or a lab's page |
+| `open` | the lens workshop's panels shown open: a list, or one string with spaces between, of `build` (the new-lens form for nodes per layer), `massmean` (the new-lens form for one mass-mean axis; the first of the two named wins), `compare`, and for the chosen lens `validation`, `versions` (k per layer and versions), `tune`, `tuning` (the search behind a tuned lens), `axes`, `report`, or `results` (a mass-mean lens's scores and readings). A panel the chosen lens doesn't have isn't shown |
+| `workspace` | where the view opens: `observatory` (the observatory's room page), `workshop` (the lens workshop's room page, where `lens` may also name a mass-mean lens), `layers` or `build`. Left out, it opens where the viewer is: in the workshop from the workshop's page, in the observatory from any other room's page, in Layers from Layers, Build or a lab's page |
 
 ## Operations
 
@@ -49,6 +50,15 @@ ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s 
 
 `delivered: 0` means no app is open: start the frontend (`/server` OP-5) and open
 http://localhost:5173.
+
+A lens on the workshop's bench, with its validation and its k per layer open:
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s -X POST http://localhost:8000/api/commands -H "Content-Type: application/json" -d '{"verb": "show", "by": "claude-code", "view": {"session": "SESSION_ID", "lens": "LENS", "workspace": "workshop", "open": ["validation", "versions"]}}' | $PY -m json.tool
+```
+
+The workshop only shows what a lens's routes return (`/cluster` OP-L1 to OP-L10 build, validate,
+tune, cut and save; `/analyze` writes the cards): everything on its bench can be done without it.
 
 ### OP-2: Build a lens
 

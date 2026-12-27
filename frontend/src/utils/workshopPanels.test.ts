@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { LensSummary } from '../types/lens'
-import { approachOf, groupLenses, lensPanels, newLensApproach, panelState, toggleOpen } from './workshopPanels'
+import { approachOf, benchOpen, groupLenses, lensPanels, listLine, newLensApproach, panelState, toggleOpen } from './workshopPanels'
 
 const lens = (name: string, extra: Partial<LensSummary> = {}): LensSummary => ({
   name, kind: 'umap', legacy: false, session_id: 's1', n_items: 499, settings: {}, ...extra,
@@ -40,6 +40,23 @@ describe("the workshop's list", () => {
     ])
     expect(groupLenses([PLAIN]).map(g => g.approach)).toEqual(['nodes'])
     expect(groupLenses([])).toEqual([])
+  })
+})
+
+describe("a lens's line in the list", () => {
+  it('says where a lens with nodes stands: its version, its best held-out score, whether it was tuned', () => {
+    expect(listLine(PLAIN)).toBe('v1 draft · not validated')
+    expect(listLine(VALIDATED)).toBe('v1 saved · κ 0.62 at L13')
+    expect(listLine(TUNED)).toBe('v2 draft · κ 0.63 at L12 · tuned')
+    const unlabelled = lens('plain', { validation: { folds: FOLDS, best: null, created_at: '' } })
+    expect(listLine(unlabelled)).toBe('v1 draft · no label scores')
+  })
+
+  it("says a mass-mean lens's contrast and best accuracy, and a legacy schema's size", () => {
+    expect(listLine(AXIS)).toBe('safe − / harmful + · accuracy 0.91 at L9')
+    expect(listLine(lens('bare-axis', { kind: 'mass_mean' }))).toBe('one contrast · no held-out scores')
+    expect(listLine(LEGACY)).toBe('499 items')
+    expect(listLine(lens('old', { legacy: true, n_items: undefined }))).toBe('? items')
   })
 })
 
@@ -89,6 +106,14 @@ describe('opening and folding panels', () => {
     expect(newLensApproach(['build', 'validation'])).toBe('nodes')
     expect(newLensApproach(['massmean'])).toBe('axis')
     expect(newLensApproach(['validation'])).toBeNull()
+  })
+
+  it('opens the build form on a capture with no lenses, and leaves the address alone otherwise', () => {
+    expect(benchOpen([], [])).toEqual(['build'])
+    expect(benchOpen(['compare'], [])).toEqual(['build', 'compare'])
+    expect(benchOpen(['massmean'], [])).toEqual(['massmean']) // the other approach was chosen
+    expect(benchOpen([], null)).toEqual([]) // still loading
+    expect(benchOpen(['validation'], [PLAIN])).toEqual(['validation'])
   })
 
   it('keeps the preview with the form for nodes', () => {

@@ -80,6 +80,23 @@ export function panelState(lens: LensSummary, panel: LensPanel): string {
   }
 }
 
+// A lens's line in the list: where it stands, in a few words
+export function listLine(lens: LensSummary): string {
+  const best = lens.validation?.best
+  switch (approachOf(lens)) {
+    case 'legacy':
+      return `${lens.n_items ?? '?'} items`
+    case 'axis': {
+      const contrast = lens.contrast ? `${lens.contrast.label_a} − / ${lens.contrast.label_b} +` : 'one contrast'
+      return `${contrast} · ${best ? `accuracy ${best.accuracy.toFixed(2)} at L${best.layer}` : 'no held-out scores'}`
+    }
+    case 'nodes': {
+      const held = !lens.validation ? 'not validated' : best ? `κ ${best.kappa.toFixed(2)} at L${best.layer}` : 'no label scores'
+      return `${lens.current ?? 'v1'} ${lens.state ?? 'draft'} · ${held}${lens.tuning ? ' · tuned' : ''}`
+    }
+  }
+}
+
 // The open panels after one is opened or folded. The new-lens panel shows one approach at a time, so
 // opening it on one form takes the other's place; the preview belongs to the form for nodes, so it
 // opens that form with it and folds when the form goes.
@@ -96,6 +113,11 @@ export function toggleOpen(open: readonly OpenPanel[], panel: OpenPanel, on?: bo
   }
   return OPEN_PANELS.filter(id => next.has(id))
 }
+
+// The panels the bench shows open: the address's, and the new-lens panel on a capture that has no
+// lenses yet, where there is nothing else to do
+export const benchOpen = (open: readonly OpenPanel[], lenses: readonly LensSummary[] | null): OpenPanel[] =>
+  (lenses !== null && lenses.length === 0 && newLensApproach(open) === null ? toggleOpen(open, 'build', true) : [...open])
 
 // The approach the new-lens panel shows, or null while it is folded
 export const newLensApproach = (open: readonly OpenPanel[]): Exclude<Approach, 'legacy'> | null =>
