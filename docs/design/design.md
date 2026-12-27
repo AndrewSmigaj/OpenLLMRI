@@ -101,26 +101,6 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L66. Two small additions to the layers at a glance: build them? [Open]
-
-The layers at a glance are built in the lens workshop: one small flat plot per layer of the chosen
-lens [ROOM-34]. Two things were left out because the approved step did not list them. Both are
-Claude's suggestions, and each is small.
-
-- **A click on a point opens the observatory there.** A clump in a plot raises the question of what
-  it is. A click on one of its points would open the lens in the observatory at that layer, with
-  the point's node chosen. Today the way there is the button "Open in the observatory" and then
-  finding the layer and the node by hand.
-- **A held-out score in each plot's corner.** On a validated lens, each plot would also say how
-  well that layer's nodes match the label on held-out items (the same number the validation's
-  chart draws), so the picture and its score are read together.
-
-- ( ) Build both (recommended)
-- ( ) Only the click that opens the observatory
-- ( ) Only the held-out score
-- ( ) Neither
-- ( ) Other
-
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -1544,8 +1524,18 @@ of lens.
   - Each plot is named by its layer and the version's k; a hover names the item, its node and
     its designed values; the figure exports as a picture, a table and data; a visitor looks and
     does not change the axis.
-  - **Suggestions, waiting (L66):** a click on a point opening the observatory at that layer with
-    its node chosen; a held-out score in each plot's corner.
+  - **Two small additions, new (approved, 2026-12-27; L66), built and walked the same night.**
+    A click on a point opens the lens in the observatory with the point's node chosen, the
+    layer before it first in view and the colour axis kept; a visitor's click does nothing, as
+    the bench's own button is off for a visitor. On a validated lens, a line under each plot
+    gives the layer's held-out κ at the version's k, from the lens's validation. The
+    particulars are Claude's: the score is on the colour axis when the validation scored that
+    axis (the label by default), so a plot's colours and its number are about the same thing;
+    it is κ, the first line of the validation's own chart and the number in the lens's badge; it
+    sits under the plot, as the line above has no room for it at the laptop size; a tuned
+    lens's line says its own validation reuses items that chose its settings. An agent does
+    the click with a `show` command and reads the scores from the validation's route
+    (`/app`, `/cluster`).
 - **The new kinds of lens** follow that, with the backend opened for them alone [LENS-58].
 - No agents are started by the plan, and the walk does not press the buttons that start
   analysts. The plan's six small throwaway lenses on the tank capture, named `walk-…`, stay until
@@ -2360,6 +2350,10 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-27:** Andrew's answer to L66 written in (given in chat: Claude's recommendation,
+  which was to build both small additions to the layers at a glance); both built and walked the
+  same night ([the workshop](design.md#workshop)), with Claude's particulars. One open card is
+  left, the standing last question (L25) [ROOM-34].
 - **2026-12-27:** Andrew's answers to L64 and L65 written in, each one Claude's recommendation:
   Build's charts keep following their box, and the six throwaway lenses stay until the lens
   workshop's plan is finished, then go. The layers at a glance written in as built and walked
@@ -2732,5 +2726,12 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     choices while building: each plot is its layer on its own two main directions, not the 3-D
     view seen from the front; a point's node colour is the mix of the node's members, as in the
     3-D view; the colour axis is the address's; the section is first among a lens's sections.
-  - open: two small additions to the layers at a glance (L66), and the standing last question
-    (L25).
+  - his answer that night, in chat:
+    - L66: Claude's recommendation, which was to build both small additions to the layers at a
+      glance: a click on a point opening the observatory at its node, and a held-out score
+      with each plot on a validated lens [ROOM-34].
+  - made on L66, the same night: both additions, built and walked [ROOM-34]. Claude's own
+    choices while building: the click puts the layer before the point's own first in view, so
+    the node's arrivals show; the score is the held-out κ at the version's k, on the colour
+    axis when the validation scored it; it sits on a line under each plot.
+  - open: the standing last question (L25).

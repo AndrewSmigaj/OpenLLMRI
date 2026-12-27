@@ -40,7 +40,10 @@ vi.mock('../components/workshop/MassMeanPanel', () => ({
 }))
 vi.mock('../components/lenses/LensBadges', () => ({ default: ({ lens, disabled }: Given) => <p>Badges of {lens.name}{looking(disabled)}</p> }))
 vi.mock('../components/workshop/GlancePanel', () => ({
-  default: ({ lens, view, disabled }: Given & { view: { color: string } }) => <p>Flat plots of {lens.name}, coloured on {view.color}{looking(disabled)}</p>,
+  default: ({ lens, view, disabled, onObserve }: Given & { view: { color: string }; onObserve: (at: { layer: number; sel: string }) => void }) => (
+    <div><p>Flat plots of {lens.name}, coloured on {view.color}{looking(disabled)}</p>
+      <button onClick={() => onObserve({ layer: 11, sel: 'L12C3' })}>click a point at L12</button></div>
+  ),
 }))
 vi.mock('../components/lenses/LensValidation', () => ({ default: ({ lens }: Given) => <p>Validation charts of {lens.name}</p> }))
 vi.mock('../components/workshop/VersionsPanel', () => ({ default: ({ lens, disabled }: Given) => <p>Versions of {lens.name}{looking(disabled)}</p> }))
@@ -275,6 +278,15 @@ describe('the lens workshop', () => {
     expect(await screen.findByText('Search behind tank-k5-tuned')).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'Open in the observatory' }))
     expect(await screen.findByText('Reading tank-k5-tuned')).toBeTruthy()
+  })
+
+  it("opens the observatory at the node of a point clicked in the layers at a glance, coloured as the plots are", async () => {
+    renderAt(`${WORKSHOP}?session=s1&lens=tank-k5&open=layers&color=register&sel=L3C1&layer=5`)
+    await userEvent.click(await screen.findByRole('button', { name: 'click a point at L12' }))
+    expect(await screen.findByText('Reading tank-k5')).toBeTruthy()
+    expect(where().startsWith('/rooms/observatory?')).toBe(true)
+    expect([query().get('layer'), query().get('sel'), query().get('color')]).toEqual(['11', 'L12C3', 'register'])
+    expect(query().get('open')).toBe('layers') // so the way back reopens the section
   })
 
   it('opens the build form on a capture with no lenses, and says a name the capture does not hold', async () => {

@@ -4832,10 +4832,15 @@ requirements:
     3-D view seen from the front keeps too little of a layer), turned to sit like the plot before
     it, with the share of the layer's spread it keeps in its corner; a node's colour is the mix
     of its members on the colour axis, as in the 3-D view; the colour axis is the address's.
+    Two small additions, approved by Andrew on 2026-12-27 (L66, in chat) and built and walked the
+    same night: a click on a point opens the lens in the observatory with the point's node
+    chosen and the layer before it first in view (not for a visitor); on a validated lens a line
+    under each plot gives the layer's held-out kappa at the version's k, on the colour axis when
+    the validation scored it (Claude's particulars).
   status: decided
   built: partly
   dates: [2026-12-21, 2026-12-27]
-  source: L42.3; L44; L63; the verdicts by Claude
+  source: L42.3; L44; L63; L66; the verdicts by Claude
   from: []
   section: design.md#layers
 - id: ROOM-35

@@ -737,9 +737,12 @@ async (page) => {
 
   // The layers at a glance: a lens with nodes as one small flat plot per layer. Nothing is started.
   const plots = () => bench().getByRole('img', { name: /^The layers at a glance/ })
+  const FOOT = 14 // the room under each plot of a validated lens, for its held-out score
   // What is drawn in each plot, read from the chart's canvas in the grid the app lays (utils/layerGlance.ts):
-  // how many pixels hold ink, how many of those the grey of a value not shown, and a spot with a point on it
-  const drawnPlots = () => plots().locator('canvas').evaluate((canvas, { gap, head, least, most }) => {
+  // how many pixels hold ink, how many of those the grey of a value not shown, a spot with a point on it,
+  // and how much ink the line under the plot holds (`foot` is that line's room: none on a lens not validated)
+  // (the first canvas is the chart's; over a point the chart library lays a second one for the point it lights)
+  const drawnPlots = (foot = FOOT) => plots().locator('canvas').first().evaluate((canvas, { gap, head, foot, least, most }) => {
     const at = canvas.getBoundingClientRect()
     const ratio = canvas.width / at.width
     const rows = Math.ceil(24 / Math.floor((at.width + gap) / (least + gap)))
@@ -749,7 +752,7 @@ async (page) => {
     const cells = []
     for (let i = 0; i < 24; i++) {
       const left = (i % columns) * (cell + gap) + 2
-      const top = Math.floor(i / columns) * (cell + head + gap) + head + 2
+      const top = Math.floor(i / columns) * (cell + head + foot + gap) + head + 2
       const size = Math.round((cell - 4) * ratio)
       const { data } = context.getImageData(Math.round(left * ratio), Math.round(top * ratio), size, size)
       let inked = 0
@@ -766,10 +769,15 @@ async (page) => {
           spot = { x: at.x + left + (pixel % size) / ratio, y: at.y + top + Math.floor(pixel / size) / ratio }
         }
       }
-      cells.push({ inked, muted, spot })
+      let under = 0
+      if (foot) {
+        const line = context.getImageData(Math.round(left * ratio), Math.round((top + cell) * ratio), size, Math.round((foot - 2) * ratio)).data
+        for (let p = 0; p < line.length; p += 4) if (line[p] < 200 && line[p + 3] > 0) under++
+      }
+      cells.push({ inked, muted, spot, under })
     }
     return { rows, columns, cell, height: at.height, cells }
-  }, { gap: 8, head: 16, least: 110, most: 190 })
+  }, { gap: 8, head: 16, foot, least: 110, most: 190 })
   const colouredBy = what => until(async () => new RegExp(`coloured by ${what}$`).test(await plots().getAttribute('aria-label') ?? ''),
     async () => `the plots say: ${await plots().getAttribute('aria-label')}`)
 
@@ -782,11 +790,11 @@ async (page) => {
       await page.waitForTimeout(600)
       const drawn = await drawnPlots()
       expect(drawn.rows === 3 && drawn.columns === 8, `${drawn.rows} rows of ${drawn.columns}`)
-      expect(Math.abs(drawn.height - (3 * (drawn.cell + 16) + 16)) <= 1, `the chart is ${drawn.height} px tall for plots of ${drawn.cell}`)
+      expect(Math.abs(drawn.height - (3 * (drawn.cell + 16 + FOOT) + 16)) <= 1, `the chart is ${drawn.height} px tall for plots of ${drawn.cell}`)
       const empty = drawn.cells.flatMap((cell, layer) => (cell.inked < 300 ? [`L${layer}`] : []))
       expect(!empty.length, `nearly nothing is drawn at ${empty.join(', ')}`)
       const note = await text(panel('Layers at a glance').getByText(/^Each layer on its own two main directions/))
-      expect(/keeps \(\d+–\d+%\)/.test(note) && /are not measures\.$/.test(note), `the note reads "${note}"`)
+      expect(/keeps \(\d+–\d+%\)/.test(note) && /are not measures\./.test(note), `the note reads "${note}"`)
       expect(await fits(bench()), 'the bench scrolls sideways')
       await shotOf(panel('Layers at a glance'), size, 'glance-node', 1)
     })
@@ -830,6 +838,74 @@ async (page) => {
       await seen(tip, 'no hover box names a point of L12 and its node')
       const said = await text(tip)
       expect(/^\w+ · \S+ L12 · node C\d \w+: \w+ · \w+: \w+$/.test(said), `the hover reads "${said}"`)
+      await page.mouse.move(5, 5)
+    })
+
+    await check(size, "the layers at a glance: on a validated lens each plot has its layer's held-out score under it, the validation's own number, on the colour axis; a lens not validated has none", async () => {
+      await room(query(TANK, VALIDATED, 'layers'))
+      await charts('Layers at a glance', 1)
+      await colouredBy('node')
+      const body = panel('Layers at a glance')
+      const validation = await api(`/api/sessions/${TANK}/lenses/${VALIDATED}/validation`)
+      const scored = axis => Array.from({ length: 24 }, (_, layer) => validation.layers[layer]['5'].heldout[axis].kappa)
+      const menu = body.getByRole('button', { name: 'Export ▾' })
+      const differs = (saved, axis) => saved.layers.flatMap(({ layer, heldout_kappa }) =>
+        (heldout_kappa === scored(axis)[layer] ? [] : [`L${layer}: ${heldout_kappa}, the validation's ${scored(axis)[layer]}`]))
+      await until(async () => /Under each plot: how well the layer's nodes match label on held-out items/.test(await text(body)),
+        'no line says what the numbers under the plots are')
+      await page.waitForTimeout(600)
+      const drawn = await drawnPlots()
+      const bare = drawn.cells.flatMap((cell, layer) => (cell.under < 40 ? [`L${layer}`] : []))
+      expect(!bare.length, `nothing is written under the plot at ${bare.join(', ')}`)
+      const onLabel = JSON.parse((await exported(menu, 'JSON data')).text)
+      expect(!differs(onLabel, 'label').length, `on label: ${differs(onLabel, 'label').slice(0, 3).join('; ')}`)
+      expect(/match label on held-out items/.test(onLabel.recipe.heldout ?? ''), `the recipe says of the scores: "${onLabel.recipe.heldout}"`)
+      await body.getByRole('combobox', { name: /Axis/ }).selectOption('register')
+      await until(async () => /match register on held-out items/.test(await text(body)), 'the line under the plots does not follow the colour axis')
+      const onRegister = JSON.parse((await exported(menu, 'JSON data')).text)
+      expect(!differs(onRegister, 'register').length, `on register: ${differs(onRegister, 'register').slice(0, 3).join('; ')}`)
+      expect(scored('label').join() !== scored('register').join(), 'the two axes score the same, so the check cannot tell them apart')
+      await shotOf(body, size, 'glance-scores-register', 1)
+      // a lens that is not validated: no line under its plots, and the chart as tall as it was
+      await room(query(TANK, ATTENTION, 'layers'))
+      await charts('Layers at a glance', 1)
+      await colouredBy('node')
+      await page.waitForTimeout(600)
+      const plain = await drawnPlots(0)
+      expect(Math.abs(plain.height - (3 * (plain.cell + 16) + 16)) <= 1, `a lens not validated: the chart is ${plain.height} px tall for plots of ${plain.cell}`)
+      expect(!/Under each plot/.test(await text(panel('Layers at a glance'))), 'a lens not validated says it has scores under its plots')
+      const saved = JSON.parse((await exported(panel('Layers at a glance').getByRole('button', { name: 'Export ▾' }), 'JSON data')).text)
+      expect(saved.layers.every(layer => !('heldout_kappa' in layer)), 'a lens not validated saves held-out scores')
+    })
+
+    await check(size, "the layers at a glance: a click on a point opens the observatory at the point's node, the layer before it first in view; Back returns to the room as it was", async () => {
+      await page.mouse.move(5, 5)
+      await room(`${query(TANK, VALIDATED, 'layers')}&color=register`)
+      await charts('Layers at a glance', 1)
+      await panel('Layers at a glance').getByRole('radio', { name: 'item' }).click() // each point in its own colour, so one is found by its colour
+      await colouredBy('register')
+      await page.waitForTimeout(600)
+      await plots().evaluate(el => el.scrollIntoView({ block: 'center' }))
+      await page.waitForTimeout(400)
+      expect(/A click on a point opens the lens in the observatory/.test(await text(panel('Layers at a glance'))), 'nothing says a click on a point does something')
+      const { spot } = (await drawnPlots()).cells[12]
+      expect(spot, 'no point is drawn at L12')
+      await page.mouse.move(spot.x + 1, spot.y + 1)
+      const tip = plots().locator('div').filter({ hasText: /L12 · node C\d/ }).last()
+      await seen(tip, 'no hover box names a point of L12 and its node')
+      const node = /L12 · node C(\d)/.exec(await text(tip))[1]
+      const pointer = await plots().locator('canvas').first().evaluate(canvas => getComputedStyle(canvas).cursor)
+      expect(pointer === 'pointer', `over a point the pointer is "${pointer}"`)
+      await page.mouse.click(spot.x + 1, spot.y + 1)
+      await until(() => path() === '/rooms/observatory', () => `after the click the page is ${path()}`)
+      expect(param('lens') === VALIDATED && param('layer') === '11' && param('sel') === `L12C${node}` && param('color') === 'register',
+        `the observatory opened at ${page.url().split('?')[1]}, for node C${node} of L12`)
+      await seen(page.getByText(`Members of L12C${node}`), `the observatory does not list the members of L12C${node}`, 1, 30000)
+      await page.waitForTimeout(1500)
+      await shot(size, 'glance-click')
+      await page.goBack()
+      await until(() => path() === '/rooms/lens_workshop' && param('open') === 'layers', () => `Back leads to ${page.url().split('/rooms/')[1]}`)
+      await charts('Layers at a glance', 1)
       await page.mouse.move(5, 5)
     })
 
@@ -879,6 +955,8 @@ async (page) => {
         () => `after the command the address is ${page.url().split('/rooms/')[1]}`)
       await charts('Layers at a glance', 1)
       await seen(panel('Layers at a glance').getByText('Colour: register'), 'the legend is not on the axis the command named')
+      await until(async () => /match register on held-out items.*This lens was tuned.*its tuning's test scores are the honest ones\./.test(await text(panel('Layers at a glance'))),
+        "a tuned lens's scores do not say that its own validation reuses items that chose its settings")
       await page.waitForTimeout(600)
       await shotOf(panel('Layers at a glance'), size, 'glance-tuned', 1)
     })

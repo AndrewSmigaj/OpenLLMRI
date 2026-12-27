@@ -1,10 +1,11 @@
 // The layers at a glance: the flat plane of a layer, the turn onto the plot before, the grid of
-// cells, the colours, the chart and what an export holds.
+// cells, the colours, the held-out scores, where a click leads, the chart and what an export holds.
 import { describe, expect, it } from 'vitest'
 import { MUTED, NEUTRAL, pointColor, type ColourSpec } from '../color/scheme'
-import type { TrajectoryItem } from '../types/lens'
-import { CELL_GAP, CELL_HEAD, CELL_MAX, cellAt, eigenSymmetric3, flattenLayers, glanceColours, glanceExport, glanceGrid, glanceHover,
-  glanceNote, glanceOption, nodeAt, turnOnto, type FlatLayer, type Point2 } from './layerGlance'
+import type { TrajectoryItem, Validation } from '../types/lens'
+import { CELL_FOOT, CELL_GAP, CELL_HEAD, CELL_MAX, cellAt, eigenSymmetric3, flattenLayers, glanceColours, glanceExport, glanceGrid,
+  glanceHover, glanceNote, glanceOption, glancePick, glanceScoreNote, glanceScores, nodeAt, scoreText, turnOnto, type FlatLayer,
+  type Point2 } from './layerGlance'
 import type { Point3 } from './trajectory3d'
 
 const close = (a: number, b: number, digits = 6) => expect(a).toBeCloseTo(b, digits)
@@ -119,15 +120,15 @@ describe('flattening the layers', () => {
 
 describe('the grid of cells', () => {
   it('shares the plots evenly between as few rows as fit', () => {
-    expect(glanceGrid(1200, 24)).toEqual({ columns: 8, rows: 3, cell: 143, height: 3 * (143 + CELL_HEAD) + 2 * CELL_GAP })
+    expect(glanceGrid(1200, 24)).toEqual({ columns: 8, rows: 3, cell: 143, foot: 0, height: 3 * (143 + CELL_HEAD) + 2 * CELL_GAP })
     expect(glanceGrid(950, 24)).toMatchObject({ columns: 8, rows: 3, cell: 111 })
     expect(glanceGrid(700, 24)).toMatchObject({ columns: 6, rows: 4, cell: 110 })
   })
 
   it('does not draw a few plots huge, and draws none in no room', () => {
     expect(glanceGrid(1200, 3)).toMatchObject({ columns: 3, rows: 1, cell: CELL_MAX })
-    expect(glanceGrid(100, 24)).toEqual({ columns: 0, rows: 0, cell: 0, height: 0 })
-    expect(glanceGrid(1200, 0)).toEqual({ columns: 0, rows: 0, cell: 0, height: 0 })
+    expect(glanceGrid(100, 24)).toEqual({ columns: 0, rows: 0, cell: 0, foot: 0, height: 0 })
+    expect(glanceGrid(1200, 0)).toEqual({ columns: 0, rows: 0, cell: 0, foot: 0, height: 0 })
   })
 
   it('places each plot under its own line', () => {
@@ -135,6 +136,60 @@ describe('the grid of cells', () => {
     expect(cellAt(grid, 0)).toEqual({ left: 0, top: CELL_HEAD })
     expect(cellAt(grid, 7)).toEqual({ left: 7 * (143 + CELL_GAP), top: CELL_HEAD })
     expect(cellAt(grid, 8)).toEqual({ left: 0, top: 143 + CELL_HEAD + CELL_GAP + CELL_HEAD })
+  })
+
+  it('keeps room under each plot for a line of its own, the plots as wide as without it', () => {
+    const grid = glanceGrid(1200, 24, CELL_FOOT)
+    expect(grid).toEqual({ columns: 8, rows: 3, cell: 143, foot: CELL_FOOT, height: 3 * (143 + CELL_HEAD + CELL_FOOT) + 2 * CELL_GAP })
+    expect(cellAt(grid, 7)).toEqual({ left: 7 * (143 + CELL_GAP), top: CELL_HEAD })
+    expect(cellAt(grid, 8)).toEqual({ left: 0, top: 143 + CELL_HEAD + CELL_FOOT + CELL_GAP + CELL_HEAD })
+  })
+})
+
+describe('the held-out scores', () => {
+  const entry = (label: number, register?: number) =>
+    ({ heldout: { label: { kappa: label }, ...(register === undefined ? {} : { register: { kappa: register } }) } })
+  const VALIDATION = {
+    axes: { label: ['fish', 'army'], register: ['formal', 'casual'] },
+    layers: { 3: { 4: entry(0.31, 0.02), 5: entry(0.62, -0.004) }, 4: { 5: entry(0.7, 0.11) } },
+  } as unknown as Validation
+
+  it("reads each layer's score at the version's k, on the colour axis", () => {
+    expect(glanceScores(VALIDATION, [3, 4], [5, 5], 'label')).toEqual({ axis: 'label', kappa: [0.62, 0.7] })
+    expect(glanceScores(VALIDATION, [3, 4], [4, 5], 'register')).toEqual({ axis: 'register', kappa: [0.02, 0.11] })
+  })
+
+  it('has no score where the validation has none: a k it did not score, a layer it lacks, no k', () => {
+    expect(glanceScores(VALIDATION, [3, 4, 5], [12, undefined, 5], 'label')).toEqual({ axis: 'label', kappa: [undefined, undefined, undefined] })
+  })
+
+  it('falls back to the first axis the validation scored, and to nothing when it scored none', () => {
+    expect(glanceScores(VALIDATION, [3], [5], 'structure')).toEqual({ axis: 'label', kappa: [0.62] })
+    expect(glanceScores({ axes: {}, layers: {} } as unknown as Validation, [3], [5], 'label')).toBeNull()
+  })
+
+  it('writes a score to two places, with a true minus and no negative zero', () => {
+    expect([0.6249, 0.005, 1, -0.0115, -0.004, -0.2].map(scoreText)).toEqual(['0.62', '0.01', '1.00', '−0.01', '0.00', '−0.20'])
+  })
+
+  it('says which axis the scores are on, and when they are not the whole truth', () => {
+    const scores = { axis: 'label', kappa: [0.62] }
+    expect(glanceScoreNote(scores, 'label', false))
+      .toBe("Under each plot: how well the layer's nodes match label on held-out items (κ at this version's k, from the lens's validation).")
+    expect(glanceScoreNote(scores, 'structure', false)).toMatch(/match label on held-out items.* The validation did not score structure\.$/)
+    expect(glanceScoreNote(scores, 'label', true)).toMatch(/This lens was tuned.*its tuning's test scores are the honest ones\.$/)
+  })
+})
+
+describe('where a click leads', () => {
+  it("chooses the point's node, with the layer before its own first in view", () => {
+    expect(glancePick([0, 1, 2, 3], 2, 4)).toEqual({ layer: 1, sel: 'L2C4' })
+    expect(glancePick([6, 8, 10], 2, 0)).toEqual({ layer: 1, sel: 'L10C0' }) // the view counts columns, a node names its layer
+  })
+
+  it('starts at the first layer for a point of the first plot, and chooses nothing for a point with no node', () => {
+    expect(glancePick([0, 1, 2], 0, 1)).toEqual({ layer: 0, sel: 'L0C1' })
+    expect(glancePick([0, 1, 2], 1, undefined)).toEqual({ layer: 0, sel: '' })
   })
 })
 
@@ -211,6 +266,26 @@ describe('the chart', () => {
     }
   })
 
+  it("writes a layer's held-out score under its plot, and nothing under a plot without one", () => {
+    const tall = glanceGrid(300, 2, CELL_FOOT)
+    const scored = glanceOption({ flat: FLAT, grid: tall, colours, ks: [5, undefined], scores: [undefined, -0.0115], describe: () => '' })
+    const lines = scored.title as { text: string; left: number; top: number }[]
+    expect(lines.map(title => title.text)).toEqual(['L3 · k 5', '91%', 'L4', '83%', 'held out κ −0.01'])
+    const under = cellAt(tall, 1)
+    expect(lines[4].left).toBe(under.left)
+    expect(lines[4].top).toBeGreaterThan(under.top + tall.cell) // under its plot's frame
+    expect(lines[4].top + 10).toBeLessThanOrEqual(under.top + tall.cell + CELL_FOOT) // and inside the room kept for it
+    expect(titles).toHaveLength(4) // none without scores
+  })
+
+  it('shows a pointer over a point only when a click does something', () => {
+    const cursors = (clickable?: boolean) =>
+      (glanceOption({ flat: FLAT, grid, colours, clickable, describe: () => '' }).series as { cursor: string }[]).map(s => s.cursor)
+    expect(cursors(true)).toEqual(['pointer', 'pointer'])
+    expect(cursors(false)).toEqual(['default', 'default'])
+    expect(cursors()).toEqual(['default', 'default'])
+  })
+
   it("draws each point in its colour, the muted and the uncoloured under the rest", () => {
     expect(series[0].data.map(point => point[2])).toEqual([1, 0, 2]) // the muted one first
     expect(series[1].data.map(point => point[2])).toEqual([2, 0, 1]) // the uncoloured one first
@@ -245,5 +320,11 @@ describe('what is said and saved', () => {
     expect(rows).toHaveLength(6)
     expect(rows[1]).toEqual({ layer: 3, item: 'b', label: 'army', node: 1, x: 4, y: 1, register: 'casual' })
     expect(rows[5]).toEqual({ layer: 4, item: 'c', label: null, node: null, x: 2, y: 5 })
+  })
+
+  it("adds each layer's held-out score to its line on a validated lens", () => {
+    const { layers, rows } = glanceExport(FLAT, ITEMS, ASSIGNMENTS, [5, undefined], { axis: 'label', kappa: [0.62, undefined] })
+    expect(layers).toEqual([{ layer: 3, k: 5, share: 0.914, heldout_kappa: 0.62 }, { layer: 4, k: null, share: 0.826, heldout_kappa: null }])
+    expect(rows).toHaveLength(6)
   })
 })

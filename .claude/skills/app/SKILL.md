@@ -63,6 +63,14 @@ A lens's layers at a glance on the bench, on a colour axis:
 ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s -X POST http://localhost:8000/api/commands -H "Content-Type: application/json" -d '{"verb": "show", "by": "claude-code", "view": {"session": "SESSION_ID", "lens": "LENS", "workspace": "workshop", "open": ["layers"], "color": "AXIS"}}' | $PY -m json.tool
 ```
 
+A click on a point of those plots opens the observatory at the point's node, with the layer before
+the node's first in view (`layer` counts the lens's layers from 0) and the colour axis kept. The
+same as a command, for node 2 of L12:
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s -X POST http://localhost:8000/api/commands -H "Content-Type: application/json" -d '{"verb": "show", "by": "claude-code", "view": {"session": "SESSION_ID", "lens": "LENS", "workspace": "observatory", "layer": 11, "sel": "L12C2", "color": "AXIS"}}' | $PY -m json.tool
+```
+
 The workshop only shows what a lens's routes return (`/cluster` OP-L1 to OP-L11 build, preview,
 validate, tune, cut and save, with a table of the room's panels beside their operations;
 `/analyze` writes the cards): everything on its bench can be done without it.

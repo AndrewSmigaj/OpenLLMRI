@@ -204,10 +204,12 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-One is open beside the standing last question (L25), on
-[the design page](design.md#decisions-needed): L66, whether to build two small additions to the
-layers at a glance (a click on a point opening the observatory there, and a held-out score in
-each plot's corner).
+None is open but the standing last question (L25), on
+[the design page](design.md#decisions-needed).
+
+L66 was answered on 2026-12-27, in chat, with Claude's recommendation: both small additions to
+the layers at a glance are built (a click on a point opens the observatory at its node, and a
+held-out score sits under each plot of a validated lens).
 
 L64 and L65 were answered on 2026-12-27, each Claude's recommendation: Build's charts keep
 following their box as the workshop's do, and the six small throwaway lenses on the tank capture
@@ -1040,8 +1042,11 @@ small per-layer plots). **New (approved, 2026-12-27)**, L63: one more step after
 the 3-D view fetches. Each plot is its layer on its own two main directions, because the 3-D view
 seen from the front keeps too little of a layer (as little as 8% of its spread on one lens, where
 the layer's own flat view keeps 82 to 99%); a point takes its node's colour or its own on the
-colour axis, as in the 3-D view; 16 checks at two window sizes. Two small additions wait for his
-word (L66).
+colour axis, as in the 3-D view; 16 checks at two window sizes. **Two small additions, new
+(approved, 2026-12-27)**, L66, built and walked the same night: a click on a point opens the lens
+in the observatory at the point's node, and on a validated lens a line under each plot gives the
+layer's held-out κ at the version's k, on the colour axis when the validation scored it; the
+walk's part for the plots is now 9 checks at each size.
 
 **The new kinds of lens: what comes first** (Claude's proposal, chosen by Andrew on 2026-12-27,
 L62; the backend is opened for this part alone, after the room's walk):
@@ -1633,6 +1638,10 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-27:** Andrew's answer to L66 (in chat: build both small additions to the layers at a
+  glance), and both built and walked: a click on a point opens the observatory at its node; a
+  validated lens has each layer's held-out κ under its plot [ROOM-34]. No question is open but
+  the standing last one. The new kinds of lens follow, starting with their reading and design.
 - **2026-12-27:** Andrew's answers to L64 and L65 (Build's charts keep following their box; the
   throwaway lenses go when the workshop's plan is finished), and the layers at a glance built and
   walked: one small flat plot per layer of the chosen lens, each on its layer's own two main

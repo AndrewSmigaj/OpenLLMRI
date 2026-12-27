@@ -14,6 +14,7 @@ import LensList from '../components/workshop/LensList'
 import { useCaptureLenses } from '../hooks/useCaptureLenses'
 import { useViewState, viewQuery, type OpenPanel } from '../hooks/useViewState'
 import type { LensSummary } from '../types/lens'
+import type { GlancePick } from '../utils/layerGlance'
 import { observatoryPath } from '../utils/rooms'
 import { benchOpen, toggleOpen } from '../utils/workshopPanels'
 
@@ -41,9 +42,10 @@ export default function Workshop() {
   const toTop = () => bench.current?.scrollTo?.({ top: 0, behavior: 'smooth' })
   const atTop = (panel: OpenPanel) => { setOpen(panel, true); toTop() }
   const choose = (lens: LensSummary) => update({ lens: lens.name, legacy: !!lens.legacy, sel: '', step: null })
-  const observe = (name: string, legacy: boolean) => navigate({
+  // The lens read in the observatory: from its first layer with nothing chosen, or at a node (a point clicked in its layers at a glance)
+  const observe = (name: string, legacy: boolean, at: GlancePick = { layer: 0, sel: '' }) => navigate({
     pathname: observatoryPath(institute.report?.layout ?? null),
-    search: `?${viewQuery({ ...view, lens: name, legacy, sel: '', step: null, layer: 0 })}`,
+    search: `?${viewQuery({ ...view, lens: name, legacy, step: null, ...at })}`,
   })
 
   const list = (
@@ -67,7 +69,7 @@ export default function Workshop() {
           view={view} update={update}
           visitor={visitor} rebuildFrom={rebuildFrom} scroller={bench}
           onRebuild={lens => { setRebuildFrom(lens); if (lens) atTop('build') }}
-          onObserve={lens => observe(lens.name, !!lens.legacy)} onBuilt={name => { setRebuildFrom(null); observe(name, false) }}
+          onObserve={(lens, at) => observe(lens.name, !!lens.legacy, at)} onBuilt={name => { setRebuildFrom(null); observe(name, false) }}
           onAxisBuilt={name => { // the new axis goes on the bench with its results; the form stays for the next contrast
             capture.reload()
             update({ lens: name, legacy: false, sel: '', step: null, open: toggleOpen(open, 'results', true) })

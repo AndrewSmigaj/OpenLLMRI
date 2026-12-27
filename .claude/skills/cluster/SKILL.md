@@ -396,7 +396,7 @@ OP-L3's list); on the right, the bench for the chosen lens. Its panels, by their
 | `preview` | one layer before the build, beside the form | OP-L11 |
 | `massmean` | a new lens of one mass-mean axis | OP-L5 |
 | `compare` | held-out scores per layer for the capture's lenses on one chart (AMI, κ or accuracy, on any axis), with a tuned lens's test line and its source's on the same items; it warns when the lenses were held out differently or hold other items | OP-L4's results, lens by lens |
-| `layers` | the layers at a glance: a small flat plot of each layer, a point in its node's colour or its own on the colour axis (`/app`'s `color`) | the lens's points and flows, read below |
+| `layers` | the layers at a glance: a small flat plot of each layer, a point in its node's colour or its own on the colour axis (`/app`'s `color`); on a validated lens, the layer's held-out κ under each plot; a click on a point opens the observatory at its node | the lens's points and flows, and its scores, read below; the click is `/app` OP-1 |
 | `validation` | the held-out scores, the comparison with raw space, Validate | OP-L4 |
 | `versions` | k per layer: the k profile to click, a row of suggestions, cut a version, save one | OP-L3 (a save queues reports) |
 | `tune`, `tuning` | the search's form with its count and estimate; the search behind a tuned lens | OP-L7 |
@@ -416,6 +416,18 @@ It returns `layers`, `items` (each with its `probe_id`, `label` and `categories`
 the three directions hold). Each item's node per layer is `assignments` in OP-L3's flows. The
 turning means the first two numbers alone can hold little of a layer: the workshop draws each
 layer on the two main directions of its own three, and says what share of the spread they keep.
+
+**The number under each plot**, on a validated lens: how well the layer's nodes match an axis on
+held-out items, κ at the version's k (`k_per_layer` in OP-L3's list), from OP-L4's validation. The
+workshop scores the colour axis when the validation scored it (`axes` names those it scored),
+else the first it scored. For a lens with one k at every layer (replace `K` and `AXIS`):
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s "http://localhost:8000/api/sessions/SID/lenses/NAME/validation" | $PY -c "import json,sys; v=json.load(sys.stdin); print(list(v['axes'])); print({int(l): round(ks['K']['heldout']['AXIS']['kappa'], 2) for l, ks in v['layers'].items()})"
+```
+
+A tuned lens's own validation reuses items that chose its settings: quote its search's test scores
+(OP-L7), as the workshop's line under the plots says.
 
 A lens with nodes opens in the observatory from the bench (`/app` OP-1 with `workspace:
 "observatory"`). Build (`/build`) holds the same forms until it retires.

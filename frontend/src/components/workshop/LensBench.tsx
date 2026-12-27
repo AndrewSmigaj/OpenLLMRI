@@ -23,6 +23,7 @@ import VersionsPanel from './VersionsPanel'
 import type { CaptureLenses } from '../../hooks/useCaptureLenses'
 import type { OpenPanel, UpdateView, ViewState } from '../../hooks/useViewState'
 import type { LensSummary } from '../../types/lens'
+import type { GlancePick } from '../../utils/layerGlance'
 import { lensAsSchema } from '../../utils/lensAsSchema'
 import { PANEL_TITLES, approachOf, lensPanels, newLensApproach, panelState, type LensPanel } from '../../utils/workshopPanels'
 
@@ -38,7 +39,7 @@ interface LensBenchProps {
   visitor: boolean // visitors only look
   rebuildFrom: LensSummary | null
   onRebuild: (lens: LensSummary | null) => void
-  onObserve: (lens: LensSummary) => void // read the lens in the observatory
+  onObserve: (lens: LensSummary, at?: GlancePick) => void // read the lens in the observatory, at a node when one is named
   onBuilt: (name: string) => void
   onAxisBuilt: (name: string) => void
   onTuned: (name: string) => void
@@ -101,7 +102,8 @@ export default function LensBench({ session, capture, chosen, named, open, onOpe
   const body = (lens: LensSummary, panel: LensPanel): ReactNode => {
     switch (panel) {
       case 'layers': // a new version cuts new nodes, so the plots are read again
-        return <GlancePanel key={`${lens.name}:${lens.current}`} session={session} lens={lens} view={view} update={update} disabled={visitor} />
+        return <GlancePanel key={`${lens.name}:${lens.current}`} session={session} lens={lens} view={view} update={update} disabled={visitor}
+          onObserve={at => onObserve(lens, at)} />
       case 'validation':
         return lens.validation ? <LensValidation session={session} lens={lens} />
           : <p className="text-xs text-ink-muted">Not validated yet. "Validate" in the lens's badges scores it on held-out items at every layer and k.</p>

@@ -24,10 +24,11 @@ import VersionsPanel from './VersionsPanel'
 
 // A chart's click handler is kept, so a test can click a cell of the k profile; and what it was last
 // given to draw, so a test can read the layers at a glance
-const chart = vi.hoisted(() => ({ click: null as null | ((params: { value: unknown }) => void), option: null as unknown }))
+type Clicked = { value: unknown; componentType?: string; seriesIndex?: number }
+const chart = vi.hoisted(() => ({ click: null as null | ((params: Clicked) => void), option: null as unknown }))
 vi.mock('echarts-gl', () => ({}))
 vi.mock('../../hooks/useEChart', () => ({
-  useEChart: (option: unknown, events: { onClick?: (params: { value: unknown }) => void } = {}) => {
+  useEChart: (option: unknown, events: { onClick?: (params: Clicked) => void } = {}) => {
     if (events.onClick) chart.click = events.onClick
     chart.option = option
     return { current: null }
@@ -338,12 +339,18 @@ describe('the layers at a glance', () => {
   const LENS = { name: 'tank-k5', kind: 'umap', legacy: false, session_id: 's1', current: 'v1', k_per_layer: [2, 2] } as LensSummary
   const LABEL: ColourSpec = { axis: 'label', values: ['aquarium', 'vehicle'], gradient: 'red-blue' }
   const seen: ViewState[] = []
+  const observed = vi.fn()
+  // Validated on both axes, at the k the version has (2) and at one it does not
+  const scored = (label: number, register: number) => ({ heldout: { label: { kappa: label }, register: { kappa: register } } })
+  const VALIDATION = { axes: { label: ['aquarium', 'vehicle'], register: ['formal', 'casual'] },
+    layers: { 0: { 2: scored(0.4, -0.02), 3: scored(0.9, 0.9) }, 1: { 2: scored(1, 0.25) } } } as unknown as Validation
+  const VALIDATED = { ...LENS, validation: { folds: {}, best: null, created_at: 't' } } as unknown as LensSummary
 
-  function Panel({ visitor = false }: { visitor?: boolean }) {
+  function Panel({ visitor = false, lens = LENS }: { visitor?: boolean; lens?: LensSummary }) {
     const [view, setView] = useState<ViewState>({ ...DEFAULT_VIEW, session: 's1', lens: 'tank-k5' })
     seen.push(view)
     const update: UpdateView = patch => setView(now => ({ ...now, ...(typeof patch === 'function' ? patch(now) : patch) }))
-    return <GlancePanel session="s1" lens={LENS} view={view} update={update} disabled={visitor} />
+    return <GlancePanel session="s1" lens={lens} view={view} update={update} disabled={visitor} onObserve={observed} />
   }
   type Drawn = { series: { name: string; data: number[][]; itemStyle: { color: (p: unknown) => string } }[]; title: { text: string }[] }
   const drawn = () => chart.option as Drawn
@@ -354,10 +361,14 @@ describe('the layers at a glance', () => {
   }
   const plots = () => screen.getByRole('img', { name: /^The layers at a glance/ })
 
+  const scores = () => drawn().title.map(title => title.text).filter(text => text.startsWith('held out'))
+
   beforeEach(() => {
     seen.length = 0
+    observed.mockClear()
     vi.spyOn(apiClient, 'getLensFlows').mockResolvedValue(FLOWS)
     vi.spyOn(apiClient, 'getLensTrajectory').mockResolvedValue(TRAJECTORY)
+    vi.spyOn(apiClient, 'getLensValidation').mockResolvedValue(VALIDATION)
   })
 
   it("draws a plot per layer from the 3-D view's points, each point in its node's colour, or in its own", async () => {
@@ -409,6 +420,51 @@ describe('the layers at a glance', () => {
     expect(screen.queryByRole('button', { name: /vehicle/ })).toBeNull()
     await userEvent.click(screen.getByRole('radio', { name: 'item' }))
     await waitFor(() => expect(plots().getAttribute('aria-label')).toMatch(/coloured by label$/))
+  })
+
+  it("writes each layer's held-out score under its plot on a validated lens, on the colour axis", async () => {
+    show(<Panel lens={VALIDATED} />)
+    await waitFor(() => expect(scores()).toEqual(['held out κ 0.40', 'held out κ 1.00']))
+    expect(apiClient.getLensValidation).toHaveBeenCalledWith('s1', 'tank-k5')
+    expect(screen.getByText(/Under each plot: how well the layer's nodes match label on held-out items/)).toBeTruthy()
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: /Axis/ }), 'register')
+    await waitFor(() => expect(scores()).toEqual(['held out κ −0.02', 'held out κ 0.25']))
+    expect(screen.getByText(/match register on held-out items/)).toBeTruthy()
+  })
+
+  it('asks for no validation and writes no score for a lens that is not validated', async () => {
+    show(<Panel />)
+    await waitFor(() => expect(chart.option).not.toBeNull())
+    expect(apiClient.getLensValidation).not.toHaveBeenCalled()
+    expect(scores()).toEqual([])
+    expect(screen.queryByText(/Under each plot/)).toBeNull()
+  })
+
+  it('draws the plots without scores when the validation cannot be read', async () => {
+    vi.spyOn(apiClient, 'getLensValidation').mockRejectedValue(new Error('gone'))
+    show(<Panel lens={VALIDATED} />)
+    await waitFor(() => expect(drawn()?.series).toHaveLength(2))
+    expect(scores()).toEqual([])
+    expect(screen.queryByText('gone')).toBeNull()
+  })
+
+  it("opens the observatory at a clicked point's node, the layer before it first in view", async () => {
+    show(<Panel />)
+    await waitFor(() => expect(chart.option).not.toBeNull())
+    expect(screen.getByText(/A click on a point opens the lens in the observatory/)).toBeTruthy()
+    chart.click?.({ componentType: 'series', seriesIndex: 1, value: [0, 0, 1] }) // item b at L1, in node 1
+    expect(observed).toHaveBeenCalledWith({ layer: 0, sel: 'L1C1' })
+    chart.click?.({ componentType: 'title', value: undefined }) // a plot's name is not a point
+    expect(observed).toHaveBeenCalledTimes(1)
+  })
+
+  it("does nothing on a visitor's click, and does not offer it", async () => {
+    show(<Panel visitor />)
+    await waitFor(() => expect(chart.option).not.toBeNull())
+    chart.click?.({ componentType: 'series', seriesIndex: 1, value: [0, 0, 1] })
+    expect(observed).not.toHaveBeenCalled()
+    expect(screen.queryByText(/A click on a point/)).toBeNull()
+    expect((drawn().series as unknown as { cursor: string }[]).map(s => s.cursor)).toEqual(['default', 'default'])
   })
 
   it("says so when the lens's points can't be read, and draws nothing", async () => {

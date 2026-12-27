@@ -7,8 +7,8 @@ pictures), docs/architecture/plan.md "The new app" (the roadmap)
 2026-12-27. Approved that morning (L60 to L63 on the design page, each Claude's recommendation,
 with Andrew's note that one approach to a lens is shown at a time and that agents are the main
 users). Part A, the room, was built and walked the same day in eight commits (`ea1a4b4` to
-`82a5f68`), each pushed. This report covers Part A, and, in its own section near the end, the
-layers at a glance, built that evening. Part B, the new kinds of lens, is still to come and gets
+`82a5f68`), each pushed. This report covers Part A, and, in their own sections near the end, the
+layers at a glance, built that evening, and its two small additions, built that night. Part B, the new kinds of lens, is still to come and gets
 its own report.
 
 ## What changed
@@ -187,9 +187,10 @@ its layer and the version's k. A hover names the item, its layer, its node and i
 values. The figure exports as a picture, a table and data.
 
 **What changed:** about 620 lines in three new files (`utils/layerGlance.ts`, its tests, and
-`components/workshop/GlancePanel.tsx`) and about 150 in six files of the room (the address's list
+`components/workshop/GlancePanel.tsx`) and about 150 in seven files of the room (the address's list
 of panels, the panels' rules, the bench, the page, their tests); 160 lines of the walk. No shared
-chart, hook or control was changed, and no file of Build's or of Layers'.
+chart or control was changed; of the shared hooks, only the address's list of open panels gained
+its one word. No file of Build's or of Layers' was touched.
 
 **The one finding that shaped it.** The plan said a flat plot of each layer from the 3-D view's
 points. The 3-D frame turns each layer to line up with the one before, so its first two directions
@@ -262,8 +263,89 @@ or the value shown alone, as in the observatory.
   Part A, so it has no flat plots either.
 - **A critic's look.** No helper agents, as for the room.
 
-**Left out, as suggestions (L66 on the design page):** a click on a point opening the observatory
-at that layer with its node chosen; a held-out score in each plot's corner.
+**Left out of that step, as suggestions (L66):** a click on a point opening the observatory at
+that layer with its node chosen; a held-out score in each plot's corner. Andrew approved both the
+same night; they are the next section.
+
+## The two small additions to the layers at a glance (added 2026-12-27, night)
+
+**Status: new (approved, 2026-12-27; L66).** Andrew's answer came in chat: Claude's
+recommendation, which was to build both. App only; the backend was not touched.
+
+**What they are:**
+
+- **A click on a point opens the observatory there.** The lens opens in the observatory with the
+  point's node chosen, the layer before the point's own first in view (so the node's arrivals
+  show beside where its items go), and the colour axis as the plots have it. Before, the way was
+  the button "Open in the observatory" and then finding the layer and the node by hand. Over a
+  point the pointer shows that a click does something, and a line under the plots says what. A
+  visitor's click does nothing, as the bench's button is off for a visitor.
+- **A held-out score under each plot, on a validated lens.** A line under each plot reads, for
+  example, "held out κ 0.57": how well that layer's nodes match an axis on held-out items, at
+  the version's k, from the lens's validation. A lens that is not validated has no such line and
+  is drawn exactly as before.
+
+**Particulars decided while building, Claude's:**
+
+- **The score is on the colour axis** when the validation scored that axis, which is the label
+  unless another is chosen. With the plots coloured on the register, a score on the label would
+  be about something else; this way muddy plots sit over low numbers and clean ones over high
+  numbers. When the validation did not score the colour axis, the first axis it scored is used,
+  and the line under the plots says so.
+- **It is κ**, the first line of the validation's own chart and the number in the lens's badge,
+  so the same number is read in three places.
+- **It sits under the plot**, not in the line above it: at the laptop size a plot is 111 pixels
+  wide and the line above already holds the layer, the k and the share kept.
+- **A tuned lens's line says so:** its own validation reuses items that chose its settings, and
+  its tuning's test scores are the honest ones (the validation's panel says the same).
+- **The click puts the layer before the point's own first in view**, not the point's own.
+
+**Check decision, as carried out:**
+
+| Decision | Carried out |
+|---|---|
+| `unit` for the rules | 11 more cases (37 in all): the grid with room under each plot; the score at the version's k on the colour axis, none where the validation has none, the fallback to the first axis scored; a score written to two places with a true minus; what the line under the plots says; where a click leads (the layer before, the first layer, a point with no node); the line's text and place under its plot; the pointer; the export's new field |
+| `unit in jsdom` for the section and the page | 5 more for the section: the scores drawn and following the colour axis; no validation asked for and no score on a lens not validated; the plots drawn without scores when the validation cannot be read; a click handed on with the layer and the node; a visitor's click doing nothing. 1 more for the page: the observatory opens at the clicked node with the colour axis and the open panels kept |
+| `e2e` | 2 new checks at each window size, and the part's other 7 run again, below |
+| `capture (for the owner)` | 2 new pictures at each size; the part's other pictures taken again, now with the scores |
+
+**What ran:**
+
+- The app's suite: **485 tests in 49 files, all passing** (468 before). Types and lint clean.
+- The MUD's gate (`make -C mud verify SCENARIO=smoketest`): passed. Its live smoke was not run:
+  the MUD's containers are stopped.
+- **The walk's part for the plots: 18 checks, 9 at 1600 by 900 and 9 at 1280 by 800, all
+  passing**, with no console errors and no refused request, and the room's first check with it.
+  The walk's other checks were not run again. The two new ones:
+  1. on the validated tank lens, something is written under every one of the 24 plots; the
+     exported data holds each layer's score, and all 24 equal the validation's own held-out κ at
+     k 5, on the label and then, with the axis changed, on the register; a lens that is not
+     validated has no line, the chart as tall as before, and no scores in its export;
+  2. a click on a point of L12 opens the observatory with that point's node chosen (the node the
+     hover named), L11 first in view and the colour axis kept; the observatory lists that node's
+     members; Back returns to the room with the section open.
+- **Three faults on the way, all the walk's own:** its first check wanted the note to end where
+  it now goes on; the new click check looked for a point by its colour while the plots were
+  coloured by node on the register, where nodes are grey mixes (it now colours by item first);
+  and the chart library lays a second canvas over a lit point, which the walk's reader of the
+  plots now steps past.
+- **The skills' lines, each command run as written:** `/cluster` gains a command that prints a
+  lens's held-out κ per layer (0.15 at L0 rising to 0.62 at L13 on the tank lens, as the plots
+  show); `/app` gains the click as a `show` command (delivered; the observatory opened at L12C2
+  with L11 first in view).
+
+**For agents.** The click is `show` with `workspace: observatory`, `sel` and `layer` (`/app`
+OP-1); the scores are a read of `GET …/validation` at the lens's `k_per_layer` (`/cluster`, under
+its table of panels, and OP-L4). Neither changes anything.
+
+**What was NOT tested, and why:**
+
+- **A visitor in the browser.** The walk has no visitor (the MUD is stopped); the jsdom tests
+  hold a visitor's click off.
+- **A validation that did not score the colour axis,** in the browser: every validation in this
+  lake scored every axis its capture has. A unit test holds the fallback.
+- **A large lens**, as above.
+- **A critic's look.** No helper agents.
 
 ## For Andrew
 
@@ -283,7 +365,9 @@ at that layer with its node chosen; a held-out score in each plot's corner.
   until this plan is finished, and their folders are removed by hand then** (L65, answered
   2026-12-27).
 - **The layers at a glance:** his look at the plots beside the 3-D view, on the pictures page; its
-  particulars are Claude's (the section above); one question, L66, on two small additions.
+  particulars are Claude's (the section above). The two small additions he approved (L66) are
+  built: a click on a point opens the observatory at its node, and a validated lens has each
+  layer's held-out κ under its plot; their particulars are Claude's too (the section above).
 - **Waiting, as before:** the backend's own wording still says scene families whatever field holds
   them, and the analysts' packets carry it; the backend is closed for that.
 - **Next:** Part B, the new kinds of lens, starting with its reading and design.

@@ -30,7 +30,7 @@ listed under "Lenses this plan made".
 
 ## State
 
-Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Andrew answered L64 and L65 the same evening, each the recommended choice: Build's charts keep following their box, and the six throwaway lenses stay until this plan is finished, then go. The layers at a glance is built and walked the same evening (its entry is the last below); one question on two small additions to it is with him (L66). Next is Part B, starting with B0, its reading and design.
+Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Andrew answered L64 and L65 the same evening, each the recommended choice: Build's charts keep following their box, and the six throwaway lenses stay until this plan is finished, then go. The layers at a glance is built and walked the same evening. Andrew answered L66 that night, in chat: Claude's recommendation, which was to build both small additions (a click on a point opening the observatory there, and a held-out score with each plot). Both are built and walked (the last entry below). Next is Part B, starting with B0, its reading and design.
 
 ## In flight
 
@@ -52,6 +52,7 @@ Part A, the room:
 After the walk:
 
 - [x] The layers at a glance: a row of small flat plots of the chosen lens, one per layer
+- [x] Its two small additions (L66): a click on a point opens the observatory there; a held-out score with each plot
 
 Part B, the new kinds of lens (the backend opened for it alone):
 
@@ -98,6 +99,8 @@ Filled in as steps add actions: the room's action, the route it calls, the skill
 | Tune over chosen values | `POST …/tune` with `grid` (lists: `n_neighbors`, `dimensions`, `min_dist`, `metric`), `k_min`, `k_max`, `test_share`, `n_folds`, `family_field`, `seed`, `draws` | `/cluster` OP-L7 (the `metric` list and the smallest search: step A7) | A5 |
 | open the new-lens form with its preview | `show` with `open: ["build", "preview"]` | `/app` OP-1 (`preview` is in its table) | A5 |
 | the layers at a glance: a flat plot of each layer, by node or by item on the colour axis (it shows; it changes nothing) | read `GET …/trajectory` (`points` as `[item][layer]`, `share`) and `GET …/flows` (`assignments`); open it with `show` and `open: ["layers"]`, `color` | `/cluster`'s table of panels and OP-L3; `/app` OP-1 | the layers at a glance |
+| the number under each plot of a validated lens: the layer's held-out κ at the version's k | read `GET …/validation` (`layers[L][k].heldout[AXIS].kappa`; `axes` names the axes scored) with the lens listing's `k_per_layer` | `/cluster`, under its table of panels (a command that prints them), and OP-L4 | the two additions (L66) |
+| a click on a point of a plot: the observatory at the point's node | `POST /api/commands`, verb `show`, with `workspace: observatory`, `sel` (the node, `L12C2`) and `layer` (the node's layer counted from 0, less one) | `/app` OP-1 (an example under the layers at a glance) | the two additions (L66) |
 
 The gaps, closed at step A7 (its entry says what the skill already had): `/cluster` OP-L1 now
 names `filters` and `seed` and how a rebuild's fields are read from a lens's listing; OP-L11 names
@@ -568,3 +571,58 @@ Both are Claude's recommendation. Nothing was removed.
 - **Not built (L66, with Andrew):** a click on a point opening the observatory there; a held-out
   score in each plot's corner.
 - **Not tested:** a lens larger than 499 items; see the report.
+
+### The two small additions to the layers at a glance (2026-12-27, night)
+
+Andrew's answer to L66 came in chat: Claude's recommendation, which was to build both. The form
+holds no answer for that card. The check decision was written under "In flight" before any code
+and is kept here:
+
+| What | Check | Why |
+|---|---|---|
+| Where a click leads (the layer in view, the node chosen); which score a plot shows (the axis, the k, a k the validation lacks); the grid's height with the line under each plot; the line's text and place; the export's new field | unit tests on `utils/layerGlance.ts` | pure rules with edges (the first layer, a point with no node, a negative or missing score) |
+| The section fetches the validation only for a validated lens, draws the lines, and hands a click on to the room; a visitor's click does nothing | tests in jsdom on the section and on the page | wiring that a unit test of the rules cannot see |
+| The click really opens the observatory at the node, and Back returns to the room as it was; the lines are drawn and legible at both sizes | the walk's `glance` part, at 1600 by 900 and 1280 by 800, with pictures looked at | only the real chart library and the real pages show it |
+| Nothing else moved | the whole app suite, types, lint, the MUD's gate | the shared grid rule changes shape (one more field) |
+| No critic | none | the critic allowance is used up; the pictures go on the pictures page for Andrew |
+
+- **Read before building:** how the room opens the observatory (`observe` in `pages/Workshop.tsx`),
+  what the address's `layer` means there (the first column in view, clamped so the last steps fill
+  the view), how a chosen node shows (`sel`), what the validation holds per layer and k
+  (`heldout[axis]` with κ, accuracy, the worst fold and AMI, for every axis it scored), and the
+  shared chart hook's click.
+- **Built, a click:** a click on a point opens the lens in the observatory with the point's node
+  chosen, the layer before the point's own first in view (so the node's arrivals show beside
+  where its items go) and the rest of the address kept, the colour axis with it. Over a point the
+  pointer says a click does something, and a line under the plots says what. A visitor's click
+  does nothing and neither is offered, as the bench's own button is off for a visitor.
+- **Built, a score:** on a validated lens a line under each plot reads "held out κ 0.57": the
+  layer's held-out κ at the version's k, from the lens's validation. It is on the colour axis
+  when the validation scored that axis, else on the first axis it scored; a line under the plots
+  says which, and says of a tuned lens that its own validation reuses items that chose its
+  settings. A layer whose k the validation did not score has no number. A lens that is not
+  validated has no line and is drawn exactly as before. The room for the line is kept from the
+  first draw, so the plots do not jump when the scores arrive. The JSON export's line per layer
+  gains `heldout_kappa`, and its recipe says which axis.
+- **Decided while building (Claude's):** κ, not AMI: it is the first line of the validation's own
+  chart and the number in the lens's badge. Under the plot, not in the line above it: at the
+  laptop size a plot is 111 pixels wide and the line above already holds the layer, the k and the
+  share. On the colour axis: with the plots coloured on the register, a score on the label would
+  be about something else.
+- **Checks:** 11 more unit cases for the rules (37 in all), 5 more for the section in jsdom, 1
+  more for the page; the suite is 485 in 49 files, all passing; types and lint clean. The walk's
+  part for the plots has two new checks and is 9 at each size, all passing, with the room's first
+  check; the walk's other checks were not run again. Three faults on the way were the walk's own:
+  its first check wanted the note to end where it now goes on; the new click check looked for a
+  point by its colour with the plots coloured by node on the register, where nodes are grey
+  mixes; and the chart library lays a second canvas over a lit point, which the walk's reader of
+  the plots now steps past. A visitor's click is held by the jsdom tests alone: the walk has no
+  visitor, as the MUD is stopped.
+- **Pictures:** `screens/new-app/workshop/new/workshop-{1600,1280}-glance-{scores-register,click}.png`
+  are new; the other `glance-…` pictures were taken again and now show the scores.
+- **The skills' lines, run as written:** `/cluster` (the row of the table of panels; a command
+  that prints a lens's held-out κ per layer, which answered 0.15 at L0 rising to 0.62 at L13 on
+  the tank lens, as the plots show); `/app` (the click as a `show` command, delivered to the open
+  app, which opened the observatory at L12C2 with L11 first in view).
+- **Not tested:** a lens larger than 499 items; a validation older than its lens's axes (the
+  fallback to the first axis scored is held by a unit test, not seen in the browser).
