@@ -1,0 +1,755 @@
+// The lens workshop's walk (docs/plans/new-app-step-7.md, step A6): every line of the new app's
+// checklist for the workshop and the shell's lines for a room (docs/architecture/plan.md "The new
+// app's checklist"), in a real browser against the real backend, at desktop and laptop sizes, with
+// pictures into screens/new-app/workshop/new/ named as Build's are in original/. Run it with the
+// Playwright tool's "run code" call (filename: this file) while the backend (no model needed) and the
+// app are up; the MUD may be stopped.
+//
+// It reads lenses that are in this lake: on the tank capture a saved and validated lens, a tuned
+// one, the lens on attention's write and a legacy schema; on the objects capture a mass-mean axis and
+// a lens whose axes analysis has run. Its last part starts jobs from the room's own forms, on about
+// 100 items of the tank capture: a preview of one layer, a build, a validation, a new version cut from
+// a click on the k profile, the smallest search, the axes analysis and a mass-mean axis. That part
+// leaves three small lenses in the lake (MADE below; no route deletes a lens), once: a later run finds
+// them and reads them without starting the job again. It never presses Save, a report's Write button
+// or the analysts' test, each of which starts analysts.
+//
+// Its `show` command reaches every open app, so close other windows of the app first. It returns one
+// line per check: ok, or what went wrong; then the requests the backend refused.
+async (page) => {
+  const APP = 'http://localhost:5173'
+  const API = 'http://localhost:8000'
+  const SHOTS = '/home/emily/OpenLLMRI/screens/new-app/workshop/new'
+  const TANK = 'session_1434a9be'
+  const OBJECTS = 'session_2be574c4'
+  const VALIDATED = 'tank-k5-n15' // saved, validated
+  const TUNED = 'tank-k5-n15-tuned'
+  const ATTENTION = 'tank-k5-n15-attention' // the lens on attention's write
+  const LEGACY = 'tank_polysemy_k6_n15'
+  const AXIS = 'harm-axis-v2' // a mass-mean axis on the objects capture
+  const AXES_RUN = 'objects-k3-n15-tuned' // a lens whose axes analysis has run
+  const MADE = { lens: 'walk-bench', tuned: 'walk-bench-tuned', axis: 'walk-axis' } // what the jobs part leaves, on the tank capture
+  const SIZES = [{ name: '1600', width: 1600, height: 900 }, { name: '1280', width: 1280, height: 800 }]
+  const ONLY = null // a pattern, for a second look at one part: only the checks whose line matches are run
+  const ONLY_SIZE = null // '1600' or '1280', for a second look at one size
+  const JOB = 170000 // the longest a check waits for a job; one that runs out says so and is run again
+  const SEARCH = 420000 // and for a search, which also builds and validates its tuned lens
+
+  const results = []
+  const errors = []
+  const failed = [] // requests the backend refused (a lens answers 404 for what isn't worked out yet)
+  const onPageError = e => errors.push(String(e).slice(0, 200))
+  const onConsole = m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)) }
+  const onResponse = r => { if (r.status() >= 400) failed.push(`${r.status()} ${new URL(r.url()).pathname}`) }
+  page.on('pageerror', onPageError)
+  page.on('console', onConsole)
+  page.on('response', onResponse)
+  // a refused request is logged by the browser as an error too, and so is the stopped MUD's socket: listed apart
+  const real = list => list.filter(text => !text.startsWith('Failed to load resource') && !/WebSocket connection to 'ws:/.test(text))
+
+  const param = key => new URL(page.url()).searchParams.get(key)
+  const path = () => new URL(page.url()).pathname
+  const expect = (condition, note) => { if (!condition) throw new Error(note) }
+  const until = async (test, note, ms = 8000) => {
+    const end = Date.now() + ms
+    while (!(await test())) {
+      if (Date.now() > end) throw new Error(typeof note === 'function' ? await note() : note)
+      await page.waitForTimeout(200)
+    }
+  }
+  const seen = (locator, note, least = 1, ms = 8000) => until(async () => (await locator.count()) >= least, note, ms)
+  const gone = (locator, note) => until(async () => (await locator.count()) === 0, note)
+  const address = (key, value) => until(() => (param(key) ?? '') === value, () => `${key} is "${param(key)}" in the address, not "${value}"`, 5000)
+  const text = async locator => ((await locator.innerText()) || '').replace(/\s+/g, ' ').trim()
+  const api = async route => (await page.request.get(`${API}${route}`)).json()
+  const lensesOf = async session => { const found = await api(`/api/sessions/${session}/lenses`); return found.lenses ?? found }
+  const lensNamed = async name => (await lensesOf(TANK)).find(lens => lens.name === name && !lens.legacy) ?? null
+
+  const query = (session, lens, open = '', legacy = false) =>
+    `session=${session}&lens=${lens}${legacy ? '&legacy=1' : ''}${open ? `&open=${open}` : ''}`
+  const list = () => page.getByRole('navigation', { name: "The capture's lenses" })
+  const bench = () => page.locator('[data-panel][id="bench"]')
+  const lensBox = name => page.getByRole('region', { name: `The lens ${name}`, exact: true })
+  const room = async (search) => {
+    await page.goto(`${APP}/rooms/lens_workshop?${search}`)
+    await list().getByRole('button').first().waitFor({ timeout: 30000 })
+    await page.waitForTimeout(500)
+  }
+  // A folding panel of the bench, by the start of its title line
+  const triggers = within => within.locator('button[aria-expanded][data-state]').filter({ hasText: /^▸/ })
+  const trigger = title => triggers(bench()).filter({ hasText: new RegExp(`^▸\\s*${title}`) })
+  const panel = title => trigger(title).locator('xpath=../..')
+  const isOpen = async title => (await trigger(title).getAttribute('aria-expanded')) === 'true'
+  const setPanel = async (title, on) => { if ((await isOpen(title)) !== on) await trigger(title).click() }
+  const charts = (title, least, ms = 15000) => seen(panel(title).locator('canvas'), `${title}: fewer than ${least} charts are drawn`, least, ms)
+  const shot = async (size, part) => page.screenshot({ path: `${SHOTS}/workshop-${size.name}-${part}.png` })
+  // A part of the bench scrolled to its top, then pictured a window at a time (-2, -3)
+  const shotOf = async (locator, size, part, most = 3) => {
+    await locator.evaluate(el => el.scrollIntoView({ block: 'start' }))
+    await page.waitForTimeout(600)
+    const box = await locator.evaluate(el => ({ height: el.getBoundingClientRect().height, view: el.closest('.overflow-y-auto').clientHeight }))
+    const count = Math.max(1, Math.min(most, Math.ceil(box.height / box.view)))
+    for (let i = 0; i < count; i++) {
+      if (i > 0) {
+        await locator.evaluate((el, by) => el.closest('.overflow-y-auto').scrollBy(0, by), box.view - 60)
+        await page.waitForTimeout(500)
+      }
+      await shot(size, i ? `${part}-${i + 1}` : part)
+    }
+  }
+  // What an export menu's item saves: its file's name and text
+  const exported = async (menu, item) => {
+    const saved = page.waitForEvent('download', { timeout: 8000 })
+    await menu.click()
+    await page.getByRole('button', { name: item }).click()
+    const download = await saved
+    const chunks = []
+    for await (const chunk of await download.createReadStream()) chunks.push(chunk)
+    return { name: download.suggestedFilename(), text: Buffer.concat(chunks).toString('utf8') }
+  }
+  const fits = async locator => locator.evaluate(el => el.scrollWidth <= el.clientWidth + 1)
+  const show = view => page.request.post(`${API}/api/commands`, { data: { verb: 'show', by: 'the-walk', view } })
+
+  const check = async (size, line, run) => {
+    if (ONLY && !ONLY.test(line)) return
+    const before = errors.length
+    try {
+      await run()
+      const fresh = real(errors.slice(before))
+      results.push(`${size.name} | ${line} | ${fresh.length ? `console errors: ${fresh.join(' / ')}` : 'ok'}`)
+    } catch (e) {
+      results.push(`${size.name} | ${line} | FAILED: ${String(e.message || e).split('\n')[0].slice(0, 240)}`)
+    }
+  }
+
+  // A cell of the k profile, in its grid inside the chart's margins: 24 layers across, k 2 to 10 upward
+  const profileSpot = (at, layer, k) => ({ x: at.x + 40 + ((at.width - 110) * (layer + 0.5)) / 24, y: at.y + at.height - 64 - ((at.height - 92) * (k - 1.5)) / 9 })
+  const listPanel = () => page.locator('[data-panel][id="list"]')
+  const inList = name => list().getByRole('button').filter({ has: page.getByText(name, { exact: true }) })
+  const buildForm = () => page.getByRole('group', { name: 'Build a lens with nodes per layer' })
+  const titleOf = async title => (await text(trigger(title))).replace(/^▸ ?/, '')
+
+  // What the room shows of lenses that are there: nothing is started
+  const reading = async (size) => {
+    await check(size, 'the room: the list by approach, the bench for the chosen lens, each folded panel saying where the lens stands', async () => {
+      await room(query(TANK, VALIDATED))
+      expect(path() === '/rooms/lens_workshop', `the page is ${path()}`)
+      await seen(list().getByRole('region', { name: 'Lenses with nodes' }).getByRole('button'), 'the list has fewer than six lenses with nodes', 6)
+      await seen(list().getByRole('region', { name: 'Legacy schemas' }).getByRole('button'), 'the list has fewer than five legacy schemas', 5)
+      const chosen = await text(list().locator('button[aria-current="true"]'))
+      expect(/v1 saved · κ 0\.62 at L13/.test(chosen), `the chosen lens's line reads "${chosen}"`)
+      const box = lensBox(VALIDATED)
+      const head = await text(box.locator('header'))
+      expect(/v1 saved/.test(head) && /held out: κ 0\.62 at L13 \(k 5\)/.test(head), `the header reads "${head.slice(0, 200)}"`)
+      for (const name of ['Validate again', 'Rebuild with…', 'Open in the observatory'])
+        await seen(box.getByRole('button', { name, exact: true }), `no "${name}" button`)
+      const lines = (await triggers(bench()).allInnerTexts())
+        .map(line => line.replace(/\s+/g, ' ').replace(/^▸ ?/, '').trim())
+      const want = [/^New lens$/, /^Compare lenses \d+ validated$/, /^Validation κ 0\.62 at L13 \(k 5\) · weaker folds$/,
+        /^k per layer and versions v1 saved · 1 version$/, /^Tune$/, /^Axes (not run|run)$/, /^Report$/]
+      expect(lines.length === want.length && want.every((line, i) => line.test(lines[i])), `the title lines read: ${lines.join(' | ')}`)
+      expect((param('open') ?? '') === '', `open is "${param('open')}" on a plain link`)
+      const dock = await page.locator('[data-panel][id="dock"]').boundingBox()
+      expect(dock && dock.height < 60, `the terminal is not folded: its dock is ${dock && Math.round(dock.height)} px tall`)
+      await shot(size, 'top')
+    })
+
+    await check(size, 'the top bar: the capture and the lens, legacy schemas apart; a lens chosen in the list or the top bar is in the address', async () => {
+      await room(query(TANK, VALIDATED))
+      const capture = page.locator('select').nth(0)
+      const lens = page.locator('select').nth(1)
+      expect((await capture.inputValue()) === TANK, `the capture picker holds ${await capture.inputValue()}`)
+      const groups = await lens.locator('optgroup').evaluateAll(all => all.map(group => group.label))
+      expect(groups.includes('Lenses') && groups.includes('Legacy schemas'), `the lens picker's groups are ${groups.join(', ')}`)
+      await inList(TUNED).click()
+      await address('lens', TUNED)
+      await seen(lensBox(TUNED), 'the bench did not take the lens chosen in the list')
+      expect((await lens.inputValue()).endsWith(TUNED), `the lens picker holds ${await lens.inputValue()}`)
+      await seen(trigger('Tuning'), 'a tuned lens has no Tuning panel')
+      expect(/tuned: test AMI/.test(await text(lensBox(TUNED).locator('header'))), 'the tuned badge is missing')
+      const value = await lens.locator('option').evaluateAll((all, name) => (all.find(o => o.textContent.trim().startsWith(name)) || {}).value, LEGACY)
+      await lens.selectOption(value)
+      await address('lens', LEGACY)
+      const box = lensBox(LEGACY)
+      await seen(box, 'the bench did not take the legacy schema')
+      expect(/legacy/.test(page.url()), `the address does not say the schema is a legacy one: ${page.url().split('?')[1]}`)
+      const head = await text(box)
+      expect(/legacy schema · 499 items/.test(head) && /Built before lenses/.test(head), `the legacy schema's header reads "${head.slice(0, 160)}"`)
+      expect((await triggers(box).count()) === 0, 'a legacy schema shows sections')
+      expect((await box.getByRole('button', { name: 'Rebuild with…' }).count()) === 0, 'a legacy schema offers a rebuild')
+      await seen(box.getByRole('button', { name: 'Open in the observatory' }), 'a legacy schema has no way to the observatory')
+      expect((await text(list().locator('button[aria-current="true"]'))).startsWith(LEGACY), 'the list does not mark the legacy schema')
+      await shot(size, 'legacy')
+    })
+
+    await check(size, 'the open panels are in the address, in the bench\'s order, and a reload keeps them', async () => {
+      await room(query(TANK, VALIDATED, 'validation+versions'))
+      expect(await isOpen('Validation') && await isOpen('k per layer'), 'the panels the address names are not open')
+      expect(!(await isOpen('Report')) && !(await isOpen('Tune')), 'a panel the address does not name is open')
+      await setPanel('Validation', false)
+      await address('open', 'versions')
+      await setPanel('Report', true)
+      await address('open', 'versions report')
+      await page.reload()
+      await list().getByRole('button').first().waitFor({ timeout: 20000 })
+      await until(async () => await isOpen('Report') && await isOpen('k per layer') && !(await isOpen('Validation')), 'the reload lost the open panels')
+    })
+
+    await check(size, 'validation: held-out scores across the layers and the k profile, each chart with its exports', async () => {
+      await room(query(TANK, VALIDATED, 'validation'))
+      await charts('Validation', 3)
+      const menus = panel('Validation').getByRole('button', { name: 'Export ▾' })
+      await seen(menus, 'the validation charts have fewer than three export menus', 3)
+      const names = []
+      for (let i = 0; i < 3; i++) {
+        const file = await exported(menus.nth(i), 'JSON data')
+        expect(JSON.parse(file.text).recipe, `the export ${file.name} carries no recipe`)
+        names.push(file.name)
+      }
+      expect(names.some(name => /k_profile/.test(name)), `no export is the k profile's: ${names.join(', ')}`)
+      await shotOf(panel('Validation'), size, 'validation')
+    })
+
+    await check(size, 'k per layer: the suggestions beside each layer\'s k, the k profile to click, a row taken whole; nothing cut, Save not pressed', async () => {
+      await room(query(TANK, TUNED, 'versions'))
+      const body = panel('k per layer')
+      const table = body.getByRole('table', { name: 'k per layer' })
+      await seen(table.getByRole('spinbutton'), 'the k table has fewer than 24 boxes', 24)
+      for (const row of ['elbow', 'silhouette', 'levels', 'held-out best'])
+        await seen(table.getByRole('button', { name: row, exact: true }), `no "${row}" row`)
+      expect(await fits(table.locator('xpath=..')), 'the k table scrolls sideways')
+      const cut = body.getByRole('button', { name: 'Cut a new version with these k' })
+      expect(await cut.isDisabled(), 'a version can be cut before any k is changed')
+      const profile = body.getByRole('img', { name: /The k profile/ }).locator('canvas').first()
+      await profile.waitFor({ timeout: 15000 })
+      await page.waitForTimeout(800)
+      const at = await profile.boundingBox()
+      const l10 = body.getByRole('spinbutton', { name: 'k at L10', exact: true })
+      const was = await l10.inputValue()
+      const next = was === '7' ? 6 : 7
+      const spot = profileSpot(at, 10, next)
+      await page.mouse.click(spot.x, spot.y)
+      await until(async () => (await l10.inputValue()) === String(next), async () => `a click on the profile at L10, k ${next} left L10 at k ${await l10.inputValue()}`)
+      expect(await cut.isEnabled(), 'a changed k does not let a version be cut')
+      await shotOf(body, size, 'k-per-layer-draft', 1)
+      await body.getByRole('button', { name: 'reset', exact: true }).click()
+      await until(async () => (await l10.inputValue()) === was, 'reset did not put L10 back')
+      await table.getByRole('button', { name: 'elbow', exact: true }).click()
+      await page.waitForTimeout(400)
+      const row = (await table.locator('tr').filter({ has: page.getByRole('button', { name: 'elbow', exact: true }) }).locator('td').allInnerTexts()).slice(1)
+      const boxes = await table.getByRole('spinbutton').evaluateAll(all => all.map(box => box.value))
+      const off = row.findIndex((value, i) => /^\d+$/.test(value.trim()) && value.trim() !== boxes[i])
+      expect(off < 0, `after taking the elbow row, the box at index ${off} holds ${boxes[off]} beside the row's ${row[off]}`)
+      if (await cut.isEnabled()) await body.getByRole('button', { name: 'reset', exact: true }).click()
+      await seen(body.getByRole('button', { name: /^Save v\d+$/ }), 'a draft version has no Save button') // never pressed: a save starts the analysts
+      await seen(body.getByRole('textbox', { name: 'Keywords for the saved version' }), 'no box for a saved version\'s keywords')
+      await shotOf(body, size, 'k-per-layer')
+      await room(query(TANK, VALIDATED, 'versions'))
+      await seen(panel('k per layer').getByText('v1 is saved'), 'a saved version does not say so')
+      expect((await panel('k per layer').getByRole('button', { name: /^Save v/ }).count()) === 0, 'a saved version offers Save again')
+    })
+
+    await check(size, 'compare: lenses on one chart by held-out score, the key to a tuned lens\'s test line, the export', async () => {
+      await room(query(TANK, TUNED))
+      await listPanel().getByRole('button', { name: 'Compare', exact: true }).click()
+      await address('open', 'compare')
+      expect(/^Compare lenses \d+ validated/.test(await titleOf('Compare lenses')), 'the title line does not count the validated lenses')
+      await charts('Compare lenses', 1)
+      const body = await text(panel('Compare lenses'))
+      expect(/Solid: held out on the lens's own folds/.test(body) && /test portion/.test(body), 'the key to the chart\'s lines is missing')
+      const file = await exported(panel('Compare lenses').getByRole('button', { name: 'Export ▾' }), 'JSON data')
+      expect(JSON.parse(file.text).recipe && /"warnings"/.test(file.text), `the export ${file.name} has no recipe or no warnings`)
+      await shotOf(panel('Compare lenses'), size, 'compare', 1)
+    })
+
+    await check(size, 'tune: the form with its estimate and its check on the name, Advanced with the grid as values to switch; a tuned lens\'s charts and winners', async () => {
+      await room(query(TANK, VALIDATED, 'tune'))
+      const form = page.getByRole('group', { name: `Tune ${VALIDATED}`, exact: true })
+      await seen(form, 'the tune form is not drawn')
+      const estimate = () => text(form.getByText(/settings × \d+ layers/))
+      const first = await estimate()
+      expect(/^9 settings × 24 layers × 5 folds × 5 test draws: about \d+ min to search/.test(first), `the estimate reads "${first}"`)
+      await seen(form.getByText(/a lens of this name exists/), 'a taken name is not refused')
+      expect(await form.getByRole('button', { name: 'Tune', exact: true }).isDisabled(), 'Tune is on with a taken name')
+      await form.getByRole('button', { name: /^Advanced/ }).click()
+      await form.getByRole('group', { name: 'Dimensions', exact: true }).getByRole('button', { name: '12', exact: true }).click()
+      await until(async () => /^6 settings/.test(await estimate()), async () => `with a dimension switched off the estimate reads "${await estimate()}"`)
+      for (const name of ['k from', 'k to', 'Test share', 'Folds', 'Test draws'])
+        await seen(form.getByRole('slider', { name, exact: true }), `no "${name}" slider`)
+      await seen(form.getByRole('group', { name: 'Metrics', exact: true }).getByRole('button'), 'no metrics to switch')
+      expect(await fits(form), 'the tune form is wider than its panel')
+      await shotOf(panel('Tune'), size, 'tune')
+      await room(query(TANK, TUNED, 'tuning'))
+      await charts('Tuning', 1)
+      expect(/AMI chosen on/.test(await text(panel('Tuning'))), 'the winners\' table is missing')
+      await shotOf(panel('Tuning'), size, 'tuning')
+    })
+
+    await check(size, 'the axes analysis: not run on one lens, run on another with its charts and their exports', async () => {
+      await room(query(TANK, VALIDATED, 'axes'))
+      expect((await titleOf('Axes')) === 'Axes not run', `the title line reads "${await titleOf('Axes')}"`)
+      await seen(panel('Axes').getByRole('button', { name: 'Work out the axes' }), 'no button to work the axes out')
+      await shotOf(panel('Axes'), size, 'axes', 1)
+      await room(query(OBJECTS, AXES_RUN, 'axes'))
+      expect((await titleOf('Axes')) === 'Axes run', `the title line reads "${await titleOf('Axes')}"`)
+      await charts('Axes', 4)
+      const menus = panel('Axes').getByRole('button', { name: 'Export ▾' })
+      await seen(menus, 'the axes charts have fewer than four export menus', 4)
+      const file = await exported(menus.first(), 'CSV table')
+      expect(file.text.split('\n').length > 2, `the export ${file.name} holds no rows`)
+      await shotOf(panel('Axes'), size, 'axes-run')
+    })
+
+    await check(size, 'a mass-mean axis: its own group, its results, readings by class of any capture, routing and tokens; the observatory sends it back', async () => {
+      await room(query(OBJECTS, AXIS, 'results'))
+      await seen(list().getByRole('region', { name: 'Mass-mean axes' }).getByRole('button'), 'the list has no group of mass-mean axes', 2)
+      const names = await page.locator('select').nth(1).locator('option').allInnerTexts()
+      expect(names.some(name => name.trim().startsWith(AXIS)), 'the top bar\'s lens picker does not list the axis')
+      const box = lensBox(AXIS)
+      const head = await text(box.locator('header'))
+      expect(/mass-mean: \w+ at −1, \w+ at \+1 · \d+ items · token position 1/.test(head), `the header reads "${head.slice(0, 160)}"`)
+      expect((await box.getByRole('button', { name: 'Open in the observatory' }).count()) === 0
+        && (await box.getByRole('button', { name: 'Rebuild with…' }).count()) === 0, 'an axis offers the observatory or a rebuild')
+      expect(/^Results accuracy 0\.\d+ at L\d+/.test(await titleOf('Results')), `the title line reads "${await titleOf('Results')}"`)
+      await charts('Results', 2)
+      const body = panel('Results')
+      await seen(body.locator('label').filter({ hasText: /^capture/ }).locator('select'), 'no capture to read through the axis')
+      await seen(body.getByRole('button', { name: /^Work out( again)?$/ }), 'no routing and tokens')
+      await shot(size, 'mass-mean-top')
+      await shotOf(body, size, 'mass-mean-results')
+      await page.goto(`${APP}/rooms/observatory?${query(OBJECTS, AXIS)}`)
+      await seen(page.getByText(/is a mass-mean axis: it has no nodes to read/), 'the observatory does not say an axis has no nodes', 1, 15000)
+      await page.getByRole('link', { name: 'the lens workshop' }).click()
+      await until(() => path() === '/rooms/lens_workshop' && param('lens') === AXIS, 'the observatory\'s link did not lead back to the axis in the workshop')
+    })
+
+    await check(size, 'reports: the lens report and the k advisor, the analysts\' test status and its button; none pressed', async () => {
+      await room(query(TANK, VALIDATED, 'versions+report'))
+      await seen(bench().getByText(/(passed|failed) their tests on \d{4}-\d\d-\d\d/), 'the analysts\' line does not say how their tests went')
+      await seen(bench().getByRole('button', { name: `Test them on ${VALIDATED}` }), 'no button to test the analysts')
+      const report = panel('Report')
+      await seen(report.getByText('LLM-written'), 'the lens\'s written report is not shown', 1, 15000)
+      expect(/numbers checked \(\d+\)/.test(await text(report)), 'the report does not say its numbers were checked')
+      for (const name of ['Write again', 'Ask']) await seen(report.getByRole('button', { name, exact: true }), `no "${name}" button`) // not pressed
+      expect(/k advisor/i.test(await text(panel('k per layer'))), 'the k advisor is not under the versions')
+      await shotOf(panel('Report'), size, 'report')
+    })
+
+    await check(size, 'a new lens with nodes: Basic, a number typed, the check on the name, Advanced, settings per layer; the preview opens beside the form', async () => {
+      await room(query(TANK, VALIDATED))
+      await listPanel().getByRole('button', { name: 'New lens', exact: true }).click()
+      await address('open', 'build')
+      expect((await page.getByRole('radio', { name: 'Nodes per layer' }).getAttribute('aria-checked')) === 'true', 'the form for nodes is not the one shown')
+      const form = buildForm()
+      for (const name of ['Neighbours', 'Dimensions', 'Min. distance', 'k'])
+        await seen(form.getByRole('slider', { name, exact: true }), `no "${name}" slider`)
+      await seen(form.getByRole('radiogroup', { name: 'Metric', exact: true }).getByRole('radio'), 'no metric to choose', 2)
+      await shotOf(panel('New lens'), size, 'new-lens', 1)
+      const name = form.getByRole('textbox', { name: 'Name', exact: true })
+      const typed = form.getByRole('textbox', { name: 'Neighbours, typed' })
+      await typed.fill('23')
+      await typed.press('Enter')
+      await until(async () => /n23/.test(await name.inputValue()), async () => `with 23 neighbours typed the name is "${await name.inputValue()}"`)
+      await name.fill(VALIDATED)
+      await seen(form.getByText('Name: a lens of this name exists.'), 'a taken name is not refused')
+      expect(await form.getByRole('button', { name: 'Build', exact: true }).isDisabled(), 'Build is on with a taken name')
+      await form.getByRole('button', { name: /^Advanced/ }).click()
+      for (const label of ["Each layer's k", 'Source', 'Token position'])
+        await seen(form.getByRole('radiogroup', { name: label, exact: true }).getByRole('radio'), `no "${label}" choice`)
+      await seen(form.getByRole('group', { name: 'Labels', exact: true }).getByRole('button'), 'fewer than five labels to choose from', 5)
+      await seen(form.getByRole('spinbutton', { name: 'Max items' }), 'no Max items')
+      await form.getByRole('switch', { name: 'Settings per layer' }).click()
+      const rows = form.getByRole('table', { name: 'Settings per layer' })
+      await seen(rows.getByRole('spinbutton', { name: /neighbours$/ }), 'the table has fewer than 24 layers', 24)
+      expect(await fits(rows.locator('xpath=..')), 'the settings table scrolls sideways')
+      await shotOf(panel('New lens'), size, 'advanced', 2)
+      await form.getByRole('button', { name: /^Advanced/ }).click()
+      await form.getByRole('button', { name: /^Preview a layer/ }).click()
+      await address('open', 'build preview')
+      const preview = page.getByRole('region', { name: 'Preview one layer' })
+      await seen(preview, 'the preview did not open')
+      const settings = await form.getByRole('slider', { name: 'Neighbours', exact: true }).first().boundingBox()
+      const beside = await preview.boundingBox()
+      expect(beside.x > settings.x + settings.width - 4, `the preview is under the settings, not beside them (at ${Math.round(beside.x)} px)`)
+      await shotOf(panel('New lens'), size, 'preview-open', 1)
+    })
+
+    await check(size, 'Rebuild with…: the form filled in from a lens, its settings per layer in the table, and back to a new lens', async () => {
+      await room(query(TANK, TUNED))
+      await lensBox(TUNED).getByRole('button', { name: 'Rebuild with…' }).click()
+      await address('open', 'build')
+      await until(async () => /^New lens ?from ?tank-k5-n15-tuned$/.test(await titleOf('New lens')), async () => `the title line reads "${await titleOf('New lens')}"`)
+      const form = buildForm()
+      const name = form.getByRole('textbox', { name: 'Name', exact: true })
+      await until(async () => (await name.inputValue()) === `${TUNED}-r1`, async () => `the rebuilt lens is named "${await name.inputValue()}"`)
+      const rows = form.getByRole('table', { name: 'Settings per layer' })
+      await seen(rows.getByRole('spinbutton', { name: /neighbours$/ }), 'a tuned lens\'s start does not show its table', 24)
+      const first = await rows.getByRole('spinbutton', { name: /neighbours$/ }).evaluateAll(all => all.map(box => box.value))
+      expect(new Set(first).size > 1, 'the table does not hold the tuned settings per layer')
+      await shotOf(panel('New lens'), size, 'rebuild', 2)
+      await form.getByRole('button', { name: 'a new lens instead' }).click()
+      await until(async () => (await titleOf('New lens')) === 'New lens', 'the form still starts from the lens')
+    })
+
+    await check(size, 'a new mass-mean axis: one approach shown at a time, the two labels, the name, the check on the labels; nothing built', async () => {
+      await room(query(OBJECTS, AXIS, 'build'))
+      await seen(buildForm(), 'the form for nodes is not open')
+      await page.getByRole('radio', { name: 'One mass-mean axis' }).click()
+      await address('open', 'massmean')
+      const form = page.getByRole('group', { name: 'Build a mass-mean axis' })
+      await seen(form, 'the axis form is not drawn')
+      expect((await buildForm().count()) === 0, 'both forms are shown at once')
+      const a = form.getByRole('combobox', { name: /^A, at/ })
+      const b = form.getByRole('combobox', { name: /^B, at/ })
+      expect((await a.locator('option').count()) >= 3, 'fewer than three labels to choose from')
+      expect((await form.getByRole('textbox', { name: 'Name', exact: true }).inputValue()).length > 3, 'no name is proposed')
+      const kept = await b.inputValue()
+      await b.selectOption(await a.inputValue())
+      await seen(form.getByText('Choose two different labels'), 'the same label twice is not refused')
+      expect(await form.getByRole('button', { name: 'Build', exact: true }).isDisabled(), 'Build is on with one label twice')
+      await b.selectOption(kept)
+      await shotOf(panel('New lens'), size, 'new-axis', 1)
+    })
+
+    await check(size, 'the lens on attention\'s write says its site', async () => {
+      await room(query(TANK, ATTENTION))
+      const head = await text(lensBox(ATTENTION).locator('header'))
+      expect(/attention/i.test(head), `the header reads "${head.slice(0, 220)}"`)
+    })
+  }
+
+  // The shell's lines for a room, as they stand in this one
+  const shell = async (size) => {
+    await check(size, 'a `show` command opens the workshop on a lens with chosen panels, from the room and from another', async () => {
+      await room(query(TANK, VALIDATED))
+      await show({ workspace: 'workshop', session: TANK, lens: TUNED, open: ['tuning', 'versions'] })
+      await until(() => path() === '/rooms/lens_workshop' && param('lens') === TUNED && param('open') === 'versions tuning',
+        () => `after the command the address is ${page.url().split('/rooms/')[1]}`)
+      await until(async () => await isOpen('Tuning') && await isOpen('k per layer'), 'the panels the command named are not open')
+      await page.goto(`${APP}/rooms/entrance_hall`)
+      await page.getByRole('combobox', { name: 'Jump to a room' }).waitFor({ timeout: 15000 })
+      await page.waitForTimeout(1500) // the event stream connects
+      await show({ workspace: 'workshop', session: OBJECTS, lens: AXIS, open: 'results' })
+      await until(() => path() === '/rooms/lens_workshop' && param('lens') === AXIS && param('open') === 'results',
+        () => `from the entrance hall the command led to ${page.url().split('/rooms/')[1]}`)
+      await seen(lensBox(AXIS), 'the axis the command named is not on the bench', 1, 15000)
+    })
+
+    await check(size, 'the jump box: `lens build` opens the workshop on the new-lens form', async () => {
+      await page.goto(`${APP}/rooms/entrance_hall?${query(TANK, VALIDATED)}`)
+      const jump = page.getByRole('combobox', { name: 'Jump to a room' })
+      await jump.waitFor({ timeout: 15000 })
+      await page.waitForTimeout(800)
+      await jump.fill('lens build')
+      await jump.press('Enter')
+      await until(() => path() === '/rooms/lens_workshop' && (param('open') ?? '').split(' ').includes('build'),
+        () => `the jump box led to ${page.url().split('/rooms/')[1]}`)
+      await seen(buildForm(), 'the new-lens form is not open', 1, 15000)
+    })
+
+    await check(size, 'the studies room\'s captures lead to the workshop', async () => {
+      await page.goto(`${APP}/rooms/studies_room`)
+      await page.getByRole('button', { name: /^Objects, harmful/ }).click({ timeout: 15000 }) // a study with captures in this lake
+      const link = page.locator('a[href^="/rooms/lens_workshop?session="]').first()
+      await link.waitFor({ timeout: 15000 })
+      const href = await link.getAttribute('href')
+      await link.click()
+      await until(() => path() === '/rooms/lens_workshop' && href.endsWith(encodeURIComponent(param('session') ?? '?')), () => `the link ${href} led to ${page.url()}`)
+    })
+
+    await check(size, 'Open in the observatory takes the lens there', async () => {
+      await room(query(TANK, VALIDATED))
+      await lensBox(VALIDATED).getByRole('button', { name: 'Open in the observatory' }).click()
+      await until(() => path() === '/rooms/observatory' && param('lens') === VALIDATED && param('session') === TANK, () => `the button led to ${page.url()}`)
+      // the observatory reads the lens's flows and its 3-D view: wait for them, so the backend is free for the next check
+      await seen(page.locator('[data-panel][id="charts"] canvas'), 'the observatory did not draw the lens', 2, 30000)
+      await page.waitForTimeout(1500)
+    })
+
+    await check(size, 'a panel whose request fails says so in its own panel, and the rest of the room stands', async () => {
+      const broken = `**/api/sessions/${TANK}/lenses/${VALIDATED}/validation*`
+      await page.route(broken, route => route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'the walk broke this request' }) }))
+      try {
+        await room(query(TANK, VALIDATED, 'validation+versions'))
+        await seen(panel('Validation').locator('p.text-red-600'), 'the failed validation does not say so in its panel')
+        await seen(panel('k per layer').getByRole('table', { name: 'k per layer' }).getByRole('spinbutton'), 'the versions panel fell with it', 24)
+        await seen(list().getByRole('button'), 'the list fell with it', 6)
+      } finally {
+        await page.unroute(broken)
+      }
+    })
+
+    await check(size, 'a lens the capture does not have, and no capture at all, are said plainly', async () => {
+      await room(query(TANK, 'no-such-lens'))
+      await seen(bench().getByText(/This capture has no lens called "no-such-lens"\./), 'a missing lens is not said')
+      await page.goto(`${APP}/rooms/lens_workshop`)
+      await seen(page.getByText('Choose a capture in the top bar to see its lenses and make new ones.'), 'nothing is said without a capture', 1, 15000)
+    })
+
+    await check(size, 'the list folds to a strip, the bench and its charts take the width, and it opens again', async () => {
+      await room(query(TANK, VALIDATED, 'validation'))
+      await charts('Validation', 3)
+      await page.waitForTimeout(800)
+      const width = async locator => (await locator.boundingBox()).width
+      const chart = panel('Validation').locator('canvas').first()
+      const before = { bench: await width(bench()), chart: await width(chart) }
+      await page.getByRole('button', { name: 'Fold Lenses' }).click()
+      await until(async () => (await width(bench())) > size.width - 60, async () => `the bench is ${Math.round(await width(bench()))} px of ${size.width} with the list folded`)
+      await until(async () => (await width(chart)) > before.chart + 40, async () => `the chart stayed ${Math.round(await width(chart))} px wide (${Math.round(before.chart)} before)`)
+      await page.waitForTimeout(500)
+      await shot(size, 'list-folded')
+      await page.getByRole('button', { name: 'Open Lenses' }).click()
+      await seen(list().getByRole('button'), 'the list did not come back', 6)
+      await until(async () => Math.abs((await width(chart)) - before.chart) < 12, 'the chart did not come back to its width')
+    })
+
+    await check(size, 'the terminal opens under the room and folds again, and the room keeps its panels', async () => {
+      await room(query(TANK, VALIDATED, 'versions'))
+      const dock = page.locator('[data-panel][id="dock"]')
+      const line = page.getByRole('button', { name: /MUD terminal/ })
+      await line.click()
+      await until(async () => (await dock.boundingBox()).height > 120, 'the terminal did not open')
+      expect(await isOpen('k per layer'), 'opening the terminal folded a panel')
+      await page.getByRole('button', { name: /MUD terminal/ }).click()
+      await until(async () => (await dock.boundingBox()).height < 60, 'the terminal did not fold again')
+    })
+    if (!ONLY) results.push(`${size.name} | not walked: a visitor's controls are off, and a command sent from the MUD (the MUD is stopped; the page's tests hold a visitor's controls off)`)
+  }
+
+  // Jobs started from the room's own forms, on about 100 items of the tank capture. Each check finds
+  // what an earlier run left and reads it without starting its job again.
+  const latestJob = async () => (await api('/api/jobs')).sort((a, b) => b.id.localeCompare(a.id))[0]
+  const busy = async () => (await api('/api/jobs')).some(job => job.state === 'queued' || job.state === 'running')
+  const idle = (ms = JOB) => until(async () => !(await busy()), 'a job is still running: run this check again when it is done', ms)
+  // waits for what a job leaves, and stops at once if the job failed
+  const finished = (test, note, ms = JOB) => until(async () => {
+    if (await test()) return true
+    const last = await latestJob()
+    if (last.state === 'failed') throw new Error(`the ${last.kind} job failed: ${String(last.error).slice(0, 160)}`)
+    return false
+  }, note, ms)
+  const counted = () => seen(page.getByRole('button', { name: /^Jobs \((1 running|0 running, 1 queued)/ }), 'the top bar does not count the job', 1, 15000)
+  const typeIn = async (within, label, value) => {
+    const box = within.getByRole('textbox', { name: `${label}, typed`, exact: true }).first()
+    await box.fill(String(value))
+    await box.press('Enter')
+  }
+  const advanced = async (form) => {
+    const button = form.getByRole('button', { name: /^Advanced/ })
+    if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click()
+  }
+  // the build form with its preview, cut to about 100 items, and a preview of L12 with 20 neighbours asked for
+  const previewOfL12 = async () => {
+    await room(query(TANK, VALIDATED, 'build+preview'))
+    const form = buildForm()
+    await advanced(form)
+    await form.getByRole('spinbutton', { name: 'Max items' }).fill('100')
+    const preview = page.getByRole('region', { name: 'Preview one layer' })
+    await typeIn(preview, 'Layer', 12)
+    await typeIn(preview, 'Neighbours', 20)
+    await preview.getByRole('button', { name: 'Preview', exact: true }).click()
+    return { form, preview, use: preview.getByRole('button', { name: 'Use for L12', exact: true }) }
+  }
+
+  const making = async (size) => {
+    await check(size, 'jobs: a one-layer preview from the form on about 100 items, counted in the top bar; held out on request; cancelled from its own line', async () => {
+      await idle()
+      const { preview, use } = await previewOfL12()
+      await counted()
+      await finished(async () => (await use.count()) > 0, 'the preview did not come back')
+      const said = await text(preview)
+      expect(/L12: (9\d|100) items, 20 neighbours/.test(said), `the preview's line reads "${said.slice(0, 220)}"`)
+      expect(/AMI by k \(in-sample\)/.test(said) && /AMI, in-sample/.test(said), 'the preview lacks its scores by axis or by k')
+      await seen(preview.locator('canvas'), 'the preview has no 3-D view', 1, 15000)
+      const file = await exported(preview.getByRole('button', { name: 'Export ▾' }), 'JSON data')
+      expect(JSON.parse(file.text).recipe, `the export ${file.name} carries no recipe`)
+      await page.waitForTimeout(1500)
+      await shotOf(panel('New lens'), size, 'preview', 2)
+      await preview.getByRole('button', { name: 'Hold out', exact: true }).click()
+      await finished(async () => (await preview.getByText('AMI / κ, held out').count()) > 0, 'the held-out preview did not come back')
+      await preview.getByRole('button', { name: 'Hold out', exact: true }).click()
+      await preview.getByRole('button', { name: 'cancel', exact: true }).click({ timeout: 15000 })
+      await until(async () => (await latestJob()).state === 'cancelled', async () => `the cancelled preview is ${(await latestJob()).state}`, 30000)
+      await idle(30000)
+    })
+
+    await check(size, `jobs: ${MADE.lens} built from the form: about 100 items, k 5, one layer's settings from a preview; named in the top bar's list while it runs; opened in the observatory when done, as Build does`, async () => {
+      if (!(await lensNamed(MADE.lens))) {
+        await idle()
+        const { form, use } = await previewOfL12()
+        await finished(async () => (await use.count()) > 0, 'the preview did not come back')
+        await use.click()
+        const rows = form.getByRole('table', { name: 'Settings per layer' })
+        const l12 = rows.getByRole('spinbutton', { name: 'L12 neighbours', exact: true })
+        await until(async () => (await l12.count()) === 1 && (await l12.inputValue()) === '20', 'the preview\'s settings are not in the row for L12')
+        const from = await text(rows.locator('tr').filter({ has: page.getByRole('spinbutton', { name: 'L12 neighbours', exact: true }) }).locator('td').last())
+        expect(from === 'preview', `the row for L12 says its settings are from "${from}"`)
+        await typeIn(form, 'k', 5)
+        await form.getByRole('textbox', { name: 'Name', exact: true }).fill(MADE.lens)
+        await shotOf(panel('New lens'), size, 'made-form', 2)
+        const started = Date.now()
+        await form.getByRole('button', { name: 'Build', exact: true }).click()
+        await seen(form.getByText(/^Build (queued|running)/), 'the build shows no progress line', 1, 15000)
+        const jobsButton = page.getByRole('button', { name: /^Jobs \(/ })
+        await jobsButton.click()
+        await seen(page.getByText(new RegExp(` · ${MADE.lens}$`)), 'the top bar\'s list does not name the build', 1, 10000)
+        await shot(size, 'jobs')
+        await jobsButton.click()
+        await finished(() => path() === '/rooms/observatory' && param('lens') === MADE.lens, 'the build is still running: run this check again when it is done')
+        results.push(`${size.name} |   (the build took ${Math.round((Date.now() - started) / 1000)} s)`)
+        await seen(page.locator('[data-panel][id="charts"] canvas'), 'the observatory did not draw the new lens', 2, 30000)
+        await page.waitForTimeout(1500)
+      }
+      await idle()
+      await room(query(TANK, MADE.lens))
+      const line = await text(inList(MADE.lens))
+      expect(/v\d draft/.test(line), `the new lens's line in the list reads "${line}"`)
+      const head = await text(lensBox(MADE.lens).locator('header'))
+      expect(/\b100 probes/.test(head) && /settings by hand/.test(head), `the new lens's header reads "${head.slice(0, 240)}"`)
+      await lensBox(MADE.lens).getByRole('button', { name: 'Rebuild with…' }).click()
+      await advanced(buildForm())
+      const kept = buildForm().getByRole('table', { name: 'Settings per layer' }).getByRole('spinbutton', { name: 'L12 neighbours', exact: true })
+      await until(async () => (await kept.count()) === 1 && (await kept.inputValue()) === '20', 'the built lens does not carry the preview\'s settings at L12')
+      expect((await buildForm().getByRole('spinbutton', { name: 'Max items' }).inputValue()) === '100', 'a rebuild does not start from the lens\'s 100 items')
+      await shot(size, 'made-lens')
+    })
+
+    await check(size, `jobs: Validate on ${MADE.lens}; its line in the list, its badges and its Validation panel follow by themselves`, async () => {
+      const before = await lensNamed(MADE.lens)
+      expect(before, `${MADE.lens} is not built`)
+      await idle()
+      await room(query(TANK, MADE.lens, 'validation'))
+      if (!before.validation) {
+        expect((await titleOf('Validation')) === 'Validation not validated', `the title line reads "${await titleOf('Validation')}"`)
+        const started = Date.now()
+        await lensBox(MADE.lens).getByRole('button', { name: 'Validate', exact: true }).click()
+        await seen(lensBox(MADE.lens).getByText(/^Validation (queued|running)/), 'the validation shows no progress line', 1, 15000)
+        await finished(async () => /^Validation κ/.test(await titleOf('Validation')), 'the validation is still running: run this check again when it is done')
+        results.push(`${size.name} |   (the validation took ${Math.round((Date.now() - started) / 1000)} s)`)
+      }
+      await until(async () => /κ 0\.\d+ at L\d+/.test(await text(inList(MADE.lens))), async () => `the list's line reads "${await text(inList(MADE.lens))}"`)
+      await seen(lensBox(MADE.lens).getByRole('button', { name: 'Validate again', exact: true }), 'the badges do not offer to validate again')
+      await charts('Validation', 3)
+      await shotOf(panel('Validation'), size, 'made-validation', 1)
+    })
+  }
+
+  const finishing = async (size) => {
+    await check(size, `jobs: a new version of ${MADE.lens} cut from a click on the k profile; Save is offered and not pressed`, async () => {
+      const before = await lensNamed(MADE.lens)
+      expect(before && before.validation, `${MADE.lens} is not validated`)
+      await room(query(TANK, MADE.lens, 'versions'))
+      const body = panel('k per layer')
+      if ((before.versions?.length ?? 1) < 2) {
+        const profile = body.getByRole('img', { name: /The k profile/ }).locator('canvas').first()
+        await profile.waitFor({ timeout: 15000 })
+        await page.waitForTimeout(800)
+        const l10 = body.getByRole('spinbutton', { name: 'k at L10', exact: true })
+        const next = (await l10.inputValue()) === '7' ? 6 : 7
+        const spot = profileSpot(await profile.boundingBox(), 10, next)
+        await page.mouse.click(spot.x, spot.y)
+        await until(async () => (await l10.inputValue()) === String(next), async () => `a click on the profile at L10, k ${next} left L10 at k ${await l10.inputValue()}`)
+        await body.getByRole('button', { name: 'Cut a new version with these k' }).click()
+        await until(async () => /v2 draft · 2 versions/.test(await titleOf('k per layer')), async () => `after the cut the title line reads "${await titleOf('k per layer')}"`, 30000)
+        const now = panel('k per layer').getByRole('spinbutton', { name: 'k at L10', exact: true })
+        await until(async () => (await now.count()) === 1 && (await now.inputValue()) === String(next), 'the new version does not hold the k set on the profile')
+      }
+      expect(/v2 draft · 2 versions/.test(await titleOf('k per layer')), `the title line reads "${await titleOf('k per layer')}"`)
+      expect(/v2 draft/.test(await text(inList(MADE.lens))), `the list's line reads "${await text(inList(MADE.lens))}"`)
+      await seen(panel('k per layer').getByRole('button', { name: 'Save v2', exact: true }), 'the new version has no Save button') // never pressed: a save starts the analysts
+      await shotOf(panel('k per layer'), size, 'made-versions', 1)
+    })
+
+    await check(size, `jobs: the smallest search from ${MADE.lens}: one setting, one test draw; ${MADE.tuned} comes onto the bench with its search open`, async () => {
+      expect(await lensNamed(MADE.lens), `${MADE.lens} is not built`)
+      if (!(await lensNamed(MADE.tuned))) {
+        await idle()
+        await room(query(TANK, MADE.lens, 'tune'))
+        const form = page.getByRole('group', { name: `Tune ${MADE.lens}`, exact: true })
+        expect((await form.getByRole('textbox', { name: 'Name', exact: true }).inputValue()) === MADE.tuned, 'the proposed name is not the lens\'s with -tuned')
+        await advanced(form)
+        for (const [group, values] of [['Neighbours', ['5', '50']], ['Dimensions', ['3', '12']]])
+          for (const value of values) await form.getByRole('group', { name: group, exact: true }).getByRole('button', { name: value, exact: true }).click()
+        await typeIn(form, 'Test draws', 1)
+        const estimate = () => text(form.getByText(/settings × \d+ layers/))
+        await until(async () => /^1 settings × 24 layers × 5 folds × 1 test draws: about 1 min to search/.test(await estimate()), async () => `the estimate reads "${await estimate()}"`)
+        await shotOf(panel('Tune'), size, 'made-tune', 1)
+        const started = Date.now()
+        await form.getByRole('button', { name: 'Tune', exact: true }).click()
+        await seen(form.getByText(/^Tuning (queued|running)/), 'the search shows no progress line', 1, 15000)
+        await finished(() => param('lens') === MADE.tuned, 'the search is still running: run this check again when it is done', SEARCH)
+        results.push(`${size.name} |   (the search, the tuned lens's build and its validation took ${Math.round((Date.now() - started) / 1000)} s)`)
+        await until(async () => await isOpen('Tuning') && !(param('open') ?? '').split(' ').includes('tune'), 'the tuned lens did not come with its search open and the form folded')
+      }
+      await idle()
+      await room(query(TANK, MADE.tuned, 'tuning'))
+      expect(/^Tuning test AMI (0\.\d+|\?) at L\d+ \(k \d+\)/.test(await titleOf('Tuning')), `the title line reads "${await titleOf('Tuning')}"`)
+      expect(/tuned: test AMI/.test(await text(lensBox(MADE.tuned).locator('header'))), 'the tuned badge is missing')
+      expect(/· tuned$/.test(await text(inList(MADE.tuned))), `the list's line reads "${await text(inList(MADE.tuned))}"`)
+      await charts('Tuning', 1)
+      await shotOf(panel('Tuning'), size, 'made-tuning', 1)
+      await listPanel().getByRole('button', { name: 'Compare', exact: true }).click()
+      await charts('Compare lenses', 1)
+      await shotOf(panel('Compare lenses'), size, 'made-compare', 1)
+    })
+
+    await check(size, `jobs: the axes analysis worked out on ${MADE.lens}`, async () => {
+      const before = await lensNamed(MADE.lens)
+      expect(before && before.validation, `${MADE.lens} is not validated`)
+      await idle()
+      await room(query(TANK, MADE.lens, 'axes'))
+      if ((await titleOf('Axes')) !== 'Axes run') {
+        const started = Date.now()
+        await panel('Axes').getByRole('button', { name: 'Work out the axes' }).click()
+        await counted()
+        await finished(async () => (await titleOf('Axes')) === 'Axes run', 'the axes analysis is still running: run this check again when it is done')
+        results.push(`${size.name} |   (the axes analysis took ${Math.round((Date.now() - started) / 1000)} s)`)
+      }
+      await charts('Axes', 4)
+      await shotOf(panel('Axes'), size, 'made-axes')
+    })
+
+    await check(size, `jobs: the mass-mean axis ${MADE.axis} built from the form; it comes onto the bench with its results open, and the form stays for the next`, async () => {
+      if (!(await lensNamed(MADE.axis))) {
+        await idle()
+        await room(query(TANK, MADE.lens, 'massmean'))
+        const form = page.getByRole('group', { name: 'Build a mass-mean axis' })
+        await form.getByRole('combobox', { name: /^A, at/ }).selectOption('aquarium')
+        await form.getByRole('combobox', { name: /^B, at/ }).selectOption('vehicle')
+        await form.getByRole('textbox', { name: 'Name', exact: true }).fill(MADE.axis)
+        await shotOf(panel('New lens'), size, 'made-axis-form', 1)
+        await form.getByRole('button', { name: 'Build', exact: true }).click()
+        await finished(() => param('lens') === MADE.axis, 'the axis is still being built: run this check again when it is done')
+        await address('open', 'massmean results')
+        await seen(page.getByRole('group', { name: 'Build a mass-mean axis' }), 'the form went away with the build')
+      }
+      await idle()
+      await room(query(TANK, MADE.axis, 'results'))
+      await seen(list().getByRole('region', { name: 'Mass-mean axes' }).getByRole('button'), 'the tank capture\'s list has no group of mass-mean axes')
+      const head = await text(lensBox(MADE.axis).locator('header'))
+      expect(/mass-mean: aquarium at −1, vehicle at \+1 · \d+ items/.test(head), `the axis's header reads "${head.slice(0, 200)}"`)
+      expect(/^Results accuracy 0\.\d+ at L\d+/.test(await titleOf('Results')), `the title line reads "${await titleOf('Results')}"`)
+      await charts('Results', 2)
+      await shot(size, 'made-axis')
+    })
+  }
+
+  // PARTS
+  try {
+    for (const size of SIZES) {
+      if (ONLY_SIZE && size.name !== ONLY_SIZE) continue
+      await page.setViewportSize({ width: size.width, height: size.height })
+      await reading(size)
+      await shell(size)
+      // the jobs run once: the first three at the desktop size, the rest at the laptop's
+      if (size === SIZES[0]) await making(size)
+      else await finishing(size)
+    }
+  } finally {
+    page.off('pageerror', onPageError)
+    page.off('console', onConsole)
+    page.off('response', onResponse)
+  }
+  const refused = [...new Set(failed)]
+  return [...results, `refused requests: ${refused.length ? refused.join(', ') : 'none'}`].join('\n')
+}

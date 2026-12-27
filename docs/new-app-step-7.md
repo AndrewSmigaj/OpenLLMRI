@@ -29,7 +29,7 @@ until Andrew says. Each is listed under "Lenses this plan made".
 
 ## State
 
-Approved 2026-12-27. A0 to A5 done: the room is open, with its own forms (a new lens with its one-layer preview, a mass-mean axis, k per layer with the k profile to click, tuning) and Build's results components. Next is step A6, the walk at both sizes with jobs run from the room.
+Approved 2026-12-27. A0 to A6 done: the room is open, with its own forms (a new lens with its one-layer preview, a mass-mean axis, k per layer with the k profile to click, tuning) and Build's results components, and it is walked at both sizes with jobs run from its forms (50 checks, all passing). Next is step A7, the records: the report, the skills' lines, the three pages.
 
 ## In flight
 
@@ -45,7 +45,7 @@ Part A, the room:
 - [x] A3. The kit's two additions: a slider whose number can be typed; values that switch on and off
 - [x] A4. The list and the bench, holding Build's own forms and results components; the jump box and the links that lead to the room
 - [x] A5. The forms in the room: the new-lens panel with its switch, the preview, tune, versions with the k profile to click
-- [ ] A6. The walk, at both sizes, with pictures beside Build
+- [x] A6. The walk, at both sizes, with pictures beside Build
 - [ ] A7. Records, the report with the table of actions for agents, the skills' lines, the pages
 
 After the walk:
@@ -64,11 +64,14 @@ Part B, the new kinds of lens (the backend opened for it alone):
 
 ## Lenses this plan made
 
-All on the tank capture (`session_1434a9be`), about 100 items each; they stay until Andrew says.
+All on the tank capture (`session_1434a9be`), about 100 items each (the axis: the 200 items of its two labels); they stay until Andrew says.
 
 | Lens | Made by | For |
 |---|---|---|
 | `walk-timing` (UMAP, k 5, validated; 656 KB) | step A0's timing script, through the build and validate routes | how long a small lens's jobs take |
+| `walk-bench` (UMAP, 100 items, k 5, L12's settings from a preview; validated; v2 a draft cut from the k profile; axes run; 844 KB) | step A6's walk, from the room's build form, its Validate button, its k profile and its Axes panel | the walk's jobs from the room |
+| `walk-bench-tuned` (the smallest search from `walk-bench`: one setting, one test draw; 732 KB) | step A6's walk, from the room's tune form | the walk's search |
+| `walk-axis` (mass-mean, aquarium at −1 and vehicle at +1; 540 KB) | step A6's walk, from the room's mass-mean form | the walk's axis |
 
 ## Actions for agents
 
@@ -400,3 +403,78 @@ Seen and left:
   above; it shows only while a job runs.
 - The shared results components still draw the faint rule above themselves (step A4's first
   point); the four panels replaced here have lost it.
+
+**2026-12-27, step A6, the walk.** `docs/testing/walks/workshop.js`, run with the Playwright
+tool against the real backend (no model) at 1600 by 900 and 1280 by 800: 50 checks, 25 at each
+size, all passing in one run from top to bottom, with no page error.
+
+- **What the room shows of lenses that are there (14 checks at each size):** the list in its groups
+  and the bench with each folded panel's state in its title line; the top bar's pickers, a lens
+  chosen in the list or the top bar, a legacy schema; the open panels in the address, in the
+  bench's order, kept by a reload; validation with its three charts and their exports (the recipe
+  inside); k per layer with its four rows of suggestions, a click on the k profile, a row taken
+  whole and reset (nothing cut); compare; the tune form with its estimate, its check on the name
+  and its grid, and a tuned lens's charts and winners; the axes analysis not run and run; a
+  mass-mean axis with its results, readings and details, and the observatory sending it back; the
+  lens report, the k advisor and the analysts' line; the new-lens form (Basic, a typed number, a
+  taken name, Advanced, the table per layer, the preview opening beside it); "Rebuild with…"; the
+  mass-mean form (one approach shown at a time; a label against itself refused); the lens on
+  attention's write.
+- **The shell's lines (8 at each size):** a `show` command from the room and from another room;
+  the jump box's `lens build`; the studies room's capture links; "Open in the observatory"; a
+  request made to fail (the Validation panel says so, and the versions panel and the list stand);
+  a lens the capture does not have, and no capture; the list folded to a strip with the bench and
+  its charts taking the width; the terminal opened and folded.
+- **Jobs from the room's own forms (7, each run once: 3 at the desktop size, 4 at the laptop's),**
+  on about 100 items of the tank capture, with two job workers: a preview of L12 with 20
+  neighbours (11 to 12 s, counted in the top bar while it ran), the same held out, and a third
+  cancelled from its own line; a build with L12's settings taken from the preview (42 s; named in the
+  top bar's list while queued; opened in the observatory when done, as Build does; its header says
+  its settings are by hand, and a rebuild starts from its 100 items and its row for L12);
+  Validate (60 s; the list's line, the badges and the panel followed without a reload); a new
+  version cut from a click on the k profile (v2, a draft, L10 at k 7); the smallest search (one
+  setting, one test draw; 104 s with the tuned lens's build and validation; the tuned lens came
+  onto the bench with its search open and the form folded); the axes analysis (24 s); a mass-mean
+  axis (seconds; it came onto the bench with its results open and the form stayed). These are
+  quicker than step A0's timings, which were taken while two other sessions' heavy jobs ran.
+
+The three lenses are listed above. A later run of the script finds them and reads them without
+starting their jobs again; only the previews run each time.
+
+Never pressed: Save, a report's Write and Write again, Ask, and the analysts' test. So not walked:
+what those start. Also not walked: a visitor's controls, and a command sent from the MUD (the MUD
+is stopped); the page's own tests hold a visitor's controls off.
+
+How one of the checklist's lines reads in this room: a panel that fills the view. The room has two
+panels; the list folds to a strip and the bench, with its charts, takes the width. There is no
+separate fill button.
+
+The backend answered two requests with a refusal: 404 for an axes analysis that is not worked out
+(a lens answers so), and the 500 the walk itself makes. The browser's errors for the stopped MUD's
+socket are set apart from the count.
+
+Pictures: 64 in `screens/new-app/workshop/new/`, named as Build's are in `original/` (the top,
+Advanced, the preview opened, compare, validation, k per layer, axes not run and run, report, tune,
+tuning, a legacy schema, a rebuild, a mass-mean lens and its results, at both sizes), with the
+room's own (a new lens, a new axis, a k set on the profile, the list folded) and the jobs' (the
+top bar's list, a preview's result, and what each job left). Looked at: the top bar's list with the
+build queued, the preview's result beside the form, the cut version at 1280 and the built axis at
+1280.
+
+Five mends on the way were to the script and none to the room: a folded panel's title line is found
+by its `aria-expanded`; a row of choices is a `radiogroup`; a study is chosen before its captures
+show; two checks read the page before it had drawn.
+
+The jobs are started by the browser, so no command of Claude's wraps them: a small holder took a
+heavy slot on the shared machine while they ran.
+
+Seen and left:
+
+- At 1280 wide the top bar cuts the capture's name and its item count (the shell's, in every room).
+- Leaving the observatory the moment it opens, the next page's list of lenses once took more than
+  20 s: the backend was still answering the observatory's reads. The walk waits for the observatory
+  to draw before it goes on. Not looked into.
+- With an axis on the bench, the analysts' line offers its test on the capture's first lens with
+  nodes, as built at step A4.
+- The tank lens's report reads out of date: one of the thirteen cards whose cause is not looked
+  into yet.
