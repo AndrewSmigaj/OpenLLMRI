@@ -11,14 +11,15 @@ have those values, in the whole lens's node names, axes and expert order.
 """
 
 import json
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Annotated, Any, Dict, List, Optional, Tuple, Union
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Discriminator, Field, RootModel, Tag
 
-from services.lenses.build import LensBuildParams
+from services.lenses.build import PcaBuildParams, UmapBuildParams
 from services.lenses.data import LensFilters
 from services.lenses.preview import PreviewParams
+from services.lenses.reductions import reduction_of
 from services.lenses.search import SearchGrid
 from services.lenses.view import LensView
 
@@ -78,6 +79,7 @@ def _recipe(view: LensView, **params: Any) -> Dict[str, Any]:
 
 def _legacy_summaries(session_id: str) -> List[Dict[str, Any]]:
     from services.lenses.data import session_dir
+    from services.lenses.store import LEGACY_ANSWERS
 
     root = session_dir(session_id) / "clusterings"
     if not root.exists():
@@ -85,7 +87,8 @@ def _legacy_summaries(session_id: str) -> List[Dict[str, Any]]:
     found = []
     for folder in sorted(p for p in root.iterdir() if (p / "probe_assignments.json").exists()):
         meta = json.loads((folder / "meta.json").read_text()) if (folder / "meta.json").exists() else {}
-        found.append({"name": folder.name, "kind": "umap", "legacy": True, "session_id": session_id,
+        found.append({"name": folder.name, "kind": "umap", "legacy": True, "answers": LEGACY_ANSWERS,
+                      "session_id": session_id,
                       "n_items": meta.get("sample_size"), "settings": meta.get("params", {}),
                       "created_at": meta.get("created_at"), "created_by": meta.get("created_by")})
     return found
@@ -232,13 +235,24 @@ def lens_build_methods() -> Dict[str, Any]:
     return lens_methods()
 
 
-class LensBuildRequest(LensBuildParams):
+class UmapBuildRequest(UmapBuildParams):
     created_by: str = "app"
 
 
+class PcaBuildRequest(PcaBuildParams):
+    created_by: str = "app"
+
+
+class LensBuildRequest(RootModel[Annotated[
+        Union[Annotated[UmapBuildRequest, Tag("umap")], Annotated[PcaBuildRequest, Tag("pca")]],
+        Discriminator(reduction_of)]]):
+    """A build's request: flat, and naming its reduction; one without the word is a UMAP lens's."""
+
+
 @router.post("/lenses", status_code=202)
-def build_lens(request: Request, body: LensBuildRequest) -> Dict[str, Any]:
+def build_lens(request: Request, asked: LensBuildRequest) -> Dict[str, Any]:
     """Start building a lens in the background; returns the job at once."""
+    body = asked.root
     from services.jobs.scheduler import JobScheduler
     from services.lenses.data import session_dir
     from services.lenses.store import lens_dir
@@ -828,7 +842,7 @@ def lens_trajectory(session_id: str, name: str, legacy: bool = False, reading: O
             manifest = read_manifest(folder)
             embed = np.load(folder / "fit" / "embed.npz")["embedding"].astype(np.float64)
             items = view.items
-            embeddings = [embed[li][:, :min(manifest.settings.at(li).dimensions, len(items) - 1)]
+            embeddings = [embed[li][:, :min(manifest.settings.at(li).width, len(items) - 1)]
                           for li in range(len(view.layers))]
         frame = lens_frame(embeddings)
 

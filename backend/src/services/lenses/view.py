@@ -98,13 +98,13 @@ def open_lens(session_id: str, name: str, version: Optional[str] = None,
     """A new lens at one of its versions (its current one by default)."""
     import pyarrow.parquet as pq
 
-    from services.lenses.store import lens_dir, read_manifest
+    from services.lenses.store import answers, lens_dir, read_manifest
 
     folder = lens_dir(session_id, name, lake)
     if not (folder / "lens.json").exists():
         raise FileNotFoundError(f"Lens '{name}' not found in {session_id}")
     manifest = read_manifest(folder)
-    if manifest.kind != "umap":
+    if not answers(manifest)["nodes"]:
         raise ValueError(f"'{name}' is a {manifest.kind} lens: it has no clusters (read it with its readings)")
     chosen = version or manifest.current
     if chosen not in manifest.versions:

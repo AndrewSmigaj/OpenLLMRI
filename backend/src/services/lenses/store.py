@@ -4,9 +4,10 @@ A lens is a folder in its capture's session: `<session>/lenses/<name>/`.
 - `lens.json`: the manifest (capture, site, filters, settings, k suggestions, versions,
   provenance). The only file that changes after the build, and only by atomic replacement.
 - `items.parquet`: the calibration items, in capture order.
-- `fit/`: what does not depend on k, written once by the build: each layer's reducer without
-  its training rows (`umap_LXX.joblib`), the embeddings (`embed.npz`), the Ward trees
-  (`ward.npz`) and the model's own top-4 routing (`top4.npz`).
+- `fit/`: what does not depend on k, written once by the build: each layer's reduction without
+  its training rows (`umap_LXX.joblib` or `pca_LXX.npz`: services/lenses/reductions.py), the
+  embeddings (`embed.npz`), the Ward trees (`ward.npz`) and the model's own top-4 routing
+  (`top4.npz`).
 - `v1/`, `v2/`, ...: one folder per choice of k, each with `version.json` and `assign.npz`.
   A saved version never changes, and is also copied into the repo under `data/lenses/`.
 """
@@ -19,14 +20,21 @@ import os
 import re
 import subprocess
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Optional
+from typing import Annotated, Any, Dict, List, Literal, Optional, Sequence, Union
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Discriminator, Field, RootModel, Tag, model_validator
 
 from api import config
 from api.config import PROJECT_ROOT
 from services.jobs.store import now_iso
 from services.lenses.data import LensFilters, session_dir
+from services.lenses.reductions import (
+    LayerSettings,
+    PcaSettings,
+    UmapSettings,
+    layer_settings,
+    reduction_of,
+)
 
 FORMAT_VERSION = 1
 _NAME = re.compile(r"^[a-z0-9][a-z0-9_\-]{0,63}$")
@@ -41,25 +49,6 @@ class LensSite(BaseModel):
     token_position: int = 1
 
 
-Metric = Literal["euclidean", "cosine", "correlation", "manhattan"]
-METRICS: tuple[Metric, ...] = ("euclidean", "cosine", "correlation", "manhattan")
-
-
-class UmapSettings(BaseModel):
-    """UMAP's settings for one layer. Lenses built before the metric existed read as Euclidean."""
-    n_neighbors: int = Field(default=15, ge=2, le=200)
-    dimensions: int = Field(default=6, ge=2, le=50)
-    min_dist: float = Field(default=0.1, ge=0.0, le=0.99)
-    metric: Metric = "euclidean"
-
-    @classmethod
-    def of(cls, settings: Any) -> "UmapSettings":
-        """The UMAP settings held in any settings object or dict, copied whole so that no field is
-        dropped on the way (a lens's settings, a build's, a point of a search's grid)."""
-        data = settings.model_dump() if isinstance(settings, BaseModel) else dict(settings)
-        return cls.model_validate({key: value for key, value in data.items() if key in cls.model_fields})
-
-
 # Where a layer's settings came from: the form's lens-wide values, the per-layer table, a preview
 # (in-sample, or held out), or a search. Held-out previews and searches chose them on held-out
 # scores, so the lens's own validation is selection-biased.
@@ -67,21 +56,30 @@ SettingsSource = Literal["form", "table", "preview", "preview held out", "tuned"
 CHOSEN_ON_HELDOUT = ("preview held out", "tuned")
 
 
-class LensSettings(UmapSettings):
-    """A lens's settings. A lens tuned or set by hand per layer keeps each layer's own in
-    `per_layer` (aligned with the manifest's layers), and where each came from in `sources`; the
-    lens-wide values record where it started. Lenses built before `sources` existed read as tuned
-    when they have settings per layer (only a search made those), else as the form's."""
+class _LensSettings(BaseModel):
+    """What every lens's settings hold beside its reduction's own (the classes below add those,
+    flat). A lens tuned or set by hand per layer keeps each layer's own in `per_layer` (aligned
+    with the manifest's layers), and where each came from in `sources`; the lens-wide values record
+    where it started. Lenses built before `sources` existed read as tuned when they have settings
+    per layer (only a search made those), else as the form's."""
     seed: int = 42
     grouping: Literal["ward"] = "ward"
-    per_layer: Optional[List[UmapSettings]] = None
+    per_layer: Optional[Sequence[LayerSettings]] = None  # each class below: its own reduction's
     sources: Optional[List[SettingsSource]] = None
 
-    def at(self, li: int) -> UmapSettings:
+    @model_validator(mode="after")
+    def _one_source_per_setting(self) -> "_LensSettings":
+        wanted = len(self.per_layer) if self.per_layer is not None else 1
+        if self.sources is not None and len(self.sources) != wanted:
+            raise ValueError(f"sources has {len(self.sources)} entries for {wanted} settings: one per layer of "
+                             "per_layer, or one for the lens-wide settings")
+        return self
+
+    def at(self, li: int) -> LayerSettings:
         """The settings of the li-th layer."""
         if self.per_layer is not None:
             return self.per_layer[li]
-        return UmapSettings.of(self)
+        return layer_settings(self)
 
     def source_at(self, li: int) -> str:
         if self.sources is not None:
@@ -99,6 +97,33 @@ class LensSettings(UmapSettings):
         """Whether any layer's settings were chosen on held-out scores of these items."""
         n = len(self.per_layer) if self.per_layer is not None else 1
         return any(self.source_at(li) in CHOSEN_ON_HELDOUT for li in range(n))
+
+
+class UmapLensSettings(UmapSettings, _LensSettings):
+    """A UMAP lens's settings: UMAP's own lens-wide, and each layer's own when they differ."""
+    per_layer: Optional[List[UmapSettings]] = None
+
+
+class PcaLensSettings(PcaSettings, _LensSettings):
+    """A PCA lens's settings: PCA's own lens-wide, and each layer's own when they differ."""
+    per_layer: Optional[List[PcaSettings]] = None
+
+
+# A lens has one reduction: its settings are that reduction's, lens-wide and per layer. Settings
+# written before reductions were named are UMAP's.
+LensSettings = Annotated[
+    Union[Annotated[UmapLensSettings, Tag("umap")], Annotated[PcaLensSettings, Tag("pca")]],
+    Discriminator(reduction_of)]
+
+
+class _AnyLens(RootModel[LensSettings]):
+    """A lens's settings, read as those of the reduction they name."""
+
+
+def lens_settings(settings: Any) -> LensSettings:
+    """A lens's settings as held in a record's dict or in any object that extends them (a build's
+    request): those of its own reduction, with whatever else the object holds left behind."""
+    return _AnyLens.model_validate(settings.model_dump() if isinstance(settings, BaseModel) else dict(settings)).root
 
 
 class HoldoutDesign(BaseModel):
@@ -127,13 +152,13 @@ class Provenance(BaseModel):
 class LensManifest(BaseModel):
     format_version: int = FORMAT_VERSION
     name: str
-    kind: Literal["umap", "mass_mean"] = "umap"
+    kind: Literal["umap", "pca", "mass_mean"] = "umap"  # the instrument: a reduction's name, or one contrast
     contrast: Optional[Dict[str, str]] = None  # mass-mean lenses: {"label_a": ..., "label_b": ...}
     session_id: str
     capture: Dict[str, Any] = Field(default_factory=dict)
     site: LensSite = Field(default_factory=LensSite)
     filters: LensFilters = Field(default_factory=LensFilters)
-    settings: LensSettings = Field(default_factory=LensSettings)
+    settings: LensSettings = Field(default_factory=UmapLensSettings)
     n_items: int = 0
     layers: List[int] = Field(default_factory=list)
     suggestions: Dict[str, Dict[str, Any]] = Field(default_factory=dict)
@@ -142,6 +167,14 @@ class LensManifest(BaseModel):
     provenance: Provenance = Field(default_factory=Provenance)
     self_check: Optional[Dict[str, Any]] = None  # planted and null layers, with the build's settings
     holdout: Optional[HoldoutDesign] = None  # lenses built before the record: see `holdout_of`
+
+    @model_validator(mode="after")
+    def _kind_names_the_reduction(self) -> "LensManifest":
+        """A lens of nodes is named by its reduction, which its settings name too (a mass-mean
+        lens's settings are unused)."""
+        if self.kind != "mass_mean" and self.settings.reduction != self.kind:
+            raise ValueError(f"a {self.kind} lens with {self.settings.reduction} settings")
+        return self
 
 
 class VersionRecord(BaseModel):
@@ -276,12 +309,34 @@ def save_version(session_id: str, name: str, version: str, keywords: List[str],
     return record
 
 
+def answers(manifest: LensManifest) -> Dict[str, Any]:
+    """What a lens can answer, worked out from its record in this one place (DESIGN.md C, LENS-61).
+    Whatever reads a lens asks this, in place of testing which kind it is.
+
+    - `nodes`, `flows`: it groups its items at every layer, so it has nodes and the flows between them;
+    - `places`: another capture can be placed in its space, item by item (the `lens_read` job);
+    - `versions`: a new k is a new version with no refit, for any k up to `k_max`; `levels` says
+      whether its grouping has a tree whose clear levels can suggest k. None: it has no k;
+    - `position`: it reads any capture as a position on one contrast, with no job.
+    """
+    if manifest.kind == "mass_mean":
+        return {"nodes": False, "flows": False, "places": False, "versions": None, "position": True}
+    return {"nodes": True, "flows": True, "places": True,
+            "versions": {"k_max": manifest.n_items, "levels": True}, "position": False}
+
+
+LEGACY_ANSWERS: Dict[str, Any] = {"nodes": True, "flows": True, "places": False, "versions": None,
+                                  "position": False}  # a legacy schema: its stored nodes and nothing more
+
+
 def summary(manifest: LensManifest, folder: Path) -> Dict[str, Any]:
-    """What a lens list shows: name, kind, settings, items, versions and the current k, and what has
-    been worked out for it (its validation headline; the versions with node details)."""
+    """What a lens list shows: name, kind, what it can answer, settings, items, versions and the
+    current k, and what has been worked out for it (its validation headline; the versions with node
+    details)."""
     current = read_version(folder, manifest.current) if manifest.current else None
     return {
         "name": manifest.name, "kind": manifest.kind, "legacy": False, "contrast": manifest.contrast,
+        "answers": answers(manifest),
         "session_id": manifest.session_id, "n_items": manifest.n_items,
         "settings": manifest.settings.model_dump(), "site": manifest.site.model_dump(),
         "settings_origin": manifest.settings.origin(),
@@ -322,7 +377,7 @@ def validation_headline(folder: Path, manifest: LensManifest, current: Optional[
         return None
     record = json.loads(path.read_text(encoding="utf-8"))
     best: Optional[Dict[str, Any]] = None
-    if manifest.kind == "mass_mean":  # one axis per layer: its best held-out layer
+    if answers(manifest)["position"]:  # one axis per layer: its best held-out layer
         for layer, scores in record["layers"].items():
             if best is None or scores["accuracy"] > best["accuracy"]:
                 best = {"layer": int(layer), **{key: scores[key] for key in ("accuracy", "kappa", "worst_fold")}}

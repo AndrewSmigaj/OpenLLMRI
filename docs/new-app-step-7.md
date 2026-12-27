@@ -30,7 +30,7 @@ listed under "Lenses this plan made".
 
 ## State
 
-Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Andrew answered L64 and L65 the same evening, each the recommended choice: Build's charts keep following their box, and the six throwaway lenses stay until this plan is finished, then go. The layers at a glance is built and walked the same evening. Andrew answered L66 that night, in chat: Claude's recommendation, which was to build both small additions (a click on a point opening the observatory there, and a held-out score with each plot). Both are built and walked. Part B's reading and design (B0) is done the same night: the backend's lens code read whole, three probes run, the two interfaces and the record written into the plan, six corrections to the plan, the certainty table redone (the last entry below). Its two questions (L67, L68) were answered the same night with Claude's recommendation on both: the comparison inside a validation moves to the exact PCA (built in B3), and a mass-mean lens with one axis per value is a small step of its own after this plan. Next is B1, the reductions.
+Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Andrew answered L64 and L65 the same evening, each the recommended choice: Build's charts keep following their box, and the six throwaway lenses stay until this plan is finished, then go. The layers at a glance is built and walked the same evening. Andrew answered L66 that night, in chat: Claude's recommendation, which was to build both small additions (a click on a point opening the observatory there, and a held-out score with each plot). Both are built and walked. Part B's reading and design (B0) is done the same night: the backend's lens code read whole, three probes run, the two interfaces and the record written into the plan, six corrections to the plan, the certainty table redone (the last entry below). Its two questions (L67, L68) were answered the same night with Claude's recommendation on both: the comparison inside a validation moves to the exact PCA (built in B3), and a mass-mean lens with one axis per value is a small step of its own after this plan. B1, the reductions, is built the same night: UMAP sits behind the new interface and gives the same lens to the last number, PCA is the second reduction, a lens's record names its reduction, and a lens says what it can answer. Next is B2, the groupings.
 
 ## In flight
 
@@ -57,7 +57,7 @@ After the walk:
 Part B, the new kinds of lens (the backend opened for it alone):
 
 - [x] B0. Read and design: the two interfaces, what each kind of lens can answer, the plan redone if the reading changes it
-- [ ] B1. Reductions: UMAP behind the interface unchanged; PCA
+- [x] B1. Reductions: UMAP behind the interface unchanged; PCA
 - [ ] B2. Groupings: Ward behind the interface unchanged; spectral and k-means
 - [ ] B3. Everything that reads a lens, with the cross-check on the tank capture (as B0 corrected it); the raw-space comparison on the exact PCA, each record naming its method (L67)
 - [ ] B4. The workshop's form and the labels
@@ -87,6 +87,7 @@ Filled in as steps add actions: the room's action, the route it calls, the skill
 | the list: a capture's lenses by approach, each with its version, its best held-out score and whether it was tuned | `GET /api/sessions/SID/lenses` (`kind`, `legacy`, `current`, `state`, `validation.best`, `tuning`, `contrast`) | `/cluster` OP-L3 | A4 |
 | New lens, nodes per layer; "Rebuild with…" (the same form filled in from a lens's listing: `settings`, `k_per_layer`, `site`, `filters`, `holdout`) | `POST /api/lenses`, then `GET /api/jobs/JOB_ID` | `/cluster` OP-L1 and OP-L2, or `/app` OP-2 | A4 |
 | New lens, one mass-mean axis | `POST /api/lenses/mass-mean` | `/cluster` OP-L5 | A4 |
+| (no form yet: B4) a lens on PCA, and one layer previewed on PCA | `POST /api/lenses` with `"reduction": "pca"` and `"components"` (2 to 200; 50 when left out), the other fields as for any lens; `POST /api/lenses/preview` with `"settings": {"reduction": "pca", "components": 50}`; `GET /api/lenses/methods` lists each reduction with its settings' ranges; a lens's listing gains `answers` | waits for B5 (`/cluster`) | B1 |
 | Validate, Validate again; the Validation panel; Compare lenses | `POST` and `GET /api/sessions/SID/lenses/NAME/validate` and `/validation` | `/cluster` OP-L4 | A4 |
 | k per layer and versions: cut a version, save one | `POST …/versions`, `POST …/save` (a save queues reports unless `analysis_budget` is 0) | `/cluster` OP-L3 | A4 |
 | Tune; the Tuning panel | `POST …/tune`, `GET …/search` on the tuned lens | `/cluster` OP-L7 | A4 |
@@ -690,3 +691,88 @@ Given with the night's hand-over, not in the form: Claude's recommendation on bo
 - **Written into:** the design document (both cards removed; the lenses section; the decision log;
   a new requirement, LENS-62; LENS-5's text), the roadmap (decisions, the step's row, the order),
   the plan ("Part B, designed": correction 2, B3's row, the two answers), this log.
+
+### B1, the reductions (2026-12-27, night)
+
+**Check decision (written before any code):** `unit`, with the backend's whole suite, ruff and
+mypy, and a full restart of the backend. Why: a reduction is a contract that five callers and a
+saved file depend on, and "UMAP lenses come out unchanged" is the claim most worth a test that
+stays. No `e2e` here: nothing a person sees changes until the form does (B4). The tests, in a new
+file `backend/tests/test_lens_reductions.py`:
+1. a UMAP layer fitted through the interface equals a direct umap-learn call with the same
+   settings and seed, and its saved file is the reducer without its rows, loadable against the
+   same rows and refused against others;
+2. a PCA build finds the planted classes and nothing in noise (the build's own self-check, and the
+   nodes of a built lens against its labels);
+3. two PCA builds of one capture agree exactly, and so do builds with two seeds;
+4. an item placed through a saved and reloaded PCA layer lands where its own fit put it, and a
+   reading of the lens's own capture through the job gives the lens's own places;
+5. a record written before this step reads as UMAP and Ward, and a record whose `kind` and
+   settings disagree is refused;
+6. a build request without `reduction` is today's request; one with a reduction's settings out of
+   range, or with settings per layer of another reduction, is refused;
+7. a lens's summary says what it can answer, for a UMAP lens, a PCA lens and a mass-mean lens.
+The existing lens tests run unchanged but for the names of the settings classes they import.
+
+**Design particulars settled before coding** (Claude's, inside "Part B, designed"; two scratch
+checks ran first, not kept: pydantic 2.5.2 reads settings tagged by `reduction` with a missing tag
+as UMAP, and FastAPI 0.104.1 takes the flat tagged request as a body):
+- the settings classes move into `reductions.py` beside their fits, so a reduction is one place:
+  its settings with their ranges, its fit, its saved file, its label and what its space is read
+  for;
+- a lens's settings and a build's request are each one class per reduction (the reduction's own
+  settings, flat, with what every lens holds), joined by the tag; settings per layer are typed by
+  the lens's own reduction, so a lens with two reductions cannot be written;
+- a build's request is the lens's settings plus where and what to build;
+- each settings class says how wide its space is and how many neighbours the raw-space comparison's
+  graph takes, so the callers stop reading UMAP's fields by name (two one-word changes outside
+  this step's files, in the axes analysis and the lens router, which the types require now);
+- the two gates that every reader passes ask the lens what it can answer now (opening a lens:
+  nodes; reading a capture through it: places), so a PCA lens opens and reads at the end of this
+  step. The other tests of a lens's kind stay for B3, and so does leaving the agreement across
+  seeds empty for a PCA lens: until B3 a PCA lens's validation would show 1.00 there.
+- PCA is fitted in double precision and saved as single (about 14 MB a lens at 50 components and
+  24 layers, where a UMAP lens's fits take under 1 MB).
+
+**Built, and what the checks showed (the same night):**
+- `backend/tests/test_lens_reductions.py` holds 13 tests, all passing: the seven of the check
+  decision, and beside them a PCA lens with settings per layer, the methods list, a preview on
+  either reduction's settings, and settings that refuse another reduction's fields.
+- The backend's whole suite: 373 passed and the one expected failure. One older test changed in
+  what it expects, and for the reason this step exists: a record's settings per layer now name
+  their reduction. Three test files changed only in the names they import. ruff is clean; mypy is
+  clean from a fresh cache, over 99 files.
+- **UMAP unchanged, shown beyond the unit test.** The tests' synthetic capture was built twice (one
+  lens on the form's settings, one with settings per layer and a cosine layer), each lens validated
+  on two seeds, and a second capture read through one, first with the code before this step and
+  then with this step's. All 16 saved arrays are identical: the embeddings, the trees, the nodes,
+  raw space's cuts, and the reading's places, neighbours, distances and percentiles. The records'
+  suggestions, self-checks, validation layers and comparisons are identical but for the new
+  `reduction` word in each settings entry of a self-check. The script was a scratch check and is
+  not kept.
+- The backend was restarted on the new code, without the model. Live: both reductions are listed
+  with their ranges; the tank capture's sixteen lenses list as before, each with what it can answer
+  (a mass-mean lens: position only; a legacy schema: nodes and flows, no placing and no versions);
+  a one-layer PCA preview on the tank capture at L13 ran through the job worker in 2.9 seconds
+  (held out at k 5 against the label: AMI 0.49, kappa 0.57, on stratified folds, the weaker kind);
+  a request mixing two reductions' settings is refused with the field named.
+- `/verify`: the static and unit gate passes; its live smoke was not run, the MUD's containers
+  being stopped.
+
+**Changed from the particulars above while building:**
+- Validation through small root models in place of type adapters, because the type checker cannot
+  type an adapter made from a tagged union; the build route takes one as its body, so the route
+  needs no special marking.
+- One addition: settings refuse a field that belongs to another reduction. Without it, a request
+  for a PCA lens that also sent UMAP's neighbours was built on defaults and said nothing.
+- The app's forms pick their settings field by field, so the new word in a record never reaches a
+  request of theirs; no app file changed, and the app's suite was not run again.
+
+**Not tested, and why:**
+- No PCA lens was built on a real capture through the live route: the first ones are B6's, and
+  one built now would be a seventh throwaway lens to remove by hand.
+- The app with a PCA lens in its list: none exists yet, and the app's readers of a lens's kind
+  change in B4.
+- Until B3, three things are known and unchanged: a PCA lens's validation would show agreement
+  across seeds as 1.00 (PCA has no chance in it), tuning refuses a lens that is not UMAP, and
+  node details, the axes analysis and the analysts' packets still ask a lens for its kind.

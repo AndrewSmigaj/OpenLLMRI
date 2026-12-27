@@ -13,6 +13,7 @@ from test_lenses import SESSION, build, lake, lens  # noqa: F401  (lake is a fix
 
 from services.jobs.kinds import JobContext
 from services.jobs.store import JobStore
+from services.lenses.reductions import UmapSettings
 from services.lenses.search import (
     choose,
     merge_folds,
@@ -22,7 +23,7 @@ from services.lenses.search import (
     split_tests,
     tuning_headline,
 )
-from services.lenses.store import LensSettings, UmapSettings
+from services.lenses.store import lens_settings
 
 
 def family_items(labels: int = 3, families: int = 5, per_family: int = 4) -> List[Dict[str, Any]]:
@@ -189,7 +190,7 @@ def test_settings_per_layer_survive_the_build_and_old_lenses_read_as_before(lake
     build(lake, name="perlayer", per_layer=per_layer)
     folder = lens(lake, "perlayer")
     manifest = json.loads((folder / "lens.json").read_text())
-    assert manifest["settings"]["per_layer"] == [dict(s, metric="euclidean") for s in per_layer]
+    assert manifest["settings"]["per_layer"] == [dict(s, metric="euclidean", reduction="umap") for s in per_layer]
     for li, wanted in enumerate(per_layer):
         reducer = joblib.load(folder / "fit" / f"umap_L{li:02d}.joblib")
         assert (reducer.n_neighbors, reducer.n_components, reducer.min_dist) == \
@@ -197,7 +198,7 @@ def test_settings_per_layer_survive_the_build_and_old_lenses_read_as_before(lake
     embedding = np.load(folder / "fit" / "embed.npz")["embedding"]
     assert embedding.shape[2] == 4 and not embedding[2, :, 2:].any()  # padded to the widest with zeros
     assert len(manifest["self_check"]["per_settings"]) == 3  # one check per distinct setting
-    old = LensSettings.model_validate({"n_neighbors": 15, "dimensions": 6, "min_dist": 0.1, "seed": 42})
+    old = lens_settings({"n_neighbors": 15, "dimensions": 6, "min_dist": 0.1, "seed": 42})
     assert old.at(0) == UmapSettings(n_neighbors=15, dimensions=6, min_dist=0.1) and old.per_layer is None
 
 

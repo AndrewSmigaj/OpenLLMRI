@@ -14,7 +14,7 @@ from scipy.cluster.hierarchy import fcluster, linkage
 from sklearn.metrics import silhouette_score
 
 if TYPE_CHECKING:
-    from services.lenses.store import UmapSettings
+    from services.lenses.reductions import UmapSettings
 
 Array = np.ndarray[Any, Any]
 

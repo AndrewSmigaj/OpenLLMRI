@@ -15,11 +15,12 @@ from test_lenses import SESSION, build, lake, lens  # noqa: F401  (lake is a fix
 
 from services.jobs.kinds import JobContext
 from services.jobs.store import JobStore
+from services.lenses.reductions import UmapSettings
 from services.lenses.store import (
     HoldoutDesign,
-    LensSettings,
-    UmapSettings,
+    UmapLensSettings,
     holdout_of,
+    lens_settings,
     read_manifest,
     resolve_holdout,
     summary,
@@ -83,10 +84,10 @@ def test_only_a_search_reads_as_tuned(lake: Path) -> None:  # noqa: F811
     listed = summary(manifest, folder)
     assert listed["settings_origin"] == "by hand" and listed["selection_biased"]
     # Lenses built before sources existed: settings per layer came only from searches
-    old = LensSettings.model_validate({"n_neighbors": 15, "dimensions": 6, "seed": 42,
-                                       "per_layer": [{"n_neighbors": 5, "dimensions": 3}]})
+    old = lens_settings({"n_neighbors": 15, "dimensions": 6, "seed": 42,
+                         "per_layer": [{"n_neighbors": 5, "dimensions": 3}]})
     assert old.origin() == "tuned" and old.chosen_on_heldout() and old.at(0).metric == "euclidean"
-    assert LensSettings().origin() == "form" and not LensSettings().chosen_on_heldout()
+    assert UmapLensSettings().origin() == "form" and not UmapLensSettings().chosen_on_heldout()
     with pytest.raises(ValueError, match="sources"):
         build(lake, name="short", per_layer=per_layer, sources=["table"])
 

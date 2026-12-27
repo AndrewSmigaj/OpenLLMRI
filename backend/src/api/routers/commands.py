@@ -63,7 +63,7 @@ async def run_command(request: Request, body: Command) -> JSONResponse:
     from api.routers.lenses import LensBuildRequest, build_lens
 
     try:
-        build = LensBuildRequest(**{**(body.lens or {}), "created_by": body.by})
+        build = LensBuildRequest.model_validate({**(body.lens or {}), "created_by": body.by})
     except ValidationError as e:
         raise HTTPException(status_code=422, detail=json.loads(e.json()))
     try:

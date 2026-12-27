@@ -1,4 +1,4 @@
-"""Reading any capture through a saved UMAP lens (DESIGN.md B5 and D; lens slice 1b).
+"""Reading any capture through a saved lens of nodes (DESIGN.md B5 and D; lens slice 1b).
 
 A reading places each item of a capture in the lens's own space, layer by layer, and keeps its 15
 nearest lens items there. Its node is voted from them when the reading is served, the same vote
@@ -7,13 +7,13 @@ again.
 
 - The lens's own items (the same capture, probe and token position) keep their stored point and
   node exactly.
-- Other items are placed by the saved reducer one item per call. UMAP's transform draws from one
-  random stream per call, so a batch would make a reading depend on what else was read with it;
-  Watch reads one tick at a time.
-- The reducers were saved without their training rows. They are read back from the lens's
-  capture, and the job refuses unless the rows match UMAP's own hash of them, the lens kept UMAP's
-  exact-neighbour path (at most 4,095 items, whose transform needs nothing but the rows) and
-  umap-learn is the version the lens was built with.
+- Other items are placed by the lens's saved reduction, each on its own. UMAP's transform draws
+  from one random stream per call, so a batch would make a reading depend on what else was read
+  with it; Watch reads one tick at a time. A PCA lens places an item by one multiplication.
+- The reductions were saved without their training rows. They are read back from the lens's
+  capture, and the job refuses unless the rows match the saved hash of them. A UMAP lens must also
+  have kept UMAP's exact-neighbour path (at most 4,095 items, whose transform needs nothing but
+  the rows), with umap-learn at the version the lens was built with (services/lenses/reductions.py).
 - How far out an item sits, in the residual stream as captured: its mean distance to its 15
   nearest lens items, as a percentile of each lens item's mean distance to its 15 nearest others.
   This is measured in raw space because the lens's own space can't show it: UMAP's transform
@@ -104,11 +104,6 @@ def _percentile(reference: Array, values: Array) -> Array:
     return pct
 
 
-def _place(reducer: Any, states: Array) -> Array:
-    """Items placed by a fitted reducer one item per call (see the module notes)."""
-    return np.stack([np.asarray(reducer.transform(states[i:i + 1]), dtype=np.float32)[0] for i in range(len(states))])
-
-
 def _raw_reach(lens_rows: Array, rows: Array, in_lens: Array) -> Array:
     """Each item's percentile in raw space (see the module notes): its mean distance to its 15
     nearest lens items (others, for the lens's own items) against each lens item's to its 15
@@ -125,24 +120,21 @@ def _raw_reach(lens_rows: Array, rows: Array, in_lens: Array) -> Array:
 
 
 def read_lens(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
-    """The `lens_read` job: read a capture through a saved UMAP lens (see the module notes)."""
-    import joblib
+    """The `lens_read` job: read a capture through a saved lens of nodes (see the module notes)."""
     import pyarrow.parquet as pq
-    import umap
 
+    from services.lenses import reductions
     from services.lenses.build import _write_items
     from services.lenses.data import load_items, load_routing, load_states, own_top4, session_dir
-    from services.lenses.store import git_state, lens_dir, read_manifest
+    from services.lenses.store import answers, git_state, lens_dir, read_manifest
 
     started = time.time()
     p = ReadParams.model_validate(params)
     folder = lens_dir(p.session_id, p.name)
     manifest = read_manifest(folder)
-    if manifest.kind != "umap":
+    if not answers(manifest)["places"]:
         raise ValueError(f"'{p.name}' is a {manifest.kind} lens: its readings need no job")
-    built_with = manifest.provenance.libraries.get("umap-learn")
-    if built_with and built_with != umap.__version__:
-        raise ValueError(f"the lens was built with umap-learn {built_with} and this is {umap.__version__}: rebuild it")
+    reductions.check_libraries(manifest.settings.reduction, manifest.provenance.libraries)
     key = p.key or reading_key(session_dir(p.target).name, p.filters)
     if not valid_key(key):
         raise ValueError(f"not a reading name: {key!r} (lowercase letters, digits, '_' and '-')")
@@ -177,15 +169,9 @@ def read_lens(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     for li, layer in enumerate(layers):
         ctx.progress("placing", li, len(layers))
         ctx.check_cancelled()
-        reducer = joblib.load(folder / "fit" / f"umap_L{layer:02d}.joblib")
         rows = np.ascontiguousarray(lens_states[layer])
-        if joblib.hash(rows) != reducer._input_hash:
-            raise ValueError(f"layer {layer}: the lens's capture has changed since the lens was built: rebuild it")
-        if not getattr(reducer, "_small_data", False):
-            raise ValueError(f"layer {layer}: the lens was fitted without UMAP's exact-neighbour path, "
-                             "whose saved form can't place new items: rebuild it with at most 4,095 items")
-        reducer._raw_data = rows
-        dims = int(reducer.n_components)
+        fitted = reductions.load(folder, layer, manifest.settings.at(li), rows)
+        dims = int(fitted.embedding.shape[1])
         own = embed[li][:, :dims]
         own_near, own_dist = _others_nearest(own)
         placed = np.zeros((n, dims), dtype=np.float32)
@@ -195,7 +181,7 @@ def read_lens(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
         placed[mine] = own[in_lens[mine]]
         near[mine], dist[mine] = own_near[in_lens[mine]], own_dist[in_lens[mine]]
         if outside.size:
-            placed[outside] = _place(reducer, states[layer][outside])
+            placed[outside] = fitted.place_each(states[layer][outside])
             near[outside], dist[outside] = nearest(placed[outside], own)
         pct = _raw_reach(rows, states[layer], in_lens)
         out["embedding"][:, li, :dims] = placed
@@ -220,7 +206,8 @@ def read_lens(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
         "provenance": {"commit": commit, "dirty": dirty, "job_id": ctx.job_id,
                        "created_by": params.get("created_by", "unknown"),
                        "created_at": time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime()),
-                       "seconds": round(time.time() - started, 1), "libraries": {"umap-learn": umap.__version__}},
+                       "seconds": round(time.time() - started, 1),
+                       "libraries": reductions.reduction(manifest.settings.reduction).libraries()},
     }
     (tmp / "reading.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
     os.replace(tmp, final)

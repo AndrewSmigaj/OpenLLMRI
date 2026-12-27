@@ -10,7 +10,7 @@ from test_lenses import SESSION
 
 from services.jobs.kinds import JobContext
 from services.jobs.store import JobStore
-from services.lenses.store import UmapSettings
+from services.lenses.reductions import UmapSettings
 from services.lenses.validate import axis_codes, make_folds, self_check, validate_layer
 
 

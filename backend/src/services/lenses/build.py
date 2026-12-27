@@ -1,9 +1,10 @@
-"""Building a UMAP lens: the `lens_build` background job.
+"""Building a lens of nodes (a UMAP lens or a PCA lens): the `lens_build` background job.
 
-Stages: load the capture's states at the site, fit every layer once (layers spread over worker
-processes), save each layer's reducer and Ward tree, record the model's own top-4 routing, write
-the manifest, and cut version v1 at the requested k. Everything is written into a temporary
-folder and renamed into place at the end, so a lens is either whole or absent.
+Stages: load the capture's states at the site, fit every layer once with the lens's reduction
+(layers spread over worker processes), save each layer's reduction and Ward tree, record the
+model's own top-4 routing, write the manifest, and cut version v1 at the requested k. Everything
+is written into a temporary folder and renamed into place at the end, so a lens is either whole
+or absent.
 """
 
 from __future__ import annotations
@@ -13,27 +14,24 @@ import os
 import shutil
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Annotated, Any, Dict, List, Optional, Union
 
 import numpy as np
-from pydantic import Field, model_validator
+from pydantic import BaseModel, Discriminator, Field, RootModel, Tag
 
 from services.jobs.workers import default_workers
 from services.lenses.data import LensFilters
-from services.lenses.store import HoldoutDesign, SettingsSource, UmapSettings
+from services.lenses.reductions import LayerSettings, reduction_of
+from services.lenses.store import HoldoutDesign, PcaLensSettings, UmapLensSettings
 
-MAX_ITEMS = 4095  # UMAP's exact small-data path, which keeps its training rows
+MAX_ITEMS = 4095  # UMAP's exact small-data path, which keeps its training rows; every lens keeps to it for now
 
 
-class LensBuildParams(UmapSettings):
-    """A build: the lens-wide UMAP settings (n_neighbors, dimensions, min_dist, metric), or each
-    layer's own in `per_layer` (one per layer in capture order) with where each came from in
-    `sources`, the k for v1, and the hold-out design later jobs use (the capture's declared one
-    when not given)."""
+class _Build(BaseModel):
+    """Where and what a build builds, beside the lens's settings: the capture and site, the k for
+    v1, and the hold-out design later jobs use (the capture's declared one when not given)."""
     session_id: str
     name: str
-    per_layer: Optional[List[UmapSettings]] = None
-    sources: Optional[List[SettingsSource]] = None
     holdout: Optional[HoldoutDesign] = None
     k: Optional[int] = Field(None, ge=1, le=50)
     k_per_layer: Optional[List[int]] = None
@@ -42,40 +40,50 @@ class LensBuildParams(UmapSettings):
     source: str = "residual_stream"
     token_position: int = 1
     filters: LensFilters = Field(default_factory=LensFilters)
-    seed: int = 42
     workers: Optional[int] = None
 
-    def layer_settings(self, n_layers: int) -> List[UmapSettings]:
-        """Each layer's settings: its own when tuned per layer, else the lens-wide ones."""
-        if self.per_layer is None:
-            return [UmapSettings.of(self)] * n_layers
-        if len(self.per_layer) != n_layers:
-            raise ValueError(f"per_layer has {len(self.per_layer)} settings for {n_layers} layers")
-        return list(self.per_layer)
 
-    @model_validator(mode="after")
-    def _one_source_per_setting(self) -> "LensBuildParams":
-        wanted = len(self.per_layer) if self.per_layer is not None else 1
-        if self.sources is not None and len(self.sources) != wanted:
-            raise ValueError(f"sources has {len(self.sources)} entries for {wanted} settings: one per layer of "
-                             "per_layer, or one for the lens-wide settings")
-        return self
+class UmapBuildParams(UmapLensSettings, _Build):
+    """A UMAP lens's build: its lens-wide settings (n_neighbors, dimensions, min_dist, metric), or
+    each layer's own in `per_layer` (one per layer in capture order) with where each came from in
+    `sources`."""
+
+
+class PcaBuildParams(PcaLensSettings, _Build):
+    """A PCA lens's build: its lens-wide settings (components), or each layer's own in `per_layer`
+    with where each came from in `sources`."""
+
+
+# A build's request is flat and names its reduction; one without the word is a UMAP lens's.
+LensBuildParams = Annotated[
+    Union[Annotated[UmapBuildParams, Tag("umap")], Annotated[PcaBuildParams, Tag("pca")]],
+    Discriminator(reduction_of)]
+
+
+class _AnyBuild(RootModel[LensBuildParams]):
+    """A build's params, read as those of the reduction they name."""
+
+
+def _layer_settings(p: LensBuildParams, n_layers: int) -> List[LayerSettings]:
+    """Each layer's settings: its own when set per layer, else the lens-wide ones."""
+    if p.per_layer is not None and len(p.per_layer) != n_layers:
+        raise ValueError(f"per_layer has {len(p.per_layer)} settings for {n_layers} layers")
+    return [p.at(li) for li in range(n_layers)]
 
 
 def _fit_one(folder: str, layer: int, settings: Dict[str, Any], seed: int) -> Dict[str, Any]:
-    """Fit one layer in a worker process; save its reducer without the training rows.
+    """Fit one layer in a worker process; save its reduction without the training rows.
 
-    The rows are re-read from the capture when the reducer is loaded, and checked against UMAP's
-    own hash of them, so a lens stays small and can't silently read a changed capture.
+    The rows are re-read from the capture when the layer is loaded, and checked against a hash of
+    them, so a lens stays small and can't silently read a changed capture.
     """
-    import joblib
-
-    from services.lenses.fit import fit_reducer, suggest_k, ward_tree
+    from services.lenses import reductions
+    from services.lenses.fit import suggest_k, ward_tree
 
     states = np.load(Path(folder) / "work" / f"X_L{layer:02d}.npy")
-    reducer, embedding = fit_reducer(states, UmapSettings.of(settings), seed)
-    reducer._raw_data = None
-    joblib.dump(reducer, Path(folder) / "fit" / f"umap_L{layer:02d}.joblib", compress=3)
+    fitted = reductions.fit(states, reductions.layer_settings(settings), seed)
+    fitted.save(Path(folder), layer)
+    embedding = fitted.embedding
     tree = ward_tree(embedding)
     return {"layer": layer, "embedding": embedding, "tree": tree, "suggestions": suggest_k(embedding, tree)}
 
@@ -86,7 +94,7 @@ def build_lens(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     from services.lenses.store import lens_dir
 
     started = time.time()
-    p = LensBuildParams.model_validate(params)
+    p = _AnyBuild.model_validate(params).root
     final = lens_dir(p.session_id, p.name)
     if final.exists():
         raise FileExistsError(f"lens {p.name!r} already exists in {p.session_id}")
@@ -103,7 +111,7 @@ def build_lens(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     ids = [r.probe_id for r in items]
     states = load_states(p.session_id, ids, p.source, p.token_position)
     layers = sorted(states)
-    settings = p.layer_settings(len(layers))
+    settings = _layer_settings(p, len(layers))
     dim = int(states[layers[0]].shape[1])
     for layer in layers:
         np.save(tmp / "work" / f"X_L{layer:02d}.npy", states[layer])
@@ -151,7 +159,7 @@ def _workers(p: LensBuildParams) -> int:
     return p.workers or default_workers()
 
 
-def _fit_layers(folder: str, layers: List[int], settings: List[UmapSettings], p: LensBuildParams,
+def _fit_layers(folder: str, layers: List[int], settings: List[LayerSettings], p: LensBuildParams,
                 ctx: Any) -> Dict[int, Dict[str, Any]]:
     """Fit every layer with its own settings, spread over worker processes; results are identical
     whatever the count."""
@@ -167,14 +175,14 @@ def _fit_layers(folder: str, layers: List[int], settings: List[UmapSettings], p:
     return results
 
 
-def _self_checks(n: int, dim: int, settings: List[UmapSettings], p: LensBuildParams) -> Dict[str, Any]:
+def _self_checks(n: int, dim: int, settings: List[LayerSettings], p: LensBuildParams) -> Dict[str, Any]:
     """The self-check for each distinct setting (C4). One setting keeps today's record; several give
     the same shape with the worst planted and null results, passing only if every setting passes."""
     from joblib import Parallel, delayed
 
     from services.lenses.validate import self_check
 
-    distinct = list({s.model_dump_json(): s for s in settings}.values())  # whole settings, metric included
+    distinct = list({s.model_dump_json(): s for s in settings}.values())  # whole settings, every field
     checks = Parallel(n_jobs=min(_workers(p), len(distinct)), backend="loky")(
         delayed(self_check)(n, dim, s, p.seed) for s in distinct)
     if len(checks) == 1:
@@ -243,31 +251,31 @@ def _write_manifest(tmp: Path, p: LensBuildParams, items: List[Any], layers: Lis
                     suggestions: Dict[str, Dict[str, Any]], ctx: Any, started: float,
                     check: Dict[str, Any]) -> None:
     import sklearn
-    import umap
 
     from services.lenses.data import session_dir
+    from services.lenses.reductions import reduction
     from services.lenses.store import (
         LensManifest,
-        LensSettings,
         LensSite,
         Provenance,
         default_holdout,
         git_state,
+        lens_settings,
         write_manifest,
     )
 
     commit, dirty = git_state()
     manifest = LensManifest(
-        name=p.name, session_id=session_dir(p.session_id).name, capture=_session_info(p.session_id),
+        name=p.name, kind=p.reduction, session_id=session_dir(p.session_id).name,
+        capture=_session_info(p.session_id),
         site=LensSite(source=p.source, token_position=p.token_position), filters=p.filters,
-        settings=LensSettings(**UmapSettings.of(p).model_dump(), seed=p.seed, per_layer=p.per_layer,
-                              sources=p.sources),
+        settings=lens_settings(p),
         holdout=p.holdout or default_holdout(p.session_id),
         n_items=len(items), layers=layers, suggestions=suggestions, self_check=check,
         provenance=Provenance(
             commit=commit, dirty=dirty, job_id=ctx.job_id,
             created_by=ctx.store.load(ctx.job_id).created_by,
             seconds=round(time.time() - started, 1),
-            libraries={"umap-learn": umap.__version__, "scikit-learn": sklearn.__version__,
-                       "numpy": np.__version__}))
+            libraries=reduction(p.reduction).libraries() | {"scikit-learn": sklearn.__version__,
+                                                             "numpy": np.__version__}))
     write_manifest(tmp, manifest)

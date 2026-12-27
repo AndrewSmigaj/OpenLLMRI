@@ -26,7 +26,7 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 
 from services.lenses.splits import SPLIT_MIN_ITEMS, SPLIT_MIN_SHARE, branches_of
-from services.lenses.store import LensSettings
+from services.lenses.store import UmapLensSettings, lens_settings
 
 Array = np.ndarray[Any, Any]
 
@@ -408,8 +408,8 @@ def _lens_layer(p: Packet, ev: LensEvidence, li: int, axis_values: Dict[str, Lis
     nodes, tag = view.nodes[:, li], f"L{layer}:"
     k = int(nodes.max()) + 1
     p.fact(f"{tag} nodes", k)
-    settings = LensSettings.model_validate(ev.manifest.get("settings") or {})
-    if settings.per_layer is not None:  # this layer's own UMAP settings, tuned or set by hand
+    settings = lens_settings(ev.manifest.get("settings") or {})
+    if isinstance(settings, UmapLensSettings) and settings.per_layer is not None:  # this layer's own UMAP settings, tuned or set by hand
         how = "tuned" if settings.source_at(li) == "tuned" else "set by hand"
         p.fact(f"{tag} UMAP neighbours ({how})", settings.per_layer[li].n_neighbors)
         p.fact(f"{tag} UMAP dimensions ({how})", settings.per_layer[li].dimensions)

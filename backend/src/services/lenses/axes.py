@@ -422,7 +422,7 @@ def run_axes(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     ctx.progress("scoring", 0, len(view.layers))
     workers = int(params.get("workers") or default_workers())
     jobs = (delayed(_axes_one)(str(work), layer, li, folds, code_sets, k_per_layer[li],
-                               manifest.settings.at(li).n_neighbors, seed, li % PROBE_DECOY_EVERY == 0, values)
+                               manifest.settings.at(li).comparison_neighbors, seed, li % PROBE_DECOY_EVERY == 0, values)
             for li, layer in enumerate(view.layers))
     per_layer: Dict[int, Dict[str, Any]] = {}
     for found in Parallel(n_jobs=workers, backend="loky", return_as="generator_unordered")(jobs):

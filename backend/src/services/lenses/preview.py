@@ -23,7 +23,8 @@ import numpy as np
 from pydantic import BaseModel, Field
 
 from services.lenses.data import LensFilters
-from services.lenses.store import HoldoutDesign, UmapSettings
+from services.lenses.reductions import LayerSettings, UmapSettings
+from services.lenses.store import HoldoutDesign
 
 Array = np.ndarray[Any, Any]
 K_MAX = 10  # every k from 2 to this (or to the k asked for, if larger) is scored
@@ -32,7 +33,7 @@ K_MAX = 10  # every k from 2 to this (or to the k asked for, if larger) is score
 class PreviewParams(BaseModel):
     session_id: str
     layer: int = Field(ge=0)
-    settings: UmapSettings = Field(default_factory=UmapSettings)
+    settings: LayerSettings = Field(default_factory=UmapSettings)  # one layer's, of either reduction
     k: int = Field(default=6, ge=2, le=50)
     seed: int = 42
     source: str = "residual_stream"
@@ -49,9 +50,10 @@ def run_preview(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     from sklearn.metrics import adjusted_mutual_info_score as ami
     from sklearn.metrics import silhouette_score
 
+    from services.lenses import reductions
     from services.lenses.build import MAX_ITEMS
     from services.lenses.data import load_items, load_states
-    from services.lenses.fit import cut, fit_reducer, ward_tree
+    from services.lenses.fit import cut, ward_tree
     from services.lenses.flows import axes_of_items
     from services.lenses.frame import principal
     from services.lenses.search import split_test
@@ -83,7 +85,7 @@ def run_preview(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
 
     ctx.progress("fitting", 0, 1)
     ctx.check_cancelled()
-    _, embedding = fit_reducer(x, p.settings, p.seed)
+    embedding = reductions.fit(x, p.settings, p.seed).embedding
     tree = ward_tree(embedding)
     ks = [k for k in range(2, max(K_MAX, p.k) + 1) if k < n]
     cuts = {k: cut(tree, k) for k in ks}

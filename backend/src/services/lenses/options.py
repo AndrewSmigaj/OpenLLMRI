@@ -26,7 +26,8 @@ from services.lenses.data import (
     load_items,
     session_dir,
 )
-from services.lenses.store import METRICS, HoldoutDesign, UmapSettings, declared_holdout
+from services.lenses.reductions import METRICS, UmapSettings, describe
+from services.lenses.store import HoldoutDesign, declared_holdout
 from services.lenses.versions import AUTO_METHODS
 
 AUTO_METHOD_NOTES = {
@@ -80,9 +81,11 @@ def capture_options(session_id: str, lake: Optional[Path] = None) -> Dict[str, A
 
 
 def lens_methods() -> Dict[str, Any]:
-    """The reductions, groupings and automatic k methods a lens build can use, with their defaults."""
+    """The reductions, groupings and automatic k methods a lens build can use, with their defaults.
+    Each reduction comes with its settings' ranges and what its space can be read for; the top-level
+    `defaults` are a UMAP lens's, the form's starting point."""
     return {
-        "reductions": [{"id": "umap", "label": "UMAP", "defaults": {"n_neighbors": 15, "dimensions": 6}}],
+        "reductions": describe(),
         "groupings": [{"id": "ward", "label": "Ward (hierarchical); any k is a cut of its tree"}],
         "k_auto": [{"id": m, "note": AUTO_METHOD_NOTES.get(m, "")} for m in BUILD_METHODS],
         "k_auto_validated": [{"id": m, "note": AUTO_METHOD_NOTES.get(m, "")} for m in AUTO_METHODS

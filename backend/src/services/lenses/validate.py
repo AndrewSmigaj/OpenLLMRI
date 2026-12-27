@@ -31,7 +31,7 @@ from pydantic import BaseModel, Field
 from services.jobs.workers import default_workers
 
 if TYPE_CHECKING:
-    from services.lenses.store import UmapSettings
+    from services.lenses.reductions import LayerSettings
 
 Array = np.ndarray[Any, Any]
 
@@ -265,14 +265,15 @@ def _scores(truth: Array, predicted: Array, fold_acc: List[float], fold_ami: Lis
             "ami": round(float(sum(a * size for a, size in fold_ami) / sizes), 4) if sizes else 0.0}
 
 
-def heldout_scores(states: Array, folds: List[Array], codes: Dict[str, Array], settings: UmapSettings,
+def heldout_scores(states: Array, folds: List[Array], codes: Dict[str, Array], settings: LayerSettings,
                    seed: int, ks: Optional[Sequence[int]] = None) -> Dict[int, Dict[str, Dict[str, float]]]:
-    """Held-out scores per k and axis (see the module notes): for each fold, UMAP and Ward fitted on
-    the training items, the held-out items placed and assigned by the vote. Validation and lens
-    search score the same way. Every k is a cut of one tree per fold."""
+    """Held-out scores per k and axis (see the module notes): for each fold, the lens's reduction
+    and Ward fitted on the training items, the held-out items placed and assigned by the vote.
+    Validation and lens search score the same way. Every k is a cut of one tree per fold."""
     from sklearn.metrics import adjusted_mutual_info_score as ami
 
-    from services.lenses.fit import cut, fit_reducer, ward_tree
+    from services.lenses import reductions
+    from services.lenses.fit import cut, ward_tree
 
     n = len(states)
     ks = [k for k in (ks if ks is not None else K_RANGE) if k < n]
@@ -280,8 +281,8 @@ def heldout_scores(states: Array, folds: List[Array], codes: Dict[str, Array], s
         k: {axis: {"truth": [], "pred": [], "acc": [], "ami": []} for axis in codes} for k in ks}
     for test in folds:
         train = np.setdiff1d(np.arange(n), test)
-        reducer, train_emb = fit_reducer(states[train], settings, seed)
-        test_emb = np.asarray(reducer.transform(states[test]), dtype=np.float32)
+        fitted = reductions.fit(states[train], settings, seed)
+        train_emb, test_emb = fitted.embedding, fitted.place(states[test])
         train_tree = ward_tree(train_emb)
         near, dist = nearest(test_emb, train_emb)
         for k in ks:
@@ -302,7 +303,7 @@ def heldout_scores(states: Array, folds: List[Array], codes: Dict[str, Array], s
 
 
 def validate_layer(states: Array, embedding: Array, folds: List[Array], codes: Dict[str, Array],
-                   settings: UmapSettings, seed: int, seeds: int,
+                   settings: LayerSettings, seed: int, seeds: int,
                    decoy_codes: Optional[Dict[str, List[Array]]] = None) -> Dict[str, Any]:
     """One layer's k profile: in-sample measures on the lens's own embedding, agreement across
     seeds, and held-out scores, for every k. With `decoy_codes` (random values per axis, the axes
@@ -312,14 +313,15 @@ def validate_layer(states: Array, embedding: Array, folds: List[Array], codes: D
     from sklearn.metrics import adjusted_rand_score as ari
     from sklearn.metrics import silhouette_score
 
-    from services.lenses.fit import cut, fit_reducer, ward_tree
+    from services.lenses import reductions
+    from services.lenses.fit import cut, ward_tree
 
     n = len(states)
     ks = [k for k in K_RANGE if k < n]
     cuts = {k: cut(ward_tree(embedding), k) for k in ks}
     seed_cuts = []
     for extra in range(1, seeds):
-        tree = ward_tree(fit_reducer(states, settings, seed + extra)[1])
+        tree = ward_tree(reductions.fit(states, settings, seed + extra).embedding)
         seed_cuts.append({k: cut(tree, k) for k in ks})
     joint = {f"{a}×{b}": np.where((codes[a] >= 0) & (codes[b] >= 0), codes[a] * 1000 + codes[b], -1)
              for a, b in itertools.combinations(codes, 2)}
@@ -423,7 +425,7 @@ def planted_layers(n: int, dim: int, seed: int) -> Tuple[Array, Array, Array, Ar
     return planted.astype(np.float32), classes, null.astype(np.float32), rng.integers(0, 5, size=n)
 
 
-def self_check(n: int, dim: int, settings: UmapSettings, seed: int) -> Dict[str, Any]:
+def self_check(n: int, dim: int, settings: LayerSettings, seed: int) -> Dict[str, Any]:
     """The build's own settings must find the planted classes, and nothing in a null layer.
 
     It runs at the lens's own item count, so settings too coarse for classes of that size (more
@@ -434,14 +436,15 @@ def self_check(n: int, dim: int, settings: UmapSettings, seed: int) -> Dict[str,
     from sklearn.metrics import adjusted_mutual_info_score as ami
     from sklearn.metrics import adjusted_rand_score as ari
 
-    from services.lenses.fit import cut, fit_reducer, suggest_k, ward_tree
+    from services.lenses import reductions
+    from services.lenses.fit import cut, suggest_k, ward_tree
 
     planted, classes, null, labels = planted_layers(n, dim, seed)
-    embedding = fit_reducer(planted, settings, seed)[1]
+    embedding = reductions.fit(planted, settings, seed).embedding
     tree = ward_tree(embedding)
     found5 = float(ari(classes, cut(tree, 5)))
     found2 = float(ari(np.array([0, 0, 1, 1, 1])[classes], cut(tree, 2)))
-    null_ami = float(ami(labels, cut(ward_tree(fit_reducer(null, settings, seed)[1]), 5)))
+    null_ami = float(ami(labels, cut(ward_tree(reductions.fit(null, settings, seed).embedding), 5)))
     planted_ok, null_ok = found5 >= PLANTED_PASS, null_ami <= NULL_PASS
     return {"passed": bool(planted_ok and null_ok), "items": n, "dims": dim,
             "planted": {"ari_k5": round(found5, 4), "passed": bool(planted_ok),
@@ -451,16 +454,16 @@ def self_check(n: int, dim: int, settings: UmapSettings, seed: int) -> Dict[str,
 
 
 def _validate_one(folder: str, layer: int, embedding: Array, folds: List[Array], codes: Dict[str, Array],
-                  settings: UmapSettings, seed: int, seeds: int,
+                  settings: LayerSettings, seed: int, seeds: int,
                   decoy_codes: Optional[Dict[str, List[Array]]] = None
                   ) -> Tuple[int, Dict[str, Any], Dict[str, Any], Dict[str, Dict[int, Array]]]:
     """One layer, in a worker process: its states come from the job's work folder."""
     from pathlib import Path
 
     states = np.load(Path(folder) / f"X_L{layer:02d}.npy")
-    profile = validate_layer(states, embedding[:, :settings.dimensions], folds, codes, settings, seed, seeds,
+    profile = validate_layer(states, embedding[:, :settings.width], folds, codes, settings, seed, seeds,
                              decoy_codes)
-    comparison, full = compare_layer(states, folds, codes["label"], settings.n_neighbors, seed) \
+    comparison, full = compare_layer(states, folds, codes["label"], settings.comparison_neighbors, seed) \
         if "label" in codes and (codes["label"] >= 0).any() else ({}, {})
     return layer, profile, comparison, full
 

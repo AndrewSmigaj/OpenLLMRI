@@ -45,7 +45,7 @@ import numpy as np
 from pydantic import BaseModel, Field
 
 from services.jobs.workers import default_workers
-from services.lenses.store import Metric, UmapSettings
+from services.lenses.reductions import Metric, UmapSettings
 from services.lenses.validate import merge_folds
 
 Array = np.ndarray[Any, Any]
