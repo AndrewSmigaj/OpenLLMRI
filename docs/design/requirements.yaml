@@ -1819,23 +1819,54 @@ requirements:
     same capture read through each and shown in the same charts. They are built with the lens
     workshop, the new app's next step (Claude's recommendation, chosen by Andrew); which
     reductions and methods come first is Claude's to propose in that step's plan. Proposed there
-    on 2026-12-26 and waiting for his decision (L62): PCA beside UMAP; spectral and k-means beside
-    Ward; any reduction with any grouping; density methods and mixtures later.
+    on 2026-12-26 and chosen by Andrew on 2026-12-27 (L62): PCA beside UMAP; spectral and k-means
+    beside Ward; any reduction with any grouping; density methods and mixtures later. The backend
+    is opened for this part alone, after the lens workshop's walk; it begins with a reading step
+    that writes the design down and shows him anything that changes the plan.
   status: decided
   built: no
-  dates: [2026-12-21, 2026-12-26]
-  source: L43.1; L45.3
+  dates: [2026-12-21, 2026-12-26, 2026-12-27]
+  source: L43.1; L45.3; L62
   from: []
   section: design.md#lenses
 - id: LENS-59
   text: >-
     An agent such as Claude Code can tinker: whatever a person can set when building a lens (the
     reduction, its settings per layer, the way of clustering, k), an agent can set, try and compare
-    through the same routes.
+    through the same routes. Agents will be the main users of these tools, so every tool and
+    approach of the lens workshop must be usable by one (Andrew, 2026-12-27): each step of the
+    workshop lists its actions beside the route and the skill operation an agent uses for it, and
+    a gap is closed in the skill or reported.
   status: decided
   built: partly
-  dates: [2026-12-21]
-  source: L43.1
+  dates: [2026-12-21, 2026-12-27]
+  source: L43.1; Andrew's note on the plan page with his answer to L62
+  from: []
+  section: design.md#lenses
+- id: LENS-60
+  text: >-
+    No approach to a lens is set aside yet: mass-mean lenses stand among the approaches with the
+    reductions (UMAP, PCA) and the groupings (Ward, spectral, k-means), and none can be ruled out
+    so far, because which one suits depends on the part of latent space being read. Building a
+    lens is a course of trials, made by an agent or by a person. The lens workshop keeps every
+    approach to hand and shows one at a time, picked and switched, never all of them at once.
+  status: decided
+  built: no
+  dates: [2026-12-27]
+  source: Andrew's note on the plan page with his answer to L62
+  from: []
+  section: design.md#lenses
+- id: LENS-61
+  text: >-
+    Lenses are used beyond the lens workshop: dashboards, analyses and other parts will read
+    them (Andrew). Claude's reading of it, for the design of the new kinds of lens: a lens of any
+    kind says what it can answer (nodes per layer, flows, a space to place another capture in,
+    versions cut without a refit, a position on one contrast), and whatever reads a lens asks
+    that, in place of testing which kind it is.
+  status: decided
+  built: no
+  dates: [2026-12-27]
+  source: Andrew's note on the plan page with his answer to L62; the reading of it by Claude
   from: []
   section: design.md#lenses
 # ---- TIME: reading over time ----
@@ -2450,6 +2481,17 @@ requirements:
   source: L43.1; L52; L58
   from: []
   section: design.md#layers
+- id: APP-39
+  text: >-
+    The app is laid out for ordinary desktop screens. A room is designed at 1600 by 900 and
+    checked down to 1280 by 800, the two sizes every walk uses (the sizes are Claude's); there is
+    no layout for a phone.
+  status: decided
+  built: partly
+  dates: [2026-12-26]
+  source: Andrew, in chat with the hand-over of 2026-12-26
+  from: []
+  section: design.md#screens
 
 # ---- BUILD: the builders ----
 - id: BUILD-1
@@ -4416,10 +4458,11 @@ requirements:
     form, the layer preview, compare, validation and the k profile, the k advisor, versions and
     saving, tuning, the axes analysis, mass-mean lenses and their readings, starting the node
     details, and "Rebuild with…"). The observatory shows the details and routes once worked out.
-  status: proposed
+    Approved with the new app's plan (L38); its particulars are ROOM-38.
+  status: decided
   built: no
-  dates: [2026-10-11]
-  source: Claude
+  dates: [2026-10-11, 2026-10-22, 2026-12-27]
+  source: Claude; L38; L60
   from: []
   section: design.md#rooms
 - id: ROOM-5
@@ -4780,11 +4823,14 @@ requirements:
     perspective waits for the lens workshop, and the palette stays at eight. Three more come with
     the labelling: two were built with the network on 2026-12-21, the table of clusters against
     experts and one hover summary (ROOM-35), and the strip of scores per class and layer waits
-    for its measure. Six are left, of which three are kept as ideas.
+    for its measure. Six are left, of which three are kept as ideas. The two that waited for the
+    lens workshop are one thing there, the layers at a glance: a row of small flat plots of the
+    chosen lens, one per layer, coloured by node or by the colour axis. Andrew approved it on
+    2026-12-27 (L63), as one more step after the workshop's walk.
   status: decided
   built: partly
-  dates: [2026-12-21]
-  source: L42.3; L44; the verdicts by Claude
+  dates: [2026-12-21, 2026-12-27]
+  source: L42.3; L44; L63; the verdicts by Claude
   from: []
   section: design.md#layers
 - id: ROOM-35
@@ -4862,23 +4908,26 @@ requirements:
   section: design.md#layers
 - id: ROOM-38
   text: >-
-    The lens workshop as planned (the new app's step 7; ROOM-4): the capture's lenses in a list
-    at the left, and at the right a bench with the lens chosen in the list, its sections as
-    folding panels whose title lines say their state; the build form, the mass-mean form and
-    Compare as panels at the top of the bench, opened from buttons over the list; one chosen lens
-    for the list, the top bar and the observatory; the open panels kept in the address; sliders
-    for neighbours, dimensions, minimum distance and k, with the value still typeable; the tune
-    form's grid as values switched on and off; the one-layer preview beside the form; a click on
-    the k profile setting a layer's k. Two things of Build's go with the list and the bench:
-    sections of two lenses open at once, and the forms always in view. The parts that show
-    results are Build's own components. All of it is Claude's proposal; nothing is built before
-    Andrew's answers (L60, L61).
-  status: proposed
+    The lens workshop's particulars (the new app's step 7; ROOM-4), approved by Andrew on
+    2026-12-27 as Claude recommended them: the capture's lenses in a list at the left, grouped
+    by approach, and at the right a bench with the lens chosen in the list, its sections as
+    folding panels whose title lines say their state; one chosen lens for the list, the top bar
+    and the observatory; the open panels kept in the address, with one word added to the
+    backend's list of view keys; sliders for neighbours, dimensions, minimum distance and k,
+    with the value still typeable; the tune form's grid as values switched on and off; the
+    one-layer preview beside the form; a click on the k profile setting a layer's k. Two things
+    of Build's go with the list and the bench, approved with the layout: sections of two lenses
+    open at once, and the forms always in view. The parts that show results are Build's own
+    components. One particular changed on his note that one approach is shown at a time
+    (LENS-60), and is Claude's: a new lens is made in one panel with a switch for the approach
+    at its head, in place of a panel for each form; Compare is the second panel at the top of
+    the bench. The walk's small throwaway lenses stay until he says, and no agents are started.
+  status: decided
   built: no
-  dates: [2026-12-26]
-  source: Claude (the plan docs/plans/new-app-step-7.md); L60, L61
+  dates: [2026-12-26, 2026-12-27]
+  source: Claude (the plan docs/plans/new-app-step-7.md); L60; L61
   from: []
-  section: design.md#rooms
+  section: design.md#workshop
 
 # ---- ARCH: architecture decisions (the plans Andrew approved, and Claude's new proposals) ----
 - id: ARCH-1
