@@ -29,7 +29,7 @@ until Andrew says. Each is listed under "Lenses this plan made".
 
 ## State
 
-Approved 2026-12-27. A0 done; step A1 in hand.
+Approved 2026-12-27. A0 and A1 done; step A2 in hand.
 
 ## In flight
 
@@ -40,10 +40,10 @@ Nothing.
 Part A, the room:
 
 - [x] A0. Records and references: this log, the rest of the original's pictures at both sizes, how long a small lens's jobs take
-- [ ] A1. The room's state and the shell: `open`, `workspace: workshop`, the pickers, the jump box, the links, the panels' rules
+- [x] A1. The room's state and the shell: `open`, `workspace: workshop`, the pickers, the panels' rules
 - [ ] A2. The forms' rules as pure modules; the k profile moved out with its legend mended; the folds' line
 - [ ] A3. The kit's two additions: a slider whose number can be typed; values that switch on and off
-- [ ] A4. The list and the bench, holding Build's own results components
+- [ ] A4. The list and the bench, holding Build's own results components; the jump box and the links that lead to the room
 - [ ] A5. The forms in the room: the new-lens panel with its switch, the preview, tune, versions with the k profile to click
 - [ ] A6. The walk, at both sizes, with pictures beside Build
 - [ ] A7. Records, the report with the table of actions for agents, the skills' lines, the pages
@@ -73,6 +73,10 @@ All on the tank capture (`session_1434a9be`), about 100 items each; they stay un
 ## Actions for agents
 
 Filled in as steps add actions: the room's action, the route it calls, the skill operation.
+
+| In the room | Route | Skill operation | Since |
+|---|---|---|---|
+| open the workshop on a capture and a lens, with chosen panels open | `POST /api/commands`, verb `show`, with `workspace: workshop` and `open` (a list, or one string with spaces between) | `/app` OP-1; the skill's lines for the two fields are written with step A4, when the room exists | A1 (the fields); A4 (the room) |
 
 ## Entries
 
@@ -119,4 +123,33 @@ address, the word in the backend, where a `show` command opens, the pickers' gro
 lenses, the panels' rules). The places that send people to the room (the jump box's `lens build`,
 the studies room's links, the observatory's lines, the room's page in place of the placeholder)
 land with step A4, when the room exists, so that no link leads to a placeholder in between.
+
+**2026-12-27, step A1.** The room's state and the shell, with nothing yet on screen.
+
+- The open panels are in the address under `open`, in the bench's order: `build`, `massmean`,
+  `preview`, `compare`, `results`, `validation`, `versions`, `tune`, `tuning`, `axes`, `report`.
+  Unknown names are dropped. `build` and `massmean` are the one new-lens panel on one approach or
+  the other, so only the first named is kept [LENS-60]; `preview` belongs to `build`.
+- The backend's one word: `open` among the view keys a `show` command takes. Its test already
+  compares those keys with the app's view state, so it needed no edit.
+- Where a `show` opens: one naming `workspace: workshop` opens the workshop; one naming none stays
+  in the workshop when the viewer is on its page (my particular; the plan left it unsaid), and
+  otherwise goes where it went before.
+- The top bar's lens picker takes an optional group, "Mass-mean axes", shown on the workshop's page
+  only; elsewhere it lists what it listed.
+- The panels' rules as a pure module (`utils/workshopPanels.ts`): a lens's approach (nodes, an
+  axis, a legacy schema), the list's three groups, which panels each kind of lens has, what each
+  title line says folded (for instance "κ 0.62 at L13 (k 5) · weaker folds", "not validated", "v1
+  saved · 1 version", "not run"), and what opening or folding a panel does to the others.
+
+Checks: the app's unit tests 330 of 330 before the two form modules were begun (39 files; 11 cases
+new in this step), its lint and type check clean; the backend's lint and strict type check clean,
+its suite 359 passed and 1 expected failure; the backend restarted, and a `show` carrying
+`workspace: workshop` and `open` reached the open app, which went to
+`/rooms/lens_workshop?…&open=validation+versions` (the room's placeholder until A4); a `show` with
+an unknown field is still refused. The MUD's verify gate passed (its live smoke not run: the MUD's
+containers are stopped, and nothing under `mud/` changed).
+
+Not in this step, moved to A4 as said above: the jump box, the studies room's links, the
+observatory's lines and the room's own page.
 

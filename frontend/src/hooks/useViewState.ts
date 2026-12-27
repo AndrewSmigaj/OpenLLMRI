@@ -22,6 +22,22 @@ export function readFolds(value: unknown): Fold[] {
   return FOLDS.filter(fold => named.includes(fold))
 }
 
+// The lens workshop's panels that open on its bench (ROOM-38), in the order the bench shows them. A
+// new lens is made in one panel that shows one approach at a time (LENS-60): `build` opens it on the
+// form for nodes per layer, `massmean` on the form for a mass-mean axis; `preview` is the one-layer
+// preview beside the first. The rest are the chosen lens's sections.
+export const OPEN_PANELS = ['build', 'massmean', 'preview', 'compare', 'results', 'validation', 'versions', 'tune',
+  'tuning', 'axes', 'report'] as const
+export type OpenPanel = typeof OPEN_PANELS[number]
+
+// The open panels a value names, read as the folds are: a list or one string, in a fixed order,
+// anything else dropped. The new-lens panel shows one form, so of its two ids the first named wins.
+export function readOpen(value: unknown): OpenPanel[] {
+  const named = Array.isArray(value) ? value.map(String) : typeof value === 'string' ? value.split(/[\s,]+/) : []
+  const first = named.find(id => id === 'build' || id === 'massmean')
+  return OPEN_PANELS.filter(id => named.includes(id) && (id !== 'build' && id !== 'massmean' || id === first))
+}
+
 export interface ViewState {
   session: string
   lens: string
@@ -44,12 +60,13 @@ export interface ViewState {
   d3: boolean // the 3-D view's panel is shown (folded when false)
   fill: Fill
   fold: Fold[] // the observatory's folded panels
+  open: OpenPanel[] // the lens workshop's open panels
 }
 
 export const DEFAULT_VIEW: ViewState = {
   session: '', lens: '', legacy: false, layer: 0, zoom: 6, color: 'label', color2: 'none', fade: '',
   stripes: false, only: '', keep: '', attn: '', gradient: 'red-blue', rank: 1, top: 10, sel: '', step: null, tab: 'members', d3: true, fill: '',
-  fold: [],
+  fold: [], open: [],
 }
 
 const isZoom = (n: number): n is Zoom => (ZOOMS as readonly number[]).includes(n)
@@ -86,6 +103,7 @@ export function parseView(params: URLSearchParams): ViewState {
     d3: get('d3') !== '0',
     fill: (FILLS as readonly string[]).includes(get('fill') ?? '') ? get('fill') as Fill : '',
     fold: readFolds(get('fold')),
+    open: readOpen(get('open')),
   }
 }
 
@@ -115,6 +133,7 @@ export function viewQuery(view: ViewState): URLSearchParams {
   if (!view.d3) out.set('d3', '0')
   put('fill', view.fill, DEFAULT_VIEW.fill)
   if (view.fold.length) out.set('fold', view.fold.join(' '))
+  if (view.open.length) out.set('open', view.open.join(' '))
   return out
 }
 

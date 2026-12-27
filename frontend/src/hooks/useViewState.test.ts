@@ -3,7 +3,7 @@ import '../test/dom'
 import { describe, expect, it } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
 import { BrowserRouter } from 'react-router-dom'
-import { DEFAULT_VIEW, parseView, readFolds, useViewState, viewQuery } from './useViewState'
+import { DEFAULT_VIEW, parseView, readFolds, readOpen, useViewState, viewQuery } from './useViewState'
 
 const parse = (query: string) => parseView(new URLSearchParams(query))
 
@@ -34,6 +34,22 @@ describe('the view state in the address', () => {
     expect(parse('').fold).toEqual([])
     expect(readFolds(['lower', 7, 'experts'])).toEqual(['experts', 'lower']) // a command's list
     expect(readFolds(null)).toEqual([])
+  })
+
+  it("names the workshop's open panels in the bench's order, and drops what is no panel", () => {
+    expect(viewQuery({ ...DEFAULT_VIEW, open: ['validation', 'versions'] }).toString()).toBe('open=validation+versions')
+    expect(parse('open=versions+validation').open).toEqual(['validation', 'versions'])
+    expect(parse('open=axes,axes,cellar').open).toEqual(['axes'])
+    expect(parse('').open).toEqual([])
+    expect(readOpen(['report', 7, 'compare'])).toEqual(['compare', 'report']) // a command's list
+    expect(readOpen(null)).toEqual([])
+    const view = { ...DEFAULT_VIEW, session: 's1', lens: 'tank', open: ['build' as const, 'preview' as const, 'tune' as const] }
+    expect(parse(viewQuery(view).toString())).toEqual(view)
+  })
+
+  it('opens the new-lens panel on one form: of its two ids the first named wins', () => {
+    expect(readOpen('massmean build')).toEqual(['massmean'])
+    expect(readOpen(['build', 'massmean', 'compare'])).toEqual(['build', 'compare'])
   })
 })
 

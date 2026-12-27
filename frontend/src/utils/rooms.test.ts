@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { AppRoom, InstituteLayout, InstituteRoom } from '../types/institute'
 import { DEPARTMENT_ACCENTS, KIND_ACCENTS, NEUTRAL_ACCENT, accentOf } from '../theme/accents'
 import { roomFill } from './instituteMap'
-import { APP_ROOM_NAMES, NOT_BUILT, findRoom, followRoom, goFor, hasPage, observatoryPath, pageRoom, readsLens, roomLocation, roomPath,
-  showPath, showView } from './rooms'
+import { APP_ROOM_NAMES, NOT_BUILT, findRoom, followRoom, goFor, hasPage, observatoryPath, onWorkshop, pageRoom, readsLens,
+  roomLocation, roomPath, showPath, showView, workshopPath } from './rooms'
 
 const room = (id: string, extra: Partial<InstituteRoom> = {}): InstituteRoom => ({
   id, name: id, area: [0, 0, 0, 0], summary: '', opens: null, department: null, corridor: false, notes: [], stairs: null, preset: null,
@@ -22,12 +22,13 @@ const LAYOUT: InstituteLayout = {
     room('lounge'),
     room('corridor', { corridor: true }),
     room('obs', { opens: 'observatory' }),
+    room('shop', { opens: 'workshop' }),
   ],
 }
 
 describe('room pages', () => {
   it('gives a page to every room that opens an app room, and none to the rest', () => {
-    expect(LAYOUT.rooms.filter(hasPage).map(r => r.id)).toEqual(['hall', 'public', 'dept_b', 'dept_b_sim', 'dept_b_lab', 'obs'])
+    expect(LAYOUT.rooms.filter(hasPage).map(r => r.id)).toEqual(['hall', 'public', 'dept_b', 'dept_b_sim', 'dept_b_lab', 'obs', 'shop'])
     expect(findRoom(LAYOUT, 'lounge')?.id).toBe('lounge')
     expect(findRoom(LAYOUT, 'kitchen')).toBeNull()
   })
@@ -57,7 +58,8 @@ describe('where a lens is read', () => {
   })
 
   it('shows the pickers on the observatory, Layers and Build, and on no other room', () => {
-    for (const path of ['/layers', '/build', '/rooms/obs']) expect(readsLens(path, LAYOUT)).toBe(true)
+    for (const path of ['/layers', '/build', '/rooms/obs', '/rooms/shop']) expect(readsLens(path, LAYOUT)).toBe(true)
+    expect(readsLens('/rooms/shop', null)).toBe(false)
     for (const path of ['/rooms/hall', '/rooms/dept_b_lab']) expect(readsLens(path, LAYOUT)).toBe(false)
     expect(readsLens('/rooms/obs', null)).toBe(false)
     expect(readsLens('/layers', null)).toBe(true)
@@ -68,11 +70,22 @@ describe('where a lens is read', () => {
     expect(showPath('layers', '/rooms/hall', LAYOUT)).toBe('/layers') // the lab's own command asks for Layers
     expect(showPath('observatory', '/layers', LAYOUT)).toBe('/rooms/obs')
     expect(showPath('observatory', '/layers', null)).toBe('/layers')
+    expect(showPath('workshop', '/layers', LAYOUT)).toBe('/rooms/shop')
+    expect(showPath('workshop', '/rooms/obs', null)).toBe('/build') // Build, while the layout hasn't loaded
+  })
+
+  it("knows the lens workshop's page", () => {
+    expect(workshopPath(LAYOUT)).toBe('/rooms/shop')
+    expect(workshopPath({ ...LAYOUT, rooms: LAYOUT.rooms.filter(r => r.opens !== 'workshop') })).toBe('/build')
+    expect(onWorkshop('/rooms/shop', LAYOUT)).toBe(true)
+    for (const path of ['/rooms/obs', '/build']) expect(onWorkshop(path, LAYOUT)).toBe(false)
+    expect(onWorkshop('/build', null)).toBe(false)
   })
 
   it('opens a show command that names none where the viewer is', () => {
     expect(showPath(undefined, '/rooms/hall', LAYOUT)).toBe('/rooms/obs')
     expect(showPath(undefined, '/rooms/obs', LAYOUT)).toBe('/rooms/obs')
+    expect(showPath(undefined, '/rooms/shop', LAYOUT)).toBe('/rooms/shop') // the workshop reads a lens too
     expect(showPath(undefined, '/layers', LAYOUT)).toBe('/layers')
     expect(showPath(undefined, '/build', LAYOUT)).toBe('/layers')
     expect(showPath(undefined, '/rooms/dept_b_lab', LAYOUT)).toBe('/layers') // a lab keeps Layers until its own page
@@ -84,6 +97,9 @@ describe('where a lens is read', () => {
     expect(view).toMatchObject({ session: 's1', lens: 'tank', zoom: 12, d3: true, fold: ['experts', 'side'] })
     expect(showView({ session: 's1', fold: ['lower'] }).fold).toEqual(['lower'])
     expect(showView({ session: 's1' }).fold).toEqual([])
+    expect(showView({ session: 's1', open: 'versions attic validation' }).open).toEqual(['validation', 'versions'])
+    expect(showView({ session: 's1', open: ['massmean', 'build'] }).open).toEqual(['massmean'])
+    expect(showView({ session: 's1' }).open).toEqual([])
   })
 })
 

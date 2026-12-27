@@ -12,6 +12,7 @@ interface LensPickersProps {
   visitor: boolean
   locked: boolean // a lab room holds its capture
   lensRevision: number // goes up with every lens change
+  massMean?: boolean // list mass-mean lenses too (the lens workshop's page; they have no nodes to read elsewhere)
 }
 
 const ctrl = 'w-full px-2 py-1 text-xs border border-gray-300 rounded bg-white disabled:bg-gray-100 disabled:text-gray-400'
@@ -21,7 +22,7 @@ const ctrl = 'w-full px-2 py-1 text-xs border border-gray-300 rounded bg-white d
 const picker = 'grid shrink-[1000] items-center gap-1.5 text-xs text-gray-600'
 const lensKey = (legacy: boolean, name: string) => `${legacy ? 'legacy' : 'lens'}:${name}`
 
-export default function LensPickers({ view, update, visitor, locked, lensRevision }: LensPickersProps) {
+export default function LensPickers({ view, update, visitor, locked, lensRevision, massMean = false }: LensPickersProps) {
   const [sessions, setSessions] = useState<SessionListItem[]>([])
   const [lenses, setLenses] = useState<LensSummary[]>([])
 
@@ -40,7 +41,7 @@ export default function LensPickers({ view, update, visitor, locked, lensRevisio
   }, [view.session, lensRevision])
 
   const chooseSession = (session: string) => update({
-    ...DEFAULT_VIEW, session, zoom: view.zoom, tab: view.tab, fold: view.fold,
+    ...DEFAULT_VIEW, session, zoom: view.zoom, tab: view.tab, fold: view.fold, open: view.open,
   })
   const chooseLens = (key: string) => {
     const [kind, ...rest] = key.split(':')
@@ -48,6 +49,7 @@ export default function LensPickers({ view, update, visitor, locked, lensRevisio
   }
   const session = sessions.find(s => s.session_id === view.session)
   const made = lenses.filter(l => !l.legacy && l.kind === 'umap') // mass-mean lenses have no clusters to show
+  const axes = massMean ? lenses.filter(l => !l.legacy && l.kind === 'mass_mean') : []
   const legacy = lenses.filter(l => l.legacy)
 
   return (
@@ -76,6 +78,9 @@ export default function LensPickers({ view, update, visitor, locked, lensRevisio
           <option value="">{lenses.length ? 'Choose a lens…' : 'No lenses yet'}</option>
           {made.length > 0 && <optgroup label="Lenses">
             {made.map(l => <option key={l.name} value={lensKey(false, l.name)}>{l.name}</option>)}
+          </optgroup>}
+          {axes.length > 0 && <optgroup label="Mass-mean axes">
+            {axes.map(l => <option key={l.name} value={lensKey(false, l.name)}>{l.name}</option>)}
           </optgroup>}
           {legacy.length > 0 && <optgroup label="Legacy schemas">
             {legacy.map(l => <option key={l.name} value={lensKey(true, l.name)}>{l.name}</option>)}

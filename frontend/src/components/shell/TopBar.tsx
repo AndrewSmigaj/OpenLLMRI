@@ -9,7 +9,7 @@ import type { ConnectionStatus } from '../../hooks/useEvennia'
 import type { UpdateView, ViewState } from '../../hooks/useViewState'
 import type { AppEvents } from '../../hooks/useAppEvents'
 import { activeJobs } from '../../utils/jobs'
-import { HALL_PATH, findRoom, readsLens, viewSearch } from '../../utils/rooms'
+import { HALL_PATH, findRoom, onWorkshop, readsLens, viewSearch } from '../../utils/rooms'
 import { accentOf } from '../../theme/accents'
 import JobsMenu from './JobsMenu'
 import JumpBox from './JumpBox'
@@ -55,7 +55,7 @@ export default function TopBar({ view, update, room, mudStatus, events, layout }
         </span>
       )}
       {readsLens(pathname, layout) && <LensPickers view={view} update={update} visitor={visitor}
-        locked={room?.roomType === 'micro_world'} lensRevision={events.lensRevision} />}
+        locked={room?.roomType === 'micro_world'} lensRevision={events.lensRevision} massMean={onWorkshop(pathname, layout)} />}
       <div className="flex-1" />
       <JobsMenu jobs={activeJobs(events.jobs)} canCancel={!visitor} />
       {room && (
