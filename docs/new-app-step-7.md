@@ -30,7 +30,7 @@ listed under "Lenses this plan made".
 
 ## State
 
-Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Andrew answered L64 and L65 the same evening, each the recommended choice: Build's charts keep following their box, and the six throwaway lenses stay until this plan is finished, then go. The layers at a glance is built and walked the same evening. Andrew answered L66 that night, in chat: Claude's recommendation, which was to build both small additions (a click on a point opening the observatory there, and a held-out score with each plot). Both are built and walked (the last entry below). Next is Part B, starting with B0, its reading and design.
+Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Andrew answered L64 and L65 the same evening, each the recommended choice: Build's charts keep following their box, and the six throwaway lenses stay until this plan is finished, then go. The layers at a glance is built and walked the same evening. Andrew answered L66 that night, in chat: Claude's recommendation, which was to build both small additions (a click on a point opening the observatory there, and a held-out score with each plot). Both are built and walked. Part B's reading and design (B0) is done the same night: the backend's lens code read whole, three probes run, the two interfaces and the record written into the plan, six corrections to the plan, the certainty table redone (the last entry below). Two questions are put to Andrew (L67, L68); nothing in Part B waits for them. Next is B1, the reductions.
 
 ## In flight
 
@@ -56,10 +56,10 @@ After the walk:
 
 Part B, the new kinds of lens (the backend opened for it alone):
 
-- [ ] B0. Read and design: the two interfaces, what each kind of lens can answer, the plan redone if the reading changes it
+- [x] B0. Read and design: the two interfaces, what each kind of lens can answer, the plan redone if the reading changes it
 - [ ] B1. Reductions: UMAP behind the interface unchanged; PCA
 - [ ] B2. Groupings: Ward behind the interface unchanged; spectral and k-means
-- [ ] B3. Everything that reads a lens, with the cross-check on the tank capture
+- [ ] B3. Everything that reads a lens, with the cross-check on the tank capture (as B0 corrected it)
 - [ ] B4. The workshop's form and the labels
 - [ ] B5. The `/cluster` skill, with a worked example
 - [ ] B6. First lenses and records
@@ -626,3 +626,50 @@ and is kept here:
   app, which opened the observatory at L12C2 with L11 first in view).
 - **Not tested:** a lens larger than 499 items; a validation older than its lens's axes (the
   fallback to the first axis scored is held by a unit test, not seen in the browser).
+
+### B0, the reading and design for the new kinds of lens (2026-12-27, night)
+
+**Check decision (the plan's, set before the reading):** `none (a document)`. The plan gives this step no
+test: its check is the certainty table redone, with what each number rests on. Probes on real
+data were added where a claim could be tested with today's code, since a tested claim is worth
+more than a read one.
+
+- **Read whole** (`backend/src/services/lenses/`): `fit.py`, `options.py`, `versions.py`,
+  `build.py`, `raw.py`, `store.py`, `preview.py`, `frame.py`, `view.py`, `readout.py`,
+  `validate.py`, `search.py`, `massmean.py`. **In part:** `axes.py`, `details.py`, the analysts'
+  packets and prompts, the lens router. **In the app:** the lens types, every test of a lens's
+  kind, every read of its settings, every label that says UMAP.
+- **Probes** (CPU, each under `mlock heavy`; scratch files, not in the repo):
+  1. the build's self-check for the new kinds at 100 and 499 items; PCA with Ward, k-means and
+     spectral on the tank capture at L4, L13 and L20, held out on the tank lens's own folds through
+     a small class with fit and place;
+  2. spectral on the planted layers with 15 to 150 graph neighbours;
+  3. PCA under three seeds and under the exact solver, and what the exact solver costs.
+- **What they showed:** the new code path gives the stored raw-space κ and AMI to four decimals
+  (three layers, Ward and spectral); PCA with spectral misses the planted classes when asked for
+  five eigenvectors (0.72) and finds them with ten (1.00); the comparison's PCA uses an
+  approximate solver whose seed moves Ward's groups (agreement between two seeds 0.64 to 0.78 at
+  k 5; k-means 0.94 to 0.95); the exact solver costs 0.25 to 0.47 s a layer at 499 items. A first
+  look at scores, one k and three layers only: PCA with k-means 0.60, 0.60, 0.52 held-out κ at
+  L4, L13, L20, where the UMAP lens has 0.45, 0.62, 0.41.
+- **Written into the plan** (`docs/plans/new-app-step-7.md`, "Part B, designed"): what the reading
+  found; the two interfaces; the lens's record (`kind` gains `pca`; the settings say their
+  reduction; a grouping without a tree saves its groups for k 1 to 20); what each kind of lens can
+  answer (`answers` in a lens's summary); what tuning searches for a PCA lens; the probes'
+  numbers; six corrections; the steps with their files and checks; the certainty table redone.
+- **Claude's particulars** (inside the plan; Andrew can change any): `kind` names the instrument
+  and existing lenses keep theirs, so nothing stored is rewritten and Build's own files are not
+  touched; PCA with the exact solver, 2 to 200 components, 50 to start; k to 20 without a tree;
+  spectral's graph at 15 neighbours to start, ten eigenvectors always; held-out items assigned by
+  the same vote for every grouping; one reduction and one grouping for a lens; agreement across
+  seeds left empty for a lens with no seed in it; a search tries 10, 20, 50 and 100 components.
+- **Put to Andrew:** L67 (the validation's raw-space lines on the exact solver from now on, or as
+  they are) and L68 (a mass-mean lens with one axis per value, as a small step of its own after
+  Part B). Neither holds up B1 to B6.
+- **The lowest certainty:** whether a PCA lens with Ward is steady enough to read (60%). The
+  approximate solver's small changes moved Ward's groups a good deal. B6 looks at it on real
+  lenses; a measure of steadiness under a change of items is recorded as a suggestion.
+- **Recorded elsewhere:** `docs/RECOMMENDATIONS.md` (the seed's noise in the raw-space Ward line;
+  the axes analysis asking spectral for one k at a time; the first scores).
+- **Not done:** no code; no lens built; UMAP with spectral not probed with ten eigenvectors; the
+  probes cover three layers and one k.

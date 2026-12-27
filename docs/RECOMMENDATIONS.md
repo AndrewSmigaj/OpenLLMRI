@@ -1221,3 +1221,38 @@ The meetings (L47) were built first, in the backend. What the work showed:
   against the app's own counting, which is removed. The hand-counted backend tests and the
   shared cases stand in its place.
 
+
+## 2026-12-27, night — the reading for the new kinds of lens
+
+Step B0 of the lens workshop's plan (`docs/plans/new-app-step-7.md`, "Part B, designed"): the
+backend's lens code read whole and three short probes on the tank capture. Nothing was built.
+- **The raw-space Ward line of a validation carries a seed's noise that nothing reports.** The
+  comparison reduces the standardized states to 50 principal components with scikit-learn's
+  default solver, which at these sizes is an approximate one that draws random numbers from the
+  seed. On the tank capture (L4, L13, L20) another seed moved the distances between items by up to
+  7 to 18% of their average, and Ward's groups with them: two seeds' groups agreed at 0.64 to 0.78
+  at k 5 (adjusted Rand), and at 0.55 to 0.82 with the exact solver's. K-means on the same space
+  held at 0.94 to 0.95. The exact solver costs 0.25 to 0.47 s a layer at 499 items and about 5 s
+  at 4,095. **Suggestion:** validations use the exact solver for their raw-space lines from now
+  on, and say which solver made them (put to Andrew as L67). New PCA lenses use the exact solver
+  either way.
+- **Ward on 50 principal components is touchy.** That small changes in distance move its groups
+  this much says a PCA lens with Ward may not be steady under a change of items either, and its
+  agreement across seeds cannot show it: an exact PCA with Ward has no seed in it. **Suggestion:**
+  a second measure of steadiness beside agreement across seeds, from lenses fitted on resampled
+  items. Not planned; the first PCA lenses (step B6) will show how much it matters.
+- **The axes analysis asks spectral for one k at a time,** and the function takes as many
+  eigenvectors as the largest k asked for (ten at most), so it groups on fewer eigenvectors than a
+  validation does at the same k. On a graph that falls into separate parts the two answers differ:
+  on the build's planted layer at 499 items, five eigenvectors found the planted classes at 0.72
+  and ten at 1.00. On real captures, whose graphs hold together, the difference is probably small;
+  not measured. **Suggestion:** always ten. It would move the axes analysis's raw spectral row
+  slightly, so it needs Andrew's word; lenses grouped by spectral take ten from the start.
+- **A first look at the new kinds, not a result** (one k, three layers, stratified folds, no
+  decoys): held-out κ on the label at k 5 for PCA with k-means was 0.60, 0.60 and 0.52 at L4, L13
+  and L20, where the tank lens (UMAP with Ward) has 0.45, 0.62 and 0.41. The approaches trade
+  places by layer, which is what keeping every approach to hand is for.
+- **A mass-mean lens gives no score that sits beside the others' on a set with more than two
+  values:** it is one contrast, so the tank set's five values are ten lenses, each a two-class
+  test. **Suggestion:** one axis per value, each against the rest, in one lens, read as the value
+  whose axis an item sits highest on (put to Andrew as L68).

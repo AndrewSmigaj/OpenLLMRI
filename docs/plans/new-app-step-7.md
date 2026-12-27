@@ -172,7 +172,10 @@ this plan). The backend is opened for this part alone, after the room's walk:
 | Groupings | **spectral** and **k-means** beside Ward | spectral is the second raw-space line, already written and scored; k-means is the plainest method and the one most readers know, and it is the last step of spectral, so it costs little | density methods (HDBSCAN) and mixtures: they choose their own number of groups or leave items out, which breaks "k per layer" and needs its own design |
 
 Any reduction goes with any grouping, so the first set is six kinds of lens, of which UMAP with
-Ward is today's.
+Ward is today's. The reading step (2026-12-27) corrected two things in this table, under "Part B,
+designed" below: the comparison's PCA is not exact, so a PCA lens uses the exact solver; and the
+check of the new code against the old line changed shape with it. The steps' files and checks as
+they now stand are there too.
 
 **On his note (2026-12-27).** Mass-mean lenses stand among these approaches, and none is set aside
 [LENS-60]: the new-lens panel's switch keeps "one mass-mean axis" beside "nodes per layer", the
@@ -205,6 +208,229 @@ an agent sets them through the routes a person's form uses.
 | B6 | **First lenses and records.** PCA with Ward and PCA with spectral on the tank capture, validated, compared with its UMAP lens in the workshop, opened in the observatory; pictures; the documents and the report | `capture (for the owner)` |
 
 Part B's lenses are built on the CPU, through the backend's jobs, without the model.
+
+## Part B, designed (step B0, 2026-12-27)
+
+The reading step. Read whole: `fit.py`, `options.py`, `versions.py`, `build.py`, `raw.py`,
+`store.py`, `preview.py`, `frame.py`, `view.py`, `readout.py`, `validate.py`, `search.py` and
+`massmean.py` in `backend/src/services/lenses/`. Read in part: `axes.py`, `details.py`, the
+analysts' packets, the lens router. In the app: the lens types, every place that tests a lens's
+kind or reads its settings, every label that says UMAP. Three short probes ran on the CPU (the
+scratchpad's `b0_probe.py`, `b0_spectral.py`, `b0_seeds.py`; not kept in the repo); their numbers
+are under "What the probes showed". Nothing was built.
+
+### What the reading found
+
+- **Fitting is one function called in five places** (`fit_reducer`: the build, the preview, the
+  validation's folds, its seeds, and the self-check; the search scores through the validation's).
+  Each then builds a Ward tree and cuts it. Reading a capture through a lens loads UMAP's saved
+  file itself, with three checks that are UMAP's own (the rows' hash, the exact-neighbour path, the
+  library's version) and places items one per call.
+- **A lens's kind is tested in about thirty places** (fifteen in the backend, about as many in
+  the app outside Build's own files), and every test means one of two things: "has nodes" or "is
+  one axis".
+- **The settings are flat**: a lens's record is UMAP's four settings with the seed, the grouping's
+  name and the per-layer list beside them. Build's own forms (frozen) read them with defaults.
+- **The search is general but for four places**: its grid, the tie-break among equal scores, the
+  order it runs candidates in (slowest first) and the neighbours it hands the raw-space
+  comparison. Everything else passes settings along as an object.
+- **Versions read the trees in one function** (`new_version`); the k suggestions use the tree for
+  "levels" only, and the groups at each k for the rest.
+- **The 3-D view, the flat plots, flows, routes, node details, the network and the atlas read
+  nodes and the embedding**, never the reducer: they work for any kind of lens as they are.
+- **The analysts' prompt version hashes the prompts only**, so it does not move; a packet names
+  UMAP's settings in two facts, which a PCA lens states as its own. A UMAP lens's packets must
+  come out letter for letter as before, or its cards read out of date: B3 tests that.
+
+### The two interfaces
+
+`services/lenses/reductions.py`. A reduction is fitted on one layer's states:
+
+```
+fit(rows, settings, seed) -> Reduction     chosen by settings.reduction
+Reduction.embedding                        the fitted items in the lens's space, [N, D]
+Reduction.place(rows)                      other items in that space, placed in one call (a fold's held-out items)
+Reduction.place_each(rows)                 the same, each item on its own, so that a reading never
+                                           depends on what else was read with it (UMAP draws random
+                                           numbers per call; for PCA it is place)
+Reduction.save(folder, layer)              into the lens's fit/ folder
+load(folder, layer, settings, rows)        refuses rows that are not the ones it was fitted on, and
+                                           whatever else its method needs checked (UMAP: the
+                                           exact-neighbour path, the library's version)
+```
+
+Each reduction also says, for the form and for agents: its label, its settings with their ranges
+and defaults, what a search tries by default, and one sentence on what its space can be read for.
+- **UMAP:** moved behind the interface unchanged: `fit_reducer` stays its fit, the saved file keeps
+  its name (`fit/umap_LXX.joblib`).
+- **PCA:** each neuron centred and standardized on the fitted items, then `components` principal
+  components (2 to 200; 50 to start), with the **exact solver** (see the corrections). Saved as
+  `fit/pca_LXX.npz`: the means, the scales, the components, the share of variance each holds and a
+  hash of the rows. Placing an item is one multiplication.
+
+`services/lenses/groupings.py`. A grouping is fitted on one layer's embedding:
+
+```
+fit(embedding, settings, seed, k_max) -> Grouping
+Grouping.cut(k)                            node ids 0..k-1, numbered by first appearance in item order
+Grouping.k_max                             the largest k it answers
+Grouping.tree                              Ward's merge tree; none for the others
+```
+
+- **Ward:** unchanged; any k is a cut of its tree (`fit/ward.npz`, as today).
+- **k-means:** at each k, ten starts from the lens's seed.
+- **Spectral:** a nearest-neighbour graph on the embedding (`grouping_neighbors`, 15 to start),
+  its first ten eigenvectors worked out once, then k-means on the first k of them: the raw-space
+  comparison's recipe [LENS-5].
+- **Without a tree, the groups at every k from 1 to 20 are worked out at the build** and saved
+  (`fit/cuts.npz`, layers by k by items). A new version reads them, so a new k is still a new
+  version with no refit; a k above 20 is refused, with the reason. The elbow and silhouette
+  suggestions work from the saved groups; "levels" is offered only with a tree and refused
+  otherwise (today a layer without a clear level falls back to the silhouette without a word from
+  the form; that stays for Ward).
+- **Held-out items are assigned the same way for every grouping:** by the vote of their fifteen
+  nearest training items, as today, so the scores of two kinds of lens compare.
+
+### The lens's record
+
+- `kind`: `umap`, `pca` or `mass_mean`: the instrument that makes the lens's space. Lenses that
+  exist keep theirs; nothing stored is rewritten.
+- `settings.reduction`: the same word inside the settings, so that one layer's settings say what
+  they are wherever they travel (a build request, a preview, a search's candidates, the per-layer
+  list). Settings without it read as UMAP's. A check keeps it equal to `kind`.
+- `settings.grouping`: `ward`, `spectral` or `kmeans`; `settings.grouping_neighbors` for spectral.
+- A build request stays flat: `"reduction": "pca", "components": 50, "grouping": "kmeans"` beside
+  the name and k. Without `reduction` it is today's request, so every command in the skills still
+  runs as written.
+- One reduction and one grouping for a lens; settings and k per layer, as today.
+
+### What each kind of lens can answer [LENS-61]
+
+A lens's summary gains `answers`, worked out in one function from its record. Whatever reads a
+lens asks it, and those tests of `kind` go (Build's own stay until it retires).
+
+| | Nodes and flows | A new k without a refit | Levels as a suggestion | Places another capture | The same on every run | A position on a contrast |
+|---|---|---|---|---|---|---|
+| UMAP, Ward | yes | any k | yes | yes: one item per call, at most 4,095 items, the same umap-learn | for a seed | no |
+| UMAP, spectral or k-means | yes | k to 20 | no | as above | for a seed | no |
+| PCA, Ward | yes | any k | yes | yes: one multiplication, no tie to a library's version | always | no |
+| PCA, spectral or k-means | yes | k to 20 | no | as above | its space always, its groups for a seed | no |
+| Mass-mean | no | | | reads any capture with no job | always | yes |
+
+In the record: `nodes`, `flows`, `places`, `versions` (with `k_max`), `position`. A legacy schema
+answers nodes and flows only.
+
+### What tuning searches for a PCA lens
+
+The components (10, 20, 50 and 100 to start) and k, layer by layer, by held-out AMI on the
+selection folds, tested on the portions the selection never saw: the search as it is, with the
+reduction's own candidates. Ties go to fewer nodes, then fewer components. The grouping stays the
+source lens's. A grid of UMAP's settings sent for a PCA lens is refused with the reason, and the
+other way round. Each reduction's settings give the four things the search needs from them (the
+candidates, the tie-break, the running order, the neighbours for the comparison), so `search.py`
+names no method.
+
+### What the probes showed
+
+On the tank capture's lens `tank-k5-n15` (499 items, stratified folds) and on the build's planted
+and null layers. One k, three layers: a first look, not a result.
+
+| | L4 | L13 | L20 |
+|---|---|---|---|
+| Held-out κ on the label at k 5: the UMAP lens (stored) | 0.45 | 0.62 | 0.41 |
+| PCA then Ward, with the comparison's solver | 0.56 | 0.54 | 0.42 |
+| PCA then k-means | 0.60 | 0.60 | 0.52 |
+| PCA then spectral | 0.51 | 0.57 | 0.38 |
+| The share of variance 50 components hold | 67% | 65% | 69% |
+
+- **The new code path reproduces the old line.** A PCA class with fit and place, run through the
+  validation's vote on the lens's own folds, gave the stored raw-space κ and AMI to four decimals
+  at all three layers, for Ward and for spectral.
+- **The build's self-check, at 100 and at 499 items** (planted classes must be found at 0.9 or
+  better; nothing in noise): UMAP and PCA with Ward and with k-means found the planted classes at
+  1.00 and nothing in noise. PCA with spectral found them at 1.00 with ten eigenvectors (at 100,
+  499 and 1,000 items) and at 0.72 when asked for five at 499 items: the planted graph falls into
+  five separate parts, and the answer then depends on how many eigenvectors are asked for. UMAP
+  with spectral passed asked for five; with ten it was not probed.
+- **The comparison's PCA is not exact.** At this size scikit-learn picks a fast approximate solver
+  that draws random numbers from the seed. Another seed moves the distances between items by up to
+  7 to 18% of their average, and Ward's groups with them: at k 5 the groups of two seeds agree at
+  0.64 to 0.78 (adjusted Rand; 1 is identical), and at 0.55 to 0.82 with the exact solver's.
+  K-means holds steadier (0.94 to 0.95 at k 5). The exact solver takes 0.25 to 0.47 s a layer at
+  499 items and 5.3 s at 4,095.
+- Two PCA fits took 1.3 to 1.7 s where two UMAP fits took 3 to 12 (the larger figure includes
+  UMAP's start-up).
+
+### Corrections to the plan above
+
+1. **PCA lenses use the exact solver.** The plan called PCA exact and the same on every run; with
+   the comparison's recipe it is neither. A PCA lens's space is then the same whatever the seed.
+2. **The cross-check changes shape.** A PCA lens with Ward can no longer equal the stored
+   raw-space line, which carries a seed's noise. B3 checks instead that the new code with the
+   comparison's solver switched in gives the stored line exactly at all 24 layers, and reports the
+   exact lens's own line beside it. Whether validations should use the exact solver for their
+   raw-space lines from now on is Andrew's (L67); until he says, the comparison keeps its recipe.
+3. **Agreement across seeds is left empty for a lens that has no seed in it** (PCA with Ward): a
+   1.00 there would read as stability, and it is only the absence of chance. How steady such a
+   lens is under a change of items is a different measure (a suggestion, below).
+4. **Spectral always takes ten eigenvectors** in a lens. The comparison's own function keeps its
+   count, so stored numbers reproduce; the axes analysis asks it for one k at a time and so gets
+   fewer eigenvectors than a validation does (noted in `docs/RECOMMENDATIONS.md`, not changed).
+5. **Build (frozen) lists the new kinds of lens and opens their results, and its own forms go on
+   building and tuning UMAP lenses only.** Its tune form sent for a PCA lens is refused by the
+   backend with the reason. The new kinds are built, previewed and tuned in the workshop.
+6. **More of the app changes than "the form and the labels" suggests**, all of it named by the
+   plan's two sentences on labels and on asking the lens: the pickers, the compare chart (which
+   then compares kinds of lens, the first use of it), the validation's and the axes analysis's
+   chart labels, the 3-D view's note on what its space can be read for, the attention row's copy
+   of a lens's settings, the tuning table's line of settings. Shared components change only where
+   they test a kind or name UMAP; Build's own files are not touched.
+
+### The steps, as they now stand
+
+| # | Step | Files | Check |
+|---|---|---|---|
+| B1 | Reductions; the record's new fields; `answers` | new `reductions.py`; `store.py`, `fit.py`, `build.py`, `preview.py`, `readout.py`, `validate.py` (fit and place only), `options.py`; tests | `unit`: a UMAP build gives the same nodes and the same saved file as before; a PCA lens finds planted classes and nothing in noise; two builds agree exactly, and so do two seeds; an item read through a PCA lens lands where its own fit put it; old records read as UMAP |
+| B2 | Groupings; versions and suggestions without a tree | new `groupings.py`; `versions.py`, `fit.py`, `build.py`, `raw.py` (its two functions call the groupings), `validate.py`, `preview.py`; tests | `unit`: Ward's cuts unchanged; every k from 1 to 20 gives k groups; a new version needs no refit and no tree; "levels" refused without a tree; spectral's cut at k does not depend on which other k were asked |
+| B3 | Everything that reads a lens | `validate.py`, `search.py`, `axes.py`, `details.py`, `packets.py`, the lens router, `options.py`; tests | `unit`, and on the tank capture: the cross-check as corrected; one layer of the tank lens validated again equals its stored validation; the tank lens's packet text unchanged |
+| B4 | The workshop's form and the labels | `lensForm.ts`, `tuneForm.ts`, `layerPreview.ts`, the workshop's panels, the shared readers listed above, the types; tests; the walk | `unit`, `e2e` (the walk's new lines, and its Build lines again) |
+| B5 | The `/cluster` skill, with a worked example | the skill | each command run as written |
+| B6 | First lenses and records | lake data; pictures; the documents; the report | `capture (for the owner)` |
+
+### How sure, redone
+
+| Claim | Rests on | How sure, and what would raise it |
+|---|---|---|
+| PCA fits behind the same interface as UMAP | every caller read; a PCA class with fit and place run through the validation's vote in a probe | 92%; B1's tests |
+| UMAP lenses come out unchanged | `fit_reducer` stays UMAP's fit; the tests compare a build with a direct UMAP call; settings gain one field in what they write | 88%; B1's tests, and one layer of the tank lens validated again in B3 |
+| The new code reproduces the old raw-space line | equal to four decimals at three layers, two groupings, through a separate code path | 97% at those; all 24 layers in B3 |
+| Groupings without a tree keep "a new k needs no refit" | the trees are read in one function; a validation already saves groups per k in the same layout (`raw_cuts.npz`) | 90%; B2's tests |
+| All six kinds pass the self-check | five of the six probed at 100 and 499 items with the design's settings; UMAP with spectral only with five eigenvectors | 88%; B2's tests run all six |
+| Tuning works for a PCA lens | the search read whole: four places name UMAP's settings | 85% for the backend; 80% for the table that shows a search (one line of text, read) |
+| Existing cards stay current | packets take named fields; the prompt version hashes prompts only | 85%; B3's test |
+| Build keeps working beside the new kinds | its forms read settings with defaults; existing lenses keep their `kind` | 88%; the walk's Build lines in B4 |
+| The design is maintainable | two small modules; settings tagged by their reduction; one function says what a lens answers. Known smells: `kind` repeats the settings' reduction (a check keeps them equal); `grouping_neighbors` is read by one grouping only; Build's own forms until step 13 | 85% |
+| A PCA lens with Ward is steady enough to read | not known: the approximate solver's small changes moved Ward's groups a good deal, which says Ward on this space is touchy | 60%: the lowest. B6 looks at it on real lenses (held-out scores, and the compare chart beside k-means); the measure that would settle it is a suggestion below |
+
+### Put to Andrew (design page, "Decisions needed")
+
+- **L67:** the validation's raw-space lines on the exact solver from now on, or as they are.
+  Nothing in Part B waits for it.
+- **L68:** what a mass-mean lens needs on a set with more than two values (the plan left this to
+  the reading). A mass-mean lens is one contrast between two values, so on the tank set's five
+  every pair is a lens of its own, and none gives the held-out score the compare chart draws for
+  the other approaches. The suggestion: one axis per value, each against the rest, in one lens,
+  as a small step of its own after Part B. Nothing in Part B waits for it.
+
+### Suggestions recorded, not in Part B
+
+- How steady a lens's nodes are when items are left out (agreement between lenses fitted on
+  resampled items), beside agreement across seeds: the one measure that says something for a lens
+  with no seed in it.
+- A search that tries reductions against each other layer by layer, so that a lens could take
+  UMAP at one layer and PCA at another. The record allows it later; one reduction per lens now.
+- A search over the grouping's own settings (spectral's graph).
+- More than 4,095 items for a PCA lens, which has no exact-neighbour limit of UMAP's.
 
 ## Where the new files go
 

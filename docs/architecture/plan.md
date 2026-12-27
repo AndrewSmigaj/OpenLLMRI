@@ -102,7 +102,8 @@ its plan. That plan is written (2026-12-26; `docs/plans/new-app-step-7.md`, summ
 Claude's recommendation on all four questions (L60 to L63), and the room was built and walked the
 same day (the run log is `docs/new-app-step-7.md`, the report
 `docs/testing/reports/new-app-step-7.md`). The layers at a glance were built and walked that
-evening. Next in that plan: the new kinds of lens.
+evening. The plan's second part, the new kinds of lens, was read and designed that night (nothing
+built; two questions put to Andrew, L67 and L68). Next in that plan: the reductions.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -204,8 +205,13 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-None is open but the standing last question (L25), on
-[the design page](design.md#decisions-needed).
+Two are open, on [the design page](design.md#decisions-needed), beside the standing last
+question (L25). Neither holds up the work in hand.
+- **L67:** whether the raw-space comparison inside a validation moves to the exact PCA from now
+  on. The reading for the new kinds of lens found that its PCA is an approximate one whose seed
+  moves Ward's groups [LENS-4, LENS-5].
+- **L68:** whether a mass-mean lens with one axis per value, each against the rest, is planned as
+  a small step of its own after the new kinds of lens [LENS-60].
 
 L66 was answered on 2026-12-27, in chat, with Claude's recommendation: both small additions to
 the layers at a glance are built (a click on a point opens the observatory at its node, and a
@@ -512,7 +518,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 4 | The characters | a character written for each non-player character (the greeter, an AI with a form, L38.3; each department's AI scientists), each placed in its room as a character visitors can look at and read about; their minds come with slice 11 [MUD-31, ROOM-18]. Reshaped by Andrew on 2026-10-28: a roster of scientists of many views, brainstormed with him department by department, and a cold storage room (below) [MUD-33 to MUD-38, ROOM-27, ORDER-25] |
 | 5 | The studies room | every study from `GET /api/studies`, with its question, sets, captures, lenses, findings, ledger, status, showcase and department [STUDY-3, STUDY-4, ROOM-17]. **Done 2026-10-29:** list plus details, notes read in the room (`GET /api/studies/<id>/notes`, only the notes a study names), the showcase figure, `study <name>` in the jump box, a board of every study in the MUD's studies room, and study files for the three studies that had none (Andrew's answers to four questions) |
 | 6 | The observatory | everything in Layers, laid out with folding panels and the details panel; attention's write as a lens source with its Sankey as the attention row, and brought by attention on the expert node cards (approved 2026-12-21, L35.1 and L35.2) [ROOM-3, LENS-55, LENS-56, APP-37]. **Built 2026-12-20** (below) and kept as built 2026-12-21; the network of latent space shown in it since 2026-12-21 [ROOM-35]; the attention row and the share brought by attention built on 2026-12-22 by a plan of their own (L50) [ORDER-21, ROOM-37] |
-| 7 | The lens workshop | everything in Build [ROOM-4]; the new kinds of lens with it [LENS-58, LENS-59]. **Approved 2026-12-27; the room and the layers at a glance built and walked the same day** ([below](plan.md#step-7)); the new kinds of lens to come |
+| 7 | The lens workshop | everything in Build [ROOM-4]; the new kinds of lens with it [LENS-58, LENS-59]. **Approved 2026-12-27; the room and the layers at a glance built and walked the same day** ([below](plan.md#step-7)); the new kinds of lens designed that night, their building to come |
 | 8 | The departments | the four department rooms, each opening the shared rooms with its own studies loaded and showing its boards; the polysemy lab stays its own room inside linguistics, with its view [ROOM-15, ROOM-17, ROOM-21] |
 | 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24] |
 | 10 | The library | the papers and articles we write [ROOM-5] |
@@ -1065,6 +1071,35 @@ plan redone if the reading changes it); reductions; groupings; everything that r
 tank capture, compared with its UMAP lens. On his note: mass-mean lenses stay beside these in the
 new-lens panel's switch, and the reading step writes down what each kind of lens can answer, so
 that whatever reads a lens asks that and stops testing its kind [LENS-60, LENS-61].
+
+**The reading and design step is done (2026-12-27, night); nothing is built.** The backend's lens
+code was read whole and three short probes were run on the tank capture. The design is in the
+plan's own file (`docs/plans/new-app-step-7.md`, "Part B, designed"). In short:
+- **A reduction** is fitted on one layer's states and places other items in its space. UMAP moves
+  behind that unchanged. PCA standardizes each neuron and keeps 50 components to start.
+- **A grouping** gives the groups at every k. Ward keeps its tree. K-means and spectral save their
+  groups for k from 1 to 20 at the build, so a new k is still a new version with no refit; "levels"
+  as a suggestion for k needs a tree.
+- **A lens's record** names its reduction and grouping; lenses that exist read as UMAP and Ward,
+  and nothing stored is rewritten. Its summary says what it can answer [LENS-61].
+- **Tuning a PCA lens** searches its number of components and k, by the search as it is.
+- **What the probes showed:** the new code path gives the validation's stored raw-space scores to
+  four decimals at three layers; the six kinds pass the build's self-check where probed; and a
+  first look, at one k and three layers only, has the approaches trading places by layer (held-out
+  κ at L4, L13 and L20: PCA with k-means 0.60, 0.60, 0.52; the UMAP lens 0.45, 0.62, 0.41).
+- **Six corrections to the plan.** The main one: the comparison's PCA is an approximate one whose
+  seed moves Ward's groups, so a PCA lens uses the exact method, and the check of new code
+  against old changes shape: the new code with the comparison's method switched in must give the
+  stored line exactly, and the exact lens's own line is reported beside it (L67 asks about the
+  comparison itself). Also: agreement across seeds is left empty for a lens with no seed in it;
+  spectral always takes ten eigenvectors; Build, which is frozen, lists the new kinds and opens
+  their results while its own forms go on building and tuning UMAP lenses only; and more of the
+  app's shared parts change than the form and the labels, wherever they test a lens's kind or name
+  UMAP.
+- **How sure now:** PCA behind the interface 92%; new code reproducing the old line 97% where
+  probed; groupings without a tree 90%; tuning for a PCA lens 85%; UMAP lenses unchanged 88%. The
+  lowest is new: whether a PCA lens with Ward is steady enough to read, 60%, to be looked at on the
+  first real lenses.
 
 **How sure:**
 
@@ -1638,6 +1673,10 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-27:** the new kinds of lens read and designed (the lens workshop's second part, its
+  first step): the two interfaces, the record, what each kind of lens can answer, six corrections
+  and the certainty table redone, in the plan's file; nothing built [LENS-58, LENS-61]. Two
+  questions put to Andrew (L67, L68). The reductions follow.
 - **2026-12-27:** Andrew's answer to L66 (in chat: build both small additions to the layers at a
   glance), and both built and walked: a click on a point opens the observatory at its node; a
   validated lens has each layer's held-out κ under its plot [ROOM-34]. No question is open but

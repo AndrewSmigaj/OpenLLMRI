@@ -101,6 +101,47 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
+### L67. The raw-space comparison inside a validation: the exact PCA from now on? [Open]
+
+A lens's validation compares it with raw space: the states standardized, reduced to 50 principal
+components, then grouped by Ward and by spectral clustering [LENS-4, LENS-5]. The reading for the
+new kinds of lens found that this reduction is worked out by a fast approximate method that draws
+random numbers from the lens's seed. On the tank capture another seed moves the distances between
+items by up to 7 to 18% of their average, and Ward's groups with them: at five groups, the groups
+of two seeds agree at 0.64 to 0.78 (adjusted Rand, where 1 is identical); k-means' agree at 0.94
+to 0.95. So the raw-space Ward line of every validation so far carries a seed's noise that nothing
+reports. The exact method gives one answer whatever the seed, and costs a quarter to half a second
+a layer at 499 items (about five seconds at 4,095).
+
+New PCA lenses use the exact method either way (Claude's choice inside the approved plan, which
+promised a lens that is the same on every run). The question is the comparison inside
+validations. Nothing in the new kinds of lens waits for the answer.
+
+- ( ) Use the exact method there too from now on; a validation says which method made its raw-space lines, and one made before keeps its numbers until it is run again (recommended)
+- ( ) Leave the comparison as it is; only new PCA lenses use the exact method
+- ( ) Other
+
+### L68. A mass-mean lens on a set with more than two values [Open]
+
+The plan for the new kinds of lens left one thing to its reading step: what a mass-mean lens needs
+in order to stand among the approaches [LENS-60]. A mass-mean lens is one contrast between two
+values of the label. On a set with more values (the tank set has five) every pair is a lens of its
+own, and none of them gives the score the compare chart draws for the other approaches: how well
+a lens tells all the values apart on held-out items.
+
+Claude's suggestion: a mass-mean lens with one axis per value, each value against the rest, built
+in one go. An item is read as its position on every axis, and the value whose axis it sits highest
+on is the lens's answer, which gives the same held-out score as the other approaches have. It
+would be a small step of its own after the new kinds of lens, with its own short plan. Today's
+two-value lens stays as it is. (A larger idea, not recommended now: to use those axes as a third
+reduction and group the items in that space. It uses the labels, so its nodes could be compared
+only with the supervised ceiling.)
+
+- ( ) Plan it as a small step of its own, after the new kinds of lens (recommended)
+- ( ) Build it inside the new kinds of lens
+- ( ) Not needed: two values at a time is enough
+- ( ) Other
+
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -396,7 +437,15 @@ building [LENS-1].
   step's plan. Proposed there on 2026-12-26 and chosen by Andrew on 2026-12-27 (L62): PCA beside
   UMAP; spectral and k-means beside Ward; any reduction with any grouping; density methods and
   mixtures later, because they choose their own number of groups. The backend is opened for this
-  part alone, after the room's walk.
+  part alone, after the room's walk. **Designed on 2026-12-27, not built** (the plan's reading
+  step; `docs/plans/new-app-step-7.md`, "Part B, designed"): a reduction is fitted on a layer and
+  places other items in its space; a grouping gives the groups at every k; a lens's record names
+  both, and lenses that exist read as UMAP and Ward. A grouping without a tree saves its groups for
+  k from 1 to 20 at the build, so a new k is still a new version with no refit. A PCA lens
+  standardizes each neuron and keeps 50 components to start, by the exact method, so it is the
+  same on every run. Held-out items are assigned by the same vote for every grouping, so the kinds
+  compare. Tuning a PCA lens searches its number of components and k. These particulars are
+  Claude's.
 - **No approach is set aside yet** (Andrew, 2026-12-27, his note with the answer to L62)
   [LENS-60]: mass-mean lenses stand among the approaches with the reductions and the groupings,
   and none of them can be ruled out so far, because which one suits depends on the part of latent
@@ -407,7 +456,8 @@ building [LENS-1].
   and other parts will read them. Claude's reading of it, for the second part's design: a lens of
   any kind says what it can answer (nodes per layer, flows, a space to place another capture in,
   versions cut without a refit, a position on one contrast), and whatever reads a lens asks that,
-  in place of testing which kind it is.
+  in place of testing which kind it is. Designed on 2026-12-27, not built: a lens's summary gains
+  those five answers, worked out in one place from its record.
 - **An agent can tinker** [LENS-59]: whatever a person can set when building a lens (the reduction,
   its settings per layer, the way of clustering, k), an agent such as Claude Code can set, try and
   compare through the same routes. The build, tune, validate and read operations already work this
@@ -1537,6 +1587,9 @@ of lens.
     the click with a `show` command and reads the scores from the validation's route
     (`/app`, `/cluster`).
 - **The new kinds of lens** follow that, with the backend opened for them alone [LENS-58].
+  Their reading and design is done (2026-12-27, night): the design is in the plan, with six
+  corrections the reading made to it, and two questions are with Andrew (L67, L68), neither of
+  which holds up the building. Next: the reductions.
 - No agents are started by the plan, and the walk does not press the buttons that start
   analysts. The plan's six small throwaway lenses on the tank capture, named `walk-…`, stay until
   this plan is finished and are removed then (L65, his answer of 2026-12-27).
@@ -2350,6 +2403,12 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-27:** the new kinds of lens designed, in the plan's reading step: the backend's lens
+  code read whole and three short probes run on the tank capture; nothing built. The lenses
+  section says what was designed [LENS-58, LENS-61]. Two questions put to Andrew: whether a
+  validation's raw-space lines move to the exact PCA, after the reading found a seed's noise in
+  them (L67) [LENS-4, LENS-5], and whether a mass-mean lens with one axis per value is planned
+  as a step of its own (L68) [LENS-60].
 - **2026-12-27:** Andrew's answer to L66 written in (given in chat: Claude's recommendation,
   which was to build both small additions to the layers at a glance); both built and walked the
   same night ([the workshop](design.md#workshop)), with Claude's particulars. One open card is
