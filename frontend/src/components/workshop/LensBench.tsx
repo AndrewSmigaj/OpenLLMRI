@@ -1,7 +1,8 @@
 // The workshop's bench (ROOM-38): the new-lens panel and the comparison at the top, the analysts'
 // line, then the chosen lens with what it is, its badges and its sections, each a folding panel whose
-// title line says where the lens stands while folded. The sections hold Build's own components, so
-// results look and behave as they do there. Which panels are open belongs to the page (its address).
+// title line says where the lens stands while folded. Results are drawn by the components Build
+// draws them with, so they look and behave as they do there; the forms (a new lens, k per layer,
+// tuning) are the room's own. Which panels are open belongs to the page (its address).
 import type { ReactNode, RefObject } from 'react'
 import { Button, FoldingPanel } from '../controls'
 import SchemaSummary from '../analysis/SchemaSummary'
@@ -10,14 +11,14 @@ import LensAxes from '../lenses/LensAxes'
 import LensBadges from '../lenses/LensBadges'
 import LensCompare from '../lenses/LensCompare'
 import LensReport from '../lenses/LensReport'
-import LensTune from '../lenses/LensTune'
 import LensTuning from '../lenses/LensTuning'
 import LensValidation from '../lenses/LensValidation'
-import LensVersions from '../lenses/LensVersions'
 import MassMeanDetails from '../lenses/MassMeanDetails'
 import MassMeanReadings from '../lenses/MassMeanReadings'
 import MassMeanResults from '../lenses/MassMeanResults'
 import NewLensPanel, { type NewLensApproach } from './NewLensPanel'
+import TunePanel from './TunePanel'
+import VersionsPanel from './VersionsPanel'
 import type { CaptureLenses } from '../../hooks/useCaptureLenses'
 import type { OpenPanel } from '../../hooks/useViewState'
 import type { LensSummary } from '../../types/lens'
@@ -36,6 +37,7 @@ interface LensBenchProps {
   onRebuild: (lens: LensSummary | null) => void
   onObserve: (lens: LensSummary) => void // read the lens in the observatory
   onBuilt: (name: string) => void
+  onAxisBuilt: (name: string) => void
   onTuned: (name: string) => void
   scroller: RefObject<HTMLDivElement | null>
 }
@@ -87,7 +89,7 @@ function LensHeader({ session, lens, visitor, onValidated, onRebuild, onObserve 
 }
 
 export default function LensBench({ session, capture, chosen, named, open, onOpen, visitor, rebuildFrom, onRebuild, onObserve,
-                                    onBuilt, onTuned, scroller }: LensBenchProps) {
+                                    onBuilt, onAxisBuilt, onTuned, scroller }: LensBenchProps) {
   const { lenses, methods, reload } = capture
   const taken = (lenses ?? []).map(lens => lens.name)
   const nodes = (lenses ?? []).filter(lens => approachOf(lens) === 'nodes')
@@ -105,9 +107,9 @@ export default function LensBench({ session, capture, chosen, named, open, onOpe
               <MassMeanDetails session={session} lens={lens} disabled={visitor} /></>
           : <p className="text-xs text-ink-muted">This axis has no held-out scores.</p>
       case 'versions':
-        return <LensVersions key={`${lens.name}:${lens.current}`} session={session} lens={lens} disabled={visitor} onChanged={reload} />
+        return <VersionsPanel key={`${lens.name}:${lens.current}`} session={session} lens={lens} disabled={visitor} onChanged={reload} />
       case 'tune':
-        return methods ? <LensTune session={session} lens={lens} methods={methods} disabled={visitor} takenNames={taken} onTuned={onTuned} />
+        return methods ? <TunePanel key={lens.name} session={session} lens={lens} methods={methods} disabled={visitor} takenNames={taken} onTuned={onTuned} />
           : <p className="text-xs text-ink-muted">Reading the methods…</p>
       case 'tuning':
         return <LensTuning session={session} lens={lens} />
@@ -126,7 +128,8 @@ export default function LensBench({ session, capture, chosen, named, open, onOpe
   return (
     <div ref={scroller} className="h-full space-y-2 overflow-y-auto bg-surface p-2">
       <NewLensPanel session={session} capture={capture} approach={approach} onApproach={setApproach} rebuildFrom={rebuildFrom}
-        onClearRebuild={() => onRebuild(null)} visitor={visitor} onBuilt={onBuilt} />
+        onClearRebuild={() => onRebuild(null)} visitor={visitor} previewing={open.includes('preview')}
+        onPreviewing={on => onOpen('preview', on)} onBuilt={onBuilt} onAxisBuilt={onAxisBuilt} />
       <FoldingPanel open={open.includes('compare')} onOpenChange={on => onOpen('compare', on)}
         title={<>{PANEL_TITLES.compare}{stateOf(lenses ? `${validated} validated` : '')}</>}>
         {lenses && <LensCompare key={session} session={session} lenses={lenses} />}

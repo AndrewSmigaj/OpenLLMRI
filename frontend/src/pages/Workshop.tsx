@@ -67,6 +67,10 @@ export default function Workshop() {
           visitor={visitor} rebuildFrom={rebuildFrom} scroller={bench}
           onRebuild={lens => { setRebuildFrom(lens); if (lens) atTop('build') }}
           onObserve={lens => observe(lens.name, !!lens.legacy)} onBuilt={name => { setRebuildFrom(null); observe(name, false) }}
+          onAxisBuilt={name => { // the new axis goes on the bench with its results; the form stays for the next contrast
+            capture.reload()
+            update({ lens: name, legacy: false, sel: '', step: null, open: toggleOpen(open, 'results', true) })
+          }}
           onTuned={name => {
             capture.reload()
             update({ lens: name, legacy: false, sel: '', step: null, open: toggleOpen(toggleOpen(open, 'tune', false), 'tuning', true) })

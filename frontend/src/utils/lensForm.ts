@@ -53,6 +53,15 @@ export const LIMITS = {
   k: { min: 1, max: 50, step: 1 },
 } as const
 
+// Where each slider stops: every value where the useful ones sit, wider steps beyond them, so a
+// long range gives its low end room. A typed number may be any value inside the limits.
+const run = (from: number, to: number, by = 1) => Array.from({ length: Math.floor((to - from) / by) + 1 }, (_, i) => from + i * by)
+export const STOPS = {
+  n_neighbors: [...run(2, 30), ...run(35, 100, 5), ...run(110, 200, 10)],
+  dimensions: [...run(2, 16), 20, 24, 32, 40, 50],
+  k: [...run(1, 20), 25, 30, 40, 50],
+} as const
+
 export const NAME = /^[a-z0-9][a-z0-9_-]{0,63}$/
 export const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+/, '').slice(0, 64)
 

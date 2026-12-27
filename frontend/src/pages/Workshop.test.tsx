@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-// The lens workshop's page: its list, its bench and what the address holds. Build's own components
-// (the forms, the charts, the badges) are replaced by lines that say what they were given: they are
-// tested where they live, and the whole room in the browser (docs/testing/walks/workshop.js).
+// The lens workshop's page: its list, its bench and what the address holds. The room's forms and
+// Build's components (the charts, the badges) are replaced by lines that say what they were given:
+// they are tested where they live (the forms in components/workshop/panels.test.tsx), and the whole
+// room in the browser (docs/testing/walks/workshop.js).
 import '../test/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
@@ -18,20 +19,29 @@ type Given = { lens: LensSummary; disabled?: boolean }
 const looking = (disabled?: boolean) => (disabled ? ', only looking' : '')
 vi.mock('../components/observatory/ReadingView', () => ({ default: ({ view }: { view: { lens: string } }) => <p>Reading {view.lens}</p> }))
 vi.mock('../components/analysis/SchemaSummary', () => ({ default: ({ schema }: { schema?: { name: string } }) => <p>Summary of {schema?.name}</p> }))
-vi.mock('../components/lenses/LensForm', () => ({
-  default: ({ start, disabled, onBuilt, onClearStart }: { start: { from: string } | null; disabled: boolean; onBuilt: (name: string) => void; onClearStart: () => void }) => (
+interface BuildGiven {
+  start: { from: string } | null; disabled: boolean; previewing: boolean
+  onBuilt: (name: string) => void; onClearStart: () => void; onPreviewing: (on: boolean) => void
+}
+vi.mock('../components/workshop/BuildPanel', () => ({
+  default: ({ start, disabled, previewing, onBuilt, onClearStart, onPreviewing }: BuildGiven) => (
     <div>
-      <p>Build form{start ? ` from ${start.from}` : ''}{looking(disabled)}</p>
+      <p>Build form{start ? ` from ${start.from}` : ''}{looking(disabled)}{previewing ? ', previewing a layer' : ''}</p>
       <button onClick={() => onBuilt('tank-new')}>finish the build</button>
+      <button onClick={() => onPreviewing(!previewing)}>preview a layer</button>
       {start && <button onClick={onClearStart}>a new lens instead</button>}
     </div>
   ),
 }))
-vi.mock('../components/lenses/MassMeanForm', () => ({ default: ({ disabled }: { disabled: boolean }) => <p>Mass-mean form{looking(disabled)}</p> }))
+vi.mock('../components/workshop/MassMeanPanel', () => ({
+  default: ({ disabled, onBuilt }: { disabled: boolean; onBuilt: (name: string) => void }) => (
+    <div><p>Mass-mean form{looking(disabled)}</p><button onClick={() => onBuilt('harm-axis')}>finish the axis</button></div>
+  ),
+}))
 vi.mock('../components/lenses/LensBadges', () => ({ default: ({ lens, disabled }: Given) => <p>Badges of {lens.name}{looking(disabled)}</p> }))
 vi.mock('../components/lenses/LensValidation', () => ({ default: ({ lens }: Given) => <p>Validation charts of {lens.name}</p> }))
-vi.mock('../components/lenses/LensVersions', () => ({ default: ({ lens, disabled }: Given) => <p>Versions of {lens.name}{looking(disabled)}</p> }))
-vi.mock('../components/lenses/LensTune', () => ({
+vi.mock('../components/workshop/VersionsPanel', () => ({ default: ({ lens, disabled }: Given) => <p>Versions of {lens.name}{looking(disabled)}</p> }))
+vi.mock('../components/workshop/TunePanel', () => ({
   default: ({ lens, disabled, onTuned }: Given & { onTuned: (name: string) => void }) => (
     <div><p>Tune form of {lens.name}{looking(disabled)}</p><button onClick={() => onTuned(`${lens.name}-tuned`)}>finish the tuning</button></div>
   ),
@@ -207,6 +217,26 @@ describe('the lens workshop', () => {
     await userEvent.click(panel(/^New lens/))
     await waitFor(() => expect(screen.queryByText('Mass-mean form')).toBeNull())
     expect(query().get('open')).toBe('compare')
+  })
+
+  it("keeps the build form's one-layer preview in the address, and opens the form with it", async () => {
+    renderAt(`${WORKSHOP}?session=s1&lens=tank-k5&open=build`)
+    await userEvent.click(await screen.findByRole('button', { name: 'preview a layer' }))
+    expect(await screen.findByText('Build form, previewing a layer')).toBeTruthy()
+    expect(query().get('open')).toBe('build preview')
+    await userEvent.click(screen.getByRole('button', { name: 'preview a layer' }))
+    expect(await screen.findByText('Build form')).toBeTruthy()
+    expect(query().get('open')).toBe('build')
+  })
+
+  it('puts a newly built axis on the bench with its results, and keeps the form for the next contrast', async () => {
+    renderAt(`${WORKSHOP}?session=s1&lens=tank-k5&open=massmean`)
+    await userEvent.click(await screen.findByRole('button', { name: 'finish the axis' }))
+    await waitFor(() => expect(query().get('lens')).toBe('harm-axis'))
+    expect(query().get('open')).toBe('massmean results')
+    expect(await screen.findByText('Axis scores of harm-axis')).toBeTruthy()
+    expect(screen.getByText('Mass-mean form')).toBeTruthy()
+    expect(apiClient.listLenses).toHaveBeenCalledTimes(2) // the list is read again, as it has a new lens
   })
 
   it('fills the build form from a lens for "Rebuild with…", and a finished build opens in the observatory', async () => {

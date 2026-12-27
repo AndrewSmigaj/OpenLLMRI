@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { LensMethods, LensOptions, UmapSettings } from '../types/lens'
 import {
   K_ONE, K_TABLE, buildBody, canBuild, chooseKBy, defaultHoldout, editRow, fillFromPreview, filtersOf, formLayers, formProblems,
-  positionsOf, previewBase, previewStart, setBasic, setSource, setTable, shownK, slug, startForm, suggestedName,
+  LIMITS, STOPS, positionsOf, previewBase, previewStart, setBasic, setSource, setTable, shownK, slug, startForm, suggestedName,
   type LensFormStart,
 } from './lensForm'
 
@@ -260,5 +260,18 @@ describe('what is sent', () => {
     expect(shownK({ ...form, kBy: K_TABLE }, form.rows![0])).toBe(9)
     expect(shownK(form, form.rows![0])).toBe(6)
     expect(shownK({ ...form, kBy: 'levels' }, form.rows![0])).toBe('levels')
+  })
+})
+
+describe("the sliders' stops", () => {
+  it('rise from one limit to the other, finer at the low end where the settings are usually set', () => {
+    for (const key of ['n_neighbors', 'dimensions', 'k'] as const) {
+      const stops = STOPS[key]
+      expect([stops[0], stops[stops.length - 1]]).toEqual([LIMITS[key].min, LIMITS[key].max])
+      expect(stops.every((stop, i) => i === 0 || stop > stops[i - 1])).toBe(true)
+      expect(stops[1] - stops[0]).toBe(1)
+    }
+    expect(STOPS.n_neighbors).toContain(15)
+    expect(STOPS.n_neighbors).not.toContain(33) // a number between two stops is typed
   })
 })

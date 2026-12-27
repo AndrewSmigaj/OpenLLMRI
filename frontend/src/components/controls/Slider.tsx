@@ -19,25 +19,29 @@ export interface SliderProps {
   format?: (value: number) => string
   disabled?: boolean
   size?: 'wide' | 'narrow'
+  title?: string // a longer explanation of what the value does, as a tooltip on the label
+  // `row`: the label, the track and the reading take three columns of the grid the slider sits in
+  // (`grid-cols-[auto_auto_auto]` or wider), so a column of sliders lines up
+  layout?: 'inline' | 'row'
   reading?: (shown: number, change: (next: number) => void) => ReactNode
 }
 
 const TRACK = { wide: 'w-32', narrow: 'w-16' }
 
 export function Slider({ label, value, min, max, step = 1, onValueChange, onValueCommit, format = String, disabled,
-                         size = 'wide', reading }: SliderProps) {
+                         size = 'wide', layout = 'inline', title, reading }: SliderProps) {
   const id = useId()
   const [shown, change] = useOptimisticValue(value, onValueChange)
   return (
-    <span className="inline-flex items-center gap-2">
-      <span id={id} className="whitespace-nowrap text-xs text-ink-muted select-none">{label}</span>
+    <span className={layout === 'row' ? 'col-span-3 grid grid-cols-subgrid items-center' : 'inline-flex items-center gap-2'}>
+      <span id={id} title={title} className="whitespace-nowrap text-xs text-ink-muted select-none">{label}</span>
       <Primitive.Root value={[shown]} min={min} max={max} step={step} disabled={disabled}
         onValueChange={([next]) => change(next)} onValueCommit={([next]) => onValueCommit?.(next)}
         className={`relative flex h-4 ${TRACK[size]} touch-none select-none items-center data-[disabled]:opacity-50`}>
         <Primitive.Track className="relative h-1 grow rounded-full bg-line">
           <Primitive.Range className="absolute h-full rounded-full bg-accent" />
         </Primitive.Track>
-        <Primitive.Thumb aria-labelledby={id} className="block h-3.5 w-3.5 rounded-full border border-accent bg-panel shadow
+        <Primitive.Thumb aria-labelledby={id} aria-valuetext={format(shown)} className="block h-3.5 w-3.5 rounded-full border border-accent bg-panel shadow
           focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" />
       </Primitive.Root>
       {reading ? reading(shown, change)

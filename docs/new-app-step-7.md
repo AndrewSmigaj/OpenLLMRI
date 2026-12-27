@@ -29,7 +29,7 @@ until Andrew says. Each is listed under "Lenses this plan made".
 
 ## State
 
-Approved 2026-12-27. A0 to A4 done: the room is open and holds Build's own forms and results; step A5 (the room's own forms) in hand.
+Approved 2026-12-27. A0 to A5 done: the room is open, with its own forms (a new lens with its one-layer preview, a mass-mean axis, k per layer with the k profile to click, tuning) and Build's results components. Next is step A6, the walk at both sizes with jobs run from the room.
 
 ## In flight
 
@@ -44,7 +44,7 @@ Part A, the room:
 - [x] A2. The forms' rules as pure modules; the k profile moved out with its legend mended; the folds' line
 - [x] A3. The kit's two additions: a slider whose number can be typed; values that switch on and off
 - [x] A4. The list and the bench, holding Build's own forms and results components; the jump box and the links that lead to the room
-- [ ] A5. The forms in the room: the new-lens panel with its switch, the preview, tune, versions with the k profile to click
+- [x] A5. The forms in the room: the new-lens panel with its switch, the preview, tune, versions with the k profile to click
 - [ ] A6. The walk, at both sizes, with pictures beside Build
 - [ ] A7. Records, the report with the table of actions for agents, the skills' lines, the pages
 
@@ -87,9 +87,15 @@ Filled in as steps add actions: the room's action, the route it calls, the skill
 | Report; the analysts' line and its test | `GET …/cards`, `GET …/packets/CARD_ID`, `POST …/cards/CARD_ID`, `POST …/analysis`, `POST /api/analysts/tests` | `/analyze` OP-1 to OP-5 | A4 |
 | a mass-mean lens's Results: scores, readings of a capture, details | `GET …/validation`, `GET …/readings?target=`, `POST` and `GET …/details` | `/cluster` OP-L5 and OP-L6 | A4 |
 | Open in the observatory | `POST /api/commands`, verb `show`, with `workspace: observatory` | `/app` OP-1 | A4 |
+| Preview one layer before a build, in-sample or held out; "Use for L…" copies its settings and k into that layer's row | `POST /api/lenses/preview` (a build's `session_id`, `source`, `token_position`, `filters`, `holdout` and `seed`, with `layer`, `settings`, `k` and `held_out`), `GET /api/jobs/JOB_ID`, then `GET /api/lenses/previews/JOB_ID`; the row is a build's `per_layer` and `k_per_layer` | none yet: `/cluster`, at step A7 | A5 |
+| Set a layer's k from the k profile, or take a row of suggestions | read `GET …/validation` (`layers[L][k].heldout.label.ami`) and `GET /api/sessions/SID/lenses/NAME` (`manifest.suggestions`); send `POST …/versions` with `k_per_layer`, or `k_auto` (`elbow`, `silhouette`, `levels`, `heldout`) | `/cluster` OP-L3 and OP-L4 | A5 |
+| Tune over chosen values | `POST …/tune` with `grid` (lists: `n_neighbors`, `dimensions`, `min_dist`, `metric`), `k_min`, `k_max`, `test_share`, `n_folds`, `family_field`, `seed`, `draws` | `/cluster` OP-L7 (it names no `metric` list and no `draws`: step A7) | A5 |
+| open the new-lens form with its preview | `show` with `open: ["build", "preview"]` | `/app` OP-1 (`preview` is in its table) | A5 |
 
-Two gaps, for step A7's skill lines: `/cluster` OP-L1 names no `site`, `filters` or `holdout`, which
-a rebuild sends; and no operation previews one layer (`POST /api/lenses/preview`).
+Gaps, for step A7's skill lines: `/cluster` OP-L1 names no `site`, `filters` or `holdout`, which
+a rebuild sends; no operation previews one layer (`POST /api/lenses/preview`); OP-L7 names no
+`metric` list and no `draws`, and its time for a search (about 8 minutes for 500 items) is not what
+this backend's own numbers give (step A5's entry).
 
 ## Entries
 
@@ -314,3 +320,83 @@ Seen in the pictures, left as they are for now:
   words and arithmetic; the `/cluster` skill says about 8. Not looked into; for step A5, where the
   tune form becomes the room's.
 
+**2026-12-27, step A5: the room's own forms.** The four forms the room held from Build are
+replaced by the room's own, each drawn from a module of rules: `BuildPanel` with `PreviewPanel`
+beside it (from `utils/lensForm.ts` and the new `utils/layerPreview.ts`), `MassMeanPanel`
+(`utils/massMeanForm.ts`), `VersionsPanel` with `KProfileChart` (`utils/kVersions.ts`,
+`utils/kProfile.ts`) and `TunePanel` (`utils/tuneForm.ts`), all in `components/workshop/`.
+Build's page and its five forms are untouched; the room no longer uses them.
+
+Decided here, mine to answer for:
+
+- **The rules are written a second time as modules**, as step A2 did for the build and tune forms:
+  the preview's, the mass-mean form's and the k table's. Build's forms keep their own copies inside
+  their components until the retirement (step 13), when the modules are the only ones.
+- **Where the sliders stop** (`STOPS` in `utils/lensForm.ts`): neighbours every value from 2 to 30,
+  then by 5 to 100, then by 10 to 200; dimensions every value from 2 to 16, then 20, 24, 32, 40 and
+  50; k every value from 1 to 20, then 25, 30, 40 and 50. A typed number may be any value inside
+  the limits, is sent as typed, and the thumb rests at the nearest stop. This answers step A3's
+  open point on the neighbours slider (a straight track gave the useful low values too little room).
+- **Three more optional parts in the kit:** `NumberSlider` takes `stops`; `Slider` takes `layout`
+  (`row` lines a column of sliders up: labels, tracks and numbers in three columns) and `title`,
+  and its thumb now reads its value to a screen reader.
+- **The preview sits beside the settings** when the panel is at least 56rem wide and under them
+  when it is narrower; whether it is open is the address's `preview`. "Use for L…" fills that
+  layer's row and opens Advanced, where the row shows where its settings came from.
+- **How each layer's k is chosen is a row of choices**, not Build's list of radio buttons: each
+  method's note is its tooltip, and the chosen method's note is written under the row.
+- **The k profile over the k table** shows held-out AMI on the label, the measure the held-out best
+  is chosen by. A click on a cell sets that layer's k in the table and moves the chart's own mark
+  (its legend then reads "the k set here"); nothing is cut until the button is pressed. The k
+  boxes are two digits wide and drop the browser's step arrows (the arrow keys still step them),
+  so 24 layers fit at 1280 wide with the list open; a changed box takes the room's accent.
+- **A built axis goes onto the bench** with its results open, and the form stays for the next
+  contrast. Build reloaded its list and left the new axis to be found.
+- **The tune form's grid is values that switch on and off**, each list with a box to add a value;
+  the k range, the test share, the folds and the test draws are sliders.
+- **A mend in a shared hook, seen in Build too:** a chart drawn through `hooks/useEChart.ts` now
+  keeps the size of its box (it kept its first width when the window changed or a panel beside it
+  folded), and can report a click (optional; the k profile uses it). Build's charts are drawn
+  through the same hook, so they follow their box too. The hook is not in the plan's list of
+  changed files; making the size-following something a chart asks for is a small change if Build
+  is to stay exactly as it was until it retires.
+
+The tune form's estimate, left open at step A4: the arithmetic is right for this backend. The
+defaults the backend reports are 5 test draws, 2 job workers and 0.005 s an item plus 0.25 s a fit;
+on the tank lens that is 5 draws x 9 settings x 24 layers x 5 folds = 5,400 fits of about 1.85 s
+each on 319 training items, about 83 minutes on 2 workers. The `/cluster` skill says about 8
+minutes, which is what one draw on four workers comes to. No search was run to time it; step A7
+corrects the skill's line.
+
+Checks. Unit tests: 13 cases for the four forms on jsdom, each driven as a person would and checked
+by what it sends (`components/workshop/panels.test.tsx`: a slider, a typed number and a choice
+change the build sent and its proposed name; a number between two stops is kept; a taken name
+stops the build; a rebuild opens filled in with its table; a held-out preview's settings go into
+its layer's row and are sent; a visitor; the axis's contrast and its refusal of a label against
+itself; the tune grid as values are switched and added; a row of suggestions taken and a version
+cut; a click on the k profile; a save with its keywords, which waits while a k is changed); 4
+cases for the mass-mean form's rules, 5 for the k table's, 8 for the preview's, 1 each for the
+stops and for a slider with stops; the page's own test now stands the room's forms in and has two
+more cases (the preview kept in the address; a built axis put on the bench). The suite 437 of 437
+in 48 files, lint and type check clean. In the browser at 1600 by 900 and 1280 by 800, 18 pictures
+in `screens/new-app/workshop/a5/` (a new lens, Advanced with the table, a preview's result, a
+rebuild from the tuned lens, k per layer on a validated lens and on one that isn't, tune with
+Advanced open, a new axis; the validation panel at 1280 with the list open and folded), looked at
+beside Build's in `original/`: every field of Build's forms is in the room's. A preview of L12 on
+the tank capture ran from the room (14 s) and drew beside the form; a click on the k profile set
+L10 to k 7 and L12 to k 6, the held-out-best row was taken (L0 went to 10), and reset put them back; the
+k table does not scroll sideways at either size; the validation panel's charts went from 599 to
+475 px with the window and to 602 px with the list folded. No page error and no refused request.
+
+Not done from the room's own forms yet: starting a build, an axis, a search, a cut or a save. They
+start real jobs, and step A6's walk does that on small `walk-…` lenses; it does not press Save,
+which starts the analysts.
+
+Seen and left:
+
+- The settings table sits under both of Advanced's columns, so on a wide bench a gap opens under
+  the shorter left column.
+- Build's job line (`JobProgress`, shared and used as it is) keeps Build's own greys and its rule
+  above; it shows only while a job runs.
+- The shared results components still draw the faint rule above themselves (step A4's first
+  point); the four panels replaced here have lost it.

@@ -2,12 +2,16 @@
 // its value is read. Dragging and the arrow keys move in the slider's steps. A typed number is taken
 // on Enter or on leaving the box: kept inside the range and rounded to `precision` decimals (the
 // step's own, unless given), so a value between the slider's steps can be set. A text that is not a
-// number is dropped, and so is one given up with Escape.
+// number is dropped, and so is one given up with Escape. With `stops`, the slider moves along those
+// values (evenly spaced on the track, however unevenly they sit in the range), so a long range can
+// give its useful end room; a typed number may still be any value in the range, and the thumb then
+// rests at the nearest stop.
 import { useState } from 'react'
 import { Slider, type SliderProps } from './Slider'
 
 interface NumberSliderProps extends Omit<SliderProps, 'format' | 'reading'> {
   precision?: number // decimals a typed number keeps
+  stops?: readonly number[] // the values the slider moves along, ascending, inside the range
 }
 
 const decimalsOf = (step: number) => (String(step).split('.')[1] ?? '').length
@@ -39,14 +43,28 @@ function NumberBox({ label, value, disabled, wide, read, onTake }: BoxProps) {
   )
 }
 
-export function NumberSlider({ precision, onValueCommit, ...slider }: NumberSliderProps) {
-  const { label, min, max, step = 1, disabled } = slider
+// The stop nearest a value (the lower of two equally near)
+const nearestStop = (stops: readonly number[], value: number) =>
+  stops.reduce((best, stop, i) => (Math.abs(stop - value) < Math.abs(stops[best] - value) ? i : best), 0)
+
+export function NumberSlider({ precision, onValueCommit, stops, ...slider }: NumberSliderProps) {
+  const { label, value, min, max, step = 1, disabled, onValueChange } = slider
   const places = precision ?? decimalsOf(step)
+  const box = { label, disabled, wide: places > 0 || max >= 100, read: (text: string) => typedNumber(text, min, max, places) }
+  if (!stops?.length) {
+    return (
+      <Slider {...slider} onValueCommit={onValueCommit} reading={(shown, change) => (
+        <NumberBox {...box} value={shown} onTake={next => { change(next); onValueCommit?.(next) }} />
+      )} />
+    )
+  }
+  // The slider runs over the stops' places; the box reads the value itself, which may sit between two
+  const at = nearestStop(stops, value)
   return (
-    <Slider {...slider} onValueCommit={onValueCommit} reading={(shown, change) => (
-      <NumberBox label={label} value={shown} disabled={disabled} wide={places > 0 || max >= 100}
-        read={text => typedNumber(text, min, max, places)}
-        onTake={next => { change(next); onValueCommit?.(next) }} />
-    )} />
+    <Slider {...slider} value={at} min={0} max={stops.length - 1} step={1} format={place => String(stops[place])}
+      onValueChange={place => onValueChange(stops[place])} onValueCommit={place => onValueCommit?.(stops[place])}
+      reading={shown => (
+        <NumberBox {...box} value={shown === at ? value : stops[shown]} onTake={next => { onValueChange(next); onValueCommit?.(next) }} />
+      )} />
   )
 }

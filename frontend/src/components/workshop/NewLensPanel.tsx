@@ -1,12 +1,14 @@
 // The workshop's new-lens panel (ROOM-38, LENS-60): one panel for every approach to a lens, with a
 // switch at its head, so one approach's form is in view at a time and none is set aside. Nodes per
-// layer is the build form (also where "Rebuild with…" lands, filled in from a lens); one mass-mean
-// axis is its own form.
+// layer is the build form (also where "Rebuild with…" lands, filled in from a lens), with its
+// one-layer preview; one mass-mean axis is its own form.
 import { FoldingPanel, Segmented } from '../controls'
-import LensForm, { type LensFormStart } from '../lenses/LensForm'
-import MassMeanForm from '../lenses/MassMeanForm'
 import type { CaptureLenses } from '../../hooks/useCaptureLenses'
 import type { LensSummary } from '../../types/lens'
+import type { LensFormStart } from '../../utils/lensForm'
+import { canHaveAxis } from '../../utils/massMeanForm'
+import BuildPanel from './BuildPanel'
+import MassMeanPanel from './MassMeanPanel'
 
 export type NewLensApproach = 'nodes' | 'axis'
 
@@ -18,7 +20,10 @@ interface NewLensPanelProps {
   rebuildFrom: LensSummary | null // the lens the build form starts from
   onClearRebuild: () => void
   visitor: boolean
+  previewing: boolean // the build form's one-layer preview is open
+  onPreviewing: (on: boolean) => void
   onBuilt: (name: string) => void // a lens with nodes has been built
+  onAxisBuilt: (name: string) => void // a mass-mean axis has been built
 }
 
 const APPROACHES = [
@@ -33,10 +38,10 @@ const startFrom = (lens: LensSummary): LensFormStart => ({
   filters: lens.filters ?? {}, holdout: lens.holdout ?? null,
 })
 
-export default function NewLensPanel({ session, capture, approach, onApproach, rebuildFrom, onClearRebuild, visitor, onBuilt }: NewLensPanelProps) {
-  const { lenses, options, methods, problem, reload } = capture
+export default function NewLensPanel({ session, capture, approach, onApproach, rebuildFrom, onClearRebuild, visitor, previewing,
+                                       onPreviewing, onBuilt, onAxisBuilt }: NewLensPanelProps) {
+  const { lenses, options, methods, problem } = capture
   const taken = (lenses ?? []).map(lens => lens.name)
-  const twoLabels = options !== null && Object.keys(options.labels).length >= 2
   const title = <>New lens{rebuildFrom && approach === 'nodes' &&
     <span className="font-normal text-ink-muted">from <span className="font-mono">{rebuildFrom.name}</span></span>}</>
   return (
@@ -46,12 +51,12 @@ export default function NewLensPanel({ session, capture, approach, onApproach, r
         {problem && <p className="text-xs text-danger">{problem}</p>}
         {!options || !methods ? !problem && <p className="text-xs text-ink-muted">Reading the capture…</p>
           : approach === 'nodes'
-            ? <LensForm key={`${session}:${rebuildFrom?.name ?? ''}`} session={session} options={options} methods={methods}
+            ? <BuildPanel key={`${session}:${rebuildFrom?.name ?? ''}`} session={session} options={options} methods={methods}
                 disabled={visitor} start={rebuildFrom && startFrom(rebuildFrom)} onClearStart={onClearRebuild}
-                takenNames={taken} onBuilt={onBuilt} />
-            : twoLabels
-              ? <MassMeanForm key={`mm:${session}`} session={session} options={options} disabled={visitor} takenNames={taken}
-                  onBuilt={reload} />
+                takenNames={taken} onBuilt={onBuilt} previewing={previewing} onPreviewing={onPreviewing} />
+            : canHaveAxis(options)
+              ? <MassMeanPanel key={session} session={session} options={options} disabled={visitor} takenNames={taken}
+                  onBuilt={onAxisBuilt} />
               : <p className="text-xs text-ink-muted">A mass-mean axis runs between two labels, and this capture's items have fewer than two.</p>}
       </div>
     </FoldingPanel>

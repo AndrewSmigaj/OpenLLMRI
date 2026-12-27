@@ -180,6 +180,32 @@ describe('the control kit', () => {
     expect(thumb.getAttribute('aria-valuenow')).toBe('8')
   })
 
+  it('a slider with stops moves along them, and a typed number may sit between two', async () => {
+    const stops = [2, 3, 4, 5, 10, 15, 20, 30, 50, 100, 200]
+    function Example() {
+      const [n, setN] = useState(15)
+      return <NumberSlider label="Neighbours" value={n} min={2} max={200} stops={stops} onValueChange={setN} />
+    }
+    render(<Example />)
+    const thumb = screen.getByRole('slider', { name: 'Neighbours' })
+    const box = screen.getByRole('textbox', { name: 'Neighbours, typed' }) as HTMLInputElement
+    expect(thumb.getAttribute('aria-valuetext')).toBe('15') // read as its value, wherever it sits on the track
+    thumb.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(box.value).toBe('20')
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}')
+    expect(box.value).toBe('10')
+    await userEvent.clear(box)
+    await userEvent.type(box, '33{Enter}')
+    expect(box.value).toBe('33') // kept as typed
+    expect(thumb.getAttribute('aria-valuetext')).toBe('30') // the thumb rests at the nearest stop
+    thumb.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(box.value).toBe('50')
+    await userEvent.keyboard('{End}')
+    expect(box.value).toBe('200')
+  })
+
   it('a typed number stays inside the range, and a text that is not a number is dropped', async () => {
     const asked: number[] = []
     function Example() {
