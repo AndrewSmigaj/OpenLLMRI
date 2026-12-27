@@ -2,12 +2,13 @@
 // End, Page Up and Down). `onValueCommit` fires when the value is let go, for changes that cost a
 // request; `onValueChange` follows the thumb. The thumb moves at once, whenever its owner answers
 // (useOptimisticValue), so an owner that answers late never costs a step. `size` is its track's
-// length: narrow where several sliders share a panel's line.
-import { useId } from 'react'
+// length: narrow where several sliders share a panel's line. `reading` draws something else where the
+// value is read (NumberSlider's box to type in), given the value shown and the way to change it.
+import { useId, type ReactNode } from 'react'
 import { Slider as Primitive } from 'radix-ui'
 import { useOptimisticValue } from './useOptimisticValue'
 
-interface SliderProps {
+export interface SliderProps {
   label: string
   value: number
   min: number
@@ -18,12 +19,13 @@ interface SliderProps {
   format?: (value: number) => string
   disabled?: boolean
   size?: 'wide' | 'narrow'
+  reading?: (shown: number, change: (next: number) => void) => ReactNode
 }
 
 const TRACK = { wide: 'w-32', narrow: 'w-16' }
 
 export function Slider({ label, value, min, max, step = 1, onValueChange, onValueCommit, format = String, disabled,
-                         size = 'wide' }: SliderProps) {
+                         size = 'wide', reading }: SliderProps) {
   const id = useId()
   const [shown, change] = useOptimisticValue(value, onValueChange)
   return (
@@ -38,7 +40,8 @@ export function Slider({ label, value, min, max, step = 1, onValueChange, onValu
         <Primitive.Thumb aria-labelledby={id} className="block h-3.5 w-3.5 rounded-full border border-accent bg-panel shadow
           focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" />
       </Primitive.Root>
-      <span className="min-w-8 text-right text-xs tabular-nums text-ink">{format(shown)}</span>
+      {reading ? reading(shown, change)
+        : <span className="min-w-8 text-right text-xs tabular-nums text-ink">{format(shown)}</span>}
     </span>
   )
 }

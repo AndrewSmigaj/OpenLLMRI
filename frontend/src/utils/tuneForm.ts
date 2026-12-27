@@ -78,16 +78,17 @@ export function gridChoices(list: GridList, form: TuneForm, methods: LensMethods
   return ascending([...GRID_LIMITS[list].offered, ...(defaults ?? []), ...form[list]])
 }
 
-// A value of one of the grid's lists switched on or off; the list stays smallest first
-export function toggleGrid(form: TuneForm, list: GridList, value: number): TuneForm {
-  const on = form[list].includes(value)
-  return { ...form, [list]: on ? form[list].filter(v => v !== value) : ascending([...form[list], value]) }
-}
+// The values switched on in one of the grid's lists, kept smallest first and once each
+export const setGrid = (form: TuneForm, list: GridList, values: number[]): TuneForm => ({ ...form, [list]: ascending(values) })
 
-// A metric switched on or off, in the order the backend lists them
-export function toggleMetric(form: TuneForm, metric: Metric, methods: LensMethods): TuneForm {
-  const next = form.metrics.includes(metric) ? form.metrics.filter(m => m !== metric) : [...form.metrics, metric]
-  return { ...form, metrics: methods.metrics.filter(m => next.includes(m)) }
+// The metrics switched on, kept in the order the backend lists them
+export const setMetrics = (form: TuneForm, metrics: Metric[], methods: LensMethods): TuneForm =>
+  ({ ...form, metrics: methods.metrics.filter(m => metrics.includes(m)) })
+
+// The value a typed text adds to one of the grid's lists, or null when the list can't hold it
+export function gridValue(list: GridList, text: string): number | null {
+  const value = Number(text)
+  return text.trim() !== '' && gridAccepts(list, value) ? value : null
 }
 
 export const tuneGrid = (form: TuneForm): SearchGrid =>

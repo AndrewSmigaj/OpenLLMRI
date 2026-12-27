@@ -4,7 +4,7 @@ import { startTransition, useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Button, FoldingPanel, Popover, Segmented, Slider, Tab, TabList, TabPanel, Tabs, Toggle } from '.'
+import { Button, FoldingPanel, NumberSlider, Popover, Segmented, Slider, Tab, TabList, TabPanel, Tabs, Toggle, ValueChips } from '.'
 
 describe('the control kit', () => {
   it('a button is a button, and lends its look to a link', async () => {
@@ -154,5 +154,118 @@ describe('the control kit', () => {
     await userEvent.click(screen.getByRole('button', { name: 'More settings of the 3-D view' }))
     expect(screen.getByRole('dialog', { name: 'More settings of the 3-D view' })).toBeTruthy()
     expect(screen.queryByText('the colours')).toBeNull()
+  })
+
+  it('a slider with a number to type moves by the arrow keys and takes a typed number', async () => {
+    const committed: number[] = []
+    function Example() {
+      const [n, setN] = useState(15)
+      return <NumberSlider label="Neighbours" value={n} min={2} max={200} onValueChange={setN} onValueCommit={v => committed.push(v)} />
+    }
+    render(<Example />)
+    const thumb = screen.getByRole('slider', { name: 'Neighbours' })
+    const box = screen.getByRole('textbox', { name: 'Neighbours, typed' }) as HTMLInputElement
+    expect(box.value).toBe('15')
+    thumb.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(box.value).toBe('16') // the box reads the slider
+    await userEvent.clear(box)
+    await userEvent.type(box, '50{Enter}')
+    expect(thumb.getAttribute('aria-valuenow')).toBe('50') // and the slider follows the box
+    expect(box.value).toBe('50')
+    expect(committed.at(-1)).toBe(50)
+    await userEvent.clear(box)
+    await userEvent.type(box, '7.6')
+    await userEvent.tab() // leaving the box takes the number too, as a whole one here
+    expect(thumb.getAttribute('aria-valuenow')).toBe('8')
+  })
+
+  it('a typed number stays inside the range, and a text that is not a number is dropped', async () => {
+    const asked: number[] = []
+    function Example() {
+      const [d, setD] = useState(0.1)
+      return <NumberSlider label="Min. distance" value={d} min={0} max={0.99} step={0.05} onValueChange={v => { asked.push(v); setD(v) }} />
+    }
+    render(<Example />)
+    const box = screen.getByRole('textbox', { name: 'Min. distance, typed' }) as HTMLInputElement
+    const type = async (text: string) => { await userEvent.clear(box); await userEvent.type(box, text) }
+    await type('0.12{Enter}')
+    expect(box.value).toBe('0.12') // between the slider's steps
+    await type('5{Enter}')
+    expect(box.value).toBe('0.99') // above the range
+    await type('-3{Enter}')
+    expect(box.value).toBe('0') // below it
+    await type('0.123456{Enter}')
+    expect(box.value).toBe('0.12') // at the step's precision
+    await type('lots{Enter}')
+    expect(box.value).toBe('0.12') // not a number: the value stays
+    await type('0.5{Escape}')
+    expect(box.value).toBe('0.12') // given up
+    await userEvent.clear(box)
+    await userEvent.tab()
+    expect(box.value).toBe('0.12') // emptied and left: the value stays
+    expect(asked).toEqual([0.12, 0.99, 0, 0.12])
+  })
+
+  it('values switch on and off, by mouse and by keyboard', async () => {
+    function Example() {
+      const [on, setOn] = useState([5, 15, 50])
+      return <><ValueChips label="Neighbours" choices={[5, 15, 30, 50, 100]} value={on} onChange={setOn} /><output>{on.join(' ')}</output></>
+    }
+    render(<Example />)
+    expect(screen.getByRole('group', { name: 'Neighbours' })).toBeTruthy()
+    const chip = (n: number) => screen.getByRole('button', { name: String(n) })
+    expect([5, 15, 30, 50, 100].map(n => chip(n).getAttribute('aria-pressed'))).toEqual(['true', 'true', 'false', 'true', 'false'])
+    await userEvent.click(chip(15))
+    expect(chip(15).getAttribute('aria-pressed')).toBe('false')
+    await userEvent.click(chip(100))
+    expect(screen.getByText('5 50 100')).toBeTruthy() // the owner hears the values on, in the row's order
+    chip(5).focus()
+    await userEvent.keyboard('{ArrowRight}{ArrowRight} ') // along the row to 30, and Space switches it
+    expect(chip(30).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByText('5 30 50 100')).toBeTruthy()
+  })
+
+  it('a value the row does not hold is added from its box, and one its owner cannot take stays marked', async () => {
+    function Example() {
+      const [on, setOn] = useState([5, 15])
+      const choices = [...new Set([5, 15, 50, ...on])].sort((a, b) => a - b)
+      return <>
+        <ValueChips label="Neighbours" choices={choices} value={on} onChange={next => setOn([...next].sort((a, b) => a - b))}
+          add={{ label: 'Add a neighbours value', parse: text => (/^\d+$/.test(text) && Number(text) >= 2 && Number(text) <= 200 ? Number(text) : null) }} />
+        <output>{on.join(' ')}</output>
+      </>
+    }
+    render(<Example />)
+    const box = screen.getByRole('textbox', { name: 'Add a neighbours value' }) as HTMLInputElement
+    await userEvent.type(box, '8{Enter}')
+    expect(screen.getByText('5 8 15')).toBeTruthy()
+    expect(screen.getByRole('button', { name: '8' }).getAttribute('aria-pressed')).toBe('true')
+    expect(box.value).toBe('')
+    await userEvent.type(box, '50{Enter}') // a value of the row that is off: switched on, not added twice
+    expect(screen.getByText('5 8 15 50')).toBeTruthy()
+    await userEvent.type(box, '15{Enter}') // one already on: nothing changes
+    expect(screen.getByText('5 8 15 50')).toBeTruthy()
+    await userEvent.type(box, '900{Enter}')
+    expect(box.getAttribute('aria-invalid')).toBe('true') // out of range: kept in the box, marked
+    expect(box.value).toBe('900')
+    expect(screen.getByText('5 8 15 50')).toBeTruthy()
+    await userEvent.type(box, '{Backspace}')
+    expect(box.getAttribute('aria-invalid')).toBeNull() // typing again clears the mark
+    await userEvent.clear(box)
+    await userEvent.type(box, '30')
+    await userEvent.tab() // leaving the box adds too
+    expect(screen.getByText('5 8 15 30 50')).toBeTruthy()
+  })
+
+  it('values with names switch the same way, with no box to add one', async () => {
+    function Example() {
+      const [on, setOn] = useState<string[]>(['euclidean'])
+      return <ValueChips label="Metrics" choices={['euclidean', 'cosine', 'manhattan']} value={on} onChange={setOn} />
+    }
+    render(<Example />)
+    await userEvent.click(screen.getByRole('button', { name: 'cosine' }))
+    expect(screen.getByRole('button', { name: 'cosine' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.queryByRole('textbox')).toBeNull()
   })
 })

@@ -29,7 +29,7 @@ until Andrew says. Each is listed under "Lenses this plan made".
 
 ## State
 
-Approved 2026-12-27. A0 to A2 done; step A3 in hand.
+Approved 2026-12-27. A0 to A3 done; step A4 in hand.
 
 ## In flight
 
@@ -42,7 +42,7 @@ Part A, the room:
 - [x] A0. Records and references: this log, the rest of the original's pictures at both sizes, how long a small lens's jobs take
 - [x] A1. The room's state and the shell: `open`, `workspace: workshop`, the pickers, the panels' rules
 - [x] A2. The forms' rules as pure modules; the k profile moved out with its legend mended; the folds' line
-- [ ] A3. The kit's two additions: a slider whose number can be typed; values that switch on and off
+- [x] A3. The kit's two additions: a slider whose number can be typed; values that switch on and off
 - [ ] A4. The list and the bench, holding Build's own results components; the jump box and the links that lead to the room
 - [ ] A5. The forms in the room: the new-lens panel with its switch, the preview, tune, versions with the k profile to click
 - [ ] A6. The walk, at both sizes, with pictures beside Build
@@ -197,4 +197,30 @@ Three small differences from Build's code, each deliberate:
 Checks: the app's unit tests 381 of 381 in 43 files (51 new: 27 for the build form, 12 for the
 tune form, 8 for the k profile, 4 for the folds' line), lint and type check clean. Build's
 validation opened after the move on three captures at both sizes, with no console error.
+
+**2026-12-27, step A3.** The kit's two additions, in `components/controls/`.
+
+- `NumberSlider`: the kit's slider with a box where its value is read. Dragging and the arrow keys
+  move in the slider's steps; a typed number is taken on Enter or on leaving the box, kept inside
+  the range and rounded to the step's decimals (or to `precision`), so 0.12 can be set on a slider
+  that steps by 0.05. A text that is not a number is dropped; Escape gives a typed text up. It is
+  the kit's `Slider` with one optional prop added (`reading`, what is drawn where the value is
+  read), so there is one slider in the kit, not two.
+- `ValueChips`: a row of values, each a button that is pressed or not (the arrow keys move along
+  the row, Space and Enter switch one), with an optional box that adds a value the row doesn't
+  hold. A text the owner can't take stays in the box, marked. Its owner hears the list of values
+  that are on, so the tune form's rules now take a whole list (`setGrid`, `setMetrics`,
+  `gridValue`) where step A2 had them switch one value.
+
+Checks: five cases in the kit's tests on jsdom (the arrow keys and a typed number; out of range,
+between steps, not a number, given up, emptied; switching by mouse and by keyboard; adding a value,
+one already there, one out of range; named values with no box); the app's unit tests 386 of 386 in
+43 files, lint and type check clean. Pictured in the workshop's accent, before the room holds them:
+`screens/new-app/workshop/kit-additions.png` and `kit-additions-used.png` (a number typed, a value
+switched off, one added, one refused). The first picture showed the switched-off values too faint
+to read; they are in the muted ink now.
+
+Left for step A5, where the sliders are placed: whether a slider from 2 to 200 is fine enough for
+neighbours at its low end, where the usual values sit (5, 15, 50). The number can be typed
+meanwhile.
 

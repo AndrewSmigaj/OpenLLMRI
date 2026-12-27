@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { LensMethods, LensSummary } from '../types/lens'
 import {
-  gridAccepts, gridChoices, settingsCount, startTune, toggleGrid, toggleMetric, tunableAxes, tuneBody, tuneEstimate,
+  gridAccepts, gridChoices, gridValue, setGrid, setMetrics, settingsCount, startTune, tunableAxes, tuneBody, tuneEstimate,
   tuneGrid, tuneMinutes, tuneProblem,
 } from './tuneForm'
 
@@ -48,17 +48,16 @@ describe('what a search starts from', () => {
 })
 
 describe('the grid as values switched on and off', () => {
-  it('switches a value off and on, keeping the list smallest first', () => {
-    const fewer = toggleGrid(fresh(), 'neighbours', 15)
-    expect(fewer.neighbours).toEqual([5, 50])
-    expect(toggleGrid(fewer, 'neighbours', 30).neighbours).toEqual([5, 30, 50])
-    expect(toggleGrid(fresh(), 'minDist', 0).minDist).toEqual([0, 0.1])
-    expect(toggleGrid(fresh(), 'dimensions', 6).dimensions).toEqual([3, 12])
+  it('keeps a list smallest first and once each, whatever order its values are switched on in', () => {
+    expect(setGrid(fresh(), 'neighbours', [5, 50]).neighbours).toEqual([5, 50])
+    expect(setGrid(fresh(), 'neighbours', [5, 50, 30]).neighbours).toEqual([5, 30, 50]) // a new value comes last
+    expect(setGrid(fresh(), 'minDist', [0.1, 0, 0.1]).minDist).toEqual([0, 0.1])
+    expect(setGrid(fresh(), 'dimensions', []).dimensions).toEqual([])
   })
 
   it("shows the offered values, the backend's and any added, smallest first", () => {
     expect(gridChoices('neighbours', fresh(), METHODS)).toEqual([5, 15, 30, 50, 100])
-    expect(gridChoices('neighbours', toggleGrid(fresh(), 'neighbours', 8), METHODS)).toEqual([5, 8, 15, 30, 50, 100])
+    expect(gridChoices('neighbours', setGrid(fresh(), 'neighbours', [5, 15, 50, 8]), METHODS)).toEqual([5, 8, 15, 30, 50, 100])
     expect(gridChoices('dimensions', fresh(), METHODS)).toEqual([3, 6, 12, 24])
     expect(gridChoices('minDist', fresh(), METHODS)).toEqual([0, 0.1, 0.3])
   })
@@ -70,20 +69,21 @@ describe('the grid as values switched on and off', () => {
     expect([1, 51].some(v => gridAccepts('dimensions', v))).toBe(false)
     expect([0, 0.25, 0.99].every(v => gridAccepts('minDist', v))).toBe(true)
     expect([-0.1, 1].some(v => gridAccepts('minDist', v))).toBe(false)
+    expect([gridValue('neighbours', '30'), gridValue('neighbours', '7.5'), gridValue('neighbours', 'many')]).toEqual([30, null, null])
+    expect([gridValue('minDist', '0.25'), gridValue('minDist', ''), gridValue('minDist', ' ')]).toEqual([0.25, null, null]) // empty is not 0
   })
 
-  it('switches metrics on and off in the order the backend lists them', () => {
-    const two = toggleMetric(fresh(), 'cosine', METHODS)
-    expect(two.metrics).toEqual(['euclidean', 'cosine'])
-    expect(toggleMetric(toggleMetric(two, 'manhattan', METHODS), 'euclidean', METHODS).metrics).toEqual(['cosine', 'manhattan'])
+  it('keeps the metrics in the order the backend lists them', () => {
+    expect(setMetrics(fresh(), ['manhattan', 'euclidean'], METHODS).metrics).toEqual(['euclidean', 'manhattan'])
+    expect(setMetrics(fresh(), [], METHODS).metrics).toEqual([])
   })
 })
 
 describe('the count, the estimate and the problems', () => {
   it('counts every combination of the four lists', () => {
     expect(settingsCount(fresh())).toBe(9)
-    expect(settingsCount(toggleMetric(toggleGrid(fresh(), 'minDist', 0), 'cosine', METHODS))).toBe(36)
-    expect(settingsCount(toggleGrid(fresh(), 'minDist', 0.1))).toBe(0)
+    expect(settingsCount(setMetrics(setGrid(fresh(), 'minDist', [0, 0.1]), ['euclidean', 'cosine'], METHODS))).toBe(36)
+    expect(settingsCount(setGrid(fresh(), 'minDist', []))).toBe(0)
   })
 
   it('estimates the search as Build does', () => {
