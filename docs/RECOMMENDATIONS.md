@@ -1234,7 +1234,8 @@ backend's lens code read whole and three short probes on the tank capture. Nothi
   at k 5 (adjusted Rand), and at 0.55 to 0.82 with the exact solver's. K-means on the same space
   held at 0.94 to 0.95. The exact solver costs 0.25 to 0.47 s a layer at 499 items and about 5 s
   at 4,095. **Suggestion:** validations use the exact solver for their raw-space lines from now
-  on, and say which solver made them (put to Andrew as L67). New PCA lenses use the exact solver
+  on, and say which solver made them (put to Andrew as L67; answered the same night: yes, built
+  with the step that changes everything that reads a lens). New PCA lenses use the exact solver
   either way.
 - **Ward on 50 principal components is touchy.** That small changes in distance move its groups
   this much says a PCA lens with Ward may not be steady under a change of items either, and its
@@ -1255,4 +1256,5 @@ backend's lens code read whole and three short probes on the tank capture. Nothi
 - **A mass-mean lens gives no score that sits beside the others' on a set with more than two
   values:** it is one contrast, so the tank set's five values are ten lenses, each a two-class
   test. **Suggestion:** one axis per value, each against the rest, in one lens, read as the value
-  whose axis an item sits highest on (put to Andrew as L68).
+  whose axis an item sits highest on (put to Andrew as L68; answered the same night: a small
+  step of its own after the new kinds of lens).

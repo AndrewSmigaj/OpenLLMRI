@@ -1233,11 +1233,14 @@ requirements:
 - id: LENS-5
   text: >-
     Standardized PCA: centre, standardize each neuron, reduce to 50 dimensions, then cluster with
-    Ward or spectral clustering (the best raw-space method in the 2026-10-06 comparison).
+    Ward or spectral clustering (the best raw-space method in the 2026-10-06 comparison). From
+    2026-12-27 (L67, Claude's recommendation, chosen by Andrew; not yet built) the reduction is
+    worked out by the exact method, so it is the same whatever the seed; a validation says which
+    method made its raw-space lines, and one made before keeps its numbers until it is run again.
   status: decided
-  built: yes
-  dates: [2026-10-07]
-  source: design review
+  built: partly
+  dates: [2026-10-07, 2026-12-27]
+  source: design review; L67
   from: [384]
   section: design.md#lenses
 - id: LENS-6
@@ -1867,6 +1870,20 @@ requirements:
   built: no
   dates: [2026-12-27]
   source: Andrew's note on the plan page with his answer to L62; the reading of it by Claude
+  from: []
+  section: design.md#lenses
+- id: LENS-62
+  text: >-
+    A mass-mean lens with one axis per value, for a set with more than two values: each value
+    against the rest, built in one go. An item is read as its position on every axis, and the
+    value whose axis it sits highest on is the lens's answer, which gives the held-out score the
+    other approaches have. It is planned as a small step of its own after the new kinds of lens,
+    with its own short plan (Claude's suggestion and recommendation, chosen by Andrew). Today's
+    two-value lens stays as it is.
+  status: decided
+  built: no
+  dates: [2026-12-27]
+  source: L68
   from: []
   section: design.md#lenses
 # ---- TIME: reading over time ----

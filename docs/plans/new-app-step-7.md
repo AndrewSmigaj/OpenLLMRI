@@ -368,8 +368,13 @@ and null layers. One k, three layers: a first look, not a result.
 2. **The cross-check changes shape.** A PCA lens with Ward can no longer equal the stored
    raw-space line, which carries a seed's noise. B3 checks instead that the new code with the
    comparison's solver switched in gives the stored line exactly at all 24 layers, and reports the
-   exact lens's own line beside it. Whether validations should use the exact solver for their
-   raw-space lines from now on is Andrew's (L67); until he says, the comparison keeps its recipe.
+   exact lens's own line beside it. **Answered 2026-12-27 (L67): the comparison itself moves to
+   the exact solver from now on**, in B3, so there is one PCA in the code (the reduction's) and
+   the comparison calls it. Every record that holds raw-space lines (a validation, a search, the
+   axes analysis) names the method that made them; one made before has no such field, reads as
+   the approximate method, and keeps its numbers until it is run again. The approximate method
+   stays callable by one argument, used only by B3's check against stored numbers. The records
+   beyond the validation's are Claude's particular: the same function makes all three.
 3. **Agreement across seeds is left empty for a lens that has no seed in it** (PCA with Ward): a
    1.00 there would read as stability, and it is only the absence of chance. How steady such a
    lens is under a change of items is a different measure (a suggestion, below).
@@ -392,7 +397,7 @@ and null layers. One k, three layers: a first look, not a result.
 |---|---|---|---|
 | B1 | Reductions; the record's new fields; `answers` | new `reductions.py`; `store.py`, `fit.py`, `build.py`, `preview.py`, `readout.py`, `validate.py` (fit and place only), `options.py`; tests | `unit`: a UMAP build gives the same nodes and the same saved file as before; a PCA lens finds planted classes and nothing in noise; two builds agree exactly, and so do two seeds; an item read through a PCA lens lands where its own fit put it; old records read as UMAP |
 | B2 | Groupings; versions and suggestions without a tree | new `groupings.py`; `versions.py`, `fit.py`, `build.py`, `raw.py` (its two functions call the groupings), `validate.py`, `preview.py`; tests | `unit`: Ward's cuts unchanged; every k from 1 to 20 gives k groups; a new version needs no refit and no tree; "levels" refused without a tree; spectral's cut at k does not depend on which other k were asked |
-| B3 | Everything that reads a lens | `validate.py`, `search.py`, `axes.py`, `details.py`, `packets.py`, the lens router, `options.py`; tests | `unit`, and on the tank capture: the cross-check as corrected; one layer of the tank lens validated again equals its stored validation; the tank lens's packet text unchanged |
+| B3 | Everything that reads a lens; the comparison on the exact solver (L67) | `validate.py`, `search.py`, `axes.py`, `raw.py`, `details.py`, `packets.py`, the lens router, `options.py`; tests | `unit`, and on the tank capture: the cross-check as corrected (the approximate method switched in gives the stored raw-space lines exactly at all 24 layers; the exact method's lines are reported beside them); one layer of the tank lens validated again gives its stored lens lines; a new validation names its method and an old one reads as approximate; the tank lens's packet text unchanged |
 | B4 | The workshop's form and the labels | `lensForm.ts`, `tuneForm.ts`, `layerPreview.ts`, the workshop's panels, the shared readers listed above, the types; tests; the walk | `unit`, `e2e` (the walk's new lines, and its Build lines again) |
 | B5 | The `/cluster` skill, with a worked example | the skill | each command run as written |
 | B6 | First lenses and records | lake data; pictures; the documents; the report | `capture (for the owner)` |
@@ -412,15 +417,18 @@ and null layers. One k, three layers: a first look, not a result.
 | The design is maintainable | two small modules; settings tagged by their reduction; one function says what a lens answers. Known smells: `kind` repeats the settings' reduction (a check keeps them equal); `grouping_neighbors` is read by one grouping only; Build's own forms until step 13 | 85% |
 | A PCA lens with Ward is steady enough to read | not known: the approximate solver's small changes moved Ward's groups a good deal, which says Ward on this space is touchy | 60%: the lowest. B6 looks at it on real lenses (held-out scores, and the compare chart beside k-means); the measure that would settle it is a suggestion below |
 
-### Put to Andrew (design page, "Decisions needed")
+### Put to Andrew, and answered (2026-12-27, Claude's recommendation on both)
 
 - **L67:** the validation's raw-space lines on the exact solver from now on, or as they are.
-  Nothing in Part B waits for it.
+  **His answer: the exact solver from now on;** a validation says which method made its
+  raw-space lines, and one made before keeps its numbers until it is run again [LENS-5]. It is
+  built in B3 (correction 2, above).
 - **L68:** what a mass-mean lens needs on a set with more than two values (the plan left this to
   the reading). A mass-mean lens is one contrast between two values, so on the tank set's five
   every pair is a lens of its own, and none gives the held-out score the compare chart draws for
-  the other approaches. The suggestion: one axis per value, each against the rest, in one lens,
-  as a small step of its own after Part B. Nothing in Part B waits for it.
+  the other approaches. The suggestion: one axis per value, each against the rest, in one lens.
+  **His answer: a small step of its own after Part B, with its own short plan** [LENS-62]. It is
+  not in this plan; today's two-value lens stays as it is.
 
 ### Suggestions recorded, not in Part B
 
@@ -527,6 +535,9 @@ Heavy steps run through `mlock heavy`, each on its own. The report says what was
 - **L60 to L63** (2026-12-27): his four answers, above.
 - **LENS-60, LENS-61, APP-39** (2026-12-27): no approach set aside and one shown at a time;
   lenses read elsewhere; ordinary desktop screens.
+- **L67, L68** (2026-12-27): the comparison inside a validation on the exact PCA, built in B3
+  [LENS-5]; a mass-mean lens with one axis per value as a step of its own after this plan
+  [LENS-62].
 - **The review of 2026-12-20:** Layers and Build frozen until the retirement; each room's own walk;
   the shared panels. Kept.
 - **ORDER-6, WAY-11:** nothing is removed without a list and his yes: the two removals above.
@@ -544,4 +555,5 @@ Heavy steps run through `mlock heavy`, each on its own. The report says what was
 The vocabulary set's capture, lens and cards; any analyst or critic; restyling the results
 components; a preview that redraws as a slider moves (a suggestion: it would start a job on every
 change); deleting lenses; any change to Layers, Build's own files, the MUD's code, the hooks, the
-settings or the workflow files; the departments (step 8).
+settings or the workflow files; the mass-mean lens with one axis per value (a small step of its
+own after this plan, L68); the departments (step 8).

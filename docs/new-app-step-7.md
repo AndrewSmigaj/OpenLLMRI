@@ -30,7 +30,7 @@ listed under "Lenses this plan made".
 
 ## State
 
-Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Andrew answered L64 and L65 the same evening, each the recommended choice: Build's charts keep following their box, and the six throwaway lenses stay until this plan is finished, then go. The layers at a glance is built and walked the same evening. Andrew answered L66 that night, in chat: Claude's recommendation, which was to build both small additions (a click on a point opening the observatory there, and a held-out score with each plot). Both are built and walked. Part B's reading and design (B0) is done the same night: the backend's lens code read whole, three probes run, the two interfaces and the record written into the plan, six corrections to the plan, the certainty table redone (the last entry below). Two questions are put to Andrew (L67, L68); nothing in Part B waits for them. Next is B1, the reductions.
+Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Andrew answered L64 and L65 the same evening, each the recommended choice: Build's charts keep following their box, and the six throwaway lenses stay until this plan is finished, then go. The layers at a glance is built and walked the same evening. Andrew answered L66 that night, in chat: Claude's recommendation, which was to build both small additions (a click on a point opening the observatory there, and a held-out score with each plot). Both are built and walked. Part B's reading and design (B0) is done the same night: the backend's lens code read whole, three probes run, the two interfaces and the record written into the plan, six corrections to the plan, the certainty table redone (the last entry below). Its two questions (L67, L68) were answered the same night with Claude's recommendation on both: the comparison inside a validation moves to the exact PCA (built in B3), and a mass-mean lens with one axis per value is a small step of its own after this plan. Next is B1, the reductions.
 
 ## In flight
 
@@ -59,7 +59,7 @@ Part B, the new kinds of lens (the backend opened for it alone):
 - [x] B0. Read and design: the two interfaces, what each kind of lens can answer, the plan redone if the reading changes it
 - [ ] B1. Reductions: UMAP behind the interface unchanged; PCA
 - [ ] B2. Groupings: Ward behind the interface unchanged; spectral and k-means
-- [ ] B3. Everything that reads a lens, with the cross-check on the tank capture (as B0 corrected it)
+- [ ] B3. Everything that reads a lens, with the cross-check on the tank capture (as B0 corrected it); the raw-space comparison on the exact PCA, each record naming its method (L67)
 - [ ] B4. The workshop's form and the labels
 - [ ] B5. The `/cluster` skill, with a worked example
 - [ ] B6. First lenses and records
@@ -673,3 +673,20 @@ more than a read one.
   the axes analysis asking spectral for one k at a time; the first scores).
 - **Not done:** no code; no lens built; UMAP with spectral not probed with ten eigenvectors; the
   probes cover three layers and one k.
+
+### His answers to L67 and L68 (2026-12-27, night)
+
+Given with the night's hand-over, not in the form: Claude's recommendation on both.
+
+- **L67:** the raw-space comparison inside a validation uses the exact PCA from now on; a
+  validation says which method made its raw-space lines, and one made before keeps its numbers
+  until it is run again. **What it changes here:** B3 gains it. The comparison calls the PCA
+  reduction B1 builds, so the code holds one PCA; the approximate method stays callable by one
+  argument, for the check that new code gives the stored lines exactly. Claude's particular: the
+  search's and the axes analysis's records name their method too, since the same function makes
+  their raw-space lines.
+- **L68:** a mass-mean lens with one axis per value, each against the rest, is planned as a small
+  step of its own after this plan, with its own short plan [LENS-62]. Nothing in B1 to B6 changes.
+- **Written into:** the design document (both cards removed; the lenses section; the decision log;
+  a new requirement, LENS-62; LENS-5's text), the roadmap (decisions, the step's row, the order),
+  the plan ("Part B, designed": correction 2, B3's row, the two answers), this log.
