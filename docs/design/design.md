@@ -101,25 +101,6 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L69. Build's line under "Grouping and site" now names three groupings [Open]
-
-Status: changed (waiting for a decision). The groupings step of the new kinds of lens gave the
-backend's list of groupings two more entries, spectral and k-means [LENS-58]. The old Build form
-prints that list as the line under "Grouping and site", so its text changed although no file of
-Build's was touched:
-
-- before: Ward (hierarchical); any k is a cut of its tree
-- now: Ward; Spectral; K-means
-
-Build's form still builds Ward only: it has no control for choosing a grouping and stays as it is
-until the old views retire. The lens workshop's own form prints the same line and gets the
-control for choosing in a later step of the same plan [ROOM-38]. Read from the code and from the
-running backend's list; not yet looked at in the browser.
-
-- ( ) Keep it: the line says what the software now has, and Build goes away with the old views (recommended)
-- ( ) Put the old line back in Build: the backend keeps a second list with Ward alone, read only by Build and removed when Build retires
-- ( ) Other
-
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -1522,6 +1503,10 @@ of lens.
   then in wider steps), and any value in range can still be typed.
 - **Changed (approved, 2026-12-27), L64:** Build's charts follow their box, as the room's do,
   through a mend in code both share. Andrew kept it.
+- **Changed (approved, 2026-12-27), L69:** Build's line under "Grouping and site" names the
+  three groupings the software has (Ward; Spectral; K-means) where it named Ward alone, because
+  it prints the backend's list [LENS-58]. Andrew kept it. Build's form still builds Ward only,
+  and goes away with the old views.
 
 - **The layout:** the capture's lenses in a list at the left, grouped by approach, each with its
   name, version and headline badge; at the right a bench for the lens chosen in the list, its
@@ -2394,6 +2379,9 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-27:** Andrew's answer to L69 written in (given in chat: Claude's recommendation):
+  Build's line under "Grouping and site" keeps naming all three groupings [LENS-58]. One open
+  card is left, the standing last question (L25).
 - **2026-12-27:** the groupings step of the new kinds of lens built (spectral and k-means beside
   Ward; the plan's run log has the checks) [LENS-58]. One question put to Andrew with it: the old
   Build form's line under "Grouping and site" now names all three groupings, because it prints
@@ -2808,4 +2796,6 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
   - put to him with the groupings step, built the same day: the old Build form's line under
     "Grouping and site" names all three groupings now, a change to a frozen view that came
     with the backend's list; keep it or put the old line back for Build (L69) [LENS-58].
-  - open: L69, and the standing last question (L25).
+  - his answer the same day, in chat, Claude's recommendation:
+    - L69: the line stays as it now reads; Build goes away with the old views [LENS-58].
+  - open: the standing last question (L25).
