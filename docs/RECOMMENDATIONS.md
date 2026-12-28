@@ -1518,3 +1518,72 @@ Suggestions, none built:
   sixth group that the design did not name.
 - **A lens suggested per layer by training fit** is cheap and needs no held-out items.
 
+## 2026-12-28 — had settings and k been searched for every layer? (asked by Andrew; four searches run the same day)
+
+No. Every comparison in the three entries above is of lenses as built: one setting each (UMAP with
+15 neighbours in 6-D, PCA with 50 components), k 5 at every layer, one seed. Two of the six kinds
+had a search (UMAP with Ward since October, PCA with Ward since that morning); the other four got
+one now, with the `/cluster` skill's command. A search picks settings and k per layer on selection
+folds and scores the result on a test portion it never saw; the same portion scores the lens it
+started from. `docs/scratchpad/lens_tuned_table.py` prints the table (`lens_tuned_table_tank.txt`)
+and draws it (`lens_tuned_table_tank.png`).
+
+Mean test κ over the 24 layers, 100 test items a draw:
+
+| Kind | Draws | As built (lowest to highest draw) | Searched per layer | Gain | Layers gained, draw 1 |
+|---|---|---|---|---|---|
+| UMAP, Ward | 5 | 0.452 (0.401 to 0.500) | 0.519 (0.494 to 0.559) | +0.066 | 15 of 24 |
+| UMAP, spectral | 1 | 0.522 | 0.537 | +0.015 | 6 |
+| UMAP, K-means | 1 | 0.504 | 0.572 | +0.068 | 17 |
+| PCA, Ward | 5 | 0.474 (0.442 to 0.519) | 0.525 (0.501 to 0.572) | +0.051 | 18 |
+| PCA, spectral | 5 | 0.467 (0.454 to 0.497) | 0.496 (0.473 to 0.515) | +0.029 | 16 |
+| PCA, K-means | 5 | 0.514 (0.488 to 0.576) | 0.547 (0.527 to 0.580) | +0.033 | 11 |
+
+On the first draw, which all six share: searched 0.559, 0.537, 0.572, 0.572, 0.515, 0.580 in that
+order; the ceiling 0.78. The first draw is the highest of five for every searched kind that has
+five, so the two kinds with one draw are flattered by 0.02 to 0.05 beside the others' five-draw
+means.
+
+- **Searching gains more than combining did:** +0.03 to +0.07 for five of the six kinds, where
+  the soft vote of the six as built gained 0.03 over the best of them.
+- **Searched, the kinds draw level.** As built, PCA with K-means led by 0.05 on the first draw;
+  searched, it gains nothing there (0.576 to 0.580) and four kinds sit within 0.021 of each other,
+  well inside what one draw moves a kind (0.04 to 0.10). Its lead was partly that its default
+  settings were already near its best. Spectral groups gain least and end last in both spaces.
+- **What the searches chose.** k 5 to 7 through the middle layers for every kind, with up to 10 on
+  offer: more nodes there do not buy better-matching ones. Mostly k 7 to 10 at L0 to L3, and
+  again at L21 to L23 for the UMAP kinds. PCA: 10 or 20 components at two layers in three, 50 or
+  100 at the rest. UMAP with Ward or K-means: mostly 15 neighbours, in 12-D or 3-D more often
+  than the default 6-D. UMAP with spectral groups kept the default at 21 layers of 24.
+- **Mixing kinds layer by layer does not help.** Taking, at each layer, the kind whose winner
+  scored best on the selection folds reads 0.559 on the first draw, under the best single
+  searched kind (0.580). The search's own measure (AMI) prefers spectral groups, which read
+  worse by κ. Picking the best kind per layer after seeing the test items gives 0.627, which is
+  what selection on the test set looks like, not a result.
+- **The mixed node shrinks and stays.** The two searched Ward lenses, held out as in the entry
+  above: from L4 to L14 septic is 29% of answers (40% as built) and 52% of them are right (42%);
+  scuba items read as septic 33% of the time (50%) and right 43% (33%); technical scuba items
+  still go there 55% of the time. Raw space reads scuba right 58% of the time.
+- **Still far under raw space:** searched lenses reach 0.50 to 0.57 where the nearest items'
+  labels give 0.70 and the ceiling 0.78.
+
+Limits: 100 test items a draw (one layer's κ moves by about 0.05 by chance; the means over layers
+by less); two kinds on one draw; one capture, one axis, stratified folds. Never searched, for any
+kind: the grouping's own settings (spectral's graph), UMAP's minimum distance and metric, k above
+10. The times are not measurements (other sessions were running): the PCA searches at five draws
+six to eight minutes whole, UMAP with spectral groups at one draw nine minutes, UMAP with K-means
+at one draw 26.
+
+A correction to what was said in chat before the searches finished: the two levels quoted there
+(0.491 to 0.559 and 0.519 to 0.572) were the first draw's, the highest of five. Over five draws
+they are 0.452 to 0.519 and 0.474 to 0.525. The gains were as said.
+
+Suggestions, none built:
+- **Compare kinds only once each is searched,** and show the spread over draws wherever a searched
+  score is shown: on this capture the as-built order was not the searched order.
+- **A search of the grouping's own settings and of UMAP's minimum distance** is the next thing
+  not tried (already on the list); a search across kinds per layer is not worth building on this
+  evidence.
+- **A selection measure that matches the question.** The search chooses by AMI and is read by κ;
+  where they disagree (spectral groups) the search picks lenses that read worse.
+

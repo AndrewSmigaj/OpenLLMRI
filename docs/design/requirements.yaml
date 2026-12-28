@@ -1886,6 +1886,21 @@ requirements:
   source: L68
   from: []
   section: design.md#lenses
+- id: LENS-63
+  text: >-
+    Logistic regression joins the sources a lens can be made from, beside a reduction with a
+    grouping and a mass-mean axis (Andrew). Claude's reading of it, to be settled in its plan: a
+    linear read fitted at each layer on the designed values of one axis and held out as the other
+    lenses are. An item is read as its score on every value (a position, as a mass-mean lens
+    gives) and as the value it scores highest on, which gives nodes, flows and the held-out score
+    the other approaches have. It can name only the values the design names. Planned with the
+    mass-mean lens with one axis per value (LENS-62), its nearest relative.
+  status: decided
+  built: no
+  dates: [2026-12-28]
+  source: Andrew, in chat, on reading the first lenses' results; the reading of it by Claude
+  from: []
+  section: design.md#lenses
 # ---- TIME: reading over time ----
 - id: TIME-1
   text: >-

@@ -90,6 +90,15 @@ components, Ward), `tank-k5-pca50-spectral`, `tank-k5-pca50-kmeans`, `tank-k5-n1
 with 15 neighbours in 6-D, spectral groups), `tank-k5-n15-kmeans`, and `tank-k5-pca50-tuned` (the
 search of `tank-k5-pca50` over 10, 20, 50 and 100 components).
 
+**Four more, kept** (2026-12-28, after B6, to answer Andrew's question whether settings and k had
+been searched for every layer; the `/cluster` skill's search command as written, with the number
+of draws): `tank-k5-pca50-kmeans-tuned` and `tank-k5-pca50-spectral-tuned` (five test draws each;
+11.8 and 8.6 MB), `tank-k5-n15-spectral-tuned` and `tank-k5-n15-kmeans-tuned` (one draw each, for
+time; 1.9 and 2.2 MB). Each is validated by its search, none saved, no analysts. With
+`tank-k5-n15-tuned` (October) and `tank-k5-pca50-tuned`, every one of the six kinds now has a
+search on the same first test portion. The table and what it shows: `docs/RECOMMENDATIONS.md`,
+the entry of that day; the script `docs/scratchpad/lens_tuned_table.py`.
+
 ## Actions for agents
 
 Filled in as steps add actions: the room's action, the route it calls, the skill operation.

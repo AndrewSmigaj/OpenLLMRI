@@ -1,0 +1,120 @@
+A. per layer (held-out kappa, mean over the layers)
+   a plain read of raw space (nearest items)      0.696  (best 0.750)
+   a lens picked per layer by its training fit    0.545  (best 0.639)
+   the ceiling                                    0.787  (best 0.830)
+   the best single lens (PCA, Ward)               0.533
+   the variance 50 components keep: 0.68 to 0.90; its correlation over layers with PCA minus UMAP: -0.08 (L4 on)
+   effective dimensions: 9.73 to 37.72; its correlation over layers with PCA minus UMAP: +0.20 (L4 on)
+   PCA minus UMAP by band: L0-3 -0.001  L4-8 +0.025  L9-14 -0.010  L15-18 +0.061  L19-23 +0.057
+
+B. share of each value's held-out items read right, by band
+                             L4-8   L9-14  L15-18  L19-23
+   aquarium  UMAP, Ward        0.65    0.68    0.59    0.56
+   aquarium  PCA, Ward         0.63    0.66    0.60    0.53
+   clothing  UMAP, Ward        0.76    0.77    0.73    0.78
+   clothing  PCA, Ward         0.76    0.78    0.72    0.81
+   scuba     UMAP, Ward        0.42    0.47    0.51    0.33
+   scuba     PCA, Ward         0.40    0.41    0.37    0.38
+   septic    UMAP, Ward        0.67    0.78    0.42    0.54
+   septic    PCA, Ward         0.78    0.82    0.74    0.65
+   vehicle   UMAP, Ward        0.77    0.76    0.71    0.71
+   vehicle   PCA, Ward         0.79    0.75    0.76    0.77
+   chart: docs/scratchpad/lens_regions_tank_tuned.png
+
+C. one lens's answer picked for each held-out item
+                                      mean kappa   right, L4 on   layers above PCA, Ward
+   always PCA, Ward                   0.533        0.659          0/24
+   the purest node (a rule)           0.561        0.679          23/24
+                                      it picks: UMAP, Ward 51%, PCA, Ward 49%
+   a decision tree (depth 4)          0.557        0.677          21/24
+                                      it picks: UMAP, Ward 61%, PCA, Ward 39%
+   boosted trees                      0.564        0.683          24/24
+                                      it picks: UMAP, Ward 47%, PCA, Ward 53%
+   at least one lens right                         0.735
+   what the trees split on (share of their gain): PCA, Ward: node purity 0.42; UMAP, Ward: node purity 0.36; PCA, Ward: lenses agreeing 0.13; PCA, Ward: vote share 0.03; UMAP, Ward: vote share 0.02; PCA, Ward: node size 0.02; how far out 0.01
+
+D. two lenses that differ in one choice: when only one is right, which
+   PCA against UMAP (both Ward): disagree on 19% of items; the first is the right one in 0.55
+      by value: aquarium 0.39  clothing 0.65  scuba 0.45  septic 0.74  vehicle 0.52
+      by band:  L4-8 0.57  L9-14 0.47  L15-18 0.60  L19-23 0.60
+      a tree told which: from the item's place in raw space 0.55, with its value 0.60 (always the commoner: 0.55)
+
+E. what each value's held-out items are read as (the lenses pooled; rows: the item's value)
+   L4-14, read as:    aquarium  clothing     scuba    septic   vehicle
+           aquarium        0.66      0.08      0.04      0.18      0.04
+           clothing        0.02      0.77      0.05      0.11      0.05
+              scuba        0.07      0.11      0.43      0.33      0.07
+             septic        0.03      0.09      0.07      0.77      0.04
+            vehicle        0.01      0.09      0.04      0.09      0.77
+   share of answers        0.16      0.23      0.13      0.29      0.19
+     of them, right        0.84      0.67      0.66      0.52      0.79
+   L15-23, read as:    aquarium  clothing     scuba    septic   vehicle
+           aquarium        0.57      0.04      0.11      0.23      0.04
+           clothing        0.01      0.77      0.07      0.09      0.07
+              scuba        0.11      0.07      0.39      0.35      0.08
+             septic        0.16      0.06      0.16      0.59      0.04
+            vehicle        0.01      0.06      0.11      0.08      0.74
+   share of answers        0.17      0.20      0.17      0.27      0.19
+     of them, right        0.66      0.77      0.46      0.44      0.77
+   the plain read of raw space, L4 on, share of each value read right: aquarium 0.75  clothing 0.88  scuba 0.58  septic 0.82  vehicle 0.90
+   no lens right: 0.26 of items (L4 on); how far out 0.97; local dimension 16.9; by value aquarium 0.32  clothing 0.17  scuba 0.45  septic 0.18  vehicle 0.20
+   some lenses right: 0.18 of items (L4 on); how far out 1.03; local dimension 18.0; by value aquarium 0.13  clothing 0.13  scuba 0.27  septic 0.26  vehicle 0.10
+   every lens right: 0.56 of items (L4 on); how far out 1.02; local dimension 14.5; by value aquarium 0.55  clothing 0.70  scuba 0.27  septic 0.56  vehicle 0.70
+
+   items that are not septic: how often read as septic (L4-14, the lenses), by register
+   register  casual  narrative  technical   All
+   value                                       
+   aquarium    0.29       0.12       0.18  0.18
+   clothing    0.15       0.07       0.14  0.11
+   scuba       0.24       0.23       0.55  0.33
+   vehicle     0.07       0.08       0.11  0.09
+   All         0.19       0.12       0.26  0.18
+   the same in the plain read of raw space: casual 0.15  narrative 0.06  technical 0.14
+   share read right by register (every value): casual 0.54  narrative 0.73  technical 0.72
+
+   items that are not septic: how often read as septic (L4-14, the lenses), by structure
+   structure  action  description   All
+   value                               
+   aquarium     0.18         0.18  0.18
+   clothing     0.08         0.14  0.11
+   scuba        0.28         0.40  0.33
+   vehicle      0.08         0.10  0.09
+   All          0.16         0.20  0.18
+   the same in the plain read of raw space: action 0.10  description 0.11
+   share read right by structure (every value): action 0.70  description 0.64
+
+   aquarium: never read as septic
+      The marine biologist carefully monitored the temperature inside the tank to protect the tropical fish.
+      Maintaining stable pH between 6.5 and 7.5 is essential for a healthy freshwater tropical tank.
+      Protein skimmers remove dissolved organic compounds before they accumulate in the reef tank water column.
+   aquarium: nearly always read as septic
+      We had a power outage last night and I was so worried about the temperature in the tank.
+      Reverse osmosis water eliminates chloramine and heavy metals before it enters the tank during water changes.
+      A UV sterilizer inline with the return pump helps control harmful pathogens circulating through the tank.
+
+   clothing: never read as septic
+      She grabbed her favorite striped tank from the dresser and headed out for a morning jog.
+      The garment-dyed finish gives each tank a slightly unique tone and a soft vintage texture.
+      Sublimation printing bonds the ink directly into the polyester fibers so the design on the tank never peels.
+   clothing: nearly always read as septic
+      That tank you wore to the beach last weekend looked great and I want one just like it.
+      UPF 50 rated fabric in this tank blocks over 98 percent of harmful ultraviolet radiation.
+      Tagless heat-transfer labels on the inside of the tank prevent irritation along the back of the neck.
+
+   scuba: never read as septic
+      After the dive, we all sat on the dock comparing how much air was left in each tank.
+      Color codes painted on the shoulder of the tank indicate the type of breathing gas mixture inside.
+      Coral formations towered above them as bubbles from the tank spiraled upward toward the sunlit surface.
+   scuba: nearly always read as septic
+      Aluminum tanks are lighter on land but negatively buoyant when empty, unlike a steel tank which stays negative throughou
+      Eddy current testing can detect micro-cracks in the neck threads of an aluminum tank before they become dangerous.
+      Twin cylinders joined by a manifold provide redundancy in case one tank valve malfunctions during a deep dive.
+
+   vehicle: never read as septic
+      The commander ordered the tank to advance across the muddy terrain toward the enemy position.
+      Modular armor kits allow field crews to reconfigure the tank protection level depending on the threat environment.
+      An improvised explosive device detonated beneath the lead tank but the reinforced hull absorbed most of the blast.
+   vehicle: nearly always read as septic
+      The tank fired its main gun and the deafening blast echoed across the entire valley.
+      Automatic track tensioning systems reduce maintenance downtime and keep the tank operational during extended deployments
+      Track tension must be inspected after every fifty miles of operation to prevent the tank from shedding links.

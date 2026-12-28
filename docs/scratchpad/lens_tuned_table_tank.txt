@@ -1,0 +1,30 @@
+mean test kappa over the layers; tuned and untuned are scored on the same test items of each draw
+searched from              draws   tuned (lowest..highest draw)   untuned (lowest..highest)   gain   layers gained (draw 1)   raw Ward  raw spectral  ceiling
+tank-k5-n15                  5     0.519 (0.494..0.559)          0.452 (0.401..0.500)      +0.066   15 of 24                 0.518     0.509     0.784
+tank-k5-n15-spectral         1     0.537 (0.537..0.537)          0.522 (0.522..0.522)      +0.015    6 of 24                 0.531     0.505     0.787
+tank-k5-n15-kmeans           1     0.572 (0.572..0.572)          0.504 (0.504..0.504)      +0.068   17 of 24                 0.554     0.539     0.787
+tank-k5-pca50                5     0.525 (0.501..0.572)          0.474 (0.442..0.519)      +0.051   18 of 24                 0.511     0.494     0.784
+tank-k5-pca50-spectral       5     0.496 (0.473..0.515)          0.467 (0.454..0.497)      +0.029   16 of 24                 0.470     0.476     0.784
+tank-k5-pca50-kmeans         5     0.547 (0.527..0.580)          0.514 (0.488..0.576)      +0.033   11 of 24                 0.513     0.489     0.784
+
+draw 1 (the same 100 test items for every kind):
+   best tuned kind at each layer, mean over the layers: 0.627; a layer's best kind: tank-k5-n15 6, tank-k5-n15-spectral 1, tank-k5-n15-kmeans 3, tank-k5-pca50 6, tank-k5-pca50-spectral 1, tank-k5-pca50-kmeans 7
+   the kind picked at each layer by its selection score (no test items seen): 0.559; picked: tank-k5-n15 2, tank-k5-n15-spectral 4, tank-k5-n15-kmeans 2, tank-k5-pca50 0, tank-k5-pca50-spectral 6, tank-k5-pca50-kmeans 10
+   best single tuned kind: 0.580; best single untuned kind: 0.576
+   best layer of each: tank-k5-n15 0.688 (L15), tank-k5-n15-spectral 0.642 (L5), tank-k5-n15-kmeans 0.736 (L14), tank-k5-pca50 0.710 (L11), tank-k5-pca50-spectral 0.618 (L13), tank-k5-pca50-kmeans 0.734 (L10)
+
+what each search chose (L0 to L23):
+   tank-k5-n15                k [10, 10, 9, 10, 10, 6, 6, 6, 5, 6, 6, 6, 6, 6, 6, 6, 4, 4, 6, 5, 5, 9, 8, 9]
+                              settings (components, or dimensions and neighbours) ['12 50', '12 15', '12 15', '12 15', '3 15', '3 15', '3 15', '12 15', '12 15', '12 50', '12 15', '6 15', '12 15', '12 15', '12 5', '6 15', '3 15', '12 15', '3 5', '6 15', '6 15', '6 15', '6 15', '6 15']
+   tank-k5-n15-spectral       k [6, 10, 8, 7, 5, 6, 5, 5, 5, 5, 6, 5, 5, 5, 5, 5, 5, 4, 6, 4, 5, 8, 5, 7]
+                              settings (components, or dimensions and neighbours) ['3 50', '6 15', '6 15', '6 15', '6 15', '3 50', '6 15', '6 15', '6 15', '6 15', '3 50', '6 15', '6 15', '6 15', '6 15', '6 15', '6 15', '6 15', '6 15', '6 15', '6 15', '6 15', '6 15', '6 15']
+   tank-k5-n15-kmeans         k [10, 10, 8, 7, 6, 6, 6, 6, 6, 6, 5, 6, 6, 6, 5, 6, 8, 4, 7, 7, 5, 8, 8, 9]
+                              settings (components, or dimensions and neighbours) ['12 50', '12 15', '12 15', '6 15', '3 15', '3 50', '12 50', '12 15', '6 15', '3 15', '6 15', '6 15', '6 15', '12 15', '3 50', '6 15', '6 50', '12 15', '3 15', '6 15', '3 15', '3 15', '12 15', '12 15']
+   tank-k5-pca50              k [10, 10, 9, 8, 5, 5, 7, 7, 7, 6, 6, 6, 5, 5, 6, 5, 5, 6, 8, 6, 4, 6, 7, 6]
+                              settings (components, or dimensions and neighbours) ['50', '10', '10', '10', '10', '100', '50', '100', '50', '10', '100', '10', '10', '50', '10', '10', '20', '10', '20', '50', '10', '10', '20', '10']
+   tank-k5-pca50-spectral     k [8, 7, 10, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 4, 5, 4, 6, 4, 4, 4]
+                              settings (components, or dimensions and neighbours) ['10', '10', '10', '10', '10', '50', '50', '100', '50', '20', '10', '20', '20', '10', '10', '10', '50', '10', '10', '10', '10', '20', '10', '10']
+   tank-k5-pca50-kmeans       k [10, 8, 10, 4, 5, 5, 5, 5, 6, 5, 6, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 5, 6]
+                              settings (components, or dimensions and neighbours) ['50', '10', '10', '50', '20', '20', '50', '50', '50', '10', '10', '100', '20', '10', '10', '10', '20', '20', '20', '10', '20', '100', '100', '20']
+
+chart: docs/scratchpad/lens_tuned_table_tank.png

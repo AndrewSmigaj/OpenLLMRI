@@ -434,6 +434,15 @@ building [LENS-1].
   approaches have, so mass-mean can sit in the compare chart beside them. It is a small step of
   its own after the new kinds of lens, with its own short plan (Claude's recommendation, chosen
   by Andrew). Today's two-value lens stays as it is.
+- **A lens made by logistic regression** (decided 2026-12-28 that it joins the sources; not
+  planned in detail, not built) [LENS-63]: a linear read fitted at each layer on the designed
+  values of one axis. Claude's reading, to be settled in its plan: an item is read as its score
+  on every value, and as the value it scores highest on, which gives nodes and flows and the
+  held-out score the other approaches have. Today it is only the ceiling line in a validation
+  (0.79 κ on the tank capture, where the best lens of nodes reads 0.52). It finds the values the
+  design names and nothing else: a group the design did not name shows only in a lens that is
+  not told the labels, so it stands beside those lenses, not in their place. It is planned with
+  the mass-mean lens with one axis per value, its nearest relative.
 - **Lenses are used beyond the workshop** (Andrew, the same note) [LENS-61]: dashboards, analyses
   and other parts will read them. Claude's reading of it, for the second part's design: a lens of
   any kind says what it can answer (nodes per layer, flows, a space to place another capture in,
@@ -2417,6 +2426,8 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-28:** logistic regression joins the sources a lens can be made from (Andrew), planned
+  with the mass-mean lens with one axis per value [LENS-63, LENS-62].
 - **2026-12-28:** the first lenses of the new kinds built on the whole tank capture, validated,
   put beside its UMAP lens in the workshop and opened in the observatory: five lenses, one of
   each new kind, and a tuned PCA lens [LENS-58, LENS-60]. One bug mended on the way: a chart left
@@ -2886,6 +2897,12 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     six kinds stand side by side; one search of the PCA lens with Ward; the lenses' names, which
     are proposals; and the mend of the chart hook, which reaches the Build page's charts too (a
     chart that stayed blank now draws; nothing else changes there).
+  - said in chat the same day, on reading the first lenses' results: logistic regression joins
+    the sources a lens can be made from [LENS-63]. Claude's own, waiting for its plan: what such
+    a lens is read as (a score on every value; the highest as its node), and that it is planned
+    with the mass-mean lens with one axis per value. He also asked how the lenses combined
+    would read, which lens to use where, and whether settings and k had been searched for
+    every layer: tested the same day, read-only, and recorded in `docs/RECOMMENDATIONS.md`.
   - his word with the next hand-over: the backend may make the one change Claude had suggested
     for a mass-mean lens's entry in the lens list, which carried UMAP and Ward settings the lens
     never used [LENS-61]. Claude's own choices: the settings are served as an empty object and

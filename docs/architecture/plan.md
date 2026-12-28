@@ -124,7 +124,8 @@ same day, on the whole tank capture: one of each kind and a tuned PCA lens, vali
 its UMAP lens; held out, the six kinds reach the same best score within 0.02 and differ in where they
 reach it and how well they hold across layers. On Andrew's word of that day a mass-mean lens's entry
 in the lens list no longer carries settings it never used. Next in that plan: the throwaway lenses
-removed by hand, then the closing report; then the mass-mean lens with one axis per value.
+removed by hand, then the closing report; then the mass-mean lens with one axis per value and, planned
+with it, a lens made by logistic regression, which Andrew added to the sources that day [LENS-63].
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -1707,6 +1708,10 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-28:** logistic regression joins the sources a lens can be made from (Andrew); planned
+  with the mass-mean lens with one axis per value [LENS-63, LENS-62]. Three questions of his on
+  the first lenses (the six combined; which to use where; whether every layer was searched)
+  tested read-only and recorded in `docs/RECOMMENDATIONS.md`.
 - **2026-12-28:** the first lenses of the new kinds built on the whole tank capture (five, one of
   each kind, and a tuned PCA lens), validated and compared with its UMAP lens [LENS-58, LENS-60];
   a mass-mean lens's entry in the lens list stops carrying settings it never used, on Andrew's

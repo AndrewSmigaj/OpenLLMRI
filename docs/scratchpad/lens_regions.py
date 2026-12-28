@@ -90,7 +90,8 @@ def main(source: str, chart: str, items: str = "") -> None:
             side.set_visible(False)
     axes[-1].set_xticks(range(L), [f"L{layer}" for layer in layers], fontsize=7.5)
     fig.colorbar(image, ax=axes, fraction=0.02, pad=0.015, label="share read right")
-    fig.suptitle("Which lens reads which sense of the tank capture, layer by layer (held out, k 5, 499 items)", fontsize=10.5,
+    ks = sorted({k for found in summary["k"].values() for k in found})
+    fig.suptitle(f"Which lens reads which sense, layer by layer (held out, {'k ' + str(ks[0]) if len(ks) == 1 else 'each lens at its own k per layer'}, {N} items)", fontsize=10.5,
                  x=0.01, y=0.93, ha="left")
     fig.savefig(chart, bbox_inches="tight")
     print("   chart:", chart)
@@ -142,9 +143,10 @@ def main(source: str, chart: str, items: str = "") -> None:
     place = np.column_stack([columns["layer"], columns["how far out"], columns["local dimension"]])
     value_rows = np.tile(truth, L)
     index = {k: m for m, k in enumerate(kinds)}
-    contrasts = [(f"PCA against UMAP (both {g})", index[("PCA", g)], index[("UMAP", g)]) for g in ("Ward", "Spectral", "K-means")] \
-        + [(f"K-means against Ward (both {r})", index[(r, "K-means")], index[(r, "Ward")]) for r in ("PCA", "UMAP")] \
-        + [(f"Spectral against Ward (both {r})", index[(r, "Spectral")], index[(r, "Ward")]) for r in ("PCA", "UMAP")]
+    pairs = [(f"PCA against UMAP (both {g})", ("PCA", g), ("UMAP", g)) for g in ("Ward", "Spectral", "K-means")] \
+        + [(f"K-means against Ward (both {r})", (r, "K-means"), (r, "Ward")) for r in ("PCA", "UMAP")] \
+        + [(f"Spectral against Ward (both {r})", (r, "Spectral"), (r, "Ward")) for r in ("PCA", "UMAP")]
+    contrasts = [(label, index[a], index[b]) for label, a, b in pairs if a in index and b in index]  # the kinds this run has
     for label, a, b in contrasts:
         only = right_rows[a] != right_rows[b]
         first = right_rows[a][only]
@@ -162,12 +164,13 @@ def main(source: str, chart: str, items: str = "") -> None:
         print(f"   {label}: disagree on {only.mean():.0%} of items; the first is the right one in {first.mean():.2f}")
         print(f"      by value: {by_value}\n      by band:  {by_band}")
         print(f"      a tree told which: from the item's place in raw space {scores[0]:.2f}, with its value {scores[1]:.2f} (always the commoner: {max(first.mean(), 1 - first.mean()):.2f})")
-    a, b = index[("PCA", "K-means")], index[("UMAP", "Spectral")]
-    only = right_rows[a] != right_rows[b]
-    features = np.column_stack([place, np.eye(len(values))[value_rows]])
-    tree = DecisionTreeClassifier(max_depth=3, min_samples_leaf=60, random_state=0).fit(features[only], right_rows[a][only])
-    print("\n   the tree for PCA with K-means (class True) against UMAP with spectral groups, where only one is right:")
-    print("   " + export_text(tree, feature_names=["layer", "how far out", "local dimension"] + [f"is {v}" for v in values]).replace("\n", "\n   "))
+    if ("PCA", "K-means") in index and ("UMAP", "Spectral") in index:
+        a, b = index[("PCA", "K-means")], index[("UMAP", "Spectral")]
+        only = right_rows[a] != right_rows[b]
+        features = np.column_stack([place, np.eye(len(values))[value_rows]])
+        tree = DecisionTreeClassifier(max_depth=3, min_samples_leaf=60, random_state=0).fit(features[only], right_rows[a][only])
+        print("\n   the tree for PCA with K-means (class True) against UMAP with spectral groups, where only one is right:")
+        print("   " + export_text(tree, feature_names=["layer", "how far out", "local dimension"] + [f"is {v}" for v in values]).replace("\n", "\n   "))
 
 
     # E. what is read as what
