@@ -1607,10 +1607,10 @@ on the tank capture, 37 MB. The line is in the run log's last entry.
 | `session_cd7bbb55`, the standard-ports smoke run (2026-10-07, 31 items) | 8.6 MB | phase 8b | nothing | the same |
 | `session_d06b9886`, the parity check against the carrier tank capture (2026-10-06, 10 items) | 2.9 MB | phase 1's parity | nothing; the roadmap left it to Andrew | the parity is recorded in the roadmap |
 | the test lens `lab-k4-n15` on the tank capture | 1.5 MB | the MUD's lab, in October | one test names it as a made-up entry, reading nothing | already decided to go with slice 2 [DATA-13] |
-| the browser tool's scratch folder `.playwright-mcp/`, but for its three scripts: page snapshots, console logs and saved replies since October | about 475 MB, 1,134 files | a by-product of every look at the app in a browser | nothing; not tracked | the pictures in `screens/` |
+| the browser tool's scratch folder `.playwright-mcp/`, but for its three scripts: page snapshots, console logs and saved replies since October | 507 MB, 1,140 files and three small folders | a by-product of every look at the app in a browser | nothing; not tracked | the pictures in `screens/` |
 
-Removing a capture means its folder under `data/lake/` and its entry under `data/lake/_sessions/`.
-No route does it; each is a recursive delete, so these too are Andrew's own to run, or his to
+Removing a capture means its folder under `data/lake/`, its entry under `data/lake/_sessions/`
+and, for three of the four, its run report under `data/lake/reports/`. No route does it; each is a recursive delete, so these too are Andrew's own to run, or his to
 allow some other way.
 
 **Where the space is, and not recommended now:** the legacy schemas hold 7.3 GB of the 13 GB.
