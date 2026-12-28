@@ -1,7 +1,8 @@
 # Run log: the new app, step 7 (the lens workshop)
 
-Related: docs/plans/new-app-step-7.md (the plan), docs/testing/reports/new-app-step-7.md (the report,
-written at the end), docs/architecture/plan.md "The new app" (the roadmap)
+Related: docs/plans/new-app-step-7.md (the plan), docs/testing/reports/new-app-step-7.md (the report
+on the room and the layers at a glance), docs/testing/reports/new-app-step-7-new-kinds.md (the closing
+report, on the new kinds of lens), docs/architecture/plan.md "The new app" (the roadmap)
 
 ## Read this first
 
@@ -26,15 +27,17 @@ is laid out for ordinary desktop screens, 1600 by 900 and down to 1280 by 800 [A
 Throwaway lenses made by this plan are named `walk-…`, on the tank capture
 (`session_1434a9be`). They are lake data and there is no route that deletes a lens. They stay
 until this plan is finished and are removed then, by hand (his answer to L65, 2026-12-27). Each is
-listed under "Lenses this plan made".
+listed under "Lenses this plan made". On 2026-12-28 he said Claude may remove them; the delete was
+tried once and refused by this computer's permission rules, so they are still there and go when he
+runs the line in the last entry himself.
 
 ## State
 
-Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Andrew answered L64 and L65 the same evening, each the recommended choice: Build's charts keep following their box, and the six throwaway lenses stay until this plan is finished, then go. The layers at a glance is built and walked the same evening. Andrew answered L66 that night, in chat: Claude's recommendation, which was to build both small additions (a click on a point opening the observatory there, and a held-out score with each plot). Both are built and walked. Part B's reading and design (B0) is done the same night: the backend's lens code read whole, three probes run, the two interfaces and the record written into the plan, six corrections to the plan, the certainty table redone (the last entry below). Its two questions (L67, L68) were answered the same night with Claude's recommendation on both: the comparison inside a validation moves to the exact PCA (built in B3), and a mass-mean lens with one axis per value is a small step of its own after this plan. B1, the reductions, is built the same night: UMAP sits behind the new interface and gives the same lens to the last number, PCA is the second reduction, a lens's record names its reduction, and a lens says what it can answer. B2, the groupings, is built the same day: Ward sits behind its own interface and gives the same lens to the last number, spectral and k-means are the two other groupings, a lens without a tree keeps its groups for every k from 1 to 20 so that a new k is still a new version with no refit, and a lens says what its grouping answers. Andrew answered L69 the same day, in chat: Build's line under "Grouping and site" keeps naming the three groupings. B3, everything that reads a lens, is built the same day: validation, tuning, readings, routes, the axes analysis, node details and the reports' evidence ask a lens what it can answer, so a lens of any reduction and grouping goes through all of them; tuning searches the lens's own reduction and keeps its grouping; the raw-space comparison is worked out by the exact PCA, and each record names the method that made its lines. One of its checks did not hold as written (the stored raw-space lines of the tank lens, made in October, are not given exactly by any of four versions of the code; its entry says what does hold). B4, the workshop's form and the labels, is built the same day: the form builds and tunes a lens of any reduction and grouping, one of each in view at a time; whatever reads a lens asks it what it answers and names its own reduction and grouping; the room is walked whole at both sizes with a lens on PCA with K-means built, validated, cut, searched and analysed from its forms, and one on PCA with Ward. The backend changed in one function (the axes analysis serves the lens's own rows under `nodes`). Andrew answered L70 on 2026-12-28, with the hand-over: Claude's recommendation, so Build's note beside the "levels" choice keeps its added words. B5, the `/cluster` skill, is done (2026-12-28): the skill names the new kinds of lens in every operation that takes them and holds a worked example of three approaches on one capture; every command it gained was run as written. On Andrew's word of 2026-12-28 a mass-mean lens's entry in the lens list stopped carrying settings it never used (its own entry below). B6, the first lenses of the new kinds on the whole tank capture, is done the same day: five lenses, one of each new kind, and a tuned PCA lens, each validated, put beside the capture's UMAP lens in the workshop and opened in the observatory; on these 499 items the six kinds reach the same best held-out score within 0.02, and differ in where they reach it and how well they hold across layers. One bug surfaced and was mended (a chart left blank after its box was taken away and put back). Part B is built. Next: the thirteen throwaway lenses removed by hand (L65), then the closing report.
+Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Andrew answered L64 and L65 the same evening, each the recommended choice: Build's charts keep following their box, and the six throwaway lenses stay until this plan is finished, then go. The layers at a glance is built and walked the same evening. Andrew answered L66 that night, in chat: Claude's recommendation, which was to build both small additions (a click on a point opening the observatory there, and a held-out score with each plot). Both are built and walked. Part B's reading and design (B0) is done the same night: the backend's lens code read whole, three probes run, the two interfaces and the record written into the plan, six corrections to the plan, the certainty table redone (the last entry below). Its two questions (L67, L68) were answered the same night with Claude's recommendation on both: the comparison inside a validation moves to the exact PCA (built in B3), and a mass-mean lens with one axis per value is a small step of its own after this plan. B1, the reductions, is built the same night: UMAP sits behind the new interface and gives the same lens to the last number, PCA is the second reduction, a lens's record names its reduction, and a lens says what it can answer. B2, the groupings, is built the same day: Ward sits behind its own interface and gives the same lens to the last number, spectral and k-means are the two other groupings, a lens without a tree keeps its groups for every k from 1 to 20 so that a new k is still a new version with no refit, and a lens says what its grouping answers. Andrew answered L69 the same day, in chat: Build's line under "Grouping and site" keeps naming the three groupings. B3, everything that reads a lens, is built the same day: validation, tuning, readings, routes, the axes analysis, node details and the reports' evidence ask a lens what it can answer, so a lens of any reduction and grouping goes through all of them; tuning searches the lens's own reduction and keeps its grouping; the raw-space comparison is worked out by the exact PCA, and each record names the method that made its lines. One of its checks did not hold as written (the stored raw-space lines of the tank lens, made in October, are not given exactly by any of four versions of the code; its entry says what does hold). B4, the workshop's form and the labels, is built the same day: the form builds and tunes a lens of any reduction and grouping, one of each in view at a time; whatever reads a lens asks it what it answers and names its own reduction and grouping; the room is walked whole at both sizes with a lens on PCA with K-means built, validated, cut, searched and analysed from its forms, and one on PCA with Ward. The backend changed in one function (the axes analysis serves the lens's own rows under `nodes`). Andrew answered L70 on 2026-12-28, with the hand-over: Claude's recommendation, so Build's note beside the "levels" choice keeps its added words. B5, the `/cluster` skill, is done (2026-12-28): the skill names the new kinds of lens in every operation that takes them and holds a worked example of three approaches on one capture; every command it gained was run as written. On Andrew's word of 2026-12-28 a mass-mean lens's entry in the lens list stopped carrying settings it never used (its own entry below). B6, the first lenses of the new kinds on the whole tank capture, is done the same day: five lenses, one of each new kind, and a tuned PCA lens, each validated, put beside the capture's UMAP lens in the workshop and opened in the observatory; on these 499 items the six kinds reach the same best held-out score within 0.02, and differ in where they reach it and how well they hold across layers. One bug surfaced and was mended (a chart left blank after its box was taken away and put back). Part B is built. After it, at Andrew's asking, three calculations on the first lenses were run and recorded (the six combined; which lens reads what; every kind searched per layer), which added four searched lenses to the ones kept, and logistic regression joined the sources a lens can be made from, as his decision [LENS-63]. The plan closed on 2026-12-28: the walk run whole (82 checks, all passing), the app's and the backend's whole suites, and the closing report for the new kinds of lens. One thing is left: the thirteen throwaway lenses are still in the lake, the delete he allowed having been refused to Claude (the last entry).
 
 ## In flight
 
-Nothing: B6 is built, pictured and recorded (the last entry). Next is the removal of the thirteen throwaway `walk-…` lenses by hand, each listed with its verdict, then the closing report; then the mass-mean lens with one axis per value, on a short plan of its own.
+Nothing is being built. The plan is closed but for the removal of the thirteen throwaway `walk-…` lenses, which waits for Andrew's own hand (the last entry has the line). A list of other old data, with a verdict for each item, was put to him the same day; nothing on it is touched before his yes. Next is a short plan of its own for the mass-mean lens with one axis per value and a lens made by logistic regression [LENS-62, LENS-63], shown to him before anything is built.
 
 ## Checklist
 
@@ -64,9 +67,15 @@ Part B, the new kinds of lens (the backend opened for it alone):
 - [x] B5. The `/cluster` skill, with a worked example
 - [x] B6. First lenses and records
 
+At the plan's end:
+
+- [x] The walk whole, at both sizes, and the app's and the backend's whole suites
+- [ ] The thirteen throwaway lenses removed (tried 2026-12-28 and refused to Claude; Andrew's own line)
+- [x] The closing report for the new kinds of lens
+
 ## Lenses this plan made
 
-All on the tank capture (`session_1434a9be`), about 100 items each (the axis: the 200 items of its two labels); they stay until this plan is finished, then are removed (L65). Thirteen now: three are B4's and the four last are B5's.
+All on the tank capture (`session_1434a9be`), about 100 items each (the axis: the 200 items of its two labels); they stay until this plan is finished, then are removed (L65). Thirteen: three are B4's and the four last are B5's. All thirteen were still in the lake at the plan's end, 37 MB together (the last entry).
 
 | Lens | Made by | For |
 |---|---|---|
@@ -1676,3 +1685,53 @@ is about twice the time measured; the views show less of a PCA lens (the 3-D vie
 of its variance and the flat plots 20 to 30%, against 90 to 98% and 79 to 96% for the UMAP lens); the tuned lens's chart sets its legend
 on the layer names (its first row overlaps them); K-means on a UMAP lens took about twice as long to build as
 spectral groups.
+
+### The plan's end: the walk whole, the removal, the closing report (2026-12-28)
+
+**Check decision** (set before this was run, by B6's entry, which left the walk to run whole with
+the closing report, and by the plan's verification): `e2e (the walk whole, at both sizes)` with
+the plan's own verification beside it: the app's type check, lint, whole suite and build, and the
+backend's lint, type check from a fresh cache and whole suite. Why: one shared hook changed after
+the walk's last whole run (the chart made again when its box is replaced), and the plan's
+verification names both suites and the walk at its end. Nothing in the code changes in this
+entry, so no new test and no `/verify`. The walk runs while the throwaway lenses are still
+there, since it builds six of them again when they are missing.
+
+**What ran, and what it showed:**
+- **The walk** (`docs/testing/walks/workshop.js`), whole, with a heavy slot held for the jobs it
+  starts: **82 checks, all passing**, 40 at 1600 by 900 and 42 at 1280 by 800; its pictures span
+  a little over five minutes. No page error. It found its six lenses and read them without
+  building again, and ran four one-layer previews, one of them cancelled by its own check. Two
+  refused requests, both meant: 404 for an axes analysis not yet run (as in Build), and the 500
+  the walk itself answers with to see one panel fail alone (the backend's log has no 500).
+- **The app:** type check and lint clean; 551 tests in 52 files pass (5 s); the build passes
+  (8 s).
+- **The backend:** ruff clean; mypy clean from a fresh cache over 100 files; 405 passed and the
+  one expected failure (167 s).
+
+**The removal, tried once and refused.** Andrew said on 2026-12-28 that Claude may run the
+removal line. The targets were looked at first: thirteen folders named `walk-…` under the tank
+capture's lenses, none saved, none with a card, a report or a reading (the table under "Lenses
+this plan made" says what each was for). The one command was sent and denied: a forced recursive
+delete is on this computer's list of commands refused to Claude, there is no route that deletes a
+lens, and a refused action is not done another way. Nothing was removed. The line, for Andrew to
+run himself:
+
+```bash
+cd ~/OpenLLMRI/data/lake/session_1434a9be/lenses && rm -rf walk-timing walk-bench walk-bench-tuned walk-axis walk-skill walk-skill-tuned walk-pca-kmeans walk-pca-kmeans-tuned walk-pca-ward walk-kinds-pca-kmeans walk-kinds-spectral walk-kinds-axis walk-kinds-pca-kmeans-tuned
+```
+
+Each lens's verdict (made on purpose, not needed after this plan, what stands in its place) is in
+the closing report's table. A later run of the walk makes six of them again.
+
+**Other old data** (his word of the same day, to clear what will not be used again): read-only
+counts were taken of the lake, the browser tool's scratch folder and the legacy schemas, and a
+list with a verdict for each item is in `docs/RECOMMENDATIONS.md` (the entry of this day) and was
+put to him in chat. Nothing on it is removed before his yes; lake data never is.
+
+**The closing report:** `docs/testing/reports/new-app-step-7-new-kinds.md`. Part A's report
+points to it, and the roadmap and the design document say the plan is closed.
+
+**Not tested, and why:** the report's own section. In short: the look by anyone but Claude; node
+details, a saved version, cards and a reading of another capture on a lens of a new kind (the
+model is off and analysts are not started); other captures than the tank one.

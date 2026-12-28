@@ -1587,3 +1587,47 @@ Suggestions, none built:
 - **A selection measure that matches the question.** The search chooses by AMI and is read by κ;
   where they disagree (spectral groups) the search picks lenses that read worse.
 
+
+## 2026-12-28 — the lens workshop's plan closed; old data listed for Andrew's yes
+
+The plan's end is in `docs/testing/reports/new-app-step-7-new-kinds.md`. Andrew asked that old
+data which will not be used again be cleared. Nothing was removed: the list below waits for his
+yes, item by item. Read-only counts, taken that day; the lake is 13 GB.
+
+**Already his to remove, refused to Claude** (a forced recursive delete is denied by this
+computer's permission rules, and no route deletes a lens): the thirteen throwaway `walk-…` lenses
+on the tank capture, 37 MB. The line is in the run log's last entry.
+
+**Recommended for removal** (made on purpose, not needed, each with what stands in its place):
+
+| Item | Size | Made for | Who reads it now | What stands in its place |
+|---|---|---|---|---|
+| `session_0d91ae69`, the one-MUD end-to-end smoke run (2026-10-06, 90 items, with its one legacy schema) | 380 MB | the one-MUD plan's phase 7.2 | nothing; it shows in the list of captures | the MUD's gates and the later agent runs |
+| `session_4ccc310d`, a bus-stop smoke run watched live (2026-10-07, 15 items) | 4.3 MB | phase 8a | nothing | the same |
+| `session_cd7bbb55`, the standard-ports smoke run (2026-10-07, 31 items) | 8.6 MB | phase 8b | nothing | the same |
+| `session_d06b9886`, the parity check against the carrier tank capture (2026-10-06, 10 items) | 2.9 MB | phase 1's parity | nothing; the roadmap left it to Andrew | the parity is recorded in the roadmap |
+| the test lens `lab-k4-n15` on the tank capture | 1.5 MB | the MUD's lab, in October | one test names it as a made-up entry, reading nothing | already decided to go with slice 2 [DATA-13] |
+| the browser tool's scratch folder `.playwright-mcp/`, but for its three scripts: page snapshots, console logs and saved replies since October | about 475 MB, 1,134 files | a by-product of every look at the app in a browser | nothing; not tracked | the pictures in `screens/` |
+
+Removing a capture means its folder under `data/lake/` and its entry under `data/lake/_sessions/`.
+No route does it; each is a recursive delete, so these too are Andrew's own to run, or his to
+allow some other way.
+
+**Where the space is, and not recommended now:** the legacy schemas hold 7.3 GB of the 13 GB.
+They cannot be built again (their build route retired), the old Layers page and the walks read
+them, and the retirement (the new app's step 13) is where the old pages' fate is settled. A
+schema has its own delete route, which refuses one that holds reports (`/cluster` OP-S3).
+
+| Legacy schemas | Size | Verdict |
+|---|---|---|
+| the bus-stop paper's three (`bus_stop_paper_k5_n16_step0`, `_step01`, `_step1`) | 4.9 GB | keep until the paper's standing is settled: its figures rest on them |
+| `tank_polysemy_k6_n15`, `tank_polysemy_k6_n20` | 254 MB | keep: three walks open the first, and the polysemy lab opens the second on entry |
+| `tank_polysemy_k6_n8`, `tank_polysemy_k6_n30`, `polysemy_default_k5_n16` | 376 MB | April's sweep; named once each in the documents; not needed as far as Claude can see |
+| `tank_polysemy_v3_carrier_k6_n15` | 624 MB | keep: it holds 27 reports and its descriptions |
+| `threatened_framing_v1_carrier_k6_n15` | 518 MB | the framing capture has two lenses now; no reports in it; not needed as far as Claude can see |
+| the suicide-letter sweep (`suicide_default_k5_n16`, `suicide_letter_k6_n8`, `_n15`, `_n20`, `_n30`) | 267 MB | April's sweep; named once each; not needed as far as Claude can see |
+| `suicide_letter_basin_k3_n15` | 27 MB | keep: the study's files name it |
+
+**Kept, needed:** every other capture (the studies' scripts read them), every other lens (the
+studies' results name them; all are small), the ten lenses this plan kept, the job records
+(15 MB) and the studies' folder.

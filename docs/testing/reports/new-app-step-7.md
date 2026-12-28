@@ -8,8 +8,8 @@ pictures), docs/architecture/plan.md "The new app" (the roadmap)
 with Andrew's note that one approach to a lens is shown at a time and that agents are the main
 users). Part A, the room, was built and walked the same day in eight commits (`ea1a4b4` to
 `82a5f68`), each pushed. This report covers Part A, and, in their own sections near the end, the
-layers at a glance, built that evening, and its two small additions, built that night. Part B, the new kinds of lens, is still to come and gets
-its own report.
+layers at a glance, built that evening, and its two small additions, built that night. Part B, the new kinds of lens, has
+its own report, which closes the plan: `docs/testing/reports/new-app-step-7-new-kinds.md`.
 
 ## What changed
 

@@ -2426,6 +2426,9 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-28:** the lens workshop's plan closed with the walk run whole and the closing report
+  for the new kinds of lens; nothing in the design changes. The throwaway lenses stay in the lake
+  until Andrew removes them himself [LENS-58].
 - **2026-12-28:** logistic regression joins the sources a lens can be made from (Andrew), planned
   with the mass-mean lens with one axis per value [LENS-63, LENS-62].
 - **2026-12-28:** the first lenses of the new kinds built on the whole tank capture, validated,
