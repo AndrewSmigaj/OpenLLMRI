@@ -898,7 +898,9 @@ identical.
   remove by hand. The tests build them on the synthetic capture, through the routes.
 - The app: nothing of it changed and its suite was not run. Build's grey line under "Grouping and
   site" now reads "Ward; Spectral; K-means" (it prints the backend's list); not looked at in the
-  browser, and pictured with B4's walk of Build.
+  browser, and pictured with B4's walk of Build. It is a change to a frozen view, so it is put to
+  Andrew as a question on the design page (L69): keep it, or put the old line back for Build
+  from a second list in the backend. Status: changed (waiting for a decision).
 - sklearn warns that a graph is not fully connected when spectral meets well-separated groups
   (the planted layer, the tests' capture); the comparison's spectral always did. The warning goes
   to the job's log; the groups are the planted ones.
