@@ -40,21 +40,36 @@ def layer_run(states: np.ndarray, folds: List[np.ndarray], truth: np.ndarray,
     """One layer. Per lens and held-out item: the predicted value, the node's purity, the winning
     node's share of the neighbour vote, the node's spread of values and the lens's fit to its
     training items; and the consensus lens's predicted value."""
+    from scipy.spatial.distance import cdist
     from sklearn.cluster import AgglomerativeClustering
 
     from services.lenses import groupings, reductions
-    from services.lenses.validate import K_RANGE, _majority, nearest, vote
+    from services.lenses.validate import K_RANGE, VOTE_NEIGHBOURS, _majority, nearest, vote
 
     n, values, top = len(states), int(truth.max()) + 1, max(K_RANGE)
     per = {name: {"pred": np.full(n, -1), "purity": np.zeros(n), "share": np.zeros(n),
-                  "soft": np.zeros((n, values)), "fit": np.zeros(n)} for name in lenses}
-    consensus = np.full(n, -1)
+                  "soft": np.zeros((n, values)), "fit": np.zeros(n), "size": np.zeros(n)} for name in lenses}
+    consensus, raw_pred, far, dim = np.full(n, -1), np.full(n, -1), np.zeros(n), np.zeros(n)
     k_consensus = int(np.median([k for _, _, _, k in lenses.values()]))
     for test in folds:
         train = np.setdiff1d(np.arange(n), test)
         fits: Dict[str, Tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
         together = np.zeros((len(train), len(train)))
         spaces = []
+        # The item's raw-space neighbourhood among the training items, with no label in it: how far
+        # out it sits (its mean distance to its nearest, over the training items' own median) and
+        # the neighbourhood's local dimension (Levina and Bickel's estimate). And a plain read of
+        # raw space beside the lenses: the same vote, on the nearest training items' values.
+        rows = np.repeat(np.arange(len(test)), VOTE_NEIGHBOURS)
+        raw = cdist(states[test], states[train])
+        idx = np.argsort(raw, axis=1)[:, :VOTE_NEIGHBOURS]
+        order = np.maximum(np.take_along_axis(raw, idx, axis=1), 1e-12)
+        own = np.sort(cdist(states[train], states[train]), axis=1)[:, 1:VOTE_NEIGHBOURS + 1]
+        far[test] = order.mean(axis=1) / np.median(own.mean(axis=1))
+        dim[test] = (VOTE_NEIGHBOURS - 1) / np.maximum(np.log(order[:, -1:] / order[:, :-1]).sum(axis=1), 1e-12)
+        tally = np.zeros((len(test), values))
+        np.add.at(tally, (rows, truth[train][idx].ravel()), (1.0 / order).ravel())
+        raw_pred[test] = tally.argmax(axis=1)
         for name, (settings, grouping, seed, k) in lenses.items():
             key = f"{settings!r}|{seed}"  # lenses that share a reduction share its fit
             if key not in fits:
@@ -72,18 +87,21 @@ def layer_run(states: np.ndarray, folds: List[np.ndarray], truth: np.ndarray,
             record["share"][test] = share
             record["soft"][test] = spread[assigned]
             record["fit"][test] = float((majority[cut] == truth[train]).mean())
+            record["size"][test] = (np.bincount(cut, minlength=k) / len(train))[assigned]
             together += cut[:, None] == cut[None, :]
             spaces.append((near, dist))
         nodes = AgglomerativeClustering(n_clusters=k_consensus, metric="precomputed", linkage="average") \
             .fit_predict(1.0 - together / len(lenses))
         votes = np.zeros((len(test), k_consensus))
-        rows = np.repeat(np.arange(len(test)), spaces[0][0].shape[1])
         for near, dist in spaces:
             weight = 1.0 / (dist + 1e-9)
             weight /= weight.sum(axis=1, keepdims=True)
             np.add.at(votes, (rows, nodes[near].ravel()), weight.ravel())
         consensus[test] = _majority(nodes, truth[train], k_consensus)[votes.argmax(axis=1)]
-    return {"per": per, "consensus": consensus}
+    spectrum = np.linalg.svd(states - states.mean(axis=0), compute_uv=False) ** 2
+    return {"per": per, "consensus": consensus, "raw_pred": raw_pred, "far": far, "dim": dim,
+            "pca50": float(spectrum[:50].sum() / spectrum.sum()),  # the variance 50 components keep
+            "participation": float(spectrum.sum() ** 2 / (spectrum ** 2).sum())}  # effective dimensions
 
 
 def combine(per: Dict[str, Dict[str, np.ndarray]], names: Sequence[str], how: str) -> np.ndarray:
@@ -160,6 +178,11 @@ def main(session: str, out: str, names: List[str]) -> None:
         row["vote"] = {group: {how: kappa(truth, combine(per, members, how)) for how in ("plain", "by lens", "by node", "soft")}
                        for group, members in groups.items()}
         row["consensus_lens"] = kappa(truth, runs[layer]["consensus"])
+        row["raw_nearest"] = kappa(truth, runs[layer]["raw_pred"])
+        fits = np.stack([per[name]["fit"] for name in names])  # the same for every item of a fold
+        picked = np.stack([per[name]["pred"] for name in names])[fits.argmax(axis=0), np.arange(len(truth))]
+        row["picked_by_fit"] = kappa(truth, picked)
+        row["pca50"], row["participation"] = round(runs[layer]["pca50"], 4), round(runs[layer]["participation"], 2)
         right = np.stack([per[name]["pred"] == truth for name in names])
         row["right"] = {"every lens": round(float(right.all(axis=0).mean()), 4),
                         "at least one": round(float(right.any(axis=0).mean()), 4),
@@ -174,6 +197,16 @@ def main(session: str, out: str, names: List[str]) -> None:
               "layers": layers, "seconds": round(time.time() - started, 1)}
     with open(out, "w") as handle:
         json.dump(record, handle, indent=1)
+    fold = np.zeros(len(truth), dtype=int)
+    for number, test in enumerate(folds):
+        fold[test] = number
+    stacked = {key: np.stack([[runs[layer]["per"][name][key] for name in names] for layer in first.layers])
+               for key in ("pred", "purity", "share", "fit", "size")}  # [layers, lenses, items]
+    np.savez_compressed(out.rsplit(".", 1)[0] + "_items.npz", truth=truth, fold=fold, lenses=np.array(names),
+                        layers=np.array(first.layers), values=np.array(axes_of(first)[AXIS]),
+                        probe_ids=np.array(ids), **stacked,
+                        **{key: np.stack([runs[layer][key] for layer in first.layers])
+                           for key in ("consensus", "raw_pred", "far", "dim")})
     print(json.dumps({"matches": matches, "seconds": record["seconds"]}))
 
 

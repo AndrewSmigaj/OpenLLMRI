@@ -1444,3 +1444,77 @@ Suggestions, none built:
 - **Not a consensus lens:** it costs a new kind of lens and reads no better than the best single
   one here.
 
+## 2026-12-28 — which lens to use where, and what that says about the space (asked by Andrew; tested the same day)
+
+The same six tank lenses, with every held-out item's record kept (`docs/scratchpad/lens_ensemble.py`
+writes `lens_ensemble_tank_items.npz`; `lens_regions.py` prints `lens_regions_tank.txt` and draws
+`lens_regions_tank.png`). Read-only. Three ways of choosing a lens were tried, and then the more
+useful question: what the lenses read as what.
+
+**Choosing a lens**
+
+| Held out on the label | Mean κ over the layers | Items right, L4 on |
+|---|---|---|
+| Always the best single lens (PCA with K-means) | 0.519 | 65.0% |
+| One lens per layer, picked by its fit to its own training items | 0.535 | |
+| One lens per item: the lens whose node is purest (a rule) | 0.534 | 66.3% |
+| One lens per item: a decision tree, depth 4 | 0.547 | 67.4% |
+| One lens per item: boosted trees | 0.560 | 68.4% |
+| (the soft vote of the six, from the entry above) | 0.552 | 67.6% |
+| At least one lens right (the most any chooser could reach) | | 80.6% |
+| A plain read of raw space: the nearest training items' labels | 0.696 | |
+| The ceiling (logistic regression) | 0.787 | |
+
+- **Per layer, a lens can be picked without held-out labels.** Taking, at each layer, the lens
+  whose nodes fit their training items best gives 0.535, the same as picking the best lens per
+  layer after seeing the held-out scores (0.532).
+- **Per item, a learned chooser gains about as much as the soft vote, no more** (0.56 at best, and
+  slightly optimistic: see the script's note). The trees split on each lens's own node purity
+  and on how many lenses agree. They do not split on where the item sits in raw space (how far
+  out, the local dimension of its neighbourhood) or on the layer.
+- **A tree cannot tell which of two lenses is right from the item's place in raw space.** For
+  pairs that differ in one choice (PCA or UMAP under one grouping; two groupings in one space),
+  it does no better than always backing the commoner winner on six of the seven pairs (0.03
+  better on the other). Given the item's sense as well it gains on six of them, by up to 0.10.
+
+**What the lenses read as what** (the finding)
+
+- **Raw space reads the senses far better than any lens at k 5** (0.70 against 0.52), in every
+  band of layers from L4 on. The senses are there locally; five nodes a layer do not hold them. More nodes
+  help only a little (the best any lens reaches at any k from 2 to 10 is 0.64 to 0.68).
+- **One node takes in a third of the other senses' items, and carries the label septic.** From
+  L4 to L14, 40% of all answers are septic (a fifth of the items are), and 42% of them are
+  right. That node holds 85% of the septic items, half the scuba items, 28% of the aquarium
+  items, 22% of the clothing items and 17% of the vehicle items. The other four senses each have
+  a purer node of their own (70 to 87% right). So a lens "reading septic well" mostly means its
+  mixed node is large; and scuba is the sense no lens holds (a third read right; raw space 58%).
+- **Which items go into it:** partly register (technical scuba items 63% of the time, casual
+  aquarium items 44%; casual items are read right least, 55% against 69%). Reading the sentences:
+  the scuba items never folded in have a diving scene before the word; those nearly always folded
+  in are about pressure, valves and testing; the aquarium ones about pumps, sterilisers and water
+  treatment. That reading is from a dozen sentences, not a test: the node may be the tank as
+  equipment, whatever it holds.
+- **Where the lenses differ, by sense** (the chart): scuba from L15 to L18 is read by the UMAP
+  lenses (0.50 to 0.58) and almost not at all by PCA with K-means (0.09); clothing there is read
+  best by PCA with K-means (0.91); septic after L19 is kept only by PCA with K-means (0.71,
+  the others 0.36 to 0.51); vehicle is read the same by every lens (about 0.75).
+- **By layer:** PCA reads better than UMAP where a layer's variance is concentrated (the share
+  50 components keep goes with PCA minus UMAP at +0.76 over L4 to L23): L4 to L8 and L19 to L23.
+  UMAP holds up from L15 to L18, where the variance is spread over the most directions (35
+  effective dimensions against 19 to 24). The plain explanation, that PCA drops what matters
+  there, fails its one check: the PCA search chose 10 to 20 components at those layers, not more.
+  An association over 20 neighbouring layers of one capture, no more.
+- **The items every lens reads right sit in lower-dimensional neighbourhoods** (local dimension
+  13.9 against 17 for the rest); they are no nearer or farther out.
+
+Suggestions, none built:
+- **Validation by value.** Beside a lens's one κ, show for each designed value how many of its
+  items are read right and how pure the answer is (the chart here, for one lens). It would have
+  shown the mixed node at once, and it answers "which lens" by the value one cares about.
+- **A plain read of raw space as one more line in a validation's comparison,** beside raw Ward,
+  raw spectral and the ceiling: it says how much a lens gives up by pressing a layer into k nodes.
+- **Look at the mixed node before anything else on this capture:** its card and node details, and
+  a lens at a k chosen with that node in mind. If it is the tank as equipment, the capture has a
+  sixth group that the design did not name.
+- **A lens suggested per layer by training fit** is cheap and needs no held-out items.
+

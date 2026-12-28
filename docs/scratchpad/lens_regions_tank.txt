@@ -1,0 +1,186 @@
+A. per layer (held-out kappa, mean over the layers)
+   a plain read of raw space (nearest items)      0.696  (best 0.750)
+   a lens picked per layer by its training fit    0.535  (best 0.637)
+   the ceiling                                    0.787  (best 0.830)
+   the best single lens (PCA, K-means)            0.519
+   the variance 50 components keep: 0.68 to 0.90; its correlation over layers with PCA minus UMAP: +0.76 (L4 on)
+   effective dimensions: 9.73 to 37.72; its correlation over layers with PCA minus UMAP: -0.64 (L4 on)
+   PCA minus UMAP by band: L0-3 -0.011  L4-8 +0.065  L9-14 -0.011  L15-18 -0.029  L19-23 +0.057
+
+B. share of each value's held-out items read right, by band
+                             L4-8   L9-14  L15-18  L19-23
+   aquarium  UMAP, Ward        0.45    0.69    0.62    0.55
+   aquarium  UMAP, Spectral    0.59    0.68    0.56    0.56
+   aquarium  UMAP, K-means     0.59    0.69    0.61    0.55
+   aquarium  PCA, Ward         0.64    0.65    0.55    0.53
+   aquarium  PCA, Spectral     0.58    0.61    0.56    0.56
+   aquarium  PCA, K-means      0.64    0.64    0.63    0.64
+   clothing  UMAP, Ward        0.77    0.77    0.72    0.76
+   clothing  UMAP, Spectral    0.66    0.68    0.72    0.76
+   clothing  UMAP, K-means     0.78    0.79    0.75    0.77
+   clothing  PCA, Ward         0.69    0.61    0.80    0.82
+   clothing  PCA, Spectral     0.56    0.62    0.64    0.74
+   clothing  PCA, K-means      0.68    0.68    0.91    0.77
+   scuba     UMAP, Ward        0.25    0.36    0.56    0.20
+   scuba     UMAP, Spectral    0.36    0.35    0.50    0.39
+   scuba     UMAP, K-means     0.32    0.31    0.58    0.30
+   scuba     PCA, Ward         0.39    0.27    0.26    0.24
+   scuba     PCA, Spectral     0.37    0.32    0.25    0.42
+   scuba     PCA, K-means      0.38    0.31    0.09    0.26
+   septic    UMAP, Ward        0.72    0.71    0.34    0.43
+   septic    UMAP, Spectral    0.96    0.98    0.62    0.36
+   septic    UMAP, K-means     0.52    0.67    0.38    0.43
+   septic    PCA, Ward         0.87    0.89    0.65    0.51
+   septic    PCA, Spectral     0.99    1.00    0.66    0.39
+   septic    PCA, K-means      0.94    0.94    0.67    0.71
+   vehicle   UMAP, Ward        0.75    0.75    0.74    0.69
+   vehicle   UMAP, Spectral    0.74    0.74    0.72    0.69
+   vehicle   UMAP, K-means     0.76    0.75    0.74    0.66
+   vehicle   PCA, Ward         0.78    0.75    0.71    0.79
+   vehicle   PCA, Spectral     0.74    0.71    0.72    0.68
+   vehicle   PCA, K-means      0.79    0.76    0.73    0.73
+   chart: docs/scratchpad/lens_regions_tank.png
+
+C. one lens's answer picked for each held-out item
+                                      mean kappa   right, L4 on   layers above PCA, K-means
+   always PCA, K-means                0.519        0.650          0/24
+   the purest node (a rule)           0.534        0.663          18/24
+                                      it picks: UMAP, Ward 18%, UMAP, Spectral 12%, UMAP, K-means 16%, PCA, Ward 15%, PCA, Spectral 18%, PCA, K-means 20%
+   a decision tree (depth 4)          0.547        0.674          20/24
+                                      it picks: UMAP, Ward 16%, UMAP, Spectral 18%, UMAP, K-means 11%, PCA, Ward 13%, PCA, Spectral 29%, PCA, K-means 14%
+   boosted trees                      0.560        0.684          22/24
+                                      it picks: UMAP, Ward 13%, UMAP, Spectral 16%, UMAP, K-means 15%, PCA, Ward 15%, PCA, Spectral 19%, PCA, K-means 22%
+   at least one lens right                         0.806
+   what the trees split on (share of their gain): PCA, Spectral: node purity 0.20; PCA, K-means: node purity 0.12; UMAP, Spectral: node purity 0.12; UMAP, Ward: lenses agreeing 0.12; PCA, Ward: node purity 0.11; UMAP, K-means: lenses agreeing 0.10; PCA, K-means: lenses agreeing 0.05
+
+D. two lenses that differ in one choice: when only one is right, which
+   PCA against UMAP (both Ward): disagree on 22% of items; the first is the right one in 0.54
+      by value: aquarium 0.51  clothing 0.55  scuba 0.42  septic 0.71  vehicle 0.48
+      by band:  L4-8 0.72  L9-14 0.45  L15-18 0.50  L19-23 0.60
+      a tree told which: from the item's place in raw space 0.57, with its value 0.57 (always the commoner: 0.54)
+   PCA against UMAP (both Spectral): disagree on 15% of items; the first is the right one in 0.42
+      by value: aquarium 0.41  clothing 0.26  scuba 0.40  septic 0.56  vehicle 0.43
+      by band:  L4-8 0.35  L9-14 0.12  L15-18 0.36  L19-23 0.51
+      a tree told which: from the item's place in raw space 0.58, with its value 0.61 (always the commoner: 0.58)
+   PCA against UMAP (both K-means): disagree on 22% of items; the first is the right one in 0.60
+      by value: aquarium 0.50  clothing 0.52  scuba 0.41  septic 0.85  vehicle 0.52
+      by band:  L4-8 0.74  L9-14 0.58  L15-18 0.49  L19-23 0.66
+      a tree told which: from the item's place in raw space 0.60, with its value 0.66 (always the commoner: 0.60)
+   K-means against Ward (both PCA): disagree on 13% of items; the first is the right one in 0.63
+      by value: aquarium 0.67  clothing 0.54  scuba 0.52  septic 0.80  vehicle 0.61
+      by band:  L4-8 0.60  L9-14 0.73  L15-18 0.54  L19-23 0.61
+      a tree told which: from the item's place in raw space 0.61, with its value 0.56 (always the commoner: 0.63)
+   K-means against Ward (both UMAP): disagree on 10% of items; the first is the right one in 0.54
+      by value: aquarium 0.81  clothing 0.70  scuba 0.54  septic 0.35  vehicle 0.59
+      by band:  L4-8 0.53  L9-14 0.43  L15-18 0.60  L19-23 0.57
+      a tree told which: from the item's place in raw space 0.54, with its value 0.56 (always the commoner: 0.54)
+   Spectral against Ward (both PCA): disagree on 17% of items; the first is the right one in 0.48
+      by value: aquarium 0.48  clothing 0.22  scuba 0.66  septic 0.59  vehicle 0.38
+      by band:  L4-8 0.37  L9-14 0.60  L15-18 0.44  L19-23 0.46
+      a tree told which: from the item's place in raw space 0.51, with its value 0.60 (always the commoner: 0.52)
+   Spectral against Ward (both UMAP): disagree on 15% of items; the first is the right one in 0.62
+      by value: aquarium 0.60  clothing 0.40  scuba 0.59  septic 0.84  vehicle 0.38
+      by band:  L4-8 0.72  L9-14 0.61  L15-18 0.60  L19-23 0.59
+      a tree told which: from the item's place in raw space 0.62, with its value 0.72 (always the commoner: 0.62)
+
+   the tree for PCA with K-means (class True) against UMAP with spectral groups, where only one is right:
+   |--- is scuba <= 0.50
+   |   |--- how far out <= 1.01
+   |   |   |--- is septic <= 0.50
+   |   |   |   |--- class: True
+   |   |   |--- is septic >  0.50
+   |   |   |   |--- class: False
+   |   |--- how far out >  1.01
+   |   |   |--- layer <= 16.50
+   |   |   |   |--- class: True
+   |   |   |--- layer >  16.50
+   |   |   |   |--- class: True
+   |--- is scuba >  0.50
+   |   |--- layer <= 12.50
+   |   |   |--- class: True
+   |   |--- layer >  12.50
+   |   |   |--- layer <= 18.50
+   |   |   |   |--- class: False
+   |   |   |--- layer >  18.50
+   |   |   |   |--- class: False
+   
+
+E. what each value's held-out items are read as (the lenses pooled; rows: the item's value)
+   L4-14, read as:    aquarium  clothing     scuba    septic   vehicle
+           aquarium        0.62      0.04      0.02      0.28      0.03
+           clothing        0.01      0.69      0.03      0.22      0.05
+              scuba        0.05      0.06      0.33      0.50      0.06
+             septic        0.02      0.05      0.06      0.85      0.02
+            vehicle        0.00      0.05      0.03      0.17      0.75
+   share of answers        0.14      0.18      0.09      0.40      0.18
+     of them, right        0.87      0.78      0.70      0.42      0.82
+   L15-23, read as:    aquarium  clothing     scuba    septic   vehicle
+           aquarium        0.58      0.05      0.12      0.22      0.04
+           clothing        0.00      0.77      0.08      0.11      0.05
+              scuba        0.13      0.07      0.33      0.38      0.08
+             septic        0.17      0.05      0.24      0.51      0.04
+            vehicle        0.00      0.05      0.11      0.13      0.71
+   share of answers        0.18      0.20      0.17      0.27      0.18
+     of them, right        0.65      0.78      0.38      0.38      0.78
+   the plain read of raw space, L4 on, share of each value read right: aquarium 0.75  clothing 0.88  scuba 0.58  septic 0.82  vehicle 0.90
+   no lens right: 0.19 of items (L4 on); how far out 0.96; local dimension 17.0; by value aquarium 0.29  clothing 0.14  scuba 0.36  septic 0.04  vehicle 0.15
+   some lenses right: 0.38 of items (L4 on); how far out 1.03; local dimension 17.2; by value aquarium 0.24  clothing 0.28  scuba 0.57  septic 0.61  vehicle 0.21
+   every lens right: 0.42 of items (L4 on); how far out 1.01; local dimension 13.9; by value aquarium 0.47  clothing 0.58  scuba 0.07  septic 0.35  vehicle 0.64
+
+   items that are not septic: how often read as septic (L4-14, the lenses), by register
+   register  casual  narrative  technical   All
+   value                                       
+   aquarium    0.44       0.21       0.22  0.28
+   clothing    0.31       0.17       0.22  0.22
+   scuba       0.42       0.45       0.63  0.50
+   vehicle     0.20       0.17       0.15  0.17
+   All         0.34       0.24       0.32  0.29
+   the same in the plain read of raw space: casual 0.15  narrative 0.06  technical 0.14
+   share read right by register (every value): casual 0.55  narrative 0.69  technical 0.69
+
+   items that are not septic: how often read as septic (L4-14, the lenses), by structure
+   structure  action  description   All
+   value                               
+   aquarium     0.29         0.26  0.28
+   clothing     0.19         0.24  0.22
+   scuba        0.49         0.51  0.50
+   vehicle      0.15         0.21  0.17
+   All          0.28         0.30  0.29
+   the same in the plain read of raw space: action 0.10  description 0.11
+   share read right by structure (every value): action 0.67  description 0.62
+
+   aquarium: never read as septic
+      The veterinarian examined the sick betta fish after removing it from the heated tank in the clinic.
+      An automatic top-off system replenishes evaporated water and keeps the salinity stable in the reef tank.
+      The aquarist introduced live coral fragments into the reef tank during the scheduled maintenance session.
+   aquarium: nearly always read as septic
+      A UV sterilizer inline with the return pump helps control harmful pathogens circulating through the tank.
+      Reverse osmosis water eliminates chloramine and heavy metals before it enters the tank during water changes.
+      The bubbler in the tank makes a soothing noise that actually helps me fall asleep at night.
+
+   clothing: never read as septic
+      She grabbed her favorite striped tank from the dresser and headed out for a morning jog.
+      A fitted racerback tank is the most popular style for hot yoga classes at the studio.
+      The bridesmaid wore a silk tank tucked into a high-waisted skirt for the rehearsal dinner.
+   clothing: nearly always read as septic
+      This tank has been through at least a hundred washes and it still has not fallen apart.
+      UPF 50 rated fabric in this tank blocks over 98 percent of harmful ultraviolet radiation.
+      Tagless heat-transfer labels on the inside of the tank prevent irritation along the back of the neck.
+
+   scuba: never read as septic
+      Color codes painted on the shoulder of the tank indicate the type of breathing gas mixture inside.
+      Coral formations towered above them as bubbles from the tank spiraled upward toward the sunlit surface.
+      He sat on the gunwale, placed the regulator in his mouth, and rolled backward with the tank into the sea.
+   scuba: nearly always read as septic
+      The burst disk on the tank valve acts as a safety release if internal pressure exceeds the limit.
+      The compressor's moisture separator must function properly to ensure that only dry air enters the tank.
+      Positive pressure in the first stage prevents water from entering the tank valve during submersion.
+
+   vehicle: never read as septic
+      The commander ordered the tank to advance across the muddy terrain toward the enemy position.
+      An improvised explosive device detonated beneath the lead tank but the reinforced hull absorbed most of the blast.
+      The photographer captured a striking image of a lone tank silhouetted against the orange desert sunset.
+   vehicle: nearly always read as septic
+      The tank fired its main gun and the deafening blast echoed across the entire valley.
+      Track tension must be inspected after every fifty miles of operation to prevent the tank from shedding links.
+      Automatic track tensioning systems reduce maintenance downtime and keep the tank operational during extended deployments
