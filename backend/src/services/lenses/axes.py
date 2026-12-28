@@ -6,11 +6,12 @@ on held-out items over the lens's folds, by Cohen's kappa between the values it 
 items and their real values, pooled over the folds. Kappa is corrected for chance and, unlike AMI,
 counts a technique that swaps two values as wrong: a probe that gets every held-out family
 backwards scores below zero, not one. The techniques:
-- **UMAP**: the lens's own validation (each held-out item takes its voted node's majority value),
+- **the lens**: its own validation (each held-out item takes its voted node's majority value),
   at the version's k and at the attribute's best k; validation scores the decoys too, with no
-  extra fits;
-- **raw groupings**: Ward and spectral on standardized PCA-50 (the validation's recipe), at the
-  version's k;
+  extra fits. Its rows are served under the key `umap`, from when every lens of nodes was a
+  UMAP lens;
+- **raw groupings**: Ward and spectral on standardized PCA-50 (the validation's recipe and its
+  PCA: raw.py; the record names it in `raw_pca`), at the version's k;
 - **a linear probe** on the residual stream (logistic regression): the ceiling;
 - **partial directions**: each attribute's own axis with the other attributes held fixed, from a
   joint least-squares fit on effect-coded attributes (the mass-mean axis in a balanced design), so
@@ -34,7 +35,7 @@ whole design rows, which keeps the design's correlations: random axes in this sp
 orthogonal, and two attributes correlated by design get partial axes whose errors are
 anti-correlated.
 
-`<lens>/axes.json` holds it all but the UMAP rows, which GET merges from the validation.
+`<lens>/axes.json` holds it all but the lens's own rows, which GET merges from the validation.
 """
 
 from __future__ import annotations
@@ -370,14 +371,17 @@ def _axes_one(folder: str, layer: int, li: int, folds: List[Array], code_sets: D
 
 
 def run_axes(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
-    """The `lens_axes` job: the axes analysis of a UMAP lens's capture (see the module notes)."""
+    """The `lens_axes` job: the axes analysis of the capture of a lens with nodes (see the
+    module notes)."""
     import shutil
 
     from joblib import Parallel, delayed
 
     from services.lenses.data import load_states
     from services.lenses.flows import axes_of
+    from services.lenses.raw import RAW_PCA
     from services.lenses.store import (
+        answers,
         git_state,
         lens_dir,
         read_manifest,
@@ -391,8 +395,8 @@ def run_axes(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     session, name = params["session_id"], params["name"]
     folder = lens_dir(session, name)
     manifest = read_manifest(folder)
-    if manifest.kind != "umap":
-        raise ValueError(f"'{name}' is a {manifest.kind} lens: the axes analysis reads a UMAP lens's capture")
+    if not answers(manifest)["nodes"]:
+        raise ValueError(f"'{name}' is a mass-mean lens: the axes analysis reads the capture of a lens with nodes")
     design = resolve_holdout(folder, manifest, params.get("family_field"), params.get("whole_families"))
     family_field, whole = design.family_field, design.whole_families
     view = open_lens(session, name)
@@ -436,6 +440,7 @@ def run_axes(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
         "format_version": FORMAT_VERSION, "lens": name, "version": view.version, "layers": view.layers,
         "attributes": values, "folds": how, "holdout": design.model_dump(), "techniques": list(TECHNIQUES),
         "level": LEVEL,
+        "raw_pca": RAW_PCA,  # the PCA under the raw groupings' rows and the principal component's (raw.py)
         "decoys": {**decoy_record, "given_per": "families" if families is not None else "texts"},
         "probe_decoy_layers": [view.layers[li] for li in range(len(view.layers)) if li % PROBE_DECOY_EVERY == 0],
         "scores": {technique: [layer["scores"][technique] for layer in layers] for technique in TECHNIQUES},
@@ -511,9 +516,9 @@ def recovered(analysis: Dict[str, Any], strict: Optional[Dict[str, Optional[floa
     return out
 
 
-def umap_rows(validation: Optional[Dict[str, Any]], layers: List[int], k_per_layer: List[int],
+def lens_rows(validation: Optional[Dict[str, Any]], layers: List[int], k_per_layer: List[int],
               attrs: List[str]) -> Optional[Dict[str, Any]]:
-    """The UMAP lens's held-out kappa per layer and attribute from its validation, at the version's k
+    """The lens's own held-out kappa per layer and attribute from its validation, at the version's k
     and at the attribute's best k, with decoy thresholds pooled over layers (the best-k pool takes
     each decoy's own best k, so choosing k is charged to both). None without a validation."""
     if not validation:
@@ -548,19 +553,21 @@ def umap_rows(validation: Optional[Dict[str, Any]], layers: List[int], k_per_lay
 
 
 def serve_axes(folder: Any, view: Any) -> Dict[str, Any]:
-    """axes.json with the UMAP lens's rows merged in, at the view's version, and the attributes each
-    technique recovers per layer."""
+    """axes.json with the lens's own rows merged in (under `umap`: see the module notes), at the
+    view's version, the attributes each technique recovers per layer, and the PCA that made its
+    raw-space rows."""
+    from services.lenses.raw import with_method
     from services.lenses.store import read_version
 
     path = folder / "axes.json"
     if not path.exists():
         raise FileNotFoundError("the axes analysis hasn't run on this lens: POST to run it")
-    analysis: Dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    analysis: Dict[str, Any] = with_method(json.loads(path.read_text(encoding="utf-8")))
     validation_path = folder / "validation.json"
     validation = json.loads(validation_path.read_text(encoding="utf-8")) if validation_path.exists() else None
     k_per_layer = read_version(folder, str(view.version)).k_per_layer
     attrs = list(analysis["attributes"])
-    umap = umap_rows(validation, analysis["layers"], k_per_layer, attrs)
+    umap = lens_rows(validation, analysis["layers"], k_per_layer, attrs)
     analysis["umap"] = umap
     analysis["k_per_layer"] = k_per_layer
     strict = strict_limits(analysis)

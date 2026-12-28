@@ -381,26 +381,29 @@ building [LENS-1].
 - **a mass-mean lens:** one axis per layer, validated on held-out data [LENS-3];
 - **raw-space groupings,** designed carefully and compared with UMAP [LENS-4]:
   - **standardized PCA:** centre, standardize each neuron, reduce to 50 dimensions, then cluster
-    with Ward or spectral clustering [LENS-5]. **Changed (approved, 2026-12-27; L67), not built:**
-    the reduction is worked out by the exact method from now on, so the comparison is the same
-    whatever the seed; until now a fast approximate method drew random numbers from the lens's
-    seed, and Ward's groups moved with them. A validation says which method made its raw-space
-    lines, and one made before keeps its numbers until it is run again;
+    with Ward or spectral clustering [LENS-5]. **Changed (approved, 2026-12-27; L67), built in
+    the backend the same day:** the reduction is worked out by the exact method from now on, so
+    the comparison is the same whatever the seed; until now a fast approximate method drew random
+    numbers from the lens's seed, and Ward's groups moved with them. A validation says which
+    method made its raw-space lines, and so do a search and the axes analysis; one made before
+    keeps its numbers until it is run again, and is served as the approximate method's;
   - **relevant-neuron PCA:** keep the neurons most associated with the classes, then reduce them
     with PCA, so the axes are weighted sums of named neurons and a new token is read by a linear
     projection. The classes choose the neurons, so they are chosen inside each training fold,
     judged only held out, and compared with the supervised ceiling, never with unsupervised
     groupings [LENS-6].
-- **PCA and other ways of clustering, as lenses of their own** (decided 2026-12-21, not built)
-  [LENS-58]: the same capture can be read through a PCA lens as well as a UMAP one, and grouped by
-  other methods than Ward's, each shown in the same charts. Today the PCA groupings exist only as
-  the comparison inside a lens's validation. They are built with the lens workshop, the next step
+- **PCA and other ways of clustering, as lenses of their own** (decided 2026-12-21; built in the
+  backend on 2026-12-27, the workshop's form not yet) [LENS-58]: the same capture can be read
+  through a PCA lens as well as a UMAP one, and grouped by other methods than Ward's, each shown
+  in the same charts. Before this the PCA groupings existed only as the comparison inside a
+  lens's validation. They are built with the lens workshop, the next step
   of the new app, where lenses are built and tuned (Claude's recommendation, chosen by Andrew on
   2026-12-21, L45.3); which reductions and methods come first is Claude's to propose in that
   step's plan. Proposed there on 2026-12-26 and chosen by Andrew on 2026-12-27 (L62): PCA beside
   UMAP; spectral and k-means beside Ward; any reduction with any grouping; density methods and
   mixtures later, because they choose their own number of groups. The backend is opened for this
-  part alone, after the room's walk. **Designed on 2026-12-27, not built** (the plan's reading
+  part alone, after the room's walk. **Designed on 2026-12-27, and built in the backend that
+  day; the workshop's form, the labels and the skill's lines are not built** (the plan's reading
   step; `docs/plans/new-app-step-7.md`, "Part B, designed"): a reduction is fitted on a layer and
   places other items in its space; a grouping gives the groups at every k; a lens's record names
   both, and lenses that exist read as UMAP and Ward. A grouping without a tree saves its groups for
@@ -426,8 +429,11 @@ building [LENS-1].
   and other parts will read them. Claude's reading of it, for the second part's design: a lens of
   any kind says what it can answer (nodes per layer, flows, a space to place another capture in,
   versions cut without a refit, a position on one contrast), and whatever reads a lens asks that,
-  in place of testing which kind it is. Designed on 2026-12-27, not built: a lens's summary gains
-  those five answers, worked out in one place from its record.
+  in place of testing which kind it is. Built in the backend on 2026-12-27: a lens's summary
+  gives those five answers, and whether another seed would give another lens, worked out in one
+  place from its record; the backend's jobs and routes ask them (validation, tuning, readings,
+  routes, the axes analysis, node details, the reports' evidence). The app's shared parts still
+  test the kind in places, until the step that brings the form.
 - **An agent can tinker** [LENS-59]: whatever a person can set when building a lens (the reduction,
   its settings per layer, the way of clustering, k), an agent such as Claude Code can set, try and
   compare through the same routes. The build, tune, validate and read operations already work this
@@ -2379,6 +2385,12 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-27:** the step that changes everything reading a lens built in the backend:
+  validation, tuning, readings, routes, the axes analysis, node details and the reports' evidence
+  ask a lens what it can answer, so a lens of any reduction and grouping goes through each
+  [LENS-58, LENS-61]; the raw-space comparison is worked out by the exact PCA, and a validation,
+  a search and the axes analysis name the method that made their lines [LENS-5]. The statuses in
+  "Kinds of lens and grouping" say so. Nothing in the app shows it yet.
 - **2026-12-27:** Andrew's answer to L69 written in (given in chat: Claude's recommendation):
   Build's line under "Grouping and site" keeps naming all three groupings [LENS-58]. One open
   card is left, the standing last question (L25).

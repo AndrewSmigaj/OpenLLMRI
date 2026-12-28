@@ -14,8 +14,9 @@ axis. Reported per axis: Cohen's kappa and accuracy over all held-out items, the
 fold's accuracy, and the adjusted mutual information between assigned clusters and true values.
 
 **The k profile,** per layer, for every k from 2 to 10: the silhouette of the lens's own
-embedding, agreement across three UMAP seeds (mean ARI), agreement with each designed axis and
-each pair of axes (in-sample AMI), and the held-out scores above.
+embedding, agreement across three seeds (mean ARI; left empty for a lens with no seed in it, where
+a 1.00 would read as stability and be only the absence of chance), agreement with each designed
+axis and each pair of axes (in-sample AMI), and the held-out scores above.
 
 **The self-check** runs in every build: the build's settings must find structure planted in a
 synthetic layer shaped like residuals (5 classes in 2 groups), and find none in a null layer.
@@ -31,6 +32,7 @@ from pydantic import BaseModel, Field
 
 from services.jobs.workers import default_workers
 from services.lenses.groupings import WARD, GroupingSettings
+from services.lenses.raw import RAW_PCA, PcaMethod
 
 if TYPE_CHECKING:
     from services.lenses.reductions import LayerSettings
@@ -352,11 +354,13 @@ RAW_METHODS = ("raw_ward", "raw_spectral", "neurons")
 
 
 def compare_layer(states: Array, folds: List[Array], labels: Array, n_neighbors: int,
-                  seed: int, full_cuts: bool = True) -> Tuple[Dict[str, Any], Dict[str, Dict[int, Array]]]:
+                  seed: int, full_cuts: bool = True, pca: PcaMethod = RAW_PCA
+                  ) -> Tuple[Dict[str, Any], Dict[str, Dict[int, Array]]]:
     """The fair comparison at one layer, on the label: raw groupings scored on the same folds and
-    at every k as the UMAP lens (held-out items assigned by the same vote), the supervised
+    at every k as the lens (held-out items assigned by the same vote), the supervised
     ceiling, and every item's raw cluster at every k on all the data (for disagreement marks;
-    skipped with `full_cuts=False`)."""
+    skipped with `full_cuts=False`). `pca` is the comparison's PCA (raw.py): the exact one,
+    unless a check of numbers stored before it asks for the approximate one."""
     from sklearn.metrics import adjusted_mutual_info_score as ami
 
     from services.lenses.raw import ceiling, neuron_features, pca_features, spectral_cuts, ward_cuts
@@ -372,8 +376,8 @@ def compare_layer(states: Array, folds: List[Array], labels: Array, n_neighbors:
         keep = y_test >= 0
         if not keep.any() or len(set(y_train[y_train >= 0].tolist())) < 2:
             continue
-        tr50, te50 = pca_features(states[train], states[test], seed)
-        trn, ten = neuron_features(states[train], states[test], y_train, seed)
+        tr50, te50 = pca_features(states[train], states[test], seed, method=pca)
+        trn, ten = neuron_features(states[train], states[test], y_train, seed, pca)
         groupings = {"raw_ward": (tr50, te50, ward_cuts(tr50, ks)),
                      "raw_spectral": (tr50, te50, spectral_cuts(tr50, ks, n_neighbors, seed)),
                      "neurons": (trn, ten, ward_cuts(trn, ks))}
@@ -401,7 +405,7 @@ def compare_layer(states: Array, folds: List[Array], labels: Array, n_neighbors:
     comparison["ceiling"] = score(top)
     if not full_cuts:
         return comparison, {}
-    everything, _ = pca_features(states, states, seed)
+    everything, _ = pca_features(states, states, seed, method=pca)
     full = {"raw_ward": ward_cuts(everything, ks), "raw_spectral": spectral_cuts(everything, ks, n_neighbors, seed)}
     return comparison, full
 
@@ -501,7 +505,7 @@ def validate_lens(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     from services.lenses.data import load_states
     from services.lenses.flows import axes_of
     from services.lenses.groupings import grouping_settings
-    from services.lenses.store import git_state, lens_dir, read_manifest, resolve_holdout
+    from services.lenses.store import answers, git_state, lens_dir, read_manifest, resolve_holdout
     from services.lenses.view import open_lens
 
     started = time.time()
@@ -533,7 +537,9 @@ def validate_lens(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     s = manifest.settings
     workers = p.workers or default_workers()
     grouping = grouping_settings(s)
-    tasks = (delayed(_validate_one)(str(work), layer, embeddings[li], folds, codes, s.at(li), s.seed, p.seeds,
+    # with no seed in the lens, another seed gives the same lens: nothing to compare, and nothing fitted
+    seeds = p.seeds if answers(manifest)["seeded"] else None
+    tasks = (delayed(_validate_one)(str(work), layer, embeddings[li], folds, codes, s.at(li), s.seed, seeds or 1,
                                     decoy_codes, grouping)
              for li, layer in enumerate(view.layers))
     profiles: Dict[str, Any] = {}
@@ -546,7 +552,8 @@ def validate_lens(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
         ctx.check_cancelled()
     _write_raw_cuts(folder, view.layers, full)
     commit, dirty = git_state()
-    record: Dict[str, Any] = {"format": 1, "folds": folding, "axes": axes, "seeds": p.seeds, "vote_neighbours": VOTE_NEIGHBOURS,
+    record: Dict[str, Any] = {"format": 1, "folds": folding, "axes": axes, "seeds": seeds, "vote_neighbours": VOTE_NEIGHBOURS,
+              "raw_pca": RAW_PCA,  # the PCA under the comparison's raw-space lines (raw.py)
               "holdout": design.model_dump(),
               # Settings chosen on held-out scores of these items (a search, a held-out preview)
               # make these scores optimistic; a search's test portion is the honest one

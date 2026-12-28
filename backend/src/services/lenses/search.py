@@ -1,7 +1,9 @@
 """Tuning a lens: the `lens_search` job (DESIGN.md B5, C3, C4).
 
-A search over UMAP's settings and k, layer by layer, starting from a built lens, which fixes the
-items, the site, the filters and the seed, and is the baseline. Stages:
+A search over the settings of a lens's reduction and k, layer by layer, starting from a built
+lens, which fixes the items, the site, the filters, the seed, the reduction and the grouping, and
+is the baseline. What is searched is the reduction's own grid (reductions.py: UMAP's neighbours,
+dimensions, min_dist and metric; PCA's components); this module names no reduction. Stages:
 
 1. **split:** `draws` test portions the selection never sees (LENS-21), drawn by the seed. When
    every item names its family, about `test_share` of each label's families per draw (at least two
@@ -11,15 +13,17 @@ items, the site, the filters and the seed, and is the baseline. Stages:
    `n_folds` selection folds over the rest, families merged round-robin.
 2. **self-check:** each setting must find structure planted in synthetic data (C4); settings
    that fail drop out.
-3. **search:** for each layer and setting, every selection fold fits UMAP on its training items,
-   places the held-out ones and cuts every k from one Ward tree, scored as validation scores
-   (`validate.heldout_scores`).
+3. **search:** for each layer and setting, every selection fold fits the reduction on its
+   training items, places the held-out ones and groups the training items as the lens does, at
+   every k, scored as validation scores (`validate.heldout_scores`).
 4. **choose:** per layer, the highest held-out AMI on the target axis over (setting, k). Ties go to
-   fewer nodes, then fewer dimensions, more neighbours, larger `min_dist`.
+   fewer nodes, then to the simpler map as the reduction's settings say it (UMAP: fewer
+   dimensions, more neighbours, larger `min_dist`; PCA: fewer components).
 5. **test:** each layer's winner, and the source lens's own settings and k, fitted on the whole
    selection portion and scored on the test portion, beside the raw groupings at the winner's k
    and the supervised ceiling.
-6. **build** the tuned lens from draw 1's winners (their settings per layer, their k as v1).
+6. **build** the tuned lens from draw 1's winners (their settings per layer, their k as v1), with
+   the source lens's grouping.
 7. **validate** it as usual.
 
 The other draws give the spread of the test scores: how much the tuning's honest score moves with
@@ -33,7 +37,6 @@ lens's own validation reuses items that chose its settings.
 
 from __future__ import annotations
 
-import itertools
 import json
 import os
 import shutil
@@ -42,36 +45,37 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from services.jobs.workers import default_workers
-from services.lenses.reductions import Metric, UmapSettings
+from services.lenses.groupings import GroupingSettings, grouping_settings
+from services.lenses.reductions import LayerSettings, layer_settings, reduction
 from services.lenses.validate import merge_folds
 
 Array = np.ndarray[Any, Any]
 
 MAX_SETTINGS = 60
-SECONDS_PER_FIT = (0.005, 0.25)  # a fit, placement and cuts take about a·n + b seconds for n training items
 
 
-class SearchGrid(BaseModel):
-    """The settings searched: every combination of the lists. With no metrics named, the search keeps
-    the source lens's own."""
-    n_neighbors: List[int] = Field(default_factory=lambda: [5, 15, 50])
-    dimensions: List[int] = Field(default_factory=lambda: [3, 6, 12])
-    min_dist: List[float] = Field(default_factory=lambda: [0.1])
-    metric: Optional[List[Metric]] = None
-
-    def settings(self, default_metric: Metric = "euclidean") -> List[UmapSettings]:
-        metrics = sorted(set(self.metric)) if self.metric else [default_metric]
-        found = [UmapSettings(n_neighbors=n, dimensions=d, min_dist=m, metric=metric)
-                 for n, d, m, metric in itertools.product(sorted(set(self.n_neighbors)), sorted(set(self.dimensions)),
-                                                          sorted(set(self.min_dist)), metrics)]
-        if not found:
-            raise ValueError("the grid is empty")
-        if len(found) > MAX_SETTINGS:
-            raise ValueError(f"{len(found)} settings; a search takes at most {MAX_SETTINGS}")
-        return found
+def candidates(settings: Any, grid: Optional[Dict[str, Any]]) -> Tuple[Dict[str, Any], List[LayerSettings]]:
+    """What a search tries for a lens with these settings: the grid as its reduction reads it
+    (nothing sent: the reduction's own to start with), and every combination of its lists as one
+    layer's settings each. A setting of another reduction in the grid is refused with the reason,
+    and so is a grid that is empty or holds more than `MAX_SETTINGS` settings."""
+    start = layer_settings(settings)
+    try:
+        read = reduction(start.reduction).grid.model_validate(grid or {})
+        found = list(read.candidates(start))  # a value out of a setting's range is refused here
+    except ValidationError as refused:  # each reason in a line a person can act on
+        reasons = [": ".join(filter(None, [".".join(str(part) for part in error["loc"]),
+                                           error["msg"].removeprefix("Value error, ")]))
+                   for error in refused.errors()]
+        raise ValueError("; ".join(reasons)) from None
+    if not found:
+        raise ValueError("the grid is empty")
+    if len(found) > MAX_SETTINGS:
+        raise ValueError(f"{len(found)} settings; a search takes at most {MAX_SETTINGS}")
+    return read.model_dump(), found
 
 
 class LensSearchParams(BaseModel):
@@ -79,7 +83,7 @@ class LensSearchParams(BaseModel):
     source_lens: str
     name: Optional[str] = None  # the tuned lens; "<source>-tuned" when not given
     target_axis: str = "label"
-    grid: SearchGrid = Field(default_factory=SearchGrid)
+    grid: Dict[str, Any] = Field(default_factory=dict)  # the source lens's reduction reads it (`candidates`)
     k_min: int = Field(default=2, ge=2, le=10)
     k_max: int = Field(default=10, ge=2, le=10)
     test_share: Optional[float] = Field(default=None, ge=0.1, le=0.5)  # the lens's hold-out design when not given
@@ -96,10 +100,11 @@ def tuned_name(source: str, name: Optional[str]) -> str:
 
 
 def estimate_seconds(n_items: int, n_layers: int, n_settings: int, n_folds: int, workers: int,
-                     test_share: float = 0.2, draws: int = 1) -> float:
-    """About how long the search stage takes: one fit per setting, layer, fold and draw."""
+                     test_share: float = 0.2, draws: int = 1, name: str = "umap") -> float:
+    """About how long the search stage takes for a lens of the reduction `name`: one fit per
+    setting, layer, fold and draw."""
     train = n_items * (1 - test_share) * (1 - 1 / n_folds)
-    a, b = SECONDS_PER_FIT
+    a, b = reduction(name).fit_seconds
     return draws * n_settings * n_layers * n_folds * (a * train + b) / max(1, workers)
 
 
@@ -181,42 +186,45 @@ def _score(found: Optional[Dict[str, float]]) -> Optional[Dict[str, float]]:
 
 
 def _search_one(folder: str, layer: int, li: int, config: int, settings: Dict[str, Any], selection: Array,
-                folds: List[Array], codes: Array, seed: int, ks: List[int]) -> Tuple[int, int, Dict[int, Any]]:
+                folds: List[Array], codes: Array, seed: int, ks: List[int],
+                grouping: GroupingSettings) -> Tuple[int, int, Dict[int, Any]]:
     """One layer and setting, in a worker process: held-out scores for every k on the selection folds."""
     from services.lenses.validate import heldout_scores
 
     states = np.load(Path(folder) / f"X_L{layer:02d}.npy")[selection]
-    scores = heldout_scores(states, folds, {"target": codes}, UmapSettings.of(settings), seed, ks)
+    scores = heldout_scores(states, folds, {"target": codes}, layer_settings(settings), seed, ks, grouping)
     return li, config, {k: _score(scores[k].get("target")) for k in scores}
 
 
 def _test_one(folder: str, layer: int, li: int, test: Array, codes: Array, winner: Dict[str, Any], k: int,
-              baseline: Dict[str, Any], baseline_k: int, seed: int) -> Tuple[int, Dict[str, Any]]:
+              baseline: Dict[str, Any], baseline_k: int, seed: int,
+              grouping: GroupingSettings) -> Tuple[int, Dict[str, Any]]:
     """One layer, in a worker process: the winner and the baseline fitted on the selection portion and
     scored on the test portion, with the raw groupings at the winner's k and the ceiling."""
     from services.lenses.validate import compare_layer, heldout_scores
 
     states = np.load(Path(folder) / f"X_L{layer:02d}.npy")
     target = {"target": codes}
-    won = heldout_scores(states, [test], target, UmapSettings.of(winner), seed, [k]).get(k, {}).get("target")
-    base = heldout_scores(states, [test], target, UmapSettings.of(baseline), seed,
-                          [baseline_k]).get(baseline_k, {}).get("target")
-    comparison, _ = compare_layer(states, [test], codes, winner["n_neighbors"], seed, full_cuts=False)
+    won_with = layer_settings(winner)
+    won = heldout_scores(states, [test], target, won_with, seed, [k], grouping).get(k, {}).get("target")
+    base = heldout_scores(states, [test], target, layer_settings(baseline), seed,
+                          [baseline_k], grouping).get(baseline_k, {}).get("target")
+    comparison, _ = compare_layer(states, [test], codes, won_with.comparison_neighbors, seed, full_cuts=False)
     raw = {method: _score((comparison.get(method) or {}).get(str(k))) for method in ("raw_ward", "raw_spectral", "neurons")}
     return li, {"test": _score(won), "baseline": _score(base), "comparison": {"k": k, **raw, "ceiling": _score(comparison.get("ceiling"))}}
 
 
-def choose(scores: Dict[int, Dict[int, Optional[Dict[str, float]]]], configs: List[UmapSettings],
+def choose(scores: Dict[int, Dict[int, Optional[Dict[str, float]]]], configs: Sequence[LayerSettings],
            eligible: Sequence[int]) -> Tuple[Optional[Tuple[int, int]], List[Tuple[int, int]]]:
     """The (setting, k) with the highest held-out AMI, and up to three runners-up (each another
-    setting at its own best k). Ties go to fewer nodes, then fewer dimensions, more neighbours and a
-    larger min_dist: each a smoother, smaller map."""
-    def key(config: int, k: int) -> Tuple[float, int, int, int, float]:
-        s = configs[config]
+    setting at its own best k). Ties go to fewer nodes, then to the simpler map as the settings
+    say it (`simpler`: for UMAP fewer dimensions, more neighbours and a larger min_dist, each a
+    smoother, smaller map; for PCA fewer components)."""
+    def key(config: int, k: int) -> Tuple[float, int, Tuple[float, ...]]:
         found = scores[config][k]
-        return (round(found["ami"], 4) if found else -1.0, -k, -s.dimensions, s.n_neighbors, s.min_dist)
+        return (round(found["ami"], 4) if found else -1.0, -k, configs[config].simpler)
 
-    best: List[Tuple[Tuple[float, int, int, int, float], int, int]] = []
+    best: List[Tuple[Tuple[float, int, Tuple[float, ...]], int, int]] = []
     for config in eligible:
         ks = [k for k, found in scores.get(config, {}).items() if found]
         if ks:
@@ -260,9 +268,10 @@ def _write_json(path: Path, record: Dict[str, Any]) -> None:
     os.replace(tmp, path)
 
 
-def _run_draw(work: Path, view: Any, codes: Array, configs: List[UmapSettings], eligible: List[int],
+def _run_draw(work: Path, view: Any, codes: Array, configs: List[LayerSettings], eligible: List[int],
               test: Array, p: LensSearchParams, design: Any, seed: int, workers: int,
-              baselines: List[Dict[str, Any]], baseline_k: List[int], ctx: Any, stage: str) -> Dict[str, Any]:
+              baselines: List[Dict[str, Any]], baseline_k: List[int], grouping: GroupingSettings,
+              ctx: Any, stage: str) -> Dict[str, Any]:
     """Stages 3 to 5 for one draw: selection folds over the items outside its test portion, the
     search, the choice and the test. `stage` prefixes the progress stages ("draw 2 of 5: ")."""
     from joblib import Parallel, delayed
@@ -282,13 +291,13 @@ def _run_draw(work: Path, view: Any, codes: Array, configs: List[UmapSettings], 
     ks = [k for k in range(p.k_min, p.k_max + 1) if k < n_train]
 
     t = time.time()
-    tasks = [(li, layer, c) for c in sorted(eligible, key=lambda c: -configs[c].n_neighbors * configs[c].dimensions)
+    tasks = [(li, layer, c) for c in sorted(eligible, key=lambda c: -configs[c].cost)  # the slowest first
              for li, layer in enumerate(layers)]
     scores: Dict[int, Dict[int, Dict[int, Any]]] = {li: {} for li in range(len(layers))}
     ctx.progress(f"{stage}searching", 0, len(tasks))
     for li, config, found in Parallel(n_jobs=workers, backend="loky", return_as="generator_unordered")(
             delayed(_search_one)(str(work), layer, li, c, configs[c].model_dump(), selection, folds,
-                                 codes[selection], seed, ks) for li, layer, c in tasks):
+                                 codes[selection], seed, ks, grouping) for li, layer, c in tasks):
         scores[li][config] = found
         ctx.progress(f"{stage}searching", sum(len(by) for by in scores.values()), len(tasks))
         ctx.check_cancelled()
@@ -310,7 +319,7 @@ def _run_draw(work: Path, view: Any, codes: Array, configs: List[UmapSettings], 
     tested: Dict[int, Dict[str, Any]] = {}
     for li, result in Parallel(n_jobs=workers, backend="loky", return_as="generator_unordered")(
             delayed(_test_one)(str(work), layer, li, test, codes, winners[li]["settings"], winners[li]["k"],
-                               baselines[li], baseline_k[li], seed)
+                               baselines[li], baseline_k[li], seed, grouping)
             for li, layer in enumerate(layers)):
         tested[li] = result
         ctx.progress(f"{stage}testing", len(tested), len(layers))
@@ -344,11 +353,13 @@ def _search(p: LensSearchParams, manifest: Any, view: Any, design: Any, codes: A
     from joblib import Parallel, delayed
 
     from services.lenses.data import load_states
+    from services.lenses.raw import RAW_PCA
     from services.lenses.store import git_state
     from services.lenses.validate import self_check
 
     stage_seconds: Dict[str, Any] = {}
-    configs = p.grid.settings(manifest.settings.metric)
+    grid, configs = candidates(manifest.settings, p.grid)
+    grouping = grouping_settings(manifest.settings)  # the source lens's, kept throughout
     seed = p.seed if p.seed is not None else manifest.settings.seed
     workers = p.workers or default_workers()
     layers = view.layers
@@ -371,7 +382,7 @@ def _search(p: LensSearchParams, manifest: Any, view: Any, design: Any, codes: A
     t = time.time()
     ctx.progress("self-check", 0, len(configs))
     checks = Parallel(n_jobs=min(workers, len(configs)), backend="loky")(
-        delayed(self_check)(len(view.items), dim, s, seed) for s in configs)
+        delayed(self_check)(len(view.items), dim, s, seed, grouping) for s in configs)
     eligible = [i for i, check in enumerate(checks) if check["passed"]]
     if not eligible:
         raise ValueError("no setting in the grid passed the self-check: none finds the planted structure")
@@ -386,7 +397,7 @@ def _search(p: LensSearchParams, manifest: Any, view: Any, design: Any, codes: A
     for r, (test, _) in enumerate(portions):
         stage = f"draw {r + 1} of {len(portions)}: " if len(portions) > 1 else ""
         runs.append(_run_draw(work, view, codes, configs, eligible, test, p, design, seed, workers,
-                              baselines, baseline_k, ctx, stage))
+                              baselines, baseline_k, grouping, ctx, stage))
     shutil.rmtree(work)
     stage_seconds["search"] = round(sum(run["seconds"]["search"] for run in runs), 1)
     stage_seconds["test"] = round(sum(run["seconds"]["test"] for run in runs), 1)
@@ -416,7 +427,9 @@ def _search(p: LensSearchParams, manifest: Any, view: Any, design: Any, codes: A
         "source": {"name": p.source_lens, "version": view.version}, "tuned": tuned_name(p.source_lens, p.name),
         "site": manifest.site.model_dump(), "filters": manifest.filters.model_dump(), "n_items": len(view.items),
         "target_axis": p.target_axis, "values": values, "seed": seed,
-        "grid": p.grid.model_dump(), "ks": first["ks"],
+        "grouping": grouping.model_dump(),  # what grouped every candidate: the source lens's
+        "raw_pca": RAW_PCA,  # the PCA under the comparison's raw-space lines (raw.py)
+        "grid": grid, "ks": first["ks"],
         "configs": [{"id": i, **s.model_dump(), "eligible": i in eligible,
                      "self_check": {"passed": checks[i]["passed"], "ari_k5": checks[i]["planted"]["ari_k5"],
                                     "ami_k5": checks[i]["null"]["ami_k5"]}} for i, s in enumerate(configs)],
@@ -444,14 +457,12 @@ def _search(p: LensSearchParams, manifest: Any, view: Any, design: Any, codes: A
     }
 
 
-def ward_only(name: str, manifest: Any) -> None:
-    """The search scores its candidates with Ward and builds a Ward lens, so it refuses a lens
-    with another grouping rather than tune it as if it were Ward's."""
-    from services.lenses.groupings import grouping
+def tunable(name: str, manifest: Any) -> None:
+    """A search tunes the settings of a lens that has nodes; it refuses any other with the reason."""
+    from services.lenses.store import answers
 
-    if manifest.settings.grouping != "ward":
-        raise ValueError(f"'{name}' groups its layers by {grouping(manifest.settings.grouping).label}: a search "
-                         "keeps its lens's grouping, and so far it can keep only Ward's")
+    if not answers(manifest)["nodes"]:
+        raise ValueError(f"'{name}' is a mass-mean lens: one contrast, with no settings to tune")
 
 
 def run_search(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
@@ -466,9 +477,7 @@ def run_search(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     p = LensSearchParams.model_validate(params)
     source = lens_dir(p.session_id, p.source_lens)
     manifest = read_manifest(source)
-    if manifest.kind != "umap":
-        raise ValueError(f"'{p.source_lens}' is a mass-mean lens; only UMAP lenses are tuned")
-    ward_only(p.source_lens, manifest)
+    tunable(p.source_lens, manifest)
     design = resolve_holdout(source, manifest, p.family_field, p.whole_families)
     if p.test_share is not None:
         design = design.model_copy(update={"test_share": p.test_share})
@@ -487,7 +496,7 @@ def run_search(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
                      source.parent / f".tmp-search-{ctx.job_id}", ctx, started)
     _write_json(Path(ctx.job_dir) / "search.json", record)
     winners = record["winners"]
-    build_lens(UmapSettings.of(manifest.settings).model_dump() | {
+    build_lens(layer_settings(manifest.settings).model_dump() | grouping_settings(manifest.settings).model_dump() | {
         "session_id": manifest.session_id, "name": name,
         "per_layer": [w["settings"] for w in winners], "sources": ["tuned"] * len(winners),
         "k_per_layer": [w["k"] for w in winners], "k_source": f"tuned: held-out AMI on {p.target_axis}",
@@ -534,7 +543,7 @@ def rescore_search(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     session = old.get("session_id") or p.session_id
     search = LensSearchParams(
         session_id=session, source_lens=old["source"]["name"], name=p.name, target_axis=old["target_axis"],
-        grid=SearchGrid(**old["grid"]), k_min=min(old["ks"]), k_max=max(old["ks"]),
+        grid=old["grid"], k_min=min(old["ks"]), k_max=max(old["ks"]),
         test_share=design.test_share, family_field=design.family_field, whole_families=design.whole_families,
         n_folds=old["split"]["selection"]["folds"]["n_folds"], seed=old["seed"], workers=p.workers, draws=p.draws)
     source = lens_dir(session, search.source_lens)
@@ -551,7 +560,7 @@ def rescore_search(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     if sorted(record["split"]["test"]["probe_ids"]) != sorted(tested["probe_ids"]):
         raise ValueError("draw 1 doesn't reproduce the stored test portion; tune the lens again instead")
     for new, before in zip(record["winners"], old["winners"]):
-        same = UmapSettings.of(new["settings"]) == UmapSettings.of(before["settings"]) and new["k"] == before["k"]
+        same = layer_settings(new["settings"]) == layer_settings(before["settings"]) and new["k"] == before["k"]
         if not same:
             raise ValueError(f"draw 1 doesn't reproduce the stored winner at L{before['layer']} "
                              f"({before['settings']}, k {before['k']}); tune the lens again instead")

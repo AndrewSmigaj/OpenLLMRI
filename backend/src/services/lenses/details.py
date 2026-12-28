@@ -181,8 +181,8 @@ def _tokens(ids: Array, values: Array, decode: Any) -> List[List[Any]]:
     return [[decode(int(i)), round(float(v), 3)] for i, v in zip(ids, values)]
 
 
-def umap_details(view: Any, states: Dict[int, Array], weights: Any, ctx: Any) -> Dict[str, Any]:
-    """Every node of a UMAP lens version: neurons, logit lens, surface check, routing effect."""
+def node_details(view: Any, states: Dict[int, Array], weights: Any, ctx: Any) -> Dict[str, Any]:
+    """Every node of one version of a lens: neurons, logit lens, surface check, routing effect."""
     numeric, first = surface_features(view.items)
     n_experts = max(32, int(view.experts.max()) + 1)
     layers: Dict[str, Any] = {}
@@ -209,7 +209,7 @@ def umap_details(view: Any, states: Dict[int, Array], weights: Any, ctx: Any) ->
     for i, (layer, node) in enumerate(where):
         layers[layer]["nodes"][node]["logit_lens"] = {"top": _tokens(ids[i], logits[i], decode),
                                                       "distinctive": _tokens(lift_ids[i], lift[i], decode)}
-    return {"kind": "umap", "layers": layers}
+    return {"layers": layers}
 
 
 def mass_mean_details(folder: Any, layers: List[int], weights: Any, ctx: Any) -> Dict[str, Any]:
@@ -237,15 +237,17 @@ def mass_mean_details(folder: Any, layers: List[int], weights: Any, ctx: Any) ->
 
 
 def build_details(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
-    """The `lens_details` job: a UMAP lens version's node details, or a mass-mean lens's layer
-    details, written to the lens's `details/<version>.json` (`details/mass_mean.json`)."""
+    """The `lens_details` job: the node details of one version of a lens with nodes, or a
+    mass-mean lens's layer details, written to the lens's `details/<version>.json`
+    (`details/mass_mean.json`). The record's `kind` is the lens's own, which tells the two shapes
+    apart: `mass_mean`, or the reduction of a lens with nodes."""
     import json
     import os
     import time
 
     from services.lenses.data import load_states
     from services.lenses.model_weights import ModelWeights
-    from services.lenses.store import git_state, lens_dir, read_manifest
+    from services.lenses.store import answers, git_state, lens_dir, read_manifest
     from services.lenses.view import open_lens
 
     started = time.time()
@@ -253,14 +255,15 @@ def build_details(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     folder = lens_dir(session, name)
     manifest = read_manifest(folder)
     weights = ModelWeights()
-    if manifest.kind == "mass_mean":
+    has_nodes = answers(manifest)["nodes"]
+    if not has_nodes:
         record, key = mass_mean_details(folder, manifest.layers, weights, ctx), "mass_mean"
     else:
         view = open_lens(session, name, version)
         ctx.progress("loading", 0, 1)
         states = load_states(manifest.session_id, [item["probe_id"] for item in view.items],
                              manifest.site.source, manifest.site.token_position)
-        record, key = umap_details(view, states, weights, ctx), str(view.version)
+        record, key = {"kind": manifest.kind, **node_details(view, states, weights, ctx)}, str(view.version)
         record["read_from"] = manifest.site.source  # a lens on a write: its neurons and logit lens are the write's
     commit, dirty = git_state()
     record["provenance"] = {"commit": commit, "dirty": dirty, "job_id": ctx.job_id,
@@ -270,7 +273,7 @@ def build_details(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     tmp = folder / "details" / f".{key}.json.tmp"
     tmp.write_text(json.dumps(record), encoding="utf-8")
     os.replace(tmp, folder / "details" / f"{key}.json")
-    if manifest.kind != "mass_mean":
+    if has_nodes:
         from services.llm.cards import refresh_catalogue
 
         refresh_catalogue(manifest.session_id, name, key)

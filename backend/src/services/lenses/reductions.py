@@ -16,15 +16,36 @@ their ranges, and what its space can be read for.
   these sizes draws random numbers, and its small changes moved Ward's groups a good deal.
 
 A layer's settings say which reduction they are for (`reduction`); settings written before the
-word existed are UMAP's. A new reduction is its settings class, its `Reduction` class, and a line
-in `LayerSettings` and in `REDUCTIONS`.
+word existed are UMAP's. They also say what whatever reads a lens would otherwise have to know
+about the method: how a report's evidence names them (`stated`), which of two is the simpler map
+and which the costlier fit (a search's tie-break and running order), and the neighbours the
+raw-space comparison's graph takes. Each reduction has a grid: the lists of its settings a search
+tries.
+
+A new reduction is its settings class, its grid, its `Reduction` class, and a line in
+`LayerSettings` and in `REDUCTIONS`.
 """
 
 from __future__ import annotations
 
+import itertools
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import Annotated, Any, ClassVar, Dict, Generic, List, Literal, Type, TypeVar, Union
+from typing import (
+    Annotated,
+    Any,
+    ClassVar,
+    Dict,
+    Generic,
+    List,
+    Literal,
+    Optional,
+    Sequence,
+    Tuple,
+    Type,
+    TypeVar,
+    Union,
+)
 
 import numpy as np
 from pydantic import BaseModel, Discriminator, Field, RootModel, Tag, model_validator
@@ -81,6 +102,23 @@ class UmapSettings(_Settings):
         """The neighbours the raw-space comparison's graph takes: the lens's own."""
         return self.n_neighbors
 
+    @property
+    def simpler(self) -> Tuple[float, ...]:
+        """Among settings that score the same, a search takes the largest of these: fewer
+        dimensions, then more neighbours, then a larger min_dist, each a smoother, smaller map."""
+        return (-self.dimensions, self.n_neighbors, self.min_dist)
+
+    @property
+    def cost(self) -> float:
+        """How long a fit takes beside another's, roughly: a search runs its slowest first."""
+        return self.n_neighbors * self.dimensions
+
+    def stated(self, lens_wide: bool = False) -> List[Tuple[str, float]]:
+        """How a report's evidence names these settings, each with its value. The lens-wide line
+        spells out UMAP's own word for its neighbours, as it always has: existing cards cite it."""
+        return [("UMAP neighbours (n_neighbors)" if lens_wide else "UMAP neighbours", self.n_neighbors),
+                ("UMAP dimensions", self.dimensions)]
+
 
 class PcaSettings(_Settings):
     """PCA's settings for one layer: how many principal components it keeps."""
@@ -96,6 +134,20 @@ class PcaSettings(_Settings):
     def comparison_neighbors(self) -> int:
         """The neighbours the raw-space comparison's graph takes: a PCA lens has none of its own."""
         return COMPARISON_NEIGHBOURS
+
+    @property
+    def simpler(self) -> Tuple[float, ...]:
+        """Among settings that score the same, a search takes the largest of these: fewer components."""
+        return (-self.components,)
+
+    @property
+    def cost(self) -> float:
+        """How long a fit takes beside another's, roughly: a search runs its slowest first."""
+        return self.components
+
+    def stated(self, lens_wide: bool = False) -> List[Tuple[str, float]]:
+        """How a report's evidence names these settings, each with its value."""
+        return [("PCA components", self.components)]
 
 
 def reduction_of(settings: Any) -> str:
@@ -120,6 +172,53 @@ def layer_settings(settings: Any) -> LayerSettings:
     return _AnyLayer.model_validate(settings.model_dump() if isinstance(settings, BaseModel) else dict(settings)).root
 
 
+class _Grid(BaseModel):
+    """What a search tries for one reduction: every combination of its lists."""
+
+    label: ClassVar[str]  # the reduction's, for the refusal below
+
+    @model_validator(mode="before")
+    @classmethod
+    def _only_its_own(cls, data: Any) -> Any:
+        """Refuse another reduction's settings in a grid: they would be dropped without a word, and
+        the search would try this reduction's defaults in place of what was asked for."""
+        if isinstance(data, dict):
+            strays = sorted(key for key in data if key not in cls.model_fields)
+            if strays:
+                raise ValueError(f"{', '.join(strays)}: not searched for a {cls.label} lens "
+                                 f"(its grid takes {', '.join(cls.model_fields)})")
+        return data
+
+    def candidates(self, start: Any) -> Sequence[LayerSettings]:
+        """Every combination of the lists, as one layer's settings each, in a fixed order. `start`
+        is the source lens's lens-wide settings: what the grid leaves unnamed stays theirs."""
+        raise NotImplementedError
+
+
+class UmapGrid(_Grid):
+    """UMAP's. With no metrics named, the search keeps the source lens's own."""
+    label = "UMAP"
+    n_neighbors: List[int] = Field(default_factory=lambda: [5, 15, 50])
+    dimensions: List[int] = Field(default_factory=lambda: [3, 6, 12])
+    min_dist: List[float] = Field(default_factory=lambda: [0.1])
+    metric: Optional[List[Metric]] = None
+
+    def candidates(self, start: Any) -> List[UmapSettings]:
+        metrics = sorted(set(self.metric)) if self.metric else [UmapSettings.of(start).metric]
+        return [UmapSettings(n_neighbors=n, dimensions=d, min_dist=m, metric=metric)
+                for n, d, m, metric in itertools.product(sorted(set(self.n_neighbors)), sorted(set(self.dimensions)),
+                                                         sorted(set(self.min_dist)), metrics)]
+
+
+class PcaGrid(_Grid):
+    """PCA's: how many components to keep."""
+    label = "PCA"
+    components: List[int] = Field(default_factory=lambda: [10, 20, 50, 100])
+
+    def candidates(self, start: Any) -> List[PcaSettings]:
+        return [PcaSettings(components=c) for c in sorted(set(self.components))]
+
+
 class Reduction(ABC, Generic[S]):
     """One layer, fitted."""
 
@@ -128,6 +227,9 @@ class Reduction(ABC, Generic[S]):
     reads: ClassVar[str]  # what its space can be read for, in a sentence
     seeded: ClassVar[bool]  # whether another seed gives another space
     settings: ClassVar[Type[_Settings]]
+    grid: ClassVar[Type[_Grid]]  # what a search tries
+    # a fit, a fold's placement and its cuts take about a·n + b seconds for n training items: (a, b)
+    fit_seconds: ClassVar[Tuple[float, float]]
 
     @classmethod
     @abstractmethod
@@ -181,6 +283,8 @@ class Umap(Reduction[UmapSettings]):
              "little, and another seed lays the layer out differently.")
     seeded = True
     settings = UmapSettings
+    grid = UmapGrid
+    fit_seconds = (0.005, 0.25)
 
     def __init__(self, reducer: Any) -> None:
         self._reducer = reducer
@@ -245,6 +349,10 @@ class Pca(Reduction[PcaSettings]):
              "flows, and distances that mean the same across the space. The same on every run.")
     seeded = False
     settings = PcaSettings
+    grid = PcaGrid
+    # the exact solver alone at 499 and at 4,095 items (the design step's probe), with a little for
+    # the cuts: rough, and not measured over a whole fold
+    fit_seconds = (0.0013, 0.1)
 
     def __init__(self, mean: Array, scale: Array, components: Array, share: Array, rows_hash: str,
                  rows: Array) -> None:
@@ -345,7 +453,10 @@ def _ranges(settings: Type[_Settings]) -> Dict[str, Dict[str, Any]]:
 
 def describe() -> List[Dict[str, Any]]:
     """The reductions as a form or an agent is offered them: label, settings with their defaults
-    and ranges, whether the seed matters, and what each one's space can be read for."""
+    and ranges, whether the seed matters, what each one's space can be read for, what a search
+    tries to start with (`search`: its grid), and what a time estimate takes a fit to cost
+    (`seconds_per_fit`: a·n + b seconds for n training items)."""
     return [{"id": kind.id, "label": kind.label, "reads": kind.reads, "seeded": kind.seeded,
-             "defaults": kind.settings().model_dump(exclude={"reduction"}), "settings": _ranges(kind.settings)}
+             "defaults": kind.settings().model_dump(exclude={"reduction"}), "settings": _ranges(kind.settings),
+             "search": kind.grid().model_dump(), "seconds_per_fit": list(kind.fit_seconds)}
             for kind in REDUCTIONS.values()]

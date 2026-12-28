@@ -170,8 +170,6 @@ def test_the_routes_take_a_grouping_and_refuse_what_it_cannot_answer(client: Tes
                     {"grouping_neighbors": 15}, {"grouping": "spectral", "grouping_neighbors": 1}, {"grouping": "dbscan"}):
         reply = client.post("/api/lenses", json={**BODY, "name": "no", **refused})
         assert reply.status_code == 422, refused
-    not_ward = client.post(f"{base}/tune", json={"workers": 1})  # a search keeps its lens's grouping: Ward's only, so far
-    assert not_ward.status_code == 400 and "K-means" in not_ward.json()["detail"]
 
 
 def test_a_lens_without_a_tree_is_validated_on_its_own_grouping(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: F811

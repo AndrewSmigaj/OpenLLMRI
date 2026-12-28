@@ -109,8 +109,12 @@ one interface and gives the same lenses as before, PCA is the second reduction, 
 what it can answer; nothing in the app shows it yet (the form comes later in that plan). The groupings
 followed (2026-12-27): Ward sits behind its own interface and gives the same lenses as before,
 spectral and k-means are the two other groupings, a lens without a tree keeps its groups for every k
-from 1 to 20 so that a new k still needs no refit, and a lens says what its grouping answers. Next in
-that plan: everything that reads a lens, and the raw-space comparison on the exact PCA.
+from 1 to 20 so that a new k still needs no refit, and a lens says what its grouping answers. Then
+everything that reads a lens (2026-12-27): validation, tuning, readings, routes, the axes analysis,
+node details and the reports' evidence ask a lens what it can answer, so a lens of any reduction and
+grouping goes through all of them; tuning searches the lens's own reduction and keeps its grouping;
+and the raw-space comparison is worked out by the exact PCA, each record naming the method that made
+its lines. Next in that plan: the workshop's form and the labels.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and

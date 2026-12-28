@@ -83,7 +83,11 @@ labels; only held-out scores say it generalizes.
   chosen by its held-out score is selection-biased.
 - **Raw space on the same folds and k** (PCA-50 Ward and spectral, relevant neurons, the logistic
   ceiling): when raw space matches the lens, say so; marked nodes hold items the two group
-  differently.
+  differently. The record names the PCA under these lines (`raw_pca`): `exact`, the same whatever
+  the seed, or `approximate` for a validation made before 2026-12-27, whose Ward and spectral
+  lines moved a little with the lens's seed, and which keeps its numbers until it is run again.
+- **Seed agreement** is empty for a lens with no seed in it (PCA grouped by Ward): the same
+  items always give the same nodes.
 - **A tuned lens:** quote its test scores, on families the search never saw; its own validation
   reused the items that chose its settings. The runners-up show how flat the choice was. A lens
   whose settings were chosen by hand on held-out previews says its validation is selection-biased

@@ -35,6 +35,7 @@ from services.lenses.reductions import (
     PcaSettings,
     UmapSettings,
     layer_settings,
+    reduction,
     reduction_of,
 )
 
@@ -320,18 +321,22 @@ def answers(manifest: LensManifest) -> Dict[str, Any]:
     - `versions`: a new k is a new version with no refit, for any k up to `k_max` (the items, or
       the cuts a grouping without a tree keeps); `levels` says whether its grouping has a tree
       whose clear levels can suggest k. None: it has no k;
-    - `position`: it reads any capture as a position on one contrast, with no job.
+    - `position`: it reads any capture as a position on one contrast, with no job;
+    - `seeded`: another seed gives another lens (its reduction's chance, or its grouping's), so
+      agreement across seeds says something. False: it is the same lens on every run.
     """
     if manifest.kind == "mass_mean":
-        return {"nodes": False, "flows": False, "places": False, "versions": None, "position": True}
+        return {"nodes": False, "flows": False, "places": False, "versions": None, "position": True,
+                "seeded": False}
     name = manifest.settings.grouping
     return {"nodes": True, "flows": True, "places": True,
             "versions": {"k_max": largest_k(name, manifest.n_items), "levels": grouping(name).has_tree},
-            "position": False}
+            "position": False,
+            "seeded": reduction(manifest.settings.reduction).seeded or grouping(name).seeded}
 
 
 LEGACY_ANSWERS: Dict[str, Any] = {"nodes": True, "flows": True, "places": False, "versions": None,
-                                  "position": False}  # a legacy schema: its stored nodes and nothing more
+                                  "position": False, "seeded": True}  # a legacy schema: its stored nodes and nothing more
 
 
 def summary(manifest: LensManifest, folder: Path) -> Dict[str, Any]:

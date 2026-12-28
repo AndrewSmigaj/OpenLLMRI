@@ -20,7 +20,6 @@ from services.lenses.build import PcaBuildParams, UmapBuildParams
 from services.lenses.data import LensFilters
 from services.lenses.preview import PreviewParams
 from services.lenses.reductions import reduction_of
-from services.lenses.search import SearchGrid
 from services.lenses.view import LensView
 
 router = APIRouter()
@@ -362,13 +361,13 @@ def start_validation(request: Request, session_id: str, name: str, body: Validat
     """Score the lens on held-out data, with its k profile, in the background; returns the job."""
     from services.jobs.scheduler import JobScheduler
     from services.lenses.data import session_dir
-    from services.lenses.store import lens_dir, read_manifest
+    from services.lenses.store import answers, lens_dir, read_manifest
 
     try:
         session = session_dir(session_id).name
         if not (lens_dir(session, name) / "lens.json").exists():
             raise FileNotFoundError(f"Lens '{name}' not found in {session}")
-        if read_manifest(lens_dir(session, name)).kind != "umap":
+        if not answers(read_manifest(lens_dir(session, name)))["nodes"]:
             raise ValueError(f"'{name}' is a mass-mean lens: it is validated when it is built")
     except (FileNotFoundError, ValueError) as e:
         raise _fail(e)
@@ -385,7 +384,7 @@ def start_validation(request: Request, session_id: str, name: str, body: Validat
 class TuneRequest(BaseModel):
     name: Optional[str] = None  # the tuned lens; "<lens>-tuned" when not given
     target_axis: str = "label"
-    grid: Optional[SearchGrid] = None
+    grid: Optional[Dict[str, Any]] = None  # lists of the lens's own reduction's settings; its defaults when not given
     k_min: int = Field(2, ge=2, le=10)
     k_max: int = Field(10, ge=2, le=10)
     test_share: Optional[float] = Field(None, ge=0.1, le=0.5)  # the lens's hold-out design when not given
@@ -400,27 +399,28 @@ class TuneRequest(BaseModel):
 
 @router.post("/sessions/{session_id}/lenses/{name}/tune", status_code=202)
 def start_tuning(request: Request, session_id: str, name: str, body: TuneRequest) -> Dict[str, Any]:
-    """Tune a UMAP lens in the background (DESIGN.md C4): search its settings and k per layer, build
-    the tuned lens and validate it. Returns the job at once."""
+    """Tune a lens in the background (DESIGN.md C4): search its reduction's settings and k per
+    layer, keeping its grouping, build the tuned lens and validate it. `grid` holds lists of the
+    lens's own reduction's settings (a UMAP lens: `n_neighbors`, `dimensions`, `min_dist`, `metric`;
+    a PCA lens: `components`). Returns the job at once."""
     from services.jobs.scheduler import JobScheduler
     from services.lenses.data import session_dir
     from services.lenses.flows import axes_of
-    from services.lenses.search import tuned_name, ward_only
+    from services.lenses.search import candidates, tunable, tuned_name
     from services.lenses.store import lens_dir, read_manifest
     from services.lenses.view import open_lens
 
-    grid = body.grid or SearchGrid()
     try:
         session = session_dir(session_id).name
         if not (lens_dir(session, name) / "lens.json").exists():
             raise FileNotFoundError(f"Lens '{name}' not found in {session}")
-        if read_manifest(lens_dir(session, name)).kind != "umap":
-            raise ValueError(f"'{name}' is a mass-mean lens; only UMAP lenses are tuned")
-        ward_only(name, read_manifest(lens_dir(session, name)))
+        manifest = read_manifest(lens_dir(session, name))
+        tunable(name, manifest)
         tuned = tuned_name(name, body.name)
         if lens_dir(session, tuned).exists():
             raise FileExistsError(f"Lens '{tuned}' already exists in {session}")
-        grid.settings()  # an empty or oversized grid is refused here, not in the job
+        # an empty or oversized grid, or another reduction's settings in it, is refused here, not in the job
+        grid, _ = candidates(manifest.settings, body.grid)
         if body.k_min > body.k_max:
             raise ValueError(f"k_min {body.k_min} is above k_max {body.k_max}")
         axes = axes_of(open_lens(session, name))
@@ -434,7 +434,7 @@ def start_tuning(request: Request, session_id: str, name: str, body: TuneRequest
                 job.params.get("session_id") == session and job.params.get("name") == tuned:
             raise HTTPException(status_code=409, detail=f"Lens '{tuned}' is already being built or tuned ({job.id})")
     params = body.model_dump(exclude={"created_by", "grid"}) | {
-        "session_id": session, "source_lens": name, "name": tuned, "grid": grid.model_dump()}
+        "session_id": session, "source_lens": name, "name": tuned, "grid": grid}
     job = scheduler.submit("lens_search", params, created_by=body.created_by)
     return {"job_id": job.id, "session_id": session, "source": name, "name": tuned}
 
@@ -473,7 +473,9 @@ def start_rescore(request: Request, session_id: str, name: str, body: RescoreReq
 @router.get("/sessions/{session_id}/lenses/{name}/search")
 def lens_search_record(session_id: str, name: str) -> Dict[str, Any]:
     """A tuned lens's search: every candidate's scores, the winners and their test scores (404 for
-    a lens that wasn't tuned)."""
+    a lens that wasn't tuned). `raw_pca` names the PCA under its raw-space lines, as a validation's
+    does."""
+    from services.lenses.raw import with_method
     from services.lenses.store import lens_dir
 
     try:
@@ -483,7 +485,7 @@ def lens_search_record(session_id: str, name: str) -> Dict[str, Any]:
     if not path.exists():
         raise HTTPException(status_code=404, detail=f"Lens '{name}' was not made by a tuning")
     result: Dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
-    return result
+    return with_method(result)
 
 
 class MassMeanRequest(BaseModel):
@@ -528,19 +530,19 @@ class ReadRequest(BaseModel):
 
 @router.post("/sessions/{session_id}/lenses/{name}/readings", status_code=202)
 def start_reading(request: Request, session_id: str, name: str, body: ReadRequest) -> Dict[str, Any]:
-    """Read a capture through a saved UMAP lens in the background (DESIGN.md B5): each item placed
+    """Read a capture through a saved lens in the background (DESIGN.md B5): each item placed
     in the lens's space at every layer, with its nearest lens items. Returns the job at once."""
     from services.jobs.scheduler import JobScheduler
     from services.lenses.data import session_dir
     from services.lenses.readout import reading_key, readings_dir, valid_key
-    from services.lenses.store import lens_dir, read_manifest
+    from services.lenses.store import answers, lens_dir, read_manifest
 
     try:
         session = session_dir(session_id).name
         folder = lens_dir(session, name)
         if not (folder / "lens.json").exists():
             raise FileNotFoundError(f"Lens '{name}' not found in {session}")
-        if read_manifest(folder).kind != "umap":
+        if not answers(read_manifest(folder))["places"]:
             raise ValueError(f"'{name}' is a mass-mean lens: GET its readings with ?target=<capture>")
         target = session_dir(body.target or session).name
         key = body.key or reading_key(target, body.filters)
@@ -565,16 +567,16 @@ def start_reading(request: Request, session_id: str, name: str, body: ReadReques
 def lens_readings(session_id: str, name: str, target: Optional[str] = None, position: Optional[int] = None,
                   key: Optional[str] = None, version: Optional[str] = None, rank: int = 1) -> Dict[str, Any]:
     """A lens's readings. A mass-mean lens reads any capture (`target`, its own by default) at once:
-    each item's position along the contrast at every layer, class means at -1 and +1. A UMAP lens
-    serves a reading made by POST (`key`; the summary lists them): each item's node at every
+    each item's position along the contrast at every layer, class means at -1 and +1. A lens of
+    nodes serves a reading made by POST (`key`; the summary lists them): each item's node at every
     layer at `version`, its share of the vote, how far out it sits, and its expert at `rank`."""
     from services.lenses.massmean import readings
     from services.lenses.readout import list_readings, serve_reading
-    from services.lenses.store import lens_dir, read_manifest
+    from services.lenses.store import answers, lens_dir, read_manifest
 
     try:
         folder = lens_dir(session_id, name)
-        if read_manifest(folder).kind == "mass_mean":
+        if answers(read_manifest(folder))["position"]:
             return readings(folder, target or session_id, position)
         if key is None:
             made = [r["key"] for r in list_readings(folder)]
@@ -586,9 +588,10 @@ def lens_readings(session_id: str, name: str, target: Optional[str] = None, posi
 
 @router.get("/sessions/{session_id}/lenses/{name}/marks")
 def lens_marks(session_id: str, name: str, version: Optional[str] = None) -> Dict[str, Any]:
-    """Where the UMAP lens and raw space disagree: per layer, the items whose co-members in the
+    """Where the lens and raw space disagree: per layer, the items whose co-members in the
     lens's node and in the best raw grouping at the same k overlap less than half (Jaccard), and
-    how many sit in each node. Needs the lens validated (the raw groupings come from it)."""
+    how many sit in each node. Needs the lens validated (the raw groupings come from it; `raw_pca`
+    names the PCA that made them)."""
     from services.lenses.raw import lens_marks as find_marks
     from services.lenses.store import lens_dir
 
@@ -627,14 +630,14 @@ def start_details(request: Request, session_id: str, name: str, body: DetailsReq
 @router.get("/sessions/{session_id}/lenses/{name}/details")
 def lens_details(session_id: str, name: str, version: Optional[str] = None) -> Dict[str, Any]:
     """A lens version's node details (a mass-mean lens's layer details); 404 until worked out."""
-    from services.lenses.store import lens_dir, read_manifest
+    from services.lenses.store import answers, lens_dir, read_manifest
 
     try:
         folder = lens_dir(session_id, name)
         manifest = read_manifest(folder)
     except (FileNotFoundError, ValueError) as e:
         raise _fail(e)
-    key = "mass_mean" if manifest.kind == "mass_mean" else (version or manifest.current or "")
+    key = "mass_mean" if answers(manifest)["position"] else (version or manifest.current or "")
     path = folder / "details" / f"{key}.json"
     if not path.exists():
         raise HTTPException(status_code=404, detail=f"No details for '{name}' {key} yet")
@@ -644,7 +647,10 @@ def lens_details(session_id: str, name: str, version: Optional[str] = None) -> D
 
 @router.get("/sessions/{session_id}/lenses/{name}/validation")
 def lens_validation(session_id: str, name: str) -> Dict[str, Any]:
-    """The lens's held-out scores and k profile, per layer and k (404 until it is validated)."""
+    """The lens's held-out scores and k profile, per layer and k (404 until it is validated). With
+    raw-space lines beside them (`comparison`), `raw_pca` names the PCA that made those: `exact`,
+    or `approximate` for a validation made before 2026-12-27 (services/lenses/raw.py)."""
+    from services.lenses.raw import with_method
     from services.lenses.store import lens_dir
 
     try:
@@ -654,7 +660,7 @@ def lens_validation(session_id: str, name: str) -> Dict[str, Any]:
     if not path.exists():
         raise HTTPException(status_code=404, detail=f"Lens '{name}' has not been validated")
     result: Dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
-    return result
+    return with_method(result) if "comparison" in result else result
 
 
 @router.post("/sessions/{session_id}/lenses/{name}/save")
@@ -752,17 +758,17 @@ class RoutesRequest(BaseModel):
 
 @router.post("/sessions/{session_id}/lenses/{name}/routes", status_code=202)
 def start_routes(request: Request, session_id: str, name: str, body: RoutesRequest) -> Dict[str, Any]:
-    """Work out (again) a UMAP lens's pipelines, hubs and the experts involved, in the background."""
+    """Work out (again) a lens's pipelines, hubs and the experts involved, in the background."""
     from services.jobs.scheduler import JobScheduler
     from services.lenses.data import session_dir
-    from services.lenses.store import lens_dir, read_manifest
+    from services.lenses.store import answers, lens_dir, read_manifest
 
     try:
         session = session_dir(session_id).name
         folder = lens_dir(session, name)
         if not (folder / "lens.json").exists():
             raise FileNotFoundError(f"Lens '{name}' not found in {session}")
-        if read_manifest(folder).kind != "umap":
+        if not answers(read_manifest(folder))["nodes"]:
             raise ValueError(f"'{name}' is a mass-mean lens: it has no expert routes of its own")
     except (FileNotFoundError, ValueError) as e:
         raise _fail(e)
@@ -782,19 +788,19 @@ class AxesRequest(BaseModel):
 
 @router.post("/sessions/{session_id}/lenses/{name}/axes", status_code=202)
 def start_axes(request: Request, session_id: str, name: str, body: AxesRequest) -> Dict[str, Any]:
-    """The axes analysis of a UMAP lens's capture (DESIGN.md C8), in the background: how many
+    """The axes analysis of a lens's capture (DESIGN.md C8), in the background: how many
     designed attributes each technique recovers, layer by layer, against decoys."""
     from services.jobs.scheduler import JobScheduler
     from services.lenses.data import session_dir
-    from services.lenses.store import lens_dir, read_manifest
+    from services.lenses.store import answers, lens_dir, read_manifest
 
     try:
         session = session_dir(session_id).name
         folder = lens_dir(session, name)
         if not (folder / "lens.json").exists():
             raise FileNotFoundError(f"Lens '{name}' not found in {session}")
-        if read_manifest(folder).kind != "umap":
-            raise ValueError(f"'{name}' is a mass-mean lens: the axes analysis reads a UMAP lens's capture")
+        if not answers(read_manifest(folder))["nodes"]:
+            raise ValueError(f"'{name}' is a mass-mean lens: the axes analysis reads the capture of a lens with nodes")
     except (FileNotFoundError, ValueError) as e:
         raise _fail(e)
     scheduler: JobScheduler = request.app.state.jobs
@@ -809,7 +815,8 @@ def start_axes(request: Request, session_id: str, name: str, body: AxesRequest) 
 
 @router.get("/sessions/{session_id}/lenses/{name}/axes")
 def lens_axes(session_id: str, name: str, version: Optional[str] = None) -> Dict[str, Any]:
-    """The axes analysis, with the UMAP lens's own rows from its validation at `version`."""
+    """The axes analysis, with the lens's own rows from its validation at `version` (under the
+    key `umap`, from when every lens of nodes was a UMAP lens)."""
     from services.lenses.axes import serve_axes
     from services.lenses.store import lens_dir
 

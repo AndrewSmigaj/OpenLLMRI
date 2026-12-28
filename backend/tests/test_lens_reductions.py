@@ -36,7 +36,7 @@ from services.lenses.validate import planted_layers, self_check
 
 ROWS = planted_layers(60, 64, 1)[0]
 A_NODE_LENS = {"nodes": True, "flows": True, "places": True, "versions": {"k_max": 40, "levels": True},
-               "position": False}
+               "position": False, "seeded": True}  # a UMAP lens's; PCA grouped by Ward has no seed in it
 
 
 def build_pca(root: Path, name: str = "pca", **params: Any) -> Dict[str, Any]:
@@ -126,7 +126,7 @@ def test_a_pca_build_finds_the_classes_names_its_reduction_and_opens(lake: Path)
     assert manifest.self_check and manifest.self_check["passed"]
     assert "umap-learn" not in manifest.provenance.libraries and "scikit-learn" in manifest.provenance.libraries
     listed = summary(manifest, folder)
-    assert listed["kind"] == "pca" and listed["answers"] == A_NODE_LENS
+    assert listed["kind"] == "pca" and listed["answers"] == A_NODE_LENS | {"seeded": False}
     view = open_lens(SESSION, "pca")
     assert view.nodes.shape == (40, 3) and (folder / "routes.json").exists()
 
@@ -188,7 +188,8 @@ def test_records_from_before_reductions_were_named_read_as_umap_and_ward(lake: P
     with pytest.raises(ValidationError, match="a pca lens with umap settings"):
         LensManifest.model_validate(written | {"kind": "pca"})
     axis = LensManifest(name="axis", kind="mass_mean", session_id=SESSION)  # its settings are unused
-    assert answers(axis) == {"nodes": False, "flows": False, "places": False, "versions": None, "position": True}
+    assert answers(axis) == {"nodes": False, "flows": False, "places": False, "versions": None, "position": True,
+                             "seeded": False}
     assert summary(read_manifest(lens(lake)), lens(lake))["answers"] == A_NODE_LENS
 
 
@@ -218,7 +219,8 @@ def test_the_build_route_takes_todays_request_and_a_tagged_one(client: TestClien
     listed = {found["name"]: found for found in client.get(f"/api/sessions/{SESSION}/lenses").json()}
     assert listed["synth"]["kind"] == "umap" and listed["synth"]["settings"]["reduction"] == "umap"
     assert listed["pca"]["kind"] == "pca" and listed["pca"]["settings"]["components"] == 4
-    assert listed["pca"]["answers"]["places"] and listed["synth"]["answers"] == listed["pca"]["answers"]
+    assert listed["pca"]["answers"]["places"]  # the two differ only in whether a seed matters
+    assert listed["synth"]["answers"] == listed["pca"]["answers"] | {"seeded": True}
     assert client.get(f"/api/sessions/{SESSION}/lenses/pca/flows").status_code == 200
     for refused in ({"reduction": "pca", "components": 500}, {"reduction": "pca", "n_neighbors": 15},
                     {"reduction": "tsne"}, {"components": 20}):

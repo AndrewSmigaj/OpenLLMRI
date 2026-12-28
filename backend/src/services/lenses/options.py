@@ -27,7 +27,7 @@ from services.lenses.data import (
     load_items,
     session_dir,
 )
-from services.lenses.reductions import METRICS, UmapSettings, describe
+from services.lenses.reductions import METRICS, Umap, UmapSettings, describe
 from services.lenses.store import HoldoutDesign, declared_holdout
 from services.lenses.versions import AUTO_METHODS
 
@@ -84,9 +84,10 @@ def capture_options(session_id: str, lake: Optional[Path] = None) -> Dict[str, A
 
 def lens_methods() -> Dict[str, Any]:
     """The reductions, groupings and automatic k methods a lens build can use, with their defaults.
-    Each reduction comes with its settings' ranges and what its space can be read for, each
-    grouping with whether it has a tree and the largest k a lens answers with it; the top-level
-    `defaults` are a UMAP lens's with Ward, the form's starting point."""
+    Each reduction comes with its settings' ranges, what its space can be read for, what a search
+    of it tries to start with and what a fit of it costs; each grouping with whether it has a tree
+    and the largest k a lens answers with it. The top-level `defaults`, and `tuning`'s grid and
+    seconds per fit, are a UMAP lens's with Ward: the form's starting point."""
     return {
         "reductions": describe(),
         "groupings": groupings.describe(),
@@ -103,12 +104,14 @@ def lens_methods() -> Dict[str, Any]:
 
 
 def _tuning_defaults() -> Dict[str, Any]:
-    """What a lens search starts from (DESIGN.md C4), and the numbers its time estimate uses."""
-    from services.lenses.search import MAX_SETTINGS, SECONDS_PER_FIT, LensSearchParams
+    """What a lens search starts from (DESIGN.md C4), and the numbers its time estimate uses. The
+    grid and the seconds per fit are UMAP's; each reduction's own are in the reductions' list
+    (`search`, `seconds_per_fit`)."""
+    from services.lenses.search import MAX_SETTINGS, LensSearchParams
 
     defaults = LensSearchParams(session_id="", source_lens="")
-    return {"grid": defaults.grid.model_dump(), "k_min": defaults.k_min, "k_max": defaults.k_max,
+    return {"grid": Umap.grid().model_dump(), "k_min": defaults.k_min, "k_max": defaults.k_max,
             "test_share": HoldoutDesign().test_share, "n_folds": defaults.n_folds,
             "family_field": None,  # each lens's own hold-out design
-            "max_settings": MAX_SETTINGS, "seconds_per_fit": list(SECONDS_PER_FIT),
+            "max_settings": MAX_SETTINGS, "seconds_per_fit": list(Umap.fit_seconds),
             "workers": default_workers(), "draws": defaults.draws}

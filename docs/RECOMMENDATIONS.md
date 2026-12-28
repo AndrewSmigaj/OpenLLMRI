@@ -1258,3 +1258,19 @@ backend's lens code read whole and three short probes on the tank capture. Nothi
   test. **Suggestion:** one axis per value, each against the rest, in one lens, read as the value
   whose axis an item sits highest on (put to Andrew as L68; answered the same night: a small
   step of its own after the new kinds of lens).
+- **The tank lens's stored raw-space lines are older than they look** (found 2026-12-27, the step
+  that changed everything reading a lens). `tank-k5-n15`'s validation was made on 2026-10-08.
+  Today's code with the approximate PCA gives its raw Ward line and its ceiling exactly at all 24
+  layers, but not its spectral line (31 of 216 cells differ, by up to 0.02 of κ, most at k 9 and
+  10) nor two cells of its relevant neurons' line (the fourth decimal of an AMI). Four versions of
+  the code (before the new kinds of lens, and after each of their three steps) agree with each
+  other in every cell, so the change lies between October and that plan; it was not looked for.
+  The record also has no decoys, which later validations score. **Suggestion:** validate the
+  demonstration lenses again before their cards and reports are written (the roadmap's bulk run),
+  so every one carries the exact PCA, decoys and today's spectral line. It changes stored evidence,
+  so cards already written on them would read out of date: Andrew's word first.
+- **How much the exact PCA moves a comparison** (the same check, `tank-k5-n15`): raw Ward's
+  held-out κ moves by a median of 0.015 across layers and k, by more than 0.05 in 10 of 216 cells,
+  in no direction; at three layers (12, 14, 20) whether the lens sits above raw Ward at k 5
+  depends on which PCA made the line. A difference between a lens and raw Ward smaller than about
+  0.05 of κ in a record marked `approximate` should not be read as a difference.

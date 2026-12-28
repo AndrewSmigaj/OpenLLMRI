@@ -45,14 +45,14 @@ class TestsRequest(BaseModel):
 
 def _lens(session_id: str, name: str) -> Any:
     """The lens's folder and manifest; 404 for no such lens, 400 for a mass-mean lens."""
-    from services.lenses.store import lens_dir, read_manifest
+    from services.lenses.store import answers, lens_dir, read_manifest
 
     folder = lens_dir(session_id, name)
     if not (folder / "lens.json").exists():
         raise HTTPException(status_code=404, detail=f"Lens '{name}' not found in {session_id}")
     manifest = read_manifest(folder)
-    if manifest.kind != "umap":
-        raise HTTPException(status_code=400, detail=f"'{name}' is a {manifest.kind} lens: cards are for UMAP lenses")
+    if not answers(manifest)["nodes"]:
+        raise HTTPException(status_code=400, detail=f"'{name}' is a mass-mean lens: cards are for lenses with nodes")
     return folder, manifest
 
 

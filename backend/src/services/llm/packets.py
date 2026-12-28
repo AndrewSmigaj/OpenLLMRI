@@ -25,8 +25,9 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 
+from services.lenses.reductions import layer_settings
 from services.lenses.splits import SPLIT_MIN_ITEMS, SPLIT_MIN_SHARE, branches_of
-from services.lenses.store import UmapLensSettings, lens_settings
+from services.lenses.store import lens_settings
 
 Array = np.ndarray[Any, Any]
 
@@ -409,10 +410,10 @@ def _lens_layer(p: Packet, ev: LensEvidence, li: int, axis_values: Dict[str, Lis
     k = int(nodes.max()) + 1
     p.fact(f"{tag} nodes", k)
     settings = lens_settings(ev.manifest.get("settings") or {})
-    if isinstance(settings, UmapLensSettings) and settings.per_layer is not None:  # this layer's own UMAP settings, tuned or set by hand
+    if settings.per_layer is not None:  # this layer's own settings, tuned or set by hand, as its reduction names them
         how = "tuned" if settings.source_at(li) == "tuned" else "set by hand"
-        p.fact(f"{tag} UMAP neighbours ({how})", settings.per_layer[li].n_neighbors)
-        p.fact(f"{tag} UMAP dimensions ({how})", settings.per_layer[li].dimensions)
+        for what, setting in settings.per_layer[li].stated():
+            p.fact(f"{tag} {what} ({how})", setting)
     for axis, values in axis_values.items():
         p.fact(f"{tag} agreement of the nodes with {axis} (AMI, in-sample)", _ami(values, nodes))
     if li + 1 < len(view.layers):
@@ -464,8 +465,8 @@ def lens_packet(ev: LensEvidence) -> Packet:
     p.fact("layers in the lens", len(view.layers))
     settings = ev.manifest.get("settings", {})
     if not settings.get("per_layer"):  # a tuned lens states each layer's own settings instead
-        p.fact("UMAP neighbours (n_neighbors)", settings.get("n_neighbors", float("nan")))
-        p.fact("UMAP dimensions", settings.get("dimensions", float("nan")))
+        for what, setting in layer_settings(settings).stated(lens_wide=True):  # as its reduction names them
+            p.fact(what, setting)
     for axis, counts in ev.base.items():
         for value, n in sorted(counts.items(), key=lambda kv: -kv[1])[:MANY_VALUES]:
             p.fact(f"items with {axis} = {value}", n)
