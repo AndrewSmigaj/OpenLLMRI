@@ -3,7 +3,7 @@ Related: docs/DESIGN.md (the design, approved 2026-10-08: read FIRST before any 
 # Open LLMRI — Claude Code Context Engineering Guide
 
 ## Project Context
-Independent research software for building an evidence-based paradigm of how gpt-oss-20b, a Mixture-of-Experts model, understands the world and makes decisions from that understanding: which internal representations exist, where they form, how each layer transforms them, how experts route them, and how they lead to behaviour. It reads the residual stream and the expert routing with two instruments: UMAP lenses measure conceptual membership in per-layer concept spaces (nodes, and flows between them), and mass-mean lenses measure position on one designed contrast. Lenses are validated on held-out scene families and read sentence sets, scenarios and agents playing in the MUD; scaffolds, steering and ablation are tools for the study. Claude agents analyse, and their reports' numbers are checked. The context-shift question (whether the in-between state is learned, a passage, or off-manifold) belongs to that study, not to the software as a whole. The design is docs/DESIGN.md. Backend (Python FastAPI) captures and analyzes; frontend (React) visualizes. Claude Code is the analysis runtime — it designs probes, runs captures, labels outputs, and generates hypotheses.
+Independent research software for building an evidence-based paradigm of how gpt-oss-20b, a Mixture-of-Experts model, understands the world and makes decisions from that understanding: which internal representations exist, where they form, how each layer transforms them, how experts route them, and how they lead to behaviour. It reads the residual stream and the expert routing with two instruments: lenses with nodes (UMAP with Ward by default; PCA, and spectral or k-means groups, beside them) measure conceptual membership in per-layer concept spaces (nodes, and flows between them), and mass-mean lenses measure position on one designed contrast. Lenses are validated on held-out scene families and read sentence sets, scenarios and agents playing in the MUD; scaffolds, steering and ablation are tools for the study. Claude agents analyse, and their reports' numbers are checked. The context-shift question (whether the in-between state is learned, a passage, or off-manifold) belongs to that study, not to the software as a whole. The design is docs/DESIGN.md. Backend (Python FastAPI) captures and analyzes; frontend (React) visualizes. Claude Code is the analysis runtime — it designs probes, runs captures, labels outputs, and generates hypotheses.
 
 ## Guides Index
 
@@ -33,7 +33,7 @@ Claude Code uses these guides to execute the full pipeline:
 | `/agent-report` | Generate formatted markdown walkthrough of agent session scenarios — what the LLM saw and how it reasoned |
 | `/probe` | Co-design a new experiment |
 | `/categorize` | Classify model-generated outputs |
-| `/cluster` | Lenses: build (background jobs), choose k per layer, validate, work out node details, save; legacy schemas |
+| `/cluster` | Lenses: build (background jobs; UMAP or PCA, grouped by Ward, spectral or k-means), choose k per layer, validate, tune, work out node details, compare approaches on one capture, save; legacy schemas |
 | `/app` | Steer the open app: show a view, build a lens through the command channel, watch its event stream |
 | `/analyze` | Lens reports: read a card's evidence packet, write cards through the number checker, run the analysts in the background, test them |
 | `/pipeline` | Check pipeline state, suggest next step |
@@ -100,7 +100,7 @@ After setup, use `/server` to start the backend and frontend.
 ### 4. MoE-Specific Requirements
 - Target model: **gpt-oss-20b only** — don't abstract for multiple models yet
 - Routing: the model sends each token to its **top 4** experts, with its own gate weights (a softmax over those four); the expert view follows one rank at a time, **rank 1** by default (ranks 1–4 selectable)
-- Dimensionality reduction: **UMAP** for clustering, applied to residual stream activations: 6-D by default, or tuned per layer (3- to 12-D, chosen by held-out AMI), or set by hand per layer (minimum distance and distance metric too), with a one-layer preview before a build
+- Dimensionality reduction: **UMAP** by default for clustering, applied to residual stream activations: 6-D by default, or tuned per layer (3- to 12-D, chosen by held-out AMI), or set by hand per layer (minimum distance and distance metric too), with a one-layer preview before a build. **PCA** (exact, 50 components by default) is the second reduction; a lens has one reduction and one grouping (Ward by default, spectral or k-means), and says what it can answer (`answers` in the lens list)
 - Time: one saved lens is read at a fixed site along context steps, agent ticks or reasoning steps (DESIGN.md Part D)
 
 ### 5. Error Handling Philosophy
@@ -112,8 +112,8 @@ After setup, use `/server` to start the backend and frontend.
 ### 6. Data Flow
 ```
 PROBE FLOW: sentence set → capture (forward pass + hooks) → Parquet lake (reusable)
-ANALYSIS FLOW: Parquet → lens (UMAP + Ward per layer, k per layer; tuned by held-out AMI) → held-out validation, raw space → node details, pipelines and hubs, the axes analysis → checked reports
-READING FLOW: a saved UMAP lens → reads another capture item by item (how far out each item sits, in raw space) → lit paths, 3-D in the lens's own space
+ANALYSIS FLOW: Parquet → lens (a reduction and a grouping per layer: UMAP + Ward by default, or PCA, spectral, k-means; k per layer; tuned by held-out AMI) → held-out validation, raw space → node details, pipelines and hubs, the axes analysis → checked reports
+READING FLOW: a saved lens with nodes → reads another capture item by item (how far out each item sits, in raw space) → lit paths, 3-D in the lens's own space
 TIME FLOW: a saved lens → read at a fixed site along context steps, ticks or reasoning steps → timelines (DESIGN.md D)
 ```
 

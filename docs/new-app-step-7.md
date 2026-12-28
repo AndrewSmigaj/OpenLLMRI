@@ -30,11 +30,11 @@ listed under "Lenses this plan made".
 
 ## State
 
-Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Andrew answered L64 and L65 the same evening, each the recommended choice: Build's charts keep following their box, and the six throwaway lenses stay until this plan is finished, then go. The layers at a glance is built and walked the same evening. Andrew answered L66 that night, in chat: Claude's recommendation, which was to build both small additions (a click on a point opening the observatory there, and a held-out score with each plot). Both are built and walked. Part B's reading and design (B0) is done the same night: the backend's lens code read whole, three probes run, the two interfaces and the record written into the plan, six corrections to the plan, the certainty table redone (the last entry below). Its two questions (L67, L68) were answered the same night with Claude's recommendation on both: the comparison inside a validation moves to the exact PCA (built in B3), and a mass-mean lens with one axis per value is a small step of its own after this plan. B1, the reductions, is built the same night: UMAP sits behind the new interface and gives the same lens to the last number, PCA is the second reduction, a lens's record names its reduction, and a lens says what it can answer. B2, the groupings, is built the same day: Ward sits behind its own interface and gives the same lens to the last number, spectral and k-means are the two other groupings, a lens without a tree keeps its groups for every k from 1 to 20 so that a new k is still a new version with no refit, and a lens says what its grouping answers. Andrew answered L69 the same day, in chat: Build's line under "Grouping and site" keeps naming the three groupings. B3, everything that reads a lens, is built the same day: validation, tuning, readings, routes, the axes analysis, node details and the reports' evidence ask a lens what it can answer, so a lens of any reduction and grouping goes through all of them; tuning searches the lens's own reduction and keeps its grouping; the raw-space comparison is worked out by the exact PCA, and each record names the method that made its lines. One of its checks did not hold as written (the stored raw-space lines of the tank lens, made in October, are not given exactly by any of four versions of the code; its entry says what does hold). B4, the workshop's form and the labels, is built the same day: the form builds and tunes a lens of any reduction and grouping, one of each in view at a time; whatever reads a lens asks it what it answers and names its own reduction and grouping; the room is walked whole at both sizes with a lens on PCA with K-means built, validated, cut, searched and analysed from its forms, and one on PCA with Ward. The backend changed in one function (the axes analysis serves the lens's own rows under `nodes`). Andrew answered L70 on 2026-12-28, with the hand-over: Claude's recommendation, so Build's note beside the "levels" choice keeps its added words. B5, the `/cluster` skill, is done (2026-12-28): the skill names the new kinds of lens in every operation that takes them and holds a worked example of three approaches on one capture; every command it gained was run as written. Next: B6, the first lenses of the new kinds on the tank capture, and their records.
+Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Andrew answered L64 and L65 the same evening, each the recommended choice: Build's charts keep following their box, and the six throwaway lenses stay until this plan is finished, then go. The layers at a glance is built and walked the same evening. Andrew answered L66 that night, in chat: Claude's recommendation, which was to build both small additions (a click on a point opening the observatory there, and a held-out score with each plot). Both are built and walked. Part B's reading and design (B0) is done the same night: the backend's lens code read whole, three probes run, the two interfaces and the record written into the plan, six corrections to the plan, the certainty table redone (the last entry below). Its two questions (L67, L68) were answered the same night with Claude's recommendation on both: the comparison inside a validation moves to the exact PCA (built in B3), and a mass-mean lens with one axis per value is a small step of its own after this plan. B1, the reductions, is built the same night: UMAP sits behind the new interface and gives the same lens to the last number, PCA is the second reduction, a lens's record names its reduction, and a lens says what it can answer. B2, the groupings, is built the same day: Ward sits behind its own interface and gives the same lens to the last number, spectral and k-means are the two other groupings, a lens without a tree keeps its groups for every k from 1 to 20 so that a new k is still a new version with no refit, and a lens says what its grouping answers. Andrew answered L69 the same day, in chat: Build's line under "Grouping and site" keeps naming the three groupings. B3, everything that reads a lens, is built the same day: validation, tuning, readings, routes, the axes analysis, node details and the reports' evidence ask a lens what it can answer, so a lens of any reduction and grouping goes through all of them; tuning searches the lens's own reduction and keeps its grouping; the raw-space comparison is worked out by the exact PCA, and each record names the method that made its lines. One of its checks did not hold as written (the stored raw-space lines of the tank lens, made in October, are not given exactly by any of four versions of the code; its entry says what does hold). B4, the workshop's form and the labels, is built the same day: the form builds and tunes a lens of any reduction and grouping, one of each in view at a time; whatever reads a lens asks it what it answers and names its own reduction and grouping; the room is walked whole at both sizes with a lens on PCA with K-means built, validated, cut, searched and analysed from its forms, and one on PCA with Ward. The backend changed in one function (the axes analysis serves the lens's own rows under `nodes`). Andrew answered L70 on 2026-12-28, with the hand-over: Claude's recommendation, so Build's note beside the "levels" choice keeps its added words. B5, the `/cluster` skill, is done (2026-12-28): the skill names the new kinds of lens in every operation that takes them and holds a worked example of three approaches on one capture; every command it gained was run as written. On Andrew's word of 2026-12-28 a mass-mean lens's entry in the lens list stopped carrying settings it never used (its own entry below). B6, the first lenses of the new kinds on the whole tank capture, is done the same day: five lenses, one of each new kind, and a tuned PCA lens, each validated, put beside the capture's UMAP lens in the workshop and opened in the observatory; on these 499 items the six kinds reach the same best held-out score within 0.02, and differ in where they reach it and how well they hold across layers. One bug surfaced and was mended (a chart left blank after its box was taken away and put back). Part B is built. Next: the thirteen throwaway lenses removed by hand (L65), then the closing report.
 
 ## In flight
 
-Nothing: B5 is written, checked and recorded (the last entry). B6, the first PCA, spectral and k-means lenses on the tank capture, is next; its check decision goes in before any lens is built.
+Nothing: B6 is built, pictured and recorded (the last entry). Next is the removal of the thirteen throwaway `walk-…` lenses by hand, each listed with its verdict, then the closing report; then the mass-mean lens with one axis per value, on a short plan of its own.
 
 ## Checklist
 
@@ -62,7 +62,7 @@ Part B, the new kinds of lens (the backend opened for it alone):
 - [x] B3. Everything that reads a lens, with the cross-check on the tank capture (as B0 corrected it); the raw-space comparison on the exact PCA, each record naming its method (L67)
 - [x] B4. The workshop's form and the labels
 - [x] B5. The `/cluster` skill, with a worked example
-- [ ] B6. First lenses and records
+- [x] B6. First lenses and records
 
 ## Lenses this plan made
 
@@ -83,6 +83,12 @@ All on the tank capture (`session_1434a9be`), about 100 items each (the axis: th
 | `walk-kinds-spectral` (UMAP with spectral groups, 100 items, k 5; validated; v2 to v4 drafts cut by elbow, silhouette and k 20; 676 KB) | step B5, the worked example | the skill's commands; the first spectral lens built through the live route |
 | `walk-kinds-axis` (mass-mean, aquarium at −1 and vehicle at +1; 540 KB) | step B5, the worked example | the skill's commands |
 | `walk-kinds-pca-kmeans-tuned` (the search of `walk-kinds-pca-kmeans` over 10 and 20 components, one test draw; 5.4 MB) | step B5, the `/cluster` skill's smallest search of a PCA lens, run as written | the skill's command |
+
+**Kept, not throwaways** (B6, 2026-12-28; the names are Claude's proposals): six real lenses on
+the whole tank capture, 499 items, each validated, none saved: `tank-k5-pca50` (PCA with 50
+components, Ward), `tank-k5-pca50-spectral`, `tank-k5-pca50-kmeans`, `tank-k5-n15-spectral` (UMAP
+with 15 neighbours in 6-D, spectral groups), `tank-k5-n15-kmeans`, and `tank-k5-pca50-tuned` (the
+search of `tank-k5-pca50` over 10, 20, 50 and 100 components).
 
 ## Actions for agents
 
@@ -1549,3 +1555,115 @@ unit test and no new walk lines. What is made and shown:
 `tank-k5-pca50-spectral`, `tank-k5-pca50-kmeans`, `tank-k5-n15-spectral`, `tank-k5-n15-kmeans`;
 the search's lens `tank-k5-pca50-tuned`. They are real lenses, kept; no version is saved, no
 analyst is started, and the model stays off. The jobs run under a heavy slot.
+
+**Built** (through the live routes, as the `/cluster` skill writes its commands; two job
+workers; the model off; the jobs under a heavy slot):
+
+| Lens | Reduction, grouping | Build | Validation | On disk |
+|---|---|---|---|---|
+| `tank-k5-pca50` | PCA 50, Ward | 18 s | 133 s | 17 MB |
+| `tank-k5-pca50-spectral` | PCA 50, spectral (15 neighbours) | 15 s | 116 s | 17 MB |
+| `tank-k5-pca50-kmeans` | PCA 50, K-means | 20 s | 68 s | 17 MB |
+| `tank-k5-n15-spectral` | UMAP 15 neighbours 6-D, spectral | 59 s | 180 s | 1.8 MB |
+| `tank-k5-n15-kmeans` | UMAP 15 neighbours 6-D, K-means | 112 s | 195 s | 1.8 MB |
+| `tank-k5-pca50-tuned` | PCA tuned per layer, Ward | 398 s, the search with its build and validation | (inside) | 11 MB |
+
+Every build passed its self-check. A PCA lens's size is its layers' components: 14 of the 17 MB,
+about 590 KB a layer at 50 components. The capture's own UMAP lens is 2.5 MB.
+
+**What was measured** (held-out κ on the label, at each lens's k 5, stratified folds of 499
+items; read from the six validations by `GET …/validation`):
+
+| Lens | Best κ | At | Worst fold's accuracy there | Mean κ over the 24 layers | Layers it leads | Agreement across seeds (ARI, mean) |
+|---|---|---|---|---|---|---|
+| `tank-k5-n15` (UMAP, Ward) | 0.617 | L13 | 0.56 | 0.454 | 0 | 0.75 |
+| `tank-k5-n15-spectral` | 0.627 | L5 | 0.68 | 0.497 | 7 | 0.92 |
+| `tank-k5-n15-kmeans` | 0.617 | L13 | 0.57 | 0.464 | 2 | 0.91 |
+| `tank-k5-pca50` (PCA, Ward) | 0.624 | L5 | 0.64 | 0.476 | 1 | none: no seed in it |
+| `tank-k5-pca50-spectral` | 0.612 | L5 | 0.67 | 0.469 | 0 | 1.00 |
+| `tank-k5-pca50-kmeans` | 0.632 | L11 | 0.66 | 0.519 | 14 | 0.90 |
+
+- **The 100-item hint does not hold.** On 100 items UMAP read 0.1 above PCA. On the whole
+  capture the six kinds' best layers sit between 0.612 and 0.632, a spread smaller than the gap
+  between one lens's folds. Neither choice decides the best score here: the mean over layers is
+  0.472 for the three UMAP lenses and 0.488 for the three PCA ones; 0.465 for Ward, 0.483 for
+  spectral, 0.491 for K-means.
+- **They differ in where, and in how well they hold.** PCA with any grouping, and UMAP with
+  spectral groups, are near their best by L4 to L8 (means there 0.56 to 0.61, against 0.49 and 0.50 for
+  UMAP with Ward or K-means, which peak at L13). In the last five layers PCA with K-means keeps
+  0.53 where UMAP with Ward has fallen to 0.41. PCA with K-means is above UMAP with Ward on 20 of
+  24 layers (by 0.065 on average) and above PCA with Ward on 21. UMAP with spectral groups is above
+  UMAP with Ward on 19.
+- **The other axes read low for every kind** (best κ at k 5: register 0.27 to 0.32, structure
+  0.07 to 0.20), as on the UMAP lens.
+- **The lines compare:** every validation used the same five stratified folds as the UMAP
+  lens's (the logistic ceiling is the same number at all 24 layers in all six records).
+- **A PCA lens with Ward scores what its own validation reports for Ward in raw space,** in
+  all 216 cells (24 layers, k 2 to 10), on κ, accuracy and AMI; and the PCA lens with spectral
+  groups equals its validation's raw spectral line the same way. B1's test showed this on its
+  fixture; it holds on real data.
+- **The UMAP lens's stored raw-space lines are October's:** its record says `approximate`, and
+  its Ward line differs from today's exact one in 209 of 216 cells (by up to 0.09), its spectral
+  line in 188. That is L67's rule at work (a validation made before keeps its numbers until run
+  again), and one more reason for the suggestion that waits: validate the demonstration lenses
+  again before their cards.
+- **How steady PCA with Ward is** (the plan's lowest certainty, 60%): it reads as well as the
+  others held out (best 0.624, mean 0.476), and it is the same lens on every run. It is the
+  jumpiest from one layer to the next (mean change 0.058, the others 0.039 to 0.044; one jump of
+  0.22 from L3 to L4, where K-means on the same space moves 0.11), and K-means on the same space
+  is above it on 21 of 24 layers. Steady enough to read; not the grouping to start from on PCA.
+  Certainty now about 75%; what would settle it is still the measure under resampled items (a
+  suggestion, not built).
+- **The search of the PCA lens:** 4 settings over 24 layers, 5 folds and 5 test draws took
+  252 s to search and 340 s with its test scores (398 s with the tuned lens's build and
+  validation); the form says "about 10 min to search". The UMAP search of this capture took 29
+  minutes in October. It chose 10 components at 13 layers, 50 at 5, 20 and 100 at 3 each, and k
+  from 4 to 10.
+- **Tuned PCA beside tuned UMAP, on the same five test portions** (the two searches drew the
+  same items): at each search's headline layer the test κ is 0.639 for PCA (L5, k 5; 0.55 to
+  0.66 over the draws) and 0.676 for UMAP (L12, k 6; 0.55 to 0.68). Over all layers the tuned
+  lenses' mean test κ is 0.57 (PCA) and 0.56 (UMAP). Inside each other's range.
+
+**Pictures** (`screens/new-app/workshop/new/workshop-<size>-first-….png`, 15 at 1600×900 and 17 at 1280×800): the
+list with the new lenses; the compare panel with the six kinds on one chart (AMI, and κ), and
+with the two tuned lenses' test lines; the validation, the layers at a glance and the 3-D view
+of the PCA lens and of the UMAP lens with spectral groups, each beside the UMAP lens's own; the
+tune form of the PCA lens; the tuned PCA lens's results. In the browser no page error; the 3-D
+view of the PCA lens carries its own note on distances, the UMAP ones theirs.
+
+**Changed from the particulars:**
+- **Five lenses, not two.** The plan's row names PCA with Ward and PCA with spectral groups. All
+  five new kinds were built, so the six stand side by side and the table can say which of the
+  two choices matters; and one search, for the time and for the test-portion scores.
+- **A bug surfaced, and is mended** (the one code change of this step): in the compare panel,
+  unticking every lens and ticking one again left the chart blank. The chart hook
+  (`hooks/useEChart.ts`) made its chart once, in the first box it was given; a panel that shows
+  its box only while it has something to draw puts a new box there later, and the chart stayed
+  in the old one. It now makes the chart again when its box is a new one, and lets the old one
+  go. A test written first failed without the fix (`hooks/useEChart.test.tsx`, three tests);
+  in the browser the picture script unticks every lens and ticks six, and the chart draws. The
+  hook is shared with the Build page's charts, which gain the same mend and nothing else. The
+  app: type check and linter clean, 551 tests in 52 files, the build passes.
+- **The report waits for the plan's end.** The row says "the documents and the report"; the
+  closing report for the new kinds of lens is written once the throwaway lenses are removed (the
+  plan's order), so this entry, the documents and the pictures page carry the records until then.
+- **The project's guide** (`CLAUDE.md`) names the new kinds in its five lines that described a
+  lens as UMAP with Ward alone, and the `/cluster` skill states the times measured here.
+
+**Not tested, and why:**
+- **The walk** (`docs/testing/walks/workshop.js`, 82 checks) was not run again: one hook
+  changed, its own tests and the picture script's run cover the change, and the walk's lenses
+  and checks are as they were. It runs whole with the closing report.
+- **Node details of the new lenses** (they read the model's files; the model stays off), **a
+  saved version, cards and reports** (Save starts analysts), **a reading of another capture
+  through a PCA lens** (the tank capture has no second step to read).
+- **More than two job workers:** the backend runs with two beside the other sessions on this
+  computer; the times above are for two.
+- **Another seed, k or number of components for the five lenses:** each is one build at the
+  UMAP lens's own settings. The search covers components and k for PCA with Ward alone.
+
+**Noticed, not changed** (in `docs/RECOMMENDATIONS.md`): the form's estimate for a PCA search
+is about twice the time measured; the views show less of a PCA lens (the 3-D view keeps 27 to 40%
+of its variance and the flat plots 20 to 30%, against 90 to 98% and 79 to 96% for the UMAP lens); the tuned lens's chart sets its legend
+on the layer names (its first row overlaps them); K-means on a UMAP lens took about twice as long to build as
+spectral groups.

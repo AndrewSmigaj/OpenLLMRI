@@ -1354,3 +1354,41 @@ skill step, `docs/new-app-step-7.md`).
   scored on two labels, the others on all of them. One axis per value (LENS-62) is what puts
   them on one line; until then the skill says what each number answers, and how to build a lens
   with nodes on the axis's two labels for a nearer footing (a sentence, not a run command).
+
+## 2026-12-28 — the first lenses of the new kinds, on the whole tank capture
+
+Six lenses built and validated on the 499 items (`docs/new-app-step-7.md`, its last entry, has the
+numbers). What the step showed, and what waits for a word:
+
+- **On this capture no kind stands out, and none is ruled out.** Best held-out κ on the label is
+  0.61 to 0.63 for all six, closer than one lens's folds are to each other. What differs is the
+  layer (PCA, and UMAP with spectral groups, by L5; UMAP with Ward or K-means at L13) and the late
+  layers (PCA with K-means keeps 0.53 over L19 to L23, UMAP with Ward 0.41). The 100-item hint of
+  the day before did not hold: a reminder that 100 items say little about which kind to prefer.
+- **If one new lens is saved for the demonstration, PCA with K-means is the one to look at
+  first** (`tank-k5-pca50-kmeans`): highest on 14 of 24 layers, above the capture's UMAP lens on
+  20, and built in 20 seconds. A suggestion only: saving starts analysts, so it waits for a yes.
+- **The suggestion to validate the demonstration lenses again now has a number on it.** The tank
+  lens's stored raw-space Ward line (October, the approximate method) differs from today's exact
+  one in 209 of 216 cells, by up to 0.09 κ. Its own held-out lines are unaffected. Three minutes
+  a lens.
+- **The form's time for a PCA search is about twice the time taken:** "about 10 min to search"
+  against 4.2 minutes (4 settings, 24 layers, 5 folds, 5 draws, two workers, 499 items). The
+  estimate's PCA cost per training item (0.0013 s in the methods list) is high for this size;
+  about a quarter of it would have matched. One measurement, so a suggestion: time a second
+  capture before changing the number.
+- **The views show less of a PCA lens.** Three directions keep 27 to 40% of a PCA layer's
+  variance (a UMAP lens: 90 to 98%), and the flat plots 20 to 30% (79 to 96%). The views say so, and
+  the note under the 3-D view says what its distances mean; a group can still be apart in
+  directions neither shows. Suggestion: for a PCA lens, let the flat plots choose the two
+  directions that best part the nodes (not built; a design question).
+- **K-means on a UMAP lens took twice as long to build as spectral groups** (112 s against 59 s
+  at 499 items), though the UMAP fits are the same. Not looked into; the groups for k 1 to 20 at
+  each of 24 layers are the likely cost.
+- **The tuned lens's chart sets its legend on the layer names** (its first row overlaps them) (the same chart for a
+  UMAP lens). Small; with the axes chart's title at 1280 it makes two chart-layout mends that
+  would also show in Build.
+- **A chart could stay blank** when its box was taken away and put back: mended in the shared
+  hook, with a test. The compare panel was the place it showed (every lens unticked, then one
+  ticked); the Build page's compare panel had the same fault and has the same mend.
+

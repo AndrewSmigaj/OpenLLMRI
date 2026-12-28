@@ -413,6 +413,14 @@ building [LENS-1].
   same on every run. Held-out items are assigned by the same vote for every grouping, so the kinds
   compare. Tuning a PCA lens searches its number of components and k. These particulars are
   Claude's.
+  **The first lenses of the new kinds were built on the whole tank capture on 2026-12-28:** one
+  of each kind at the settings of its UMAP lens with Ward, and a tuned PCA lens, each validated on
+  the same folds. Held out on the label, the six kinds reach the same best score within 0.02
+  (0.61 to 0.63 κ) and differ in the layer where they reach it (PCA, and UMAP with spectral
+  groups, by L5; UMAP with Ward or K-means at L13) and in how well they hold across layers (PCA
+  with K-means highest on 14 of 24). A PCA lens with Ward scores exactly what a validation reports
+  for Ward in raw space. So on that capture no kind is ruled out, and none stands out [LENS-60].
+  The numbers are in the run log (`docs/new-app-step-7.md`, its last entry).
 - **No approach is set aside yet** (Andrew, 2026-12-27, his note with the answer to L62)
   [LENS-60]: mass-mean lenses stand among the approaches with the reductions and the groupings,
   and none of them can be ruled out so far, because which one suits depends on the part of latent
@@ -2409,6 +2417,12 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-28:** the first lenses of the new kinds built on the whole tank capture, validated,
+  put beside its UMAP lens in the workshop and opened in the observatory: five lenses, one of
+  each new kind, and a tuned PCA lens [LENS-58, LENS-60]. One bug mended on the way: a chart left
+  blank after its box was taken away and put back (the compare panel with every lens unticked,
+  then one ticked). The new kinds of lens are built; the throwaway lenses' removal and the
+  closing report follow.
 - **2026-12-28:** a mass-mean lens's entry in the lens list stops carrying UMAP and Ward
   settings it never used, on Andrew's word of the same day: its settings are served empty, and
   its record is written without them [LENS-61]. One function in the backend; no screen changes.
@@ -2867,6 +2881,11 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     approach on the same capture and puts their held-out scores side by side; it says what a
     mass-mean axis's score answers beside a lens with nodes', and does not rank one against the
     other [LENS-60].
+  - made on L62, the same day: the first lenses of the new kinds on the whole tank capture
+    [LENS-58]. Claude's own choices: all five new kinds, where the plan's row names two, so the
+    six kinds stand side by side; one search of the PCA lens with Ward; the lenses' names, which
+    are proposals; and the mend of the chart hook, which reaches the Build page's charts too (a
+    chart that stayed blank now draws; nothing else changes there).
   - his word with the next hand-over: the backend may make the one change Claude had suggested
     for a mass-mean lens's entry in the lens list, which carried UMAP and Ward settings the lens
     never used [LENS-61]. Claude's own choices: the settings are served as an empty object and

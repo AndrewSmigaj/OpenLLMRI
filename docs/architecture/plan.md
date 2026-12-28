@@ -119,8 +119,12 @@ lens of any reduction and grouping, one of each in view at a time, whatever read
 own reduction and grouping, and the room was walked whole at both sizes with lenses on PCA built from
 its forms. The `/cluster` skill's lines followed (2026-12-28): the skill names the new kinds in every
 operation that takes them and holds a worked example of three approaches built on one capture,
-validated and compared, each command run as written. Next in that plan: the first lenses of the new
-kinds on the tank capture, then the closing report.
+validated and compared, each command run as written. The first lenses of the new kinds followed the
+same day, on the whole tank capture: one of each kind and a tuned PCA lens, validated and put beside
+its UMAP lens; held out, the six kinds reach the same best score within 0.02 and differ in where they
+reach it and how well they hold across layers. On Andrew's word of that day a mass-mean lens's entry
+in the lens list no longer carries settings it never used. Next in that plan: the throwaway lenses
+removed by hand, then the closing report; then the mass-mean lens with one axis per value.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -196,7 +200,7 @@ the vocabulary set (L50) [ORDER-21].
 |---|---|---|
 | 1 | Finish the work that needs no model | done 2026-10-20: attention's test, and the four re-scores written up |
 | 2 | The two documents | done; Andrew's review through the boxes goes on alongside the new app (L38.1) |
-| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 to 5 done by 2026-10-29: the floor plan and its map, the shell, the MUD's rooms, the AI scientists, the studies room; step 6, the observatory, built 2026-12-20 and kept as built 2026-12-21, with two approved changes and Claude's picks from the critics' suggestions to build; beside it the labelling of the demonstration lenses, starting with a vocabulary run; step 7, the lens workshop: the room and the layers at a glance built and walked 2026-12-27, the new kinds of lens built the same day in the backend and in the room's form, their skill's lines written 2026-12-28, their first lenses next, then a mass-mean lens with one axis per value as a small step of its own (L68) |
+| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 to 5 done by 2026-10-29: the floor plan and its map, the shell, the MUD's rooms, the AI scientists, the studies room; step 6, the observatory, built 2026-12-20 and kept as built 2026-12-21, with two approved changes and Claude's picks from the critics' suggestions to build; beside it the labelling of the demonstration lenses, starting with a vocabulary run; step 7, the lens workshop: the room and the layers at a glance built and walked 2026-12-27, the new kinds of lens built the same day in the backend and in the room's form, their skill's lines written and their first lenses built on the whole tank capture on 2026-12-28; the throwaway lenses' removal and the closing report next, then a mass-mean lens with one axis per value as a small step of its own (L68) |
 | 4 | Slice 2, capture and jobs | needs the GPU |
 | 5 | Slice 3, the builder for sentence sets and scenarios | |
 | 6 | Slice 4, agents in scenarios | |
@@ -542,7 +546,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 4 | The characters | a character written for each non-player character (the greeter, an AI with a form, L38.3; each department's AI scientists), each placed in its room as a character visitors can look at and read about; their minds come with slice 11 [MUD-31, ROOM-18]. Reshaped by Andrew on 2026-10-28: a roster of scientists of many views, brainstormed with him department by department, and a cold storage room (below) [MUD-33 to MUD-38, ROOM-27, ORDER-25] |
 | 5 | The studies room | every study from `GET /api/studies`, with its question, sets, captures, lenses, findings, ledger, status, showcase and department [STUDY-3, STUDY-4, ROOM-17]. **Done 2026-10-29:** list plus details, notes read in the room (`GET /api/studies/<id>/notes`, only the notes a study names), the showcase figure, `study <name>` in the jump box, a board of every study in the MUD's studies room, and study files for the three studies that had none (Andrew's answers to four questions) |
 | 6 | The observatory | everything in Layers, laid out with folding panels and the details panel; attention's write as a lens source with its Sankey as the attention row, and brought by attention on the expert node cards (approved 2026-12-21, L35.1 and L35.2) [ROOM-3, LENS-55, LENS-56, APP-37]. **Built 2026-12-20** (below) and kept as built 2026-12-21; the network of latent space shown in it since 2026-12-21 [ROOM-35]; the attention row and the share brought by attention built on 2026-12-22 by a plan of their own (L50) [ORDER-21, ROOM-37] |
-| 7 | The lens workshop | everything in Build [ROOM-4]; the new kinds of lens with it [LENS-58, LENS-59]. **Approved 2026-12-27; the room and the layers at a glance built and walked the same day** ([below](plan.md#step-7)); the new kinds of lens designed that night, their building to come; after them, as a small step of its own with its own short plan, a mass-mean lens with one axis per value [LENS-62] |
+| 7 | The lens workshop | everything in Build [ROOM-4]; the new kinds of lens with it [LENS-58, LENS-59]. **Approved 2026-12-27; the room and the layers at a glance built and walked the same day** ([below](plan.md#step-7)); the new kinds of lens designed that night and built by 2026-12-28, with their first lenses on the whole tank capture; the throwaway lenses' removal and the closing report to come; after them, as a small step of its own with its own short plan, a mass-mean lens with one axis per value [LENS-62] |
 | 8 | The departments | the four department rooms, each opening the shared rooms with its own studies loaded and showing its boards; the polysemy lab stays its own room inside linguistics, with its view [ROOM-15, ROOM-17, ROOM-21] |
 | 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24] |
 | 10 | The library | the papers and articles we write [ROOM-5] |
@@ -1703,6 +1707,11 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-28:** the first lenses of the new kinds built on the whole tank capture (five, one of
+  each kind, and a tuned PCA lens), validated and compared with its UMAP lens [LENS-58, LENS-60];
+  a mass-mean lens's entry in the lens list stops carrying settings it never used, on Andrew's
+  word [LENS-61]; a chart left blank after its box was put back is mended. The new kinds of lens
+  are built. The throwaway lenses' removal and the closing report follow.
 - **2026-12-28:** the `/cluster` skill's lines for the new kinds of lens, with a worked example of
   three approaches on one capture, each command run as written [LENS-58, LENS-59]. Andrew's answer
   to L70 the same day: Build's note on choosing k by levels keeps its added words. The first

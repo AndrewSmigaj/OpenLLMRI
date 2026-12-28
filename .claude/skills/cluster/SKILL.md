@@ -106,7 +106,9 @@ What differs from a UMAP lens with Ward:
 - **Seeds.** PCA with Ward has no chance in it: the same lens on every run, and its validation has
   no agreement across seeds to report. Spectral and k-means start from the build's `seed`.
 - **Time.** A PCA layer is fitted in a fraction of a UMAP layer's time: under 10 seconds for a
-  24-layer lens of 100 items with two job workers, beside 30 to 40.
+  24-layer lens of 100 items with two job workers, beside 30 to 40. On 499 items: 15 to 20
+  seconds for a PCA lens with any grouping; a UMAP lens about one minute with spectral groups and
+  two with k-means.
 
 The backend lists both, with every setting's range and starting value, what a search tries for
 each reduction (OP-L7) and each grouping's top k:
@@ -246,7 +248,8 @@ without training on the family's other items, so the folds hold out whole famili
 across labels instead (the result says so), placed so that each class is about as common in
 every fold as overall (`folds.balance` gives each fold's class shares and the worst gaps). Every
 k from 2 to 10 is scored at every layer, with five decoys per axis for the axes analysis (OP-L10),
-the same draw it scores. A 24-layer lens takes a few minutes.
+the same draw it scores. A 24-layer lens takes a few minutes (on 499 items with two job workers:
+one to two for a PCA lens, three for a UMAP lens).
 
 ```bash
 curl -s -X POST http://localhost:8000/api/sessions/SID/lenses/NAME/validate \
@@ -315,7 +318,10 @@ workers, so 25 to 40 at five draws. The time divides by the job workers (`tuning
 17 minutes a draw, 83 at five. A PCA lens's default grid is 4 settings (components 10, 20, 50,
 100), and each fit is far quicker. The backend's own estimate is draws × settings × layers × folds
 × (a × training items + b) seconds, over the workers, with a and b the reduction's
-`seconds_per_fit` in the methods list (UMAP 0.005 and 0.25; PCA 0.0013 and 0.1). The CPU lane runs
+`seconds_per_fit` in the methods list (UMAP 0.005 and 0.25; PCA 0.0013 and 0.1). Measured on 499
+items with two workers, a PCA lens's default search at five draws took about four minutes to
+search and under seven with the tuned lens's build and validation: less than half its estimate.
+The CPU lane runs
 one job at a time, so builds queue behind it.
 
 ```bash
@@ -600,7 +606,8 @@ beside the experts'; a cluster pipeline lights its chain and its members (`sel: 
 Which approach suits a set is found by trying. This builds a small lens of each on one capture,
 validates them and puts their held-out scores side by side: a PCA lens with k-means groups, a UMAP
 lens with spectral groups, and a mass-mean axis. About two and a half minutes with two job
-workers, on 100 items; leave `"filters"` out for the whole capture. Replace `SID`; `NAME`, a short
+workers, on 100 items; leave `"filters"` out for the whole capture (about six minutes on 499
+items). Replace `SID`; `NAME`, a short
 stem (the lenses are `NAME-pca-kmeans`, `NAME-spectral` and `NAME-axis`); and `A` and `B`, two of
 the capture's labels.
 
