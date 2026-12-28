@@ -1319,3 +1319,36 @@ backend's lens code read whole and three short probes on the tank capture. Nothi
   L70 a step late). **Suggestion for the retirement step's plan:** list every line Build prints
   from the backend, so a change to a list is checked against the frozen page when it is made.
 
+## 2026-12-28 — the `/cluster` skill's lines for the new kinds of lens
+
+Written while running each of the skill's new commands as written (the run log's entry for the
+skill step, `docs/new-app-step-7.md`).
+
+- **On 100 items the grouping mattered less than the reduction** (a hint, not a finding: one
+  capture, 100 items, stratified folds). Best held-out κ on the label: UMAP with spectral groups
+  0.725, UMAP with Ward 0.71, PCA with K-means 0.61, PCA with Ward 0.60. The first lenses on the
+  whole tank capture (the next step) say whether it holds at 499 items.
+- **A mass-mean lens's entry in the list carries UMAP and Ward settings it never used**
+  (`settings.reduction: umap`, `grouping: ward`, neighbours and the rest: the record's starting
+  values). Nothing reads them for an axis, and the skill's side-by-side command asks
+  `answers.position` first, but an agent that printed `settings` for every lens would be misled.
+  **Suggestion:** serve an axis's `settings` as null, or leave them out of its record. A backend
+  change outside the new kinds of lens, so it waits for a word.
+- **One refusal, two status codes:** a k above 20 or "levels" for a grouping without a tree
+  answers 422 from a build or a preview (the request's own check) and 400 from a new version (the
+  route's). The reason reads the same. The skill names both. Making them one code is a small
+  backend change if wanted.
+- **A search's k stops at 10 for every grouping,** though a lens without a tree keeps its groups
+  up to 20 and a new version can take them. The validation's k profile stops at 10 too, so the
+  two agree; a wider profile for groupings that keep more is a change to both, not asked for.
+- **A PCA lens is about ten times a UMAP lens on disk** at 100 items (6.6 MB beside 0.7): it
+  keeps each layer's components (about 250 KB a layer at 20 components) where UMAP keeps a small
+  fitted object. Lake data, not the repo's; at 50 components and 499 items it will be larger, and
+  the next step measures it.
+- **`CLAUDE.md` still describes a lens as UMAP with Ward alone** (its lines on dimensionality
+  reduction and on the analysis flow). True of the default, silent on the rest. For the records
+  of the next step, when the first real lenses of the new kinds exist.
+- **The worked example does not rank a mass-mean axis against lenses with nodes:** the axis is
+  scored on two labels, the others on all of them. One axis per value (LENS-62) is what puts
+  them on one line; until then the skill says what each number answers, and how to build a lens
+  with nodes on the axis's two labels for a nearer footing (a sentence, not a run command).

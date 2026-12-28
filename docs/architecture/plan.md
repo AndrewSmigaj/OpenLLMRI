@@ -117,7 +117,10 @@ and the raw-space comparison is worked out by the exact PCA, each record naming 
 its lines. The workshop's form and the labels followed (2026-12-27): the form builds and tunes a
 lens of any reduction and grouping, one of each in view at a time, whatever reads a lens names its
 own reduction and grouping, and the room was walked whole at both sizes with lenses on PCA built from
-its forms. Next in that plan: the `/cluster` skill's lines, then the first lenses of the new kinds.
+its forms. The `/cluster` skill's lines followed (2026-12-28): the skill names the new kinds in every
+operation that takes them and holds a worked example of three approaches built on one capture,
+validated and compared, each command run as written. Next in that plan: the first lenses of the new
+kinds on the tank capture, then the closing report.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -193,7 +196,7 @@ the vocabulary set (L50) [ORDER-21].
 |---|---|---|
 | 1 | Finish the work that needs no model | done 2026-10-20: attention's test, and the four re-scores written up |
 | 2 | The two documents | done; Andrew's review through the boxes goes on alongside the new app (L38.1) |
-| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 to 5 done by 2026-10-29: the floor plan and its map, the shell, the MUD's rooms, the AI scientists, the studies room; step 6, the observatory, built 2026-12-20 and kept as built 2026-12-21, with two approved changes and Claude's picks from the critics' suggestions to build; beside it the labelling of the demonstration lenses, starting with a vocabulary run; step 7, the lens workshop: the room and the layers at a glance built and walked 2026-12-27, the new kinds of lens built the same day in the backend and in the room's form, their skill's lines and first lenses next, then a mass-mean lens with one axis per value as a small step of its own (L68) |
+| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 to 5 done by 2026-10-29: the floor plan and its map, the shell, the MUD's rooms, the AI scientists, the studies room; step 6, the observatory, built 2026-12-20 and kept as built 2026-12-21, with two approved changes and Claude's picks from the critics' suggestions to build; beside it the labelling of the demonstration lenses, starting with a vocabulary run; step 7, the lens workshop: the room and the layers at a glance built and walked 2026-12-27, the new kinds of lens built the same day in the backend and in the room's form, their skill's lines written 2026-12-28, their first lenses next, then a mass-mean lens with one axis per value as a small step of its own (L68) |
 | 4 | Slice 2, capture and jobs | needs the GPU |
 | 5 | Slice 3, the builder for sentence sets and scenarios | |
 | 6 | Slice 4, agents in scenarios | |
@@ -221,6 +224,10 @@ capture work.
 
 None is open but the standing last question (L25), on
 [the design page](design.md#decisions-needed).
+
+L69 and L70 were answered on 2026-12-27 and 2026-12-28, each Claude's recommendation: the two
+lines the old Build form prints from the backend's list keep the words they gained with the new
+groupings (the line under "Grouping and site", and the note on choosing k by levels).
 
 L67 and L68 were answered on 2026-12-27, with the night's hand-over, each Claude's
 recommendation:
@@ -1696,6 +1703,10 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-28:** the `/cluster` skill's lines for the new kinds of lens, with a worked example of
+  three approaches on one capture, each command run as written [LENS-58, LENS-59]. Andrew's answer
+  to L70 the same day: Build's note on choosing k by levels keeps its added words. The first
+  lenses of the new kinds follow.
 - **2026-12-27:** the new kinds of lens built: reductions, groupings and everything that reads a
   lens in the backend, then the workshop's form and the labels in the app, walked whole at both
   sizes [LENS-58, LENS-60, LENS-61]. Two small wordings of the old Build form changed with the

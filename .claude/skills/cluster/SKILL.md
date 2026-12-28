@@ -1,16 +1,24 @@
 ---
 name: cluster
-description: Build lenses (background jobs, k per layer, a new k without a refit, validation, node details, mass-mean axes, save) and look after legacy clustering schemas
+description: Build lenses (background jobs; UMAP or PCA, grouped by Ward, spectral or k-means; k per layer, a new k without a refit, validation, tuning, node details, mass-mean axes, save), compare approaches on one capture, and look after legacy clustering schemas
 ---
 
 # Lenses
 
 A lens groups a capture's items at one site (a token position in the residual stream), layer by
-layer (DESIGN.md C). Every layer is fitted once (6-D UMAP, then a Ward tree), k can differ per
-layer and can change later without a refit, and the build runs as a background job. A lens lives
-in `data/lake/<session>/lenses/<name>/`; saving a version copies its records and its atlas
-entries (`nodes.json`) into `data/lenses/<session>/<name>/` in the repo, and queues its reports
-(`/analyze`).
+layer (DESIGN.md C). Every layer is fitted once: a reduction (UMAP, 6-D unless told otherwise, or
+PCA), then a grouping (a Ward tree unless told otherwise, or spectral or k-means groups). k can
+differ per layer and can change later without a refit, and the build runs as a background job. A
+lens lives in `data/lake/<session>/lenses/<name>/`; saving a version copies its records and its
+atlas entries (`nodes.json`) into `data/lenses/<session>/<name>/` in the repo, and queues its
+reports (`/analyze`).
+
+**Three approaches, each kept to hand.** A lens with nodes says which items sit together at each
+layer; its kind is its reduction and its grouping (OP-L1, "Another kind of lens"). A mass-mean
+lens says where each item sits along one designed contrast (OP-L5). Which of them suits a set is
+found by trying: the worked example near the end builds one of each on the same items and
+compares them. Every operation here takes a lens with nodes of any kind unless it says otherwise,
+and a lens's entry in OP-L3's list says what it answers (`answers`).
 
 **Legacy schemas** (`data/lake/<session>/clusterings/<name>/`), built before lenses, stay
 readable: in the app, and through the lens API with `?legacy=true`. They are no longer built; the
@@ -31,9 +39,11 @@ The `/probe` and `/agent` post-run steps read these when they propose a lens.
 lens_defaults:
   source:         residual_stream
   token_position: 1
+  reduction:      umap         # or pca (then components: 50, in place of the two lines below)
   dimensions:     6            # UMAP dimensions
   n_neighbors:    15           # UMAP neighbours
-  k:              6            # per layer; or k_per_layer, or k_auto (elbow, silhouette, levels)
+  grouping:       ward         # or spectral (grouping_neighbors: 15), or kmeans
+  k:              6            # per layer; or k_per_layer, or k_auto (elbow, silhouette; levels with Ward)
 
 filter_defaults:
   last_occurrence_only: true
@@ -60,13 +70,57 @@ curl -s -X POST http://localhost:8000/api/lenses -H "Content-Type: application/j
 ```
 
 Other ways to set k: `"k_per_layer":[...24 values...]`, or `"k_auto":"elbow"`, `"silhouette"`
-or `"levels"` (the suggestion each method makes per layer, named in the version).
+or `"levels"` (the suggestion each method makes per layer, named in the version; `levels` reads a
+merge tree, so it goes with Ward alone).
 
 More UMAP settings (DESIGN.md E3): `"min_dist"` (0.1 by default) and `"metric"` (`euclidean`,
 `cosine`, `correlation` or `manhattan`), or each layer's own in `"per_layer":[{"n_neighbors":15,
 "dimensions":6,"min_dist":0.1,"metric":"euclidean"}, ...24...]` with `"sources"` saying where each
 came from (`form`, `table`, `preview`, `preview held out`). Only a search's settings read as
 tuned; settings chosen on held-out previews mark the lens's validation selection-biased.
+
+**Another kind of lens** (DESIGN.md `#lenses`). A lens with nodes is a reduction and a grouping,
+each named in the build; left out, they are UMAP and Ward. Any reduction goes with any grouping.
+
+| Field | Values | What the lens can be read for |
+|---|---|---|
+| `reduction` | `umap`, with `n_neighbors`, `dimensions`, `min_dist`, `metric` | who is near whom; distances between far groups mean little, and another seed lays a layer out differently |
+| | `pca`, with `components` (2 to 200; 50 when left out) | the layer along its main directions of variance, each neuron standardized; distances mean the same across the space, and every run gives the same lens |
+| `grouping` | `ward` | a merge tree: every k is a cut of it, its clear levels can suggest k, and every run gives the same groups |
+| | `spectral`, with `grouping_neighbors` (2 to 200; 15 when left out) | k-means on the first eigenvectors of a nearest-neighbour graph: groups that follow the items' neighbourhoods, whatever their shape |
+| | `kmeans` | round groups around their centres, from ten starts at each k |
+
+```bash
+curl -s -X POST http://localhost:8000/api/lenses -H "Content-Type: application/json" \
+  -d '{"session_id":"SID","name":"NAME","reduction":"pca","components":20,"grouping":"kmeans","k":5,"filters":{"max_items":100},"created_by":"claude-code"}'
+```
+
+What differs from a UMAP lens with Ward:
+- **One reduction's settings at a time.** A PCA build takes `components` and none of UMAP's four;
+  a request that mixes them is refused (422) with the reason, and so is `grouping_neighbors` for a
+  grouping other than spectral. A layer keeps at most one component fewer than its items. Each
+  layer's own settings go in `per_layer` as `{"reduction":"pca","components":20}`.
+- **A grouping without a tree keeps its groups for k from 1 to 20,** worked out at the build, so
+  a new k is still a new version with no refit (OP-L3). A k above 20 and `"k_auto":"levels"` are
+  refused with the reason; `elbow` and `silhouette` work for every grouping.
+- **Seeds.** PCA with Ward has no chance in it: the same lens on every run, and its validation has
+  no agreement across seeds to report. Spectral and k-means start from the build's `seed`.
+- **Time.** A PCA layer is fitted in a fraction of a UMAP layer's time: under 10 seconds for a
+  24-layer lens of 100 items with two job workers, beside 30 to 40.
+
+The backend lists both, with every setting's range and starting value, what a search tries for
+each reduction (OP-L7) and each grouping's top k:
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/lenses/methods | $PY -c "
+import json, sys
+m = json.load(sys.stdin)
+for r in m['reductions']:
+    print(r['id'], '| seeded:', r['seeded'], '| settings:', r['settings'])
+    print('    a search tries:', r['search'], '| seconds per fit:', r['seconds_per_fit'])
+for g in m['groupings']:
+    print(g['id'], '| tree:', g['tree'], '| seeded:', g['seeded'], '| top k:', g['k_max'], '| settings:', g['settings'])"
+```
 
 **What the lens is built on** (`"source"`, DESIGN.md `#attention-nodes`): `residual_stream` (the
 default: the token's state after each layer), `expert_output` (what the experts write at each
@@ -92,8 +146,8 @@ whole `scene` families when the items have them, else stratified folds. To set i
 Family folds beyond `max_folds` merge round-robin, each still holding out whole families.
 
 **Which items.** The capture says what there is to choose from (its labels, steps, sources,
-category fields, declared hold-out and item counts), and the backend its defaults, metrics and
-ways to set k:
+category fields, declared hold-out and item counts), and the backend its defaults, reductions,
+groupings and ways to set k:
 
 ```bash
 curl -s http://localhost:8000/api/captures/SID/lens-options
@@ -121,7 +175,7 @@ curl -s http://localhost:8000/api/jobs/JOB_ID
 ```
 
 `state` goes queued, running (with `progress`), done. A failure carries `error` and `log_tail`.
-A 24-layer lens takes about a minute.
+A 24-layer UMAP lens takes about a minute; a PCA lens is quicker (OP-L1).
 
 ### OP-L3: List, open, choose a new k, save
 
@@ -136,6 +190,37 @@ curl -s -X POST http://localhost:8000/api/sessions/SID/lenses/NAME/save \
 
 A legacy schema opens through the same endpoints with `?legacy=true`. Saving freezes a
 version and copies its records into `data/lenses/<session>/<name>/` in the repo.
+
+**What the list says of each lens.** `kind` (`umap`, `pca` or `mass_mean`), `settings` (with its
+`reduction`, that reduction's settings, its `grouping` and, for spectral, `grouping_neighbors`),
+`k_per_layer`, `validation.best` (its best layer's held-out scores) and `answers`, which is what
+to ask in place of testing a lens's kind:
+
+| `answers` | True or filled when |
+|---|---|
+| `nodes`, `flows` | it groups its items at every layer: every lens but a mass-mean axis |
+| `places` | another capture can be read through it, item by item (OP-L8) |
+| `versions` | a new k is a new version with no refit: `k_max` is the largest k it takes (its item count with a tree, else 20), and `levels` whether its grouping's tree can suggest k. Null for a mass-mean axis |
+| `position` | it reads any capture as a position on one contrast: a mass-mean axis |
+| `seeded` | another seed could give another lens (UMAP, spectral, k-means), so agreement across seeds says something |
+
+**A new k for a lens without a tree** (spectral or k-means) is cut from the groups it kept, for
+any k up to 20, by hand, per layer, or by `elbow` or `silhouette`. It refuses the rest (400) and
+says why:
+
+```bash
+curl -s -X POST http://localhost:8000/api/sessions/SID/lenses/NAME/versions \
+  -H "Content-Type: application/json" -d '{"k":7}'
+curl -s -X POST http://localhost:8000/api/sessions/SID/lenses/NAME/versions \
+  -H "Content-Type: application/json" -d '{"k_auto":"levels"}'
+curl -s -X POST http://localhost:8000/api/sessions/SID/lenses/NAME/versions \
+  -H "Content-Type: application/json" -d '{"k":21}'
+```
+
+The first makes a draft version at once. The second answers, for a k-means lens, "levels are the
+clear levels of a merge tree, and a K-means grouping has none: choose elbow or silhouette, or a k
+(Ward has a tree)"; the third, "k 21 is above 20: a K-means grouping has no tree to cut, so a lens
+keeps its groups for k up to 20 (Ward answers any k)".
 
 **A narrowed view.** `flows`, `expert-flows` (any `rank`, and `rank=0` for all four), `fingerprint`
 and `members` take `keep`: chosen values of designed axes as `axis:value|value;axis:value`, each
@@ -176,6 +261,16 @@ space on the same folds and k (PCA-50 Ward and spectral, relevant neurons, the l
 ceiling: `comparison` in the result), and `.../marks` then lists the items where the lens and
 raw space group differently.
 
+**For a lens of any kind.** A held-out item takes the node its 15 nearest training items vote
+for, in the lens's own space, whatever made the nodes: so the scores of a UMAP lens, a PCA lens
+and their groupings compare, on the same folds. Two things differ by kind:
+- `seeds` (how many seeds each layer was fitted with: 3) and each k's `seed_ari` (how far the
+  groups agree across them) are null for a lens with no seed in it (`answers.seeded` false: PCA
+  with Ward). The other measures are all there.
+- `raw_pca` names the PCA under the raw-space lines: `exact` since 2026-12-27, the same on every
+  run; `approximate` for a validation made before (its numbers stay until it is validated again).
+  A search's record, the axes analysis and `.../marks` carry the same word.
+
 ### OP-L5: A mass-mean lens (one contrast, A at -1 and B at +1; a job)
 
 Validated on held-out scene families as it is built (the paper's algorithm). Its readings work
@@ -205,19 +300,22 @@ The details join the node cards, the reports' evidence and the atlas entries.
 
 ### OP-L7: Tune a lens (settings and k per layer, honestly scored; a job)
 
-A search over UMAP's settings and k at every layer, chosen by held-out AMI on selection folds and
-scored on a test portion the search never sees (whole families per label when the items name
-them, else a stratified share, marked weaker). Settings that fail the self-check drop out. The
-job then builds the tuned lens (`NAME-tuned` unless `name` is given) with each layer's winning
-settings and k as v1, and validates it. It draws `draws` test portions (default 5; disjoint, the
-first exactly the single portion of earlier searches): the tuned lens comes from draw 1, and the
-others repeat the search to give each layer's test scores a spread (`spread`: mean, lowest,
-highest). The default grid is 9 settings (n_neighbors 5, 15, 50 × dimensions 3, 6, 12): 5 to 8
-minutes a draw for 500 items with six workers, so 25 to 40 at five draws. The time divides by the
-job workers (`tuning.workers` in `GET /api/lenses/methods`; `JOB_WORKERS` when the backend
-starts): with two, the same search is about 17 minutes a draw, 83 at five. The backend's own
-estimate is draws × settings × layers × folds × (0.005 × training items + 0.25) seconds, over the
-workers. The CPU lane runs one job at a time, so builds queue behind it.
+A search over the settings of the lens's own reduction and k at every layer, keeping the lens's
+grouping, chosen by held-out AMI on selection folds and scored on a test portion the search never
+sees (whole families per label when the items name them, else a stratified share, marked weaker).
+Settings that fail the self-check drop out. The job then builds the tuned lens (`NAME-tuned`
+unless `name` is given) with each layer's winning settings and k as v1, and validates it. It draws
+`draws` test portions (default 5; disjoint, the first exactly the single portion of earlier
+searches): the tuned lens comes from draw 1, and the others repeat the search to give each layer's
+test scores a spread (`spread`: mean, lowest, highest). A UMAP lens's default grid is 9 settings
+(n_neighbors 5, 15, 50 × dimensions 3, 6, 12): 5 to 8 minutes a draw for 500 items with six
+workers, so 25 to 40 at five draws. The time divides by the job workers (`tuning.workers` in `GET
+/api/lenses/methods`; `JOB_WORKERS` when the backend starts): with two, the same search is about
+17 minutes a draw, 83 at five. A PCA lens's default grid is 4 settings (components 10, 20, 50,
+100), and each fit is far quicker. The backend's own estimate is draws × settings × layers × folds
+× (a × training items + b) seconds, over the workers, with a and b the reduction's
+`seconds_per_fit` in the methods list (UMAP 0.005 and 0.25; PCA 0.0013 and 0.1). The CPU lane runs
+one job at a time, so builds queue behind it.
 
 ```bash
 curl -s -X POST http://localhost:8000/api/sessions/SID/lenses/NAME/tune \
@@ -229,9 +327,16 @@ curl -s http://localhost:8000/api/sessions/SID/lenses/NAME-tuned/search
 test scores of the winner and of the lens it started from, and the raw groupings and ceiling on
 the test portion; `draws` holds every draw and `spread` each score's range over them. Quote the
 test scores with their spread: the tuned lens's own validation reuses items that chose its
-settings. Advanced fields: `grid` (`n_neighbors`, `dimensions`, `min_dist` and `metric` lists, at
-most 60 settings; without `metric` the search keeps the source lens's own), `k_min`/`k_max`,
-`test_share`, `n_folds`, `whole_families`, `seed`, `draws`, `name`.
+settings. Advanced fields: `grid` (lists of the lens's own reduction's settings, at most 60
+settings in all: a UMAP lens's `n_neighbors`, `dimensions`, `min_dist` and `metric`, and without
+`metric` the search keeps the source lens's own; a PCA lens's `components`), `k_min`/`k_max`,
+`test_share`, `n_folds`, `whole_families`, `seed`, `draws`, `name`. Another reduction's settings
+in `grid` are refused (400) with the reason, not dropped.
+
+The record also says what kind of lens was searched: `grid` holds the lists tried, each entry of
+`configs` and each winner's `settings` name their `reduction`, and `grouping` is the grouping the
+tuned lens kept, as an object: `{"grouping": "kmeans", "grouping_neighbors": null}` (a record
+made before 2026-12-27 has none: Ward).
 
 The smallest search, to try the route or compare two metrics on a small lens (two settings, one
 draw, so no spread): about two minutes on 100 items with two workers, the tuned lens's build
@@ -241,6 +346,21 @@ and validation included.
 curl -s -X POST http://localhost:8000/api/sessions/SID/lenses/NAME/tune \
   -H "Content-Type: application/json" \
   -d '{"target_axis":"label","grid":{"n_neighbors":[15],"dimensions":[6],"min_dist":[0.1],"metric":["euclidean","cosine"]},"draws":1,"created_by":"claude-code"}'
+```
+
+The same for a PCA lens, over two numbers of components (under a minute on 100 items with two
+workers), and what its record says it searched and kept:
+
+```bash
+curl -s -X POST http://localhost:8000/api/sessions/SID/lenses/NAME/tune \
+  -H "Content-Type: application/json" \
+  -d '{"target_axis":"label","grid":{"components":[10,20]},"draws":1,"created_by":"claude-code"}'
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/sessions/SID/lenses/NAME-tuned/search | $PY -c "
+import json, sys
+s = json.load(sys.stdin)
+print('grid:', s['grid'], '| grouping kept:', s['grouping'], '| raw-space PCA:', s['raw_pca'])
+for w in s['winners']:
+    print('L%d' % w['layer'], w['settings'], 'k', w['k'], '| test kappa', w['test']['kappa'])"
 ```
 
 To add draws to a lens tuned before draws existed, re-score it (a job; nothing is built). It
@@ -254,14 +374,15 @@ curl -s -X POST http://localhost:8000/api/sessions/SID/lenses/NAME-tuned/rescore
 
 ### OP-L8: Read a capture through a lens (a job)
 
-Places each item of a capture in a saved UMAP lens's space at every layer, with its 15 nearest
-lens items; its node is their vote, worked out when the reading is served, so a new version (k)
-re-votes without reading again. The lens's own items keep their nodes. The usual use is a step the
-lens wasn't built on: a lens on friend/foe tick 1 reading tick 0 (`"filters":{"steps":[0]}`, the
-lens's own capture by default); `target` reads another capture at the lens's site. A reading also
-says how far out its items sit: in the residual stream, each item's distance to its nearest lens
-items as a percentile of the lens's own, with a warning when a layer's median passes the 75th
-(the lens reading outside the context it was built from). About 40 seconds for 500 items.
+Places each item of a capture in the space of a lens with nodes (`answers.places`: UMAP or PCA,
+whatever its grouping) at every layer, with its 15 nearest lens items; its node is their vote,
+worked out when the reading is served, so a new version (k) re-votes without reading again. The
+lens's own items keep their nodes. The usual use is a step the lens wasn't built on: a lens on
+friend/foe tick 1 reading tick 0 (`"filters":{"steps":[0]}`, the lens's own capture by default);
+`target` reads another capture at the lens's site. A reading also says how far out its items sit:
+in the residual stream, each item's distance to its nearest lens items as a percentile of the
+lens's own, with a warning when a layer's median passes the 75th (the lens reading outside the
+context it was built from). About 40 seconds for 500 items.
 
 ```bash
 curl -s -X POST http://localhost:8000/api/sessions/SID/lenses/NAME/readings \
@@ -318,22 +439,26 @@ routes) or is a legacy schema.
 ### OP-L10: The axes analysis (a job)
 
 How many of the capture's designed attributes (every axis with two values or more) each technique
-recovers at each layer, held out on the lens's folds (DESIGN.md C8): the UMAP lens (from its
-validation, at the version's k and at each attribute's best k), raw Ward and spectral groupings, a
-linear probe (the ceiling), the attributes' partial directions and their best principal component.
-Each score is a held-out kappa; an attribute counts as recovered beyond the 95th percentile of the
-technique's scores for five decoys, pooled over layers. A decoy's values are drawn in the
-attribute's proportions within each label value, so reading the label alone earns an attribute
-nothing; they go per family when the attribute is constant within families, else per text; the
-label, and attributes it determines (`decoys.nested`), keep decoys in overall proportions. A
-second, stricter line counts an attribute only at or above half the best kappa the linear probe
-reaches for it at any layer (`recovered_strict`, `strict_limits`), since nearly every attribute
-passes the decoys. Beside it: effective dimensionality, the partial axes' angles beside
-the design's own correlations, and their independent directions, both against permuted design
-rows. About a minute for 400 items. The UMAP rows need a validation made since decoys were added
-(OP-L4 again on older lenses). For a set whose families sit in another field (single words:
-`family`), pass it; `whole_families` keeps names of more than two parts whole. OP-L4, OP-L7 and
-OP-L9 take the same two fields.
+recovers at each layer, held out on the lens's folds (DESIGN.md C8): the lens's own nodes,
+whatever made them (from its validation, at the version's k and at each attribute's best k), raw
+Ward and spectral groupings, a linear probe (the ceiling), the attributes' partial directions and
+their best principal component. Each score is a held-out kappa; an attribute counts as recovered
+beyond the 95th percentile of the technique's scores for five decoys, pooled over layers. A
+decoy's values are drawn in the attribute's proportions within each label value, so reading the
+label alone earns an attribute nothing; they go per family when the attribute is constant within
+families, else per text; the label, and attributes it determines (`decoys.nested`), keep decoys in
+overall proportions. A second, stricter line counts an attribute only at or above half the best
+kappa the linear probe reaches for it at any layer (`recovered_strict`, `strict_limits`), since
+nearly every attribute passes the decoys. Beside it: effective dimensionality, the partial axes'
+angles beside the design's own correlations, and their independent directions, both against
+permuted design rows. About a minute for 400 items. The lens's own rows are `nodes` in the result
+(`at_k`, `best_k`, `thresholds`, `decoys`), counted in `recovered` and `recovered_strict` as
+`nodes_at_k` and `nodes_best_k` beside the five techniques; until 2026-12-27 the three names were
+`umap`, `umap_at_k` and `umap_best_k`. Without a validation `nodes` is null; without its decoys (a
+validation made before they were added: OP-L4 again) the two counts are left out. `raw_pca` names
+the PCA under the raw groupings (OP-L4). For a set whose families sit in another field (single
+words: `family`), pass it; `whole_families` keeps names of more than two parts whole. OP-L4, OP-L7
+and OP-L9 take the same two fields.
 
 ```bash
 curl -s -X POST http://localhost:8000/api/sessions/SID/lenses/NAME/axes \
@@ -348,12 +473,12 @@ linear techniques often pass it for every attribute: read the stricter count and
 
 ### OP-L11: Preview one layer (a job, in seconds)
 
-Fit one layer with given settings and k before building all 24 (DESIGN.md E3): its points on the
-layer's three main directions, its nodes at k, and AMI with every designed axis at every k; with
-`"held_out":true`, held-out AMI and κ too, on family folds of the items a tune would select from.
-No label-based score ever sees the test portion a later tune holds out, so that tune's test score
-stays honest. It runs as a job in its own lane (pinned like a build, so it equals a build's layer):
-about 10 s at 500 items, about 20 s held out.
+Fit one layer with given settings and k before building all 24 (DESIGN.md E3), on either reduction
+and with any grouping: its points on the layer's three main directions, its nodes at k, and AMI
+with every designed axis at every k; with `"held_out":true`, held-out AMI and κ too, on family
+folds of the items a tune would select from. No label-based score ever sees the test portion a
+later tune holds out, so that tune's test score stays honest. It runs as a job in its own lane
+(pinned like a build, so it equals a build's layer): about 10 s at 500 items, about 20 s held out.
 
 ```bash
 curl -s -X POST http://localhost:8000/api/lenses/preview -H "Content-Type: application/json" \
@@ -370,9 +495,25 @@ curl -s -X POST http://localhost:8000/api/lenses/preview -H "Content-Type: appli
   -d '{"session_id":"SID","layer":12,"settings":{"n_neighbors":20,"dimensions":6,"min_dist":0.1,"metric":"euclidean"},"k":5,"filters":{"max_items":100},"held_out":true,"created_by":"claude-code"}'
 ```
 
+**Another approach on the same layer.** `settings` holds one reduction's settings and names it
+(`reduction`; left out, UMAP), and the grouping goes beside `settings` as in a build (`grouping`,
+and `grouping_neighbors` for spectral). A PCA preview with k-means groups, held out, in about a
+second on 100 items:
+
+```bash
+curl -s -X POST http://localhost:8000/api/lenses/preview -H "Content-Type: application/json" \
+  -d '{"session_id":"SID","layer":12,"settings":{"reduction":"pca","components":20},"grouping":"kmeans","k":5,"filters":{"max_items":100},"held_out":true,"created_by":"claude-code"}'
+```
+
+A preview shows no k that a lens built from it could not hold: above 20 is refused for a grouping
+without a tree (422, with the reason). Its result names what it fitted (`settings`, `grouping`),
+so previews of two approaches on one layer compare by their scores at each k (`in_sample`, and
+`heldout` when asked).
+
 To build with a previewed layer, put its settings in the build's `per_layer` at that layer, its k
 in `k_per_layer`, and `preview` (or `preview held out`) in `sources` there; the other layers keep
-`form`. A preview's job is cancelled like any job:
+`form`. Every layer of a lens has the lens's own reduction and grouping: a layer previewed on
+another approach is built as a lens of that approach. A preview's job is cancelled like any job:
 
 ```bash
 curl -s -X POST http://localhost:8000/api/jobs/JOB_ID/cancel
@@ -385,21 +526,21 @@ table. Build has the same until it retires.
 ### In the app: the lens workshop
 
 The room at `/rooms/lens_workshop` (`/app` OP-1 opens it on a capture and a lens, with chosen
-panels open) is these operations with forms and charts; it does nothing a route here doesn't.
-On the left, the capture's lenses by approach (lenses with nodes, mass-mean axes, legacy schemas:
-OP-L3's list); on the right, the bench for the chosen lens. Its panels, by their names in `/app`'s
-`open` field:
+panels open) is these operations with forms and charts; it does nothing a route here doesn't. On
+the left, the capture's lenses by approach (lenses with nodes, each with its kind beside its name;
+mass-mean axes; legacy schemas: OP-L3's list); on the right, the bench for the chosen lens. Its
+panels, by their names in `/app`'s `open` field:
 
 | Panel | What it does | Operation |
 |---|---|---|
-| `build` | a new lens with nodes per layer: Basic, Advanced, the table per layer; "Rebuild with…" fills it from a lens | OP-L1 |
-| `preview` | one layer before the build, beside the form | OP-L11 |
+| `build` | a new lens with nodes per layer: Basic (a reduction with its settings, a grouping with k), Advanced, the table per layer; "Rebuild with…" fills it from a lens | OP-L1 |
+| `preview` | one layer before the build, beside the form, with its own switches to try another reduction or grouping on it | OP-L11 |
 | `massmean` | a new lens of one mass-mean axis | OP-L5 |
 | `compare` | held-out scores per layer for the capture's lenses on one chart (AMI, κ or accuracy, on any axis), with a tuned lens's test line and its source's on the same items; it warns when the lenses were held out differently or hold other items | OP-L4's results, lens by lens |
 | `layers` | the layers at a glance: a small flat plot of each layer, a point in its node's colour or its own on the colour axis (`/app`'s `color`); on a validated lens, the layer's held-out κ under each plot; a click on a point opens the observatory at its node | the lens's points and flows, and its scores, read below; the click is `/app` OP-1 |
 | `validation` | the held-out scores, the comparison with raw space, Validate | OP-L4 |
 | `versions` | k per layer: the k profile to click, a row of suggestions, cut a version, save one | OP-L3 (a save queues reports) |
-| `tune`, `tuning` | the search's form with its count and estimate; the search behind a tuned lens | OP-L7 |
+| `tune`, `tuning` | the search's form over the lens's own reduction, with its count and estimate; the search behind a tuned lens | OP-L7 |
 | `axes` | the axes analysis | OP-L10 |
 | `report` | the lens's cards | `/analyze` |
 | `results` | a mass-mean lens's scores and its readings: each class's median and middle half along the axis per layer, for its own capture or any other | OP-L5, OP-L6 |
@@ -453,6 +594,94 @@ In the app: the observatory's Pipes and hubs tab lists the cluster pipelines, hu
 beside the experts'; a cluster pipeline lights its chain and its members (`sel: "pipe:CP1"`,
 `/app`). Its card is `network` (`/analyze`).
 
+### Worked example: three approaches on one capture
+
+Which approach suits a set is found by trying. This builds a small lens of each on one capture,
+validates them and puts their held-out scores side by side: a PCA lens with k-means groups, a UMAP
+lens with spectral groups, and a mass-mean axis. About two and a half minutes with two job
+workers, on 100 items; leave `"filters"` out for the whole capture. Replace `SID`; `NAME`, a short
+stem (the lenses are `NAME-pca-kmeans`, `NAME-spectral` and `NAME-axis`); and `A` and `B`, two of
+the capture's labels.
+
+**1. What there is to choose from:** the capture's labels (for `A` and `B`) and its other axes.
+The reductions and groupings are in OP-L1's list.
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/captures/SID/lens-options | $PY -c "import json, sys; o = json.load(sys.stdin); print(o['labels']); print(o['category_fields'])"
+```
+
+**2. Build the three.** Each reply carries its `job_id` (OP-L2 follows it); they run one after
+another. The axis is built on all the items of its two labels, and validated as it is built.
+
+```bash
+curl -s -X POST http://localhost:8000/api/lenses -H "Content-Type: application/json" \
+  -d '{"session_id":"SID","name":"NAME-pca-kmeans","reduction":"pca","components":20,"grouping":"kmeans","k":5,"filters":{"max_items":100},"created_by":"claude-code"}'
+curl -s -X POST http://localhost:8000/api/lenses -H "Content-Type: application/json" \
+  -d '{"session_id":"SID","name":"NAME-spectral","grouping":"spectral","grouping_neighbors":15,"k":5,"filters":{"max_items":100},"created_by":"claude-code"}'
+curl -s -X POST http://localhost:8000/api/lenses/mass-mean -H "Content-Type: application/json" \
+  -d '{"session_id":"SID","name":"NAME-axis","label_a":"A","label_b":"B","token_position":1,"created_by":"claude-code"}'
+```
+
+**3. Validate the two with nodes** (OP-L4), once their builds are done:
+
+```bash
+curl -s -X POST http://localhost:8000/api/sessions/SID/lenses/NAME-pca-kmeans/validate \
+  -H "Content-Type: application/json" -d '{"created_by":"claude-code"}'
+curl -s -X POST http://localhost:8000/api/sessions/SID/lenses/NAME-spectral/validate \
+  -H "Content-Type: application/json" -d '{"created_by":"claude-code"}'
+```
+
+**4. Side by side:** every lens of the capture with its kind, its items and its best layer's
+held-out scores.
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/sessions/SID/lenses | $PY -c "
+import json, sys
+for l in json.load(sys.stdin):
+    if l['legacy']:
+        continue
+    s, best = l['settings'], (l['validation'] or {}).get('best') or {}
+    kind = 'mass-mean, %s to %s' % (l['contrast']['label_a'], l['contrast']['label_b']) if l['answers']['position'] else '%s, %s' % (s['reduction'], s['grouping'])
+    print('%-28s %-30s %4d items | best L%s: kappa %s, accuracy %s' % (l['name'], kind, l['n_items'], best.get('layer'), best.get('kappa'), best.get('accuracy')))"
+```
+
+**5. Layer by layer,** for the validated lenses with nodes: the held-out κ of each layer's nodes
+at the lens's own k, on the first axis its validation scored.
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && $PY -c "
+import json, urllib.request
+base = 'http://localhost:8000/api/sessions/SID/lenses'
+get = lambda path: json.load(urllib.request.urlopen(base + path))
+for l in get(''):
+    if l['legacy'] or not l['answers']['nodes'] or not l['validation']:
+        continue
+    v = get('/' + l['name'] + '/validation')
+    axis = list(v['axes'])[0]
+    row = [((v['layers'][layer].get(str(k)) or {}).get('heldout') or {}).get(axis, {}).get('kappa') for layer, k in zip(sorted(v['layers'], key=int), l['k_per_layer'])]
+    print('%-28s %4d items, %s' % (l['name'], l['n_items'], v['folds']['kind']))
+    print('   ', axis, ' '.join('  -- ' if x is None else '%5.2f' % x for x in row))"
+```
+
+**How to read it.**
+- **Lines compare only on the same footing:** the same items, held out the same way (each row
+  says both). The capture's larger lenses appear in the list too; a lens of 100 items is not
+  ranked against one of 500. The workshop's Compare panel draws step 5 and warns of both
+  (`/app` OP-1 with `"open": ["compare"]`).
+- **A mass-mean axis answers another question:** its scores are for telling its two labels
+  apart along one direction (two classes, so an accuracy of a half is chance); a lens with nodes
+  is scored over every value of the axis. The two numbers are not ranked against each other. To
+  put a lens with nodes nearer the axis's footing, build it on those two labels alone
+  (`"filters":{"labels":["A","B"]}`, k 2).
+- **A step 5 cell reads `--`** when the lens's k at that layer is outside the 2 to 10 a
+  validation scores.
+- **One layer on another approach, before a build:** OP-L11's preview takes a reduction and a
+  grouping of its own.
+
+Then, on whichever lens the comparison favours: its own k per layer (OP-L3), a search of its
+reduction's settings (OP-L7), the axes analysis (OP-L10), node details (OP-L6), a reading of
+another capture through it (OP-L8) and, for the axis, each item's position on it (OP-L5).
+
 ### Reports
 
 LLM-written cards on the lens, its k profile, its pipes and hubs, its network of latent space,
@@ -494,6 +723,9 @@ curl -s -X DELETE "http://localhost:8000/api/probes/sessions/SESSION_ID/clusteri
   names the job). Pick another name.
 - **400 on a build:** the name breaks the rule above, or a setting is out of range (the reply says
   which).
+- **422 on a build or a preview:** the request mixes two reductions' settings, sends
+  `grouping_neighbors` to a grouping without a graph, or asks a grouping without a tree for a k
+  above 20 or for `levels`; `detail` names the field and gives the reason.
 - **A job failed:** `GET /api/jobs/JOB_ID` carries `error` and the log's tail (`log_tail`). Jobs run
   in their own processes and outlive a backend restart.
 - **No validation, marks or k advisor:** they need OP-L4 first.
@@ -502,7 +734,10 @@ curl -s -X DELETE "http://localhost:8000/api/probes/sessions/SESSION_ID/clusteri
 ## Important rules
 
 - **Build lenses, not schemas.** A lens build is a job: the reply comes at once, OP-L2 follows it.
-- **Versions are cut, not refitted:** a new k is a new draft version of the same fit (OP-L3).
+- **Versions are cut, not refitted:** a new k is a new draft version of the same fit (OP-L3), for
+  every grouping; one without a tree takes k up to 20.
+- **Ask a lens what it answers** (`answers` in OP-L3's list), never which kind it is: a job that
+  works on one lens with nodes works on all of them.
 - **Saving freezes a version** and writes its records and atlas entries into the repo, then
   queues its reports (25 calls on the Claude subscription by default; `"analysis_budget": 0`
   for none).

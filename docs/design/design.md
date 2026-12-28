@@ -101,25 +101,6 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L70. Build's note on choosing k by levels gained a few words [Open]
-
-Status: changed (waiting for a decision). A second line of the old Build form changed with the
-groupings step, for the same reason as the line under "Grouping and site" (L69): Build prints
-the backend's list, and the list's note on the "levels" choice now says which groupings it is
-for [LENS-58]. No file of Build's was touched. It was missed when L69 was asked and found on
-2026-12-27 in the pictures, which show both lines beside the original's:
-
-- before: the finest clear level of the merge tree; a layer without one takes the silhouette's k
-- now: the finest clear level of the merge tree; a layer without one takes the silhouette's k (a grouping with a tree only)
-
-Build's form builds Ward only, which has a tree, so the added words say nothing a Build user
-needs. The lens workshop's form reads the same note, and there they matter: a grouping without a
-tree is not offered the choice.
-
-- ( ) Keep it: one note for both forms, and Build goes away with the old views (recommended)
-- ( ) Put the old words back in Build: the backend keeps a second note read only by Build, removed when Build retires
-- ( ) Other
-
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -412,7 +393,8 @@ building [LENS-1].
     judged only held out, and compared with the supervised ceiling, never with unsupervised
     groupings [LENS-6].
 - **PCA and other ways of clustering, as lenses of their own** (decided 2026-12-21; built on
-  2026-12-27, the backend and then the workshop's form and labels) [LENS-58]: the same capture can be read
+  2026-12-27, the backend and then the workshop's form and labels; the `/cluster` skill's lines
+  on 2026-12-28) [LENS-58]: the same capture can be read
   through a PCA lens as well as a UMAP one, and grouped by other methods than Ward's, each shown
   in the same charts. Before this the PCA groupings existed only as the comparison inside a
   lens's validation. They are built with the lens workshop, the next step
@@ -422,7 +404,7 @@ building [LENS-1].
   UMAP; spectral and k-means beside Ward; any reduction with any grouping; density methods and
   mixtures later, because they choose their own number of groups. The backend is opened for this
   part alone, after the room's walk. **Designed and built on 2026-12-27: the backend, then
-  the workshop's form and the labels; the skill's lines are not written yet** (the plan's reading
+  the workshop's form and the labels; the skill's lines followed on 2026-12-28** (the plan's reading
   step; `docs/plans/new-app-step-7.md`, "Part B, designed"): a reduction is fitted on a layer and
   places other items in its space; a grouping gives the groups at every k; a lens's record names
   both, and lenses that exist read as UMAP and Ward. A grouping without a tree saves its groups for
@@ -459,7 +441,11 @@ building [LENS-1].
   way; each new option follows. Agents will be the main users of these tools (Andrew,
   2026-12-27), so every tool and approach of the workshop must be usable by one: each step of the
   workshop ends with its actions listed beside the route and the skill operation an agent uses
-  for it, and a gap is closed in the skill or reported.
+  for it, and a gap is closed in the skill or reported. Since 2026-12-28 the `/cluster` skill
+  names the new kinds of lens in every operation that takes them and holds a worked example: a
+  PCA lens with k-means groups, a UMAP lens with spectral groups and a mass-mean axis built on
+  one capture, validated and put side by side, each command run as written. The example's
+  particulars are Claude's.
 
 **Choosing k per layer:**
 - **By hand or automatically:** k is set by hand, or suggested with its method named; both stay as
@@ -1547,9 +1533,10 @@ of lens.
 - **Changed with it in Build too, in charts both share** (Claude's, each a mend of wording): a
   tuned lens's table names a layer's metric when it is not the usual one, and the compare chart's
   note for a capture without such lenses says "lenses with nodes" where it said UMAP lenses.
-- **Changed (waiting for a decision), L70:** Build's note beside the "levels" choice for k ends
+- **Changed (approved, 2026-12-28), L70:** Build's note beside the "levels" choice for k ends
   with "(a grouping with a tree only)", words that came with the backend's list at the
-  groupings step and were missed when L69 was asked [LENS-58].
+  groupings step and were missed when L69 was asked. Andrew keeps them: one note for both
+  forms, and Build goes away with the old views [LENS-58].
 
 - **The layout:** the capture's lenses in a list at the left, grouped by approach, each with its
   name, version and headline badge; at the right a bench for the lens chosen in the list, its
@@ -2422,6 +2409,12 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-28:** the `/cluster` skill's lines for the new kinds of lens written, with a worked
+  example of three approaches on one capture, and every command it gained run as written
+  [LENS-58, LENS-59, LENS-60]. Nothing in the app or the backend changed.
+- **2026-12-28:** Andrew's answer to L70 written in (given with the hand-over: Claude's
+  recommendation): Build's note on choosing k by levels keeps its added words
+  [LENS-58]. One open card is left, the standing last question (L25).
 - **2026-12-27:** the workshop's form and the labels built for the new kinds of lens, and
   walked: the form builds and tunes a lens of any reduction and grouping, one of each in view at
   a time [LENS-58, LENS-60]; whatever reads a lens asks it what it answers and names its own
@@ -2862,4 +2855,13 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
   - put to him after it: the old Build form's note on choosing k by levels gained a few words
     with the backend's list, missed when L69 was asked; keep it or put the old words back for
     Build (L70) [LENS-58].
-  - open: L70, and the standing last question (L25).
+- **2026-12-28:**
+  - his answer with the hand-over, Claude's recommendation:
+    - L70: the note stays as it now reads, for both forms; Build goes away with the old views
+      [LENS-58].
+  - made on L62, the same day: the `/cluster` skill's lines for the new kinds of lens
+    [LENS-58, LENS-59]. Claude's own choices: a worked example that builds one lens of each
+    approach on the same capture and puts their held-out scores side by side; it says what a
+    mass-mean axis's score answers beside a lens with nodes', and does not rank one against the
+    other [LENS-60].
+  - open: the standing last question (L25).

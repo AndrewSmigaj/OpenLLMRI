@@ -200,6 +200,6 @@ ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s 
 - **The packet is the evidence.** A claim the packet can't support stays out of the card, however
   plausible.
 - **A node is a group the lens made at one layer**, measured against designed labels; say which
-  instrument a claim rests on (the UMAP lens's nodes, raw space, the routing).
+  instrument a claim rests on (the lens's own nodes, raw space, the routing).
 - **Nothing to report is a finding.** Decoys exist because analysts find patterns in noise.
 - **Cards are LLM-written.** A finding still goes through the paradigm's review (DESIGN.md H).

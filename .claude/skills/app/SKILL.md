@@ -78,7 +78,8 @@ validate, tune, cut and save, with a table of the room's panels beside their ope
 ### OP-2: Build a lens
 
 `lens` takes what `POST /api/lenses` takes (`session_id`, `name`, `k` or `k_per_layer` or
-`k_auto`, `n_neighbors`, `dimensions`, `filters`, ...; see `/cluster`). The reply carries the job.
+`k_auto`, `n_neighbors`, `dimensions`, `filters`, ...; `reduction` and `grouping` for another kind
+of lens; see `/cluster` OP-L1). The reply carries the job.
 
 ```bash
 ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s -X POST http://localhost:8000/api/commands -H "Content-Type: application/json" -d '{"verb": "build", "by": "claude-code", "lens": {"session_id": "SESSION_ID", "name": "NAME", "k": 5, "n_neighbors": 15}}' | $PY -m json.tool
