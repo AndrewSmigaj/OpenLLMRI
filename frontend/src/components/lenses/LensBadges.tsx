@@ -1,6 +1,7 @@
 // A lens's checks at a glance: the build's self-check, its held-out score once validated (with the
 // families it was held out by), whether its settings were set by hand, and a button that validates
-// it in the background.
+// it in the background. A lens fitted on the designed values (a mass-mean axis, a lens of designed
+// values) is validated as it is built, so it has its held-out score and nothing to run.
 import { apiClient } from '../../api/client'
 import type { Folding, LensSummary } from '../../types/lens'
 import { useJobRunner } from '../../hooks/useJobRunner'
@@ -26,6 +27,24 @@ export default function LensBadges({ session, lens, disabled, onValidated }: Len
   const headline = lens.validation
   const best = headline?.best
 
+  const fitted = lens.answers.values
+  if (fitted) {
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        {best ? (
+          <span className={badge(best.kappa >= 0.6 ? 'good' : 'none')}
+            title={`${headline ? foldsLabel(headline.folds) : ''}; accuracy ${best.accuracy}, worst fold ${best.worst_fold}; `
+              + 'each item placed by the fit of the folds that did not hold it'}>
+            held out on {fitted.axis}: κ {best.kappa.toFixed(2)} at L{best.layer}
+            {foldsIn(headline?.folds)}
+          </span>
+        ) : <span className={badge('none')}>no held-out scores</span>}
+        <span className={badge('none')} title="Its directions were fitted on the designed values, so it is validated as it is built: there is nothing to validate again, tune or check against the design">
+          fitted on the design
+        </span>
+      </div>
+    )
+  }
   if (lens.answers.position) {
     return (
       <div className="flex flex-wrap items-center gap-2">

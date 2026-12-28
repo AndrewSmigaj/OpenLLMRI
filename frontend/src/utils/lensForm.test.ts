@@ -16,6 +16,7 @@ const OPTIONS: LensOptions = {
   session_id: 's1', n_records: 600, target_words: { tank: 600 }, labels: { aquarium: 100, vehicle: 100 }, steps: {},
   sources: { residual_stream: [0, 1], attention_write: [1] }, default_items: 499, max_items: 4095,
   layers: [0, 1, 2, 3], category_fields: { scene: 40, register: 3 }, declared_holdout: null,
+  designed_axes: { label: { aquarium: 100, vehicle: 100 } },
 }
 const LAYERS = formLayers(OPTIONS)
 const UMAP = (n: number, d: number) => ({ n_neighbors: n, dimensions: d, min_dist: 0.1, metric: 'euclidean' as const })

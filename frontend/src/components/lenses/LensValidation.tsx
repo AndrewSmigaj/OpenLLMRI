@@ -2,6 +2,8 @@
 // a layers × k grid of one measure, with the lens's k and the held-out best (by AMI, DESIGN.md C3)
 // marked. Choosing k by its held-out score is selection-biased; the chart says so. A tuned lens's
 // own validation is partly selection-biased too, and says so: its tuning's test score is the honest one.
+// A lens of designed values has one k and no raw space to stand against: its validation is drawn by
+// its own results (ValuesResults).
 import { useEffect, useMemo, useState } from 'react'
 import type * as echarts from 'echarts'
 import { apiClient } from '../../api/client'
@@ -13,6 +15,7 @@ import { exportElementChart } from '../../utils/exportFigure'
 import { reductionForm, reductionOf } from '../../utils/lensKinds'
 import { useEChart } from '../../hooks/useEChart'
 import ExportMenu from '../common/ExportMenu'
+import ValuesResults from './ValuesResults'
 
 const NO_KS: number[] = []
 
@@ -22,7 +25,11 @@ interface LensValidationProps {
   rawPcaNote?: boolean // say so under the raw-space chart when its lines rest on the approximate PCA
 }
 
-export default function LensValidation({ session, lens, rawPcaNote = false }: LensValidationProps) {
+export default function LensValidation(props: LensValidationProps) {
+  return props.lens.answers.values ? <ValuesResults session={props.session} lens={props.lens} /> : <NodesValidation {...props} />
+}
+
+function NodesValidation({ session, lens, rawPcaNote = false }: LensValidationProps) {
   const reduction = reductionForm(reductionOf(lens.settings)).name
   const levels = lens.answers.versions?.levels !== false // a grouping without a tree has no levels to mark
   const [validation, setValidation] = useState<Validation | null>(null)

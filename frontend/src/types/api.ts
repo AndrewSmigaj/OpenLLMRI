@@ -190,6 +190,8 @@ interface ClusteringSchema {
     n_neighbors?: number | null
     layer_cluster_counts?: Record<string, number>
     clustering_dimensions?: number[] | null
+    // a lens of designed values: its nodes are the values of this axis, fitted by this method (in words)
+    designed_values?: { axis: string; method: string }
     [key: string]: unknown
   }
   windows?: { id: string; layers: number[] }[]

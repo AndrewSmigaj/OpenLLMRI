@@ -71,6 +71,7 @@ export default function SchemaSummary({ schema }: Props) {
   const embedding  = formatEmbeddingSource(params.embedding_source)
   const isUmap     = params.reduction_method === 'umap'
   const note       = typeof params.settings_note === 'string' ? params.settings_note : null // a lens's settings, when the usual words don't say them
+  const designed   = params.designed_values // a lens of designed values: no reduction and no grouping to name
 
   const filterText = [stepClause, lastOcc ? 'last-occurrence' : ''].filter(Boolean).join(', ')
 
@@ -84,12 +85,23 @@ export default function SchemaSummary({ schema }: Props) {
         {filterText && <span style={TAG_FILTER}>{filterText}</span>}
         {isCapped && <span style={TAG_FILTER}>capped at {schema.max_probes}</span>}
         <span>·</span>
-        <span style={TAG_CLUSTERING}>{k} {method} clusters/layer</span>
-        <span>over</span>
-        <span style={TAG_REDUCTION}>
-          {reduction} {note ?? `${dim}D${isUmap && nNeighbors != null ? `, n=${nNeighbors}` : ''}`}
-        </span>
-        <span>of</span>
+        {designed ? (
+          <>
+            <span style={TAG_CLUSTERING}>{k} nodes/layer, one for each value of {designed.axis}</span>
+            <span>fitted by</span>
+            <span style={TAG_REDUCTION}>{designed.method}</span>
+            <span>on</span>
+          </>
+        ) : (
+          <>
+            <span style={TAG_CLUSTERING}>{k} {method} clusters/layer</span>
+            <span>over</span>
+            <span style={TAG_REDUCTION}>
+              {reduction} {note ?? `${dim}D${isUmap && nNeighbors != null ? `, n=${nNeighbors}` : ''}`}
+            </span>
+            <span>of</span>
+          </>
+        )}
         <span style={TAG_EMBEDDING}>{embedding}</span>
         <span>activations.</span>
       </div>

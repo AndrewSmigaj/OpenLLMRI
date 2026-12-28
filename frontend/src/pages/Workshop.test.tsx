@@ -15,6 +15,7 @@ import type { InstituteLayout, InstituteRoom } from '../types/institute'
 import type { LensMethods, LensOptions, LensSummary } from '../types/lens'
 import RoomPage from './RoomPage'
 import { answering } from '../test/lenses'
+import { VALUES_LENS, VALUES_METHODS } from '../test/designedValues'
 
 type Given = { lens: LensSummary; disabled?: boolean }
 const looking = (disabled?: boolean) => (disabled ? ', only looking' : '')
@@ -39,6 +40,13 @@ vi.mock('../components/workshop/MassMeanPanel', () => ({
     <div><p>Mass-mean form{looking(disabled)}</p><button onClick={() => onBuilt('harm-axis')}>finish the axis</button></div>
   ),
 }))
+vi.mock('../components/workshop/ValuesPanel', () => ({
+  default: ({ disabled, onBuilt }: { disabled: boolean; onBuilt: (name: string) => void }) => (
+    <div><p>Designed-values form{looking(disabled)}</p><button onClick={() => onBuilt('walk-values-logistic')}>finish the values</button></div>
+  ),
+}))
+vi.mock('../components/lenses/ValuesResults', () => ({ default: ({ lens }: Given) => <p>Values scores of {lens.name}</p> }))
+vi.mock('../components/lenses/ValuesReadings', () => ({ default: ({ lens }: Given) => <p>Values readings of {lens.name}</p> }))
 vi.mock('../components/lenses/LensBadges', () => ({ default: ({ lens, disabled }: Given) => <p>Badges of {lens.name}{looking(disabled)}</p> }))
 vi.mock('../components/workshop/GlancePanel', () => ({
   default: ({ lens, view, disabled, onObserve }: Given & { view: { color: string }; onObserve: (at: { layer: number; sel: string }) => void }) => (
@@ -93,8 +101,10 @@ const LENSES = [
   lens('old_k6', { legacy: true }),
 ]
 const OPTIONS = { session_id: 's1', labels: { aquarium: 250, vehicle: 249 }, sources: { residual_stream: [1] }, layers: [0, 1],
-  target_words: { tank: 499 }, category_fields: {}, declared_holdout: null, default_items: 499, max_items: 4095, n_records: 499, steps: {} } as LensOptions
-const METHODS = { metrics: ['euclidean'], defaults: {}, k_auto: [], groupings: [], reductions: [], holdout: {} } as unknown as LensMethods
+  target_words: { tank: 499 }, category_fields: {}, declared_holdout: null, default_items: 499, max_items: 4095, n_records: 499, steps: {},
+  designed_axes: { label: { aquarium: 250, vehicle: 249 } } } as LensOptions
+const METHODS = { metrics: ['euclidean'], defaults: {}, k_auto: [], groupings: [], reductions: [], holdout: {},
+  designed_values: VALUES_METHODS } as unknown as LensMethods
 
 function Where() {
   const { pathname, search } = useLocation()
@@ -236,6 +246,59 @@ describe('the lens workshop', () => {
     await userEvent.click(panel(/^New lens/))
     await waitFor(() => expect(screen.queryByText('Mass-mean form')).toBeNull())
     expect(query().get('open')).toBe('compare')
+  })
+
+  it('offers designed values as a third approach, and says so when no axis of the capture can be fitted', async () => {
+    renderAt(`${WORKSHOP}?session=s1&lens=tank-k5&open=build+preview`)
+    await userEvent.click(await screen.findByRole('radio', { name: 'Designed values' }))
+    expect(await screen.findByText('Designed-values form')).toBeTruthy()
+    expect(screen.queryByText(/^Build form/)).toBeNull()
+    expect(query().get('open')).toBe('values') // the preview went with the form it belongs to
+    await userEvent.click(screen.getByRole('radio', { name: 'Nodes per layer' }))
+    expect(await screen.findByText('Build form')).toBeTruthy()
+    expect(query().get('open')).toBe('build')
+    await userEvent.click(screen.getByRole('radio', { name: 'Designed values' }))
+    await userEvent.click(panel(/^New lens/))
+    await waitFor(() => expect(screen.queryByText('Designed-values form')).toBeNull())
+    expect(query().get('open')).toBeNull()
+  })
+
+  it('says so when no axis of the capture has enough values with enough items', async () => {
+    vi.mocked(apiClient.getLensOptions).mockResolvedValue({ ...OPTIONS, designed_axes: { label: { aquarium: 250, vehicle: 4 } } })
+    renderAt(`${WORKSHOP}?session=s1&lens=tank-k5&open=values`)
+    expect(await screen.findByText(/needs an axis with 2 values or more of\s+10 items each/)).toBeTruthy()
+    expect(screen.queryByText('Designed-values form')).toBeNull()
+  })
+
+  it('lists the lenses of designed values in a group of their own, and gives one its results and the way to the observatory', async () => {
+    vi.mocked(apiClient.listLenses).mockResolvedValue([...LENSES, VALUES_LENS])
+    renderAt(`${WORKSHOP}?session=s1&lens=walk-values-logistic&open=results`)
+    const list = await screen.findByRole('navigation', { name: "The capture's lenses" })
+    expect(within(list).getAllByRole('heading').map(h => h.textContent))
+      .toEqual(['Lenses with nodes (3)', 'Mass-mean axes (1)', 'Lenses of designed values (1)', 'Legacy schemas (1)'])
+    expect(within(list).getByRole('button', { name: /walk-values-logistic\s*logistic regression\s*label: 5 values · κ 0\.79 at L4/ })).toBeTruthy()
+    const bench = await screen.findByRole('region', { name: 'The lens walk-values-logistic' })
+    expect(within(bench).getByText('Summary of walk-values-logistic')).toBeTruthy()
+    expect(within(bench).getByText(/aquarium, clothing, scuba, septic, vehicle · token position 1 · draft · built 2026-12-28 22:30 by claude-code/)).toBeTruthy()
+    expect(within(bench).getByText('Badges of walk-values-logistic')).toBeTruthy()
+    expect(titles(within(bench).getAllByRole('button', { expanded: true }))).toEqual(['Resultsκ 0.79 at L4 · weaker folds'])
+    for (const part of ['Values scores', 'Values readings']) expect(within(bench).getByText(`${part} of walk-values-logistic`)).toBeTruthy()
+    expect(within(bench).queryByRole('button', { name: 'Rebuild with…' })).toBeNull() // no settings to rebuild from
+    expect(within(bench).queryByRole('button', { name: /^(Validation|k per layer|Tune|Axes|Report|Layers at a glance)/ })).toBeNull()
+    expect(screen.getByText('Analysts on tank-k5')).toBeTruthy() // cards are for lenses whose nodes were found without the labels
+    await userEvent.click(within(bench).getByRole('button', { name: 'Open in the observatory' }))
+    await waitFor(() => expect(where()).toMatch(/^\/rooms\/observatory\?/))
+    expect(query().get('lens')).toBe('walk-values-logistic')
+  })
+
+  it('puts a newly built lens of designed values on the bench with its results, and keeps the form for the next one', async () => {
+    vi.mocked(apiClient.listLenses).mockResolvedValue([...LENSES, VALUES_LENS])
+    renderAt(`${WORKSHOP}?session=s1&lens=tank-k5&open=values`)
+    await userEvent.click(await screen.findByRole('button', { name: 'finish the values' }))
+    await waitFor(() => expect(query().get('lens')).toBe('walk-values-logistic'))
+    expect(query().get('open')).toBe('values results')
+    expect(await screen.findByText('Values scores of walk-values-logistic')).toBeTruthy()
+    expect(screen.getByText('Designed-values form')).toBeTruthy()
   })
 
   it("keeps the build form's one-layer preview in the address, and opens the form with it", async () => {

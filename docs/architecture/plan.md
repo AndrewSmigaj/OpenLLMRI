@@ -136,7 +136,9 @@ building began with its reading and design step, done the same day (the design i
 and one question came of it, L73), then the build and the record, and everything else that
 reads a lens, both done that day too: the backend builds such a lens by either method, and
 every route that reads a lens works on it or refuses it with the reason. The backend's part is
-finished; the workshop is next, in the app. The backend is open for these two sources only.
+finished, and the lens workshop's too, built and walked that day: the third approach and its
+form, the list's group, the bench's results and readings, the compare chart's line. The
+observatory and the old pages are next. The backend is open for these two sources only.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -1194,8 +1196,15 @@ ceiling on all four scores; 12 new tests, the one for held-out placing shown to 
 hubs, the network, node details, the 3-D points, its readings and a save work (a save queues no
 reports); a new k, validating, tuning, the axes analysis, the marks against raw space and cards
 refuse, each with its reason; the table is in the run log, and as tests. A new k asked of a
-two-value lens, which answered with a missing file's path, is refused in words too. The
-workshop is next.
+two-value lens, which answered with a missing file's path, is refused in words too.
+**The workshop is done (2026-12-28):** the new-lens panel has the third approach with its own
+form, the list a fourth group, and such a lens's bench its results (held-out scores per layer,
+each value's own items answered right, the table of answers at a chosen layer) and a reading of
+any capture on one value's direction; the compare chart draws its line on the axis it was fitted
+on only and says what the line is. 47 new unit tests (598 in all), one shown to fail once; the
+walk passes whole at both sizes, 94 checks, with one lens of each method built from the form.
+The form builds on every item with a chosen value, so the walk's lenses hold 499 and 199 items
+where the step's check said about 100. The observatory and the old pages are next.
 
 **What it is.** A mass-mean lens with one axis per value (L68) [LENS-62] and a lens made by
 logistic regression [LENS-63] are both told the design: at each layer they fit one direction for
@@ -1258,9 +1267,9 @@ design did not name, so it stands beside the other lenses, never in their place 
 
 | Where | Today | The proposal | Status |
 |---|---|---|---|
-| The workshop's new-lens panel | a switch of two: nodes per layer, one mass-mean axis | a third choice, designed values, with its own short form | new (approved); not built yet |
-| The workshop's list | three groups | a fourth group for these lenses, so one approach is shown at a time | new (approved); not built yet |
-| The bench, the compare chart, the observatory | lenses with nodes; mass-mean axes on the bench | these lenses too: results, positions, their line, their flows | new (approved); not built yet |
+| The workshop's new-lens panel | a switch of two: nodes per layer, one mass-mean axis | a third choice, designed values, with its own short form | new (approved); built 2026-12-28 |
+| The workshop's list | three groups | a fourth group for these lenses, so one approach is shown at a time | new (approved); built 2026-12-28 |
+| The bench, the compare chart, the observatory | lenses with nodes; mass-mean axes on the bench | these lenses too: results, positions, their line, their flows | new (approved); the bench and the compare chart built 2026-12-28, the observatory next |
 | Build (frozen) | lists every lens of the capture | lists these as lenses with nodes. Five of its buttons do not apply: axes and report open shared panels that say so; tune and k per layer end in the backend's refusal; "rebuild with…" opens the ordinary build form. Its results panel, badges and summary line show the lens's own, through components shared with the workshop | changed (approved, 2026-12-28, as L72 described it; the fuller description waits for a decision, L73); not built yet |
 
 **How sure.**
@@ -1844,6 +1853,9 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-28:** lenses of designed values in the lens workshop: the third approach and its
+  form, the list's group, the bench's results and readings, the compare chart's line; the walk
+  at 94 checks over the two sizes [LENS-62, LENS-63, LENS-60].
 - **2026-12-28:** everything that reads a lens works on a lens of designed values or refuses it
   in plain words; the backend's part of the two new lens sources is finished
   [LENS-61, LENS-62, LENS-63].

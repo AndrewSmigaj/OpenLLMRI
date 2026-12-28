@@ -447,7 +447,7 @@ building [LENS-1].
   the workshop keeps every approach to hand and shows one at a time, picked and switched, never
   all of them at once.
 - **A mass-mean lens with one axis per value** (decided 2026-12-27, L68; planned 2026-12-28
-  and approved the same day, L71; built in the backend on 2026-12-28, not yet in the app) [LENS-62]: on a set with more than two values, one axis per value, each value
+  and approved the same day, L71; built in the backend and in the lens workshop on 2026-12-28; the observatory is next) [LENS-62]: on a set with more than two values, one axis per value, each value
   against the rest, built in one go. An item is read as its position on every axis, and the value
   whose axis it sits highest on is the lens's answer, which gives the held-out score the other
   approaches have, so mass-mean can sit in the compare chart beside them. It is a small step of
@@ -456,13 +456,13 @@ building [LENS-1].
   plan: held out, it would read the label at 0.68 κ (mean over the layers), and the register at
   0.57, where the lenses with nodes read 0.08 to 0.17.
 - **A lens made by logistic regression** (decided 2026-12-28 that it joins the sources; planned
-  and approved the same day, L71; built in the backend on 2026-12-28, not yet in the app) [LENS-63]: a linear read fitted at each layer on the designed values
+  and approved the same day, L71; built in the backend and in the lens workshop on 2026-12-28; the observatory is next) [LENS-63]: a linear read fitted at each layer on the designed values
   of one axis. Today it is only the ceiling line in a validation (0.79 κ on the tank capture,
   where the best lens of nodes reads 0.52). It finds the values the design names and nothing
   else: a group the design did not name shows only in a lens that is not told the labels, so it
   stands beside those lenses, not in their place.
 - **The two as one family** (new (approved), 2026-12-28, L71: Claude's design in their plan,
-  which Andrew approved as designed; built in the backend on 2026-12-28, not yet in the app) [LENS-62, LENS-63]: both fit one direction for each value of one designed axis and differ only
+  which Andrew approved as designed; built in the backend and in the lens workshop on 2026-12-28; the observatory is next) [LENS-62, LENS-63]: both fit one direction for each value of one designed axis and differ only
   in how. An item is read as its position on every direction, and as the value it sits highest
   on, which gives nodes (one for each value, the same at every layer), flows and the held-out
   score the other approaches have. The lens's own items are placed by their held-out answers,
@@ -1597,6 +1597,21 @@ of lens.
 - **Changed (approved, 2026-12-28), L72; not built yet:** once a lens of the two new sources
   exists, Build lists it as a lens with nodes. Andrew leaves Build as it is: no file of Build's
   is touched, and Build goes away with the old views [LENS-62, LENS-63].
+- **New (approved, 2026-12-28, L71), built and walked that day: lenses of designed values in
+  the room** [LENS-62, LENS-63]. The new-lens panel has a third approach, designed values, with
+  a form of its own: an axis of the capture, its values with their item counts, mass-mean or
+  logistic regression, and a name that follows the choices; one form is in view at a time
+  [LENS-60]. The list has a fourth group for these lenses. Such a lens's bench has one section,
+  its results: held-out scores per layer, each value's own items answered right, the table of
+  answers at a chosen layer, and a reading of any capture on one value's direction, the lens's
+  own items read by the fits that did not see them. Nothing is offered to validate, rebuild or
+  tune. The compare chart draws such a lens on the axis it was fitted on only, names its line
+  and says what it is. The walk grew to 94 checks over the two sizes, with a mass-mean lens on
+  the label's five values and a logistic one on two of them built from the form. The
+  particulars beyond the plan's table are Claude's: the values as chips, the name's pattern,
+  the badge that says the lens was fitted on the design, the table's layer choice, the
+  reading's choice of direction, the sentence under the compare chart. Two suggestions wait
+  for Andrew's word: a cap on items in the form, and the layers at a glance for such a lens.
 - **Changed (waiting for a decision), L73:** what Build then shows, read more closely than
   L72's card said. Five of its buttons do not apply to such a lens, not four: axes and report
   open shared panels that say so; tune and k per layer end in the backend's refusal in words;
@@ -2475,6 +2490,9 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-28:** lenses of designed values built into the lens workshop and walked at both
+  sizes: the third approach and its form, the list's group, the bench's results and readings,
+  the compare chart's line [LENS-62, LENS-63, LENS-60].
 - **2026-12-28:** every route that reads a lens works on a lens of designed values or refuses it
   with the reason; the backend's part is finished [LENS-61].
 - **2026-12-28:** the two new lens sources built in the backend (the build as a job, the lens's

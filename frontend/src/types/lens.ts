@@ -45,7 +45,22 @@ export interface LensAnswers {
   places: boolean // another capture can be placed in its space (a reading made by a job)
   versions: { k_max: number; levels: boolean } | null // a new k with no refit, up to k_max; whether its grouping has a tree's levels
   position: boolean // each item has a position on one contrast (a mass-mean lens)
+  // a lens of designed values: each item has a position on every value of one designed axis, and its
+  // nodes are those values, in this order; null: its nodes, if it has any, are groups it found
+  values: { axis: string; values: string[]; method: string } | null
+  supervised: boolean // fitted on the designed values and validated as it was built: nothing to validate again, tune or check against the design
   seeded: boolean // another seed would give another lens
+}
+
+// What a lens of designed values was fitted on (LENS-62, LENS-63): one designed axis, its values in
+// the order of the lens's nodes, the method that fitted a direction for each, and the folds its own
+// items were held out on
+export interface FittedOn {
+  axis: string
+  values: string[]
+  method: string // 'mass_mean' or 'logistic'
+  seed: number
+  n_folds: number
 }
 
 // How a lens is held out (DESIGN.md C4): whole families by a categories field (null: stratified
@@ -59,13 +74,14 @@ export interface HoldoutDesign {
 
 export interface LensSummary {
   name: string
-  kind: string // what makes the lens's space: 'umap', 'pca' or 'mass_mean'
+  kind: string // what makes the lens's space: 'umap', 'pca', 'mass_mean' or 'designed_values'
   answers: LensAnswers
   legacy: boolean
   contrast?: { label_a: string; label_b: string } | null
+  fitted_on?: FittedOn | null // a lens of designed values
   session_id: string
   n_items: number | null
-  settings: LensSettings // a mass-mean lens has none: an empty object
+  settings: LensSettings // a lens fitted on the designed values has none: an empty object
   settings_origin?: 'tuned' | 'by hand' | 'form' | null // only a search's settings read as tuned; null for a mass-mean lens
   selection_biased?: boolean // some layer's settings were chosen on held-out scores of these items
   holdout?: HoldoutDesign // the lens's own design (older lenses: the one their validation used)
@@ -480,6 +496,7 @@ export interface LensOptions {
   max_items: number
   layers: number[] // the captured layers
   category_fields: Record<string, number> // each categories field, with its number of values
+  designed_axes: AxisCounts // each designed axis (the label, each categories field): its values, with their items among those the default filters keep
   declared_holdout: HoldoutDesign | null // the hold-out design the capture's sentence set declared
 }
 
@@ -513,9 +530,20 @@ export interface GroupingMethod {
   settings: Record<string, { default: number; min: number; max: number }>
 }
 
+// What a lens of designed values can be fitted by, and the limits of one (how many values, how many
+// items of each)
+export interface DesignedValuesMethods {
+  methods: { id: string; name: string; note: string }[]
+  min_values: number
+  max_values: number
+  min_per_value: number
+  defaults: { axis: string; n_folds: number; seed: number }
+}
+
 export interface LensMethods {
   reductions: ReductionMethod[]
   groupings: GroupingMethod[]
+  designed_values: DesignedValuesMethods
   k_auto: { id: string; note: string }[]
   defaults: UmapSettings & { k: number; seed: number; source: string; token_position: number; last_occurrence_only: boolean;
     reduction: string; grouping: string }
@@ -702,6 +730,7 @@ export interface Validation {
 export interface ValidationHeadline {
   folds: Folding
   best: ({ layer: number; k?: number; accuracy: number; kappa: number; worst_fold: number; ami?: number }) | null
+  axis?: string // the axis the best layer is read on: the label, or the axis a lens of designed values was fitted on
   created_at: string
 }
 
@@ -732,6 +761,49 @@ export interface MassMeanReadings {
   layers: number[]
   items: { probe_id: string; label: string; categories: Record<string, string> | null; step: number | null }[]
   readings: number[][]
+}
+
+// A lens of designed values' validation.json: per layer, at its one k (the number of values), the
+// held-out scores on its own axis, how its answers agree with every designed axis, and the table of
+// answers (`confusion[i][j]`: items of the i-th value answered as the j-th)
+export interface DesignedValuesValidation {
+  format: number
+  kind: 'designed_values'
+  fitted_on: FittedOn
+  folds: Folding
+  axes: Record<string, string[]>
+  seeds: null
+  holdout: HoldoutDesign
+  selection_biased: boolean
+  layers: Record<string, Record<string, { heldout: Record<string, HeldOut>; agreement: Record<string, number>; confusion: number[][] }>>
+  provenance: { commit: string | null; dirty: boolean; job_id: string | null; seconds: number; created_at: string }
+}
+
+// A capture read through a lens of designed values (GET .../readings?target=): each item's position
+// on every value's direction at every layer, `positions[item][layer index][value index]`, and the
+// value it sits highest on, `answers[item][layer index]`. The lens's own items (`held_out`) are read
+// by the fits that did not see them.
+export interface DesignedValuesReadings {
+  lens: string
+  fitted_on: FittedOn
+  values: string[]
+  target: string
+  position: number
+  layers: number[]
+  items: { probe_id: string; label: string; categories: Record<string, string> | null; step: number | null; held_out: boolean }[]
+  positions: number[][][]
+  answers: number[][]
+}
+
+// What the workshop's form asks for a lens of designed values (POST /lenses/designed-values)
+export interface DesignedValuesBody {
+  session_id: string
+  name: string
+  axis: string
+  method: string
+  values: string[] | null // null: every value of the axis
+  token_position: number
+  created_by: string
 }
 
 // A token and its logit (or its logit above a baseline), as the logit lens reads them

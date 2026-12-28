@@ -21,8 +21,10 @@ import BuildPanel from './BuildPanel'
 import GlancePanel from './GlancePanel'
 import MassMeanPanel from './MassMeanPanel'
 import TunePanel from './TunePanel'
+import ValuesPanel from './ValuesPanel'
 import VersionsPanel from './VersionsPanel'
 import { METHODS, NODES_NO_TREE, answering } from '../../test/lenses'
+import { TANK_DESIGNED_AXES, VALUES_METHODS } from '../../test/designedValues'
 
 // A chart's click handler is kept, so a test can click a cell of the k profile; and what it was last
 // given to draw, so a test can read the layers at a glance
@@ -44,6 +46,7 @@ const OPTIONS: LensOptions = {
   session_id: 's1', n_records: 600, target_words: { tank: 600 }, labels: { aquarium: 100, septic: 96, vehicle: 100 }, steps: {},
   sources: { residual_stream: [0, 1], attention_write: [1] }, default_items: 499, max_items: 4095,
   layers: [0, 1, 2, 3], category_fields: { scene: 40, register: 3 }, declared_holdout: null,
+  designed_axes: { label: { aquarium: 100, septic: 96, vehicle: 100 } },
 }
 const done = (id: string, params: Record<string, unknown> = {}): JobView => ({
   id, kind: 'job', lane: 'cpu', params, state: 'done', created_by: 'app', created_at: 't', progress: { stage: '', done: 1, total: 1 },
@@ -301,6 +304,61 @@ describe('the mass-mean form', () => {
     expect(apiClient.buildMassMean).toHaveBeenCalledWith({ session_id: 's1', name: 'aquarium-vs-vehicle-axis-p1', label_a: 'aquarium',
       label_b: 'vehicle', token_position: 1, created_by: 'app' })
     await waitFor(() => expect(built).toHaveBeenCalledWith('aquarium-vs-vehicle-axis-p1'))
+  })
+})
+
+// The tank capture's designed axes as the backend lists them, and one more with a value too rare to fit
+describe('the form for designed values', () => {
+  const TANK: LensOptions = { ...OPTIONS, designed_axes: { ...TANK_DESIGNED_AXES, tone: { common: 480, odd: 15, rare: 4 } } }
+  const form = () => screen.getByRole('group', { name: 'Build a lens of designed values' })
+  const chip = (name: RegExp) => within(form()).getByRole('button', { name })
+
+  it("starts on the label with every value and mass-mean, and sends the axis under a name that follows it", async () => {
+    const built = vi.fn()
+    vi.spyOn(apiClient, 'buildDesignedValues').mockResolvedValue({ job_id: 'j3' })
+    vi.spyOn(apiClient, 'getJob').mockImplementation(async id => done(id, { name: 'label-mass-mean-p1' }))
+    show(<ValuesPanel session="s1" options={TANK} limits={VALUES_METHODS} takenNames={[]} disabled={false} onBuilt={built} />)
+    expect((screen.getByLabelText('Axis') as HTMLSelectElement).value).toBe('label')
+    expect(within(screen.getByLabelText('Axis')).getAllByRole('option').map(o => o.textContent))
+      .toEqual(['label (5 values)', 'register (3 values)', 'structure (2 values)', 'tone (3 values)'])
+    expect(screen.getByText('499 items of 5 values')).toBeTruthy()
+    expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('label-mass-mean-p1')
+    await userEvent.click(button('Build'))
+    expect(apiClient.buildDesignedValues).toHaveBeenCalledWith({ session_id: 's1', name: 'label-mass-mean-p1', axis: 'label',
+      method: 'mass_mean', values: null, token_position: 1, created_by: 'app' })
+    await waitFor(() => expect(built).toHaveBeenCalledWith('label-mass-mean-p1'))
+  })
+
+  it('sends the chosen values and method, and will not build on fewer than two values', async () => {
+    vi.spyOn(apiClient, 'buildDesignedValues').mockResolvedValue({ job_id: 'j4' })
+    vi.spyOn(apiClient, 'getJob').mockImplementation(async id => done(id, { name: 'label-logistic-p1' }))
+    show(<ValuesPanel session="s1" options={TANK} limits={VALUES_METHODS} takenNames={[]} disabled={false} onBuilt={() => {}} />)
+    await userEvent.click(screen.getByRole('radio', { name: 'Logistic regression' }))
+    for (const value of [/^clothing \(100\)/, /^septic \(100\)/, /^vehicle \(100\)/]) await userEvent.click(chip(value))
+    expect(screen.getByText('199 items of 2 values')).toBeTruthy()
+    await userEvent.click(chip(/^scuba \(99\)/))
+    expect(screen.getByText('Choose 2 values or more of label.')).toBeTruthy()
+    expect(button('Build').disabled).toBe(true)
+    await userEvent.click(chip(/^scuba \(99\)/))
+    await userEvent.click(button('Build'))
+    expect(apiClient.buildDesignedValues).toHaveBeenCalledWith({ session_id: 's1', name: 'label-logistic-p1', axis: 'label',
+      method: 'logistic', values: ['aquarium', 'scuba'], token_position: 1, created_by: 'app' })
+  })
+
+  it("starts another axis from the values of it that can be fitted, and says which were left out", async () => {
+    show(<ValuesPanel session="s1" options={TANK} limits={VALUES_METHODS} takenNames={['tone-mass-mean-p1']} disabled={false} onBuilt={() => {}} />)
+    await userEvent.selectOptions(screen.getByLabelText('Axis'), 'tone')
+    expect(screen.getByText('495 items of 2 values')).toBeTruthy()
+    expect(screen.getByText('Left out, with fewer than 10 items: rare (4).')).toBeTruthy()
+    expect(within(form()).queryByRole('button', { name: /^rare/ })).toBeNull()
+    expect(screen.getByText('Name: a lens of this name exists.')).toBeTruthy() // the suggested name is taken
+    expect(button('Build').disabled).toBe(true)
+  })
+
+  it('is switched off for a visitor', () => {
+    show(<ValuesPanel session="s1" options={TANK} limits={VALUES_METHODS} takenNames={[]} disabled onBuilt={() => {}} />)
+    expect(button('Build').disabled).toBe(true)
+    expect((screen.getByLabelText('Axis') as HTMLSelectElement).disabled).toBe(true)
   })
 })
 

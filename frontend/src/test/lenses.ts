@@ -1,17 +1,23 @@
 // What each kind of lens answers, as the backend's lens listing says it (services/lenses/store.py),
 // for the tests' lens fixtures: a lens with nodes on a grouping with a tree, one on a grouping
-// without a tree, a mass-mean lens, and a legacy schema.
+// without a tree, a mass-mean lens, a lens of designed values (its answers are the real lens's, in
+// test/designedValues.ts), and a legacy schema.
 import type { LensAnswers, LensMethods } from '../types/lens'
+import { VALUES_LENS, VALUES_METHODS } from './designedValues'
 
-export const NODES: LensAnswers = { nodes: true, flows: true, places: true, versions: { k_max: 499, levels: true }, position: false, seeded: true }
+export const NODES: LensAnswers = { nodes: true, flows: true, places: true, versions: { k_max: 499, levels: true }, position: false,
+  values: null, supervised: false, seeded: true }
 export const NODES_NO_TREE: LensAnswers = { ...NODES, versions: { k_max: 20, levels: false } }
-export const POSITION: LensAnswers = { nodes: false, flows: false, places: false, versions: null, position: true, seeded: false }
-export const LEGACY: LensAnswers = { nodes: true, flows: true, places: false, versions: null, position: false, seeded: true }
+export const POSITION: LensAnswers = { nodes: false, flows: false, places: false, versions: null, position: true,
+  values: null, supervised: true, seeded: false }
+export const VALUES: LensAnswers = VALUES_LENS.answers
+export const LEGACY: LensAnswers = { nodes: true, flows: true, places: false, versions: null, position: false,
+  values: null, supervised: false, seeded: true }
 
-// What the backend would list for a fixture of this kind: a fixture built with `{ kind: 'mass_mean' }`
-// or `{ legacy: true }` gets the answers that go with it
+// What the backend would list for a fixture of this kind: a fixture built with `{ kind: 'mass_mean' }`,
+// `{ kind: 'designed_values' }` or `{ legacy: true }` gets the answers that go with it
 export const answersOf = (lens: { kind?: string; legacy?: boolean }): LensAnswers =>
-  (lens.legacy ? LEGACY : lens.kind === 'mass_mean' ? POSITION : NODES)
+  (lens.legacy ? LEGACY : lens.kind === 'mass_mean' ? POSITION : lens.kind === 'designed_values' ? VALUES : NODES)
 
 // A fixture with the answers that go with its kind, unless it sets its own
 export const answering = <T extends { kind?: string; legacy?: boolean; answers?: LensAnswers }>(lens: T): T & { answers: LensAnswers } =>
@@ -38,6 +44,7 @@ export const METHODS: LensMethods = {
       settings: { grouping_neighbors: { default: 15, min: 2, max: 200 } } },
     { id: 'kmeans', label: 'K-means', note: 'Round groups around their centres.', tree: false, seeded: true, k_max: 20, settings: {} },
   ],
+  designed_values: VALUES_METHODS,
   k_auto: [{ id: 'elbow', note: 'the elbow' }, { id: 'silhouette', note: 'best separated' }, { id: 'levels', note: 'clear levels' }],
   defaults: { reduction: 'umap', n_neighbors: 15, dimensions: 6, min_dist: 0.1, metric: 'euclidean', grouping: 'ward', k: 6, seed: 1,
     source: 'residual_stream', token_position: 1, last_occurrence_only: true },

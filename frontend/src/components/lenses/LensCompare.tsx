@@ -1,5 +1,6 @@
 // Compare lenses (DESIGN.md E3): several lenses with nodes of one capture on one chart, whatever
-// reduction and grouping each was built on, so the better approach and settings show at a glance: each lens's held-out score per layer at its version's k, and for a
+// made each one's nodes (a reduction and a grouping, or a direction for each designed value), so the
+// better approach and settings show at a glance: each lens's held-out score per layer at its version's k, and for a
 // tuned lens its test score and its source lens's on the same test items. Lenses whose settings
 // were chosen on held-out scores say so, and the chart warns when the lenses were held out
 // differently, filtered differently or hold other items.
@@ -10,7 +11,7 @@ import type { LensSearch, LensSummary, Validation } from '../../types/lens'
 import { bandSeries, legendNames } from '../../utils/bands'
 import { compareLenses, type CompareMeasure, type ComparedLens } from '../../utils/compareLenses'
 import { exportElementChart } from '../../utils/exportFigure'
-import { kindWords } from '../../utils/lensKinds'
+import { lensKind } from '../../utils/lensKinds'
 import { paletteColor } from '../../color/scheme'
 import { useEChart } from '../../hooks/useEChart'
 import ExportMenu from '../common/ExportMenu'
@@ -82,8 +83,9 @@ export default function LensCompare({ session, lenses }: { session: string; lens
 
   if (!umap.length) return <p className="text-xs text-gray-500">No lenses with nodes on this capture yet.</p>
   // Lenses of more than one kind in the chart: say which is which
-  const kinds = umap.filter(l => picked.includes(l.name)).map(l => ({ name: l.name, kind: kindWords(l.settings) }))
+  const kinds = umap.filter(l => picked.includes(l.name)).map(l => ({ name: l.name, kind: lensKind(l) }))
   const mixed = new Set(kinds.map(k => k.kind)).size > 1
+  const fitted = chosen.some(c => c.lens.answers.values && c.validation)
   return (
     <div className="bg-white border border-gray-200 rounded p-2 space-y-1.5">
       <div className="flex flex-wrap items-center gap-3 text-xs text-gray-700">
@@ -127,6 +129,8 @@ export default function LensCompare({ session, lenses }: { session: string; lens
       <p className="text-[10px] text-gray-500">
         Solid: held out on the lens's own folds, at its version's k. A tuned lens adds its score on the test portion
         its search never saw (dashed) and its source lens's on the same items (dotted): those are the honest ones.
+        {fitted && ' A lens of designed values was fitted on the values it is scored on (each item placed by a fit that did not see it): '
+          + 'its line is what a read of the residual stream reaches with the values in hand, beside what the other lenses find without them.'}
       </p>
     </div>
   )

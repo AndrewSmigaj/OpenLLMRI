@@ -1,10 +1,11 @@
 // The app's description of each kind of lens with nodes: each reduction's settings as fields and
 // in words, each grouping's name, and a lens's kind read from its listing.
 import { describe, expect, it } from 'vitest'
-import { METHODS } from '../test/lenses'
+import { METHODS, answering } from '../test/lenses'
+import { VALUES_LENS, VALUES_LENS_MASS_MEAN } from '../test/designedValues'
 import {
-  fieldAccepts, fieldChoices, fieldRange, groupingMethod, groupingName, groupingOf, kindWords, ownSettings, reductionForm,
-  reductionMethod, reductionOf, type ChoiceField, type NumberField,
+  VALUES_NEARNESS, fieldAccepts, fieldChoices, fieldRange, groupingMethod, groupingName, groupingOf, kindWords, lensKind, lensNearness,
+  ownSettings, reductionForm, reductionMethod, reductionOf, valueMethodName, type ChoiceField, type NumberField,
 } from './lensKinds'
 
 const UMAP = reductionForm('umap')
@@ -118,5 +119,28 @@ describe("a lens's kind, from its listing", () => {
   it("names every grouping the backend lists as the backend does, and one it doesn't know by its id", () => {
     for (const grouping of METHODS.groupings) expect(groupingName(grouping.id)).toBe(grouping.label)
     expect(groupingName('dbscan')).toBe('dbscan')
+  })
+})
+
+describe("a lens's kind, asked of the lens", () => {
+  const nodes = (settings: object) => answering({ name: 'l', kind: 'umap', legacy: false, session_id: 's', n_items: 10, settings })
+
+  it("words a lens of designed values by the method that fitted it: it has no reduction and no grouping", () => {
+    expect(lensKind(VALUES_LENS)).toBe('logistic regression')
+    expect(lensKind(VALUES_LENS_MASS_MEAN)).toBe('mass-mean')
+    expect(kindWords(VALUES_LENS.settings)).toBe('UMAP, Ward') // what its empty settings would have been read as
+    expect(valueMethodName('nearest_mean')).toBe('nearest mean') // a method the app has no name for yet
+  })
+
+  it("words a lens with nodes by its reduction and grouping, as before", () => {
+    expect(lensKind(nodes({ n_neighbors: 15, dimensions: 6 }))).toBe('UMAP, Ward')
+    expect(lensKind(nodes({ reduction: 'pca', components: 50, grouping: 'kmeans' }))).toBe('PCA, K-means')
+  })
+
+  it("says what a lens's own space can be read for: the values' directions for a lens of designed values", () => {
+    expect(lensNearness(VALUES_LENS)).toBe(VALUES_NEARNESS)
+    expect(lensNearness(nodes({ n_neighbors: 15, dimensions: 6 }))).toBe(reductionForm('umap').nearness)
+    expect(lensNearness(nodes({ reduction: 'pca', components: 50 }))).toBe(reductionForm('pca').nearness)
+    expect(new Set([VALUES_NEARNESS, reductionForm('umap').nearness, reductionForm('pca').nearness]).size).toBe(3)
   })
 })

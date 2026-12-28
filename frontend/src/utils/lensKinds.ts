@@ -4,7 +4,7 @@
 // the tune form draw from these descriptions, and the charts' labels take their names from them, so
 // none of those names a reduction itself. Ranges, defaults and what a search tries come from the
 // backend's list of methods (GET /lenses/methods), not from here.
-import type { GroupingMethod, LensMethods, LensSettings, ReductionMethod, ReductionSettings, SettingValue } from '../types/lens'
+import type { GroupingMethod, LensMethods, LensSettings, LensSummary, ReductionMethod, ReductionSettings, SettingValue } from '../types/lens'
 
 interface FieldBase {
   key: string // the setting's name in a request and in a record
@@ -131,6 +131,22 @@ export const groupingName = (id: string): string => GROUPING_NAMES[id] ?? id
 // A lens's kind in two words, as lists and legends say it: "PCA, K-means"
 export const kindWords = (settings: Pick<LensSettings, 'reduction' | 'grouping'>): string =>
   `${reductionForm(reductionOf(settings)).name}, ${groupingName(groupingOf(settings))}`
+
+// The methods that fit a lens of designed values, as lists and legends say them
+const VALUE_METHODS: Record<string, string> = { mass_mean: 'mass-mean', logistic: 'logistic regression' }
+export const valueMethodName = (id: string): string => VALUE_METHODS[id] ?? id.replace(/_/g, ' ')
+
+// A lens's kind asked of the lens itself (LENS-61), wherever a lens is put in words: a lens of
+// designed values by the method that fitted it (it has no reduction and no grouping), any other lens
+// with nodes by its reduction and grouping
+export const lensKind = (lens: Pick<LensSummary, 'answers' | 'settings'>): string =>
+  (lens.answers.values ? valueMethodName(lens.answers.values.method) : kindWords(lens.settings))
+
+// What the 3-D view of a lens's own space can and cannot be read for
+export const VALUES_NEARNESS = "Each point is an item's positions on the values' directions, seen along their three main directions. "
+  + 'Gaps between layers are not measures.'
+export const lensNearness = (lens: Pick<LensSummary, 'answers' | 'settings'>): string =>
+  (lens.answers.values ? VALUES_NEARNESS : reductionForm(reductionOf(lens.settings)).nearness)
 
 // What the backend's list says of one reduction, and of one grouping
 export function reductionMethod(methods: LensMethods, id: string): ReductionMethod {

@@ -24,18 +24,23 @@ export function readFolds(value: unknown): Fold[] {
 
 // The lens workshop's panels that open on its bench (ROOM-38), in the order the bench shows them. A
 // new lens is made in one panel that shows one approach at a time (LENS-60): `build` opens it on the
-// form for nodes per layer, `massmean` on the form for a mass-mean axis; `preview` is the one-layer
-// preview beside the first. The rest are the chosen lens's sections.
-export const OPEN_PANELS = ['build', 'massmean', 'preview', 'compare', 'results', 'layers', 'validation', 'versions', 'tune',
+// form for nodes per layer, `massmean` on the form for a mass-mean axis, `values` on the form for
+// designed values; `preview` is the one-layer preview beside the first. The rest are the chosen
+// lens's sections.
+export const OPEN_PANELS = ['build', 'massmean', 'values', 'preview', 'compare', 'results', 'layers', 'validation', 'versions', 'tune',
   'tuning', 'axes', 'report'] as const
 export type OpenPanel = typeof OPEN_PANELS[number]
+// The new-lens panel's forms: one is open at a time
+export const NEW_LENS_FORMS = ['build', 'massmean', 'values'] as const satisfies readonly OpenPanel[]
+export type NewLensForm = typeof NEW_LENS_FORMS[number]
+const isForm = (id: string): id is NewLensForm => (NEW_LENS_FORMS as readonly string[]).includes(id)
 
 // The open panels a value names, read as the folds are: a list or one string, in a fixed order,
-// anything else dropped. The new-lens panel shows one form, so of its two ids the first named wins.
+// anything else dropped. The new-lens panel shows one form, so of its forms' ids the first named wins.
 export function readOpen(value: unknown): OpenPanel[] {
   const named = Array.isArray(value) ? value.map(String) : typeof value === 'string' ? value.split(/[\s,]+/) : []
-  const first = named.find(id => id === 'build' || id === 'massmean')
-  return OPEN_PANELS.filter(id => named.includes(id) && (id !== 'build' && id !== 'massmean' || id === first))
+  const first = named.find(isForm)
+  return OPEN_PANELS.filter(id => named.includes(id) && (!isForm(id) || id === first))
 }
 
 export interface ViewState {

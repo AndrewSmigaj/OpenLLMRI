@@ -9,6 +9,7 @@ import type {
   SentenceExperimentResponse,
 } from '../types/api';
 import type {
+  DesignedValuesBody, DesignedValuesReadings, DesignedValuesValidation,
   Fingerprint, JobView, LensBuildBody, LensDetail, LensFlows, LensMembersPage, LensMethods, LensOptions, LensSearch,
   LensSummary, LensMarks, LensNodeDetails, LensVersion, MassMeanDetails, MassMeanReadings, MassMeanValidation, MembersQuery, Population,
   LayerPreview, LensAxes, LensReading, LensRoutes, LensTrajectory, PreviewBody, ReadBody, TuneBody, Validation,
@@ -369,6 +370,22 @@ class ConceptMriApiClient {
   async buildMassMean(body: { session_id: string; name: string; label_a: string; label_b: string;
                               token_position?: number; created_by: string }): Promise<{ job_id: string }> {
     return this.request('/lenses/mass-mean', { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  // Starts building a lens of designed values: a direction for each value of one designed axis
+  async buildDesignedValues(body: DesignedValuesBody): Promise<{ job_id: string }> {
+    return this.request('/lenses/designed-values', { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  async getDesignedValuesValidation(sessionId: string, name: string): Promise<DesignedValuesValidation> {
+    return this.request<DesignedValuesValidation>(`/sessions/${sessionId}/lenses/${encodeURIComponent(name)}/validation`);
+  }
+
+  // A capture (the lens's own when none is named) read through a lens of designed values at its site
+  async getDesignedValuesReadings(sessionId: string, name: string, target?: string): Promise<DesignedValuesReadings> {
+    const params = new URLSearchParams();
+    if (target) params.set('target', target);
+    return this.request<DesignedValuesReadings>(`/sessions/${sessionId}/lenses/${encodeURIComponent(name)}/readings?${params}`);
   }
 
   async getMassMeanValidation(sessionId: string, name: string): Promise<MassMeanValidation> {

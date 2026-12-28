@@ -40,21 +40,23 @@ validation's ceiling at 24 of 24 layers; mass-mean with one axis per value 0.677
 Approved 2026-12-28. Steps 0 to 2 are done: the design is in the plan's section "Designed after
 the reading"; the backend builds a lens of designed values by either method, as a job, with its
 record, its validation and its readings; and every route that reads a lens either works on such
-a lens or refuses it with the reason. The backend's part is finished. Step 3, the workshop, is
-next, in the app.
-One question is open for Andrew (L73, the old Build page read more closely); it touches
-nothing before step 3.
+a lens or refuses it with the reason. The backend's part is finished. Step 3 is done too: the
+lens workshop has the third approach and its form, the list's own group, a bench with such a
+lens's results and readings, and its line in the compare chart; the walk passes whole at both
+sizes. Step 4, the observatory and the old pages, is next.
+One question is open for Andrew (L73, the old Build page read more closely; not answered when
+read again at step 3's end); it is read once more before step 4's pictures of Build.
 
 ## In flight
 
-Nothing.
+Nothing is half done. Step 4 begins with its check decision, written here before any code.
 
 ## Checklist
 
 - [x] 0. Reading and design: every reader of a lens read whole; the record's shape and the two new `answers` entries written into the plan; the shapes checked against real records (the app's fixture is copied in step 3 from a real lens of step 1: none exists before)
 - [x] 1. The build and the record: one module with the two fits, the build job, its route, readings at once; the record's kind and field, and what such a lens answers; the options route lists each axis's values; the methods list names the two methods
 - [x] 2. Everything that reads a lens: each route works on such a lens or refuses in plain words (the `answers` entries came with step 1)
-- [ ] 3. The workshop: the switch's third choice, the form, the list's group, the bench, the compare chart's line
+- [x] 3. The workshop: the switch's third choice, the form, the list's group, the bench, the compare chart's line
 - [ ] 4. The observatory and the old pages: flows, the 3-D view, a node's panel; Build and Layers pictured, none of their files touched
 - [ ] 5. The skill, the first lenses, the records: `/cluster` gains the operation; three lenses on the whole tank capture; the report; the pages
 
@@ -72,6 +74,10 @@ named `walk-…`):
 - `walk-values-mass-mean`: mass-mean on the label, 100 items (20 of each sense), built by curl at
   step 1's live check; 1.4 MB.
 - `walk-values-logistic`: logistic regression on the label, the same 100 items; 1.4 MB.
+- `walk-designed-mass-mean`: mass-mean on the label's five values, all 499 items, built from the
+  workshop's form by step 3's walk (23 s); 1.9 MB. The walk reads it on every later run.
+- `walk-designed-logistic-two`: logistic regression on two of the label's values (aquarium,
+  scuba), their 199 items, built from the form by the same walk (10 s); 0.7 MB.
 
 ## Entries
 
@@ -324,3 +330,114 @@ positions have fixed axes (one a value), so a view that keeps the axes as they a
 more (to look at in the observatory's step, with pictures). A reading's reply holds every item
 at every layer on every value (570 KB for 499 items, 5 values): a `layer` filter would keep it
 small for large captures.
+
+### 2026-12-28 14:47 PST: step 3 begins, its check decision
+
+**Step 3's check decision: unit (the form's rules against the capture's own axes and the
+backend's limits; which panels and which list group a lens of designed values gets; the words
+for such a lens from the one helper, wherever a lens was worded from reduction settings; the
+results' numbers from a real validation; the compare chart's line; the three shared components'
+branches), with the fixture for the new kind copied from the real list entry, validation and
+reading of a lens step 1 built; e2e (the walk `docs/testing/walks/workshop.js` gains its lines:
+at 1600×900 and 1280×800, one lens of each method built from the room on about 100 items, its
+results, a reading of the whole capture, the compare chart with a lens with nodes, the jump to
+the observatory; every earlier line still passing); capture (for the owner: pictures of the
+form, the list's group and the bench in `screens/new-app/workshop/`, beside the two-value
+lens's).**
+
+No critic gate: the allowance is used up, and none is asked for. The on-screen design is the
+plan's table "What is on screen", which Andrew approved with L71; anything that table does not
+settle is built the way the two-value lens's form and results are, and listed in the step's
+entry as Claude's own.
+
+### 2026-12-28 15:24 PST: step 3 done, the workshop
+
+**What was built,** in the app only (no backend file, no file of Build's or of Layers', no hook
+or settings file):
+
+- **The third approach in the new-lens panel,** "Designed values", beside nodes per layer and
+  one mass-mean axis; one form is in view at a time, and the address names it (`open=values`).
+  Its form (`ValuesPanel.tsx`, rules in `utils/valuesForm.ts`): the axis, from the capture's own
+  designed axes with two values or more that can be fitted; the method; the token position; the
+  values as chips with their item counts, a value with fewer than 10 items listed as left out; a
+  name that follows the axis, the method and the position until one is typed
+  (`label-mass-mean-p1`); Build. The limits are the backend's, read from the methods list (2 to
+  20 values, 10 items a value, 4,095 items), and a build that would break one is refused in the
+  form, in words, before it is sent.
+- **The list's fourth group,** "Lenses of designed values", so one approach is listed at a time;
+  each line has the method beside the name and "label: 5 values · κ 0.75 at L16" under it.
+- **The bench for such a lens:** the summary line ("5 nodes/layer, one for each value of label
+  fitted by mass-mean on residual stream activations"), its values, token position, state and
+  build line, two badges (held out on its axis with κ and the layer; fitted on the design), the
+  way to the observatory, and no Validate and no "Rebuild with…". One section, Results:
+  held-out κ, accuracy against chance and the worst fold per layer; each value's own items
+  answered right per layer; the table of answers at a chosen layer, opening at the best layer
+  (`ValuesResults.tsx`); and a reading of any capture at the lens's site, each class's median
+  and middle half on one value's direction, the lens's own items read by the fits that did not
+  see them (`ValuesReadings.tsx`). Every chart has its exports, with the lens's `fitted_on` in
+  the recipe. The numbers come through pure rules in `utils/valuesResults.ts`.
+- **The compare chart:** such a lens has a line on the axis it was fitted on only, named
+  "(fitted on the values)", with a sentence under the chart on what that line is; on another
+  axis it has none, and the chart says why. Kinds are worded by one helper that asks the lens
+  (`lensKind`), which the list and the chart share.
+- **Three shared components gained a branch each** (additions; a lens with nodes and a
+  two-value lens read as before): the badges, the summary line, and the validation panel, which
+  is now a wrapper choosing between the old panel and the new results, so Build shows such a
+  lens's own results through it (as L72 and L73 describe).
+- **The `/app` skill** names `values` among the panels `open` takes.
+
+**Checks.**
+
+- Unit: 598 tests in 55 files pass (551 in 52 before the step). Type check clean, lint clean, the production build done. The fixture for the new
+  kind (`src/test/designedValues.ts`) was copied by script from the real list entry, validation,
+  reading, methods list and options reply of the lenses step 1 built, not typed.
+- Shown to fail once: with the own-axis rule taken out of `compareLenses.ts`, its test for
+  "draws no line on any other axis, and says why" failed (1 failed, 5 passed), and passed again
+  with the file restored.
+- e2e: the walk `docs/testing/walks/workshop.js` gained six checks at each size and passes
+  whole: 94 checks, 46 at 1600 by 900 and 48 at 1280 by 800 (82 before), every earlier check still passing. The six: the form (axes and counts against the options route, the name
+  following the choices, one value alone and a taken name refused); a mass-mean lens on the
+  label's five values built from the form and read on the bench (list group, header, badges,
+  the chart's κ and the table's row against the validation route, the layer select); a logistic
+  lens on two chosen values built from the form (199 items, a two-by-two table); a reading of
+  the whole capture through it (the note, the direction select, each class's drawn median
+  against the readings route to six decimals); the comparison (the line's 24 values against the
+  validation, the note, no line and a warning on the register); and a `show` command opening the
+  form and the lens, then the way to the observatory, where the lens's flows are drawn.
+- Found by looking at the pictures, and mended, with tests: the reading listed its classes in
+  the order the capture's items come and coloured the ones outside the lens's values by that
+  order, so a legend's order differed between two charts of one lens. Classes now come in the
+  lens's own order, any other class after them, and a value keeps one colour across the lens's
+  charts (`valueBands`, `classColours`).
+- Pictures, beside the two-value lens's in `screens/new-app/workshop/new/`:
+  `workshop-<size>-values-form`, `-values-top`, `-values-results` (two parts),
+  `-values-reading`, `-values-compare`, `-values-observatory`, and the two forms as sent.
+
+**Not tested, and why.**
+
+- An axis with more than 20 values, a value with fewer than 10 items, and a capture with no
+  fittable axis are tested as units only: the tank capture has none of them.
+- A reading of another capture through such a lens was not walked (the walk reads the lens's
+  own capture, where 199 or all of the items are the lens's own); the capture select is a unit
+  test in the app, and a reading of another capture is one of step 1's backend tests.
+- Save was not pressed, as in every walk, so a saved lens of designed values has not been seen
+  in the app; the backend's test holds that a save queues no reports.
+- A visitor's controls and a command sent from the MUD were not walked: the MUD is stopped.
+- The observatory with such a lens was only opened: that its charts draw. Its wording, its
+  node panel and its two refused requests (cards and marks, each 400) are step 4. Build and
+  Layers with such a lens are step 4 too.
+- The backend's suite was not run again: no backend file changed.
+
+**Departures, each Claude's own.**
+
+- The check decision said "about 100 items". The form builds on every item that has a chosen
+  value, as the plan's form has no cap, so the walk's lenses hold 499 and 199 items (23 s and
+  10 s to build, 1.9 MB and 0.7 MB).
+- The workshop's prop `onAxisBuilt` is renamed `onFittedBuilt`, since two forms now use it.
+- Beyond the plan's table "What is on screen": values as chips; the name's pattern; the badge
+  "fitted on the design"; the table's "right" column and its layer select; the reading's
+  direction select; the sentence under the compare chart.
+
+**Suggestions (none built).** A cap on items in the form, by class, as the form for nodes has,
+so a quick try on a large capture stays quick. The layers at a glance for a lens of designed
+values (its bench has one section). Both wait for Andrew's word.

@@ -16,6 +16,8 @@ import LensValidation from '../lenses/LensValidation'
 import MassMeanDetails from '../lenses/MassMeanDetails'
 import MassMeanReadings from '../lenses/MassMeanReadings'
 import MassMeanResults from '../lenses/MassMeanResults'
+import ValuesReadings from '../lenses/ValuesReadings'
+import ValuesResults from '../lenses/ValuesResults'
 import GlancePanel from './GlancePanel'
 import NewLensPanel, { type NewLensApproach } from './NewLensPanel'
 import TunePanel from './TunePanel'
@@ -25,7 +27,7 @@ import type { OpenPanel, UpdateView, ViewState } from '../../hooks/useViewState'
 import type { LensSummary } from '../../types/lens'
 import type { GlancePick } from '../../utils/layerGlance'
 import { lensAsSchema } from '../../utils/lensAsSchema'
-import { PANEL_TITLES, approachOf, lensPanels, newLensApproach, panelState, type LensPanel } from '../../utils/workshopPanels'
+import { PANEL_TITLES, approachOf, formOf, lensPanels, newLensApproach, panelState, type LensPanel } from '../../utils/workshopPanels'
 
 interface LensBenchProps {
   session: string
@@ -41,7 +43,7 @@ interface LensBenchProps {
   onRebuild: (lens: LensSummary | null) => void
   onObserve: (lens: LensSummary, at?: GlancePick) => void // read the lens in the observatory, at a node when one is named
   onBuilt: (name: string) => void
-  onAxisBuilt: (name: string) => void
+  onFittedBuilt: (name: string) => void // a lens fitted on the designed values: it goes on the bench with its results
   onTuned: (name: string) => void
   scroller: RefObject<HTMLDivElement | null>
 }
@@ -65,10 +67,16 @@ function LensHeader({ session, lens, visitor, onValidated, onRebuild, onObserve 
             <span className="ml-2 text-[10px] text-ink-muted">mass-mean: {lens.contrast?.label_a} at −1, {lens.contrast?.label_b} at +1 ·
               {' '}{lens.n_items ?? '?'} items · token position {lens.site?.token_position}</span></div>
         )}
-        {approach === 'nodes' && <SchemaSummary schema={lensAsSchema(lens)} />}
+        {(approach === 'nodes' || approach === 'values') && <SchemaSummary schema={lensAsSchema(lens)} />}
         {approach === 'nodes' && (
           <div className="mt-0.5 text-[10px] text-ink-muted">
             {lens.current} {lens.state ?? 'draft'} · {lens.versions?.length ?? 1} version(s) · built{' '}
+            {lens.created_at?.slice(0, 16).replace('T', ' ')} by {lens.created_by}
+          </div>
+        )}
+        {approach === 'values' && (
+          <div className="mt-0.5 text-[10px] text-ink-muted">
+            {lens.answers.values?.values.join(', ')} · token position {lens.site?.token_position} · {lens.state ?? 'draft'} · built{' '}
             {lens.created_at?.slice(0, 16).replace('T', ' ')} by {lens.created_by}
           </div>
         )}
@@ -93,7 +101,7 @@ function LensHeader({ session, lens, visitor, onValidated, onRebuild, onObserve 
 }
 
 export default function LensBench({ session, capture, chosen, named, open, onOpen, view, update, visitor, rebuildFrom, onRebuild,
-                                    onObserve, onBuilt, onAxisBuilt, onTuned, scroller }: LensBenchProps) {
+                                    onObserve, onBuilt, onFittedBuilt, onTuned, scroller }: LensBenchProps) {
   const { lenses, methods, reload } = capture
   const taken = (lenses ?? []).map(lens => lens.name)
   const nodes = (lenses ?? []).filter(lens => approachOf(lens) === 'nodes')
@@ -108,11 +116,13 @@ export default function LensBench({ session, capture, chosen, named, open, onOpe
         return lens.validation ? <LensValidation session={session} lens={lens} rawPcaNote />
           : <p className="text-xs text-ink-muted">Not validated yet. "Validate" in the lens's badges scores it on held-out items at every layer and k.</p>
       case 'results':
-        return lens.validation
-          ? <><MassMeanResults session={session} lens={lens} />
+        if (!lens.validation) return <p className="text-xs text-ink-muted">This lens has no held-out scores.</p>
+        return lens.answers.values
+          ? <><ValuesResults session={session} lens={lens} />
+              <ValuesReadings session={session} lens={lens} /></>
+          : <><MassMeanResults session={session} lens={lens} />
               <MassMeanReadings session={session} lens={lens} />
               <MassMeanDetails session={session} lens={lens} disabled={visitor} /></>
-          : <p className="text-xs text-ink-muted">This axis has no held-out scores.</p>
       case 'versions':
         return <VersionsPanel key={`${lens.name}:${lens.current}`} session={session} lens={lens} disabled={visitor} onChanged={reload} />
       case 'tune':
@@ -129,14 +139,14 @@ export default function LensBench({ session, capture, chosen, named, open, onOpe
 
   const approach = newLensApproach(open)
   const setApproach = (next: NewLensApproach | null) =>
-    (next === null ? onOpen(approach === 'axis' ? 'massmean' : 'build', false) : onOpen(next === 'axis' ? 'massmean' : 'build', true))
+    (next === null ? onOpen(formOf(approach ?? 'nodes'), false) : onOpen(formOf(next), true))
   const validated = (lenses ?? []).filter(lens => !lens.legacy && lens.validation).length
 
   return (
     <div ref={scroller} className="h-full space-y-2 overflow-y-auto bg-surface p-2">
       <NewLensPanel session={session} capture={capture} approach={approach} onApproach={setApproach} rebuildFrom={rebuildFrom}
         onClearRebuild={() => onRebuild(null)} visitor={visitor} previewing={open.includes('preview')}
-        onPreviewing={on => onOpen('preview', on)} onBuilt={onBuilt} onAxisBuilt={onAxisBuilt} />
+        onPreviewing={on => onOpen('preview', on)} onBuilt={onBuilt} onFittedBuilt={onFittedBuilt} />
       <FoldingPanel open={open.includes('compare')} onOpenChange={on => onOpen('compare', on)}
         title={<>{PANEL_TITLES.compare}{stateOf(lenses ? `${validated} validated` : '')}</>}>
         {lenses && <LensCompare key={session} session={session} lenses={lenses} />}

@@ -13,10 +13,13 @@
 // jobs at each size comes the layers at a glance (the flat plots; nothing is started), then the new
 // kinds of lens (step B4): the form with one reduction and one grouping in view at a time, and from it a
 // preview, a lens on PCA with K-means, its validation, a version, its smallest search and its axes
-// analysis, and a lens on PCA with Ward, validated. The jobs' parts leave six small lenses in the lake
-// (MADE and KINDS below; no route deletes a lens), once: a later run finds them and reads them without
-// starting the job again. It never presses Save, a report's Write button or the analysts' test, each
-// of which starts analysts.
+// analysis, and a lens on PCA with Ward, validated. Last come the lenses of designed values
+// (docs/plans/designed-value-lenses.md, step 3): the third approach in the new-lens panel, and from
+// its form a mass-mean lens on every item of the tank capture and a logistic one on two chosen
+// values, their results, a reading, the comparison and the way to the observatory. The jobs' parts
+// leave eight small lenses in the lake (MADE, KINDS and VALUES below; no route deletes a lens), once:
+// a later run finds them and reads them without starting the job again. It never presses Save, a
+// report's Write button or the analysts' test, each of which starts analysts.
 //
 // Its `show` command reaches every open app, so close other windows of the app first. It returns one
 // line per check: ok, or what went wrong; then the requests the backend refused.
@@ -1293,6 +1296,216 @@ async (page) => {
     })
   }
 
+  // Lenses of designed values (docs/plans/designed-value-lenses.md, step 3): a direction for each value
+  // of one designed axis, fitted by mass-mean or by logistic regression; a node is one value. Two are
+  // built from the room's form on the tank capture, once: one on every item (the label's five senses,
+  // mass-mean), one on two chosen senses (logistic regression).
+  const VALUES = { whole: 'walk-designed-mass-mean', two: 'walk-designed-logistic-two' }
+  const SENSES = ['aquarium', 'clothing', 'scuba', 'septic', 'vehicle'] // the tank capture's label, in the order of a lens's nodes
+  const valuesForm = () => page.getByRole('group', { name: 'Build a lens of designed values' })
+  const chip = (form, value) => form.getByRole('button', { name: new RegExp(`^${value} \\(\\d+\\)$`) })
+  const validationOf = name => api(`/api/sessions/${TANK}/lenses/${name}/validation`)
+  const median = values => { const sorted = [...values].sort((a, b) => a - b); const mid = (sorted.length - 1) / 2; return (sorted[Math.floor(mid)] + sorted[Math.ceil(mid)]) / 2 }
+  // a lens built from the form for designed values: the method, and the values kept (every value when none are named)
+  const buildValues = async (size, name, method, keep, part) => {
+    await idle()
+    await room(query(TANK, VALIDATED, 'values'))
+    const form = valuesForm()
+    await seen(form, 'the form for designed values is not drawn')
+    await form.getByRole('radio', { name: method, exact: true }).click()
+    if (keep) for (const value of SENSES) if (!keep.includes(value)) await chip(form, value).click()
+    await form.getByRole('textbox', { name: 'Name', exact: true }).fill(name)
+    await shotOf(panel('New lens'), size, part, 1)
+    const started = Date.now()
+    await form.getByRole('button', { name: 'Build', exact: true }).click()
+    await finished(() => param('lens') === name, 'the lens is still being built: run this check again when it is done')
+    results.push(`${size.name} |   (the build of ${name} took ${Math.round((Date.now() - started) / 1000)} s)`)
+    await address('open', 'values results')
+    await seen(valuesForm(), 'the form went away with the build')
+  }
+
+  const designed = async (size) => {
+    await check(size, 'designed values: the third approach to a new lens, one form in view at a time: an axis of the capture, its values with their items, the two methods, a name that follows them; one value alone and a taken name are refused; nothing built', async () => {
+      await room(query(TANK, VALIDATED, 'build'))
+      await seen(buildForm(), 'the form for nodes is not open')
+      await page.getByRole('radio', { name: 'Designed values', exact: true }).click()
+      await address('open', 'values')
+      const form = valuesForm()
+      await seen(form, 'the form for designed values is not drawn')
+      expect((await buildForm().count()) === 0, 'two forms are shown at once')
+      const options = await api(`/api/captures/${TANK}/lens-options`)
+      const axis = form.getByRole('combobox', { name: 'Axis', exact: true })
+      const offered = (await axis.locator('option').allInnerTexts()).map(o => o.trim()).join('; ')
+      const real = Object.entries(options.designed_axes).map(([name, values]) => `${name} (${Object.keys(values).length} values)`).join('; ')
+      expect(offered === real && /^label \(5 values\)/.test(offered), `the axes offered are "${offered}", and the capture's are "${real}"`)
+      for (const [value, items] of Object.entries(options.designed_axes.label))
+        await seen(form.getByRole('button', { name: `${value} (${items})`, exact: true }), `no value reads "${value} (${items})"`)
+      const all = Object.values(options.designed_axes.label).reduce((sum, n) => sum + n, 0)
+      await seen(form.getByText(`${all} items of 5 values`, { exact: true }), `the form does not count ${all} items of 5 values`)
+      const name = form.getByRole('textbox', { name: 'Name', exact: true })
+      const build = form.getByRole('button', { name: 'Build', exact: true })
+      const named = (as, when) => until(async () => (await name.inputValue()) === as, async () => `${when} the name is "${await name.inputValue()}", not "${as}"`, 4000)
+      await named('label-mass-mean-p1', 'to start with')
+      await form.getByRole('radio', { name: 'Logistic regression', exact: true }).click()
+      await named('label-logistic-p1', 'with the other method')
+      await axis.selectOption('register')
+      await named('register-logistic-p1', 'on another axis')
+      await seen(form.getByRole('button', { name: /^(casual|narrative|technical) \(\d+\)$/ }), 'the register\'s three values are not offered', 3)
+      await chip(form, 'casual').click()
+      await chip(form, 'narrative').click()
+      await seen(form.getByText('Choose 2 values or more of register.'), 'one value alone is not refused')
+      expect(await build.isDisabled(), 'Build is on with one value')
+      await chip(form, 'casual').click()
+      await seen(form.getByText(/items of 2 values$/), 'two values are not counted')
+      expect(!(await build.isDisabled()), 'Build is off with two values')
+      await name.fill(VALIDATED)
+      await seen(form.getByText('Name: a lens of this name exists.'), 'a name the capture holds is not refused')
+      expect(await build.isDisabled(), 'Build is on under a taken name')
+      await shotOf(panel('New lens'), size, 'values-form', 1)
+      await page.getByRole('radio', { name: 'One mass-mean axis' }).click()
+      await address('open', 'massmean')
+      await seen(page.getByRole('group', { name: 'Build a mass-mean axis' }), 'the axis form did not take its place')
+      await gone(valuesForm(), 'the form for designed values stayed beside the axis form')
+    })
+
+    await check(size, `jobs: ${VALUES.whole} built from the form: mass-mean, a direction for each of the label's five values, on every item; it comes onto the bench with its results, in a group of its own, with nothing to validate, rebuild or tune`, async () => {
+      if (!(await lensNamed(VALUES.whole))) await buildValues(size, VALUES.whole, 'Mass-mean', null, 'values-made-form')
+      await idle()
+      await room(query(TANK, VALUES.whole, 'results'))
+      const lens = await lensNamed(VALUES.whole)
+      const best = lens.validation.best
+      const scored = `κ ${best.kappa.toFixed(2)} at L${best.layer}`
+      await seen(list().getByRole('region', { name: 'Lenses of designed values' }).getByRole('button'), 'the list has no group of lenses of designed values')
+      const line = await text(inList(VALUES.whole))
+      expect(line.includes('mass-mean') && line.includes(`label: 5 values · ${scored}`), `its line in the list reads "${line}"`)
+      const box = lensBox(VALUES.whole)
+      const head = await text(box.locator('header'))
+      expect(head.includes(`${lens.n_items} probes`) && /5 nodes\/layer, one for each value of label fitted by mass-mean on residual stream activations\./.test(head),
+        `the header reads "${head.slice(0, 240)}"`)
+      expect(head.includes(`${SENSES.join(', ')} · token position 1 · draft`), `the header does not list the values: "${head.slice(0, 300)}"`)
+      expect(head.includes(`held out on label: ${scored}`) && head.includes('fitted on the design'), `the badges read "${head.slice(-200)}"`)
+      expect((await box.getByRole('button', { name: /^Validate/ }).count()) === 0 && (await box.getByRole('button', { name: 'Rebuild with…' }).count()) === 0,
+        'a lens of designed values offers a validation or a rebuild')
+      await seen(box.getByRole('button', { name: 'Open in the observatory' }), 'no way to the observatory')
+      const sections = (await triggers(box).allInnerTexts()).map(title => title.replace(/\s+/g, ' ').replace(/^▸ ?/, '').trim())
+      expect(sections.length === 1 && sections[0] === `Results ${scored} · weaker folds`, `its sections read: ${sections.join(' | ')}`)
+      await charts('Results', 3, 30000)
+      const body = panel('Results')
+      const validation = await validationOf(VALUES.whole)
+      expect(/ mass-mean on label: 5 values\. stratified, identical texts kept together, 5 folds/.test(await text(body)), `the results begin "${(await text(body)).slice(0, 160)}"`)
+      // the held-out chart draws the validation's own numbers
+      const held = JSON.parse((await exported(body.getByRole('button', { name: 'Export ▾' }).first(), 'JSON data')).text)
+      const kappas = Array.from({ length: 24 }, (_, layer) => validation.layers[String(layer)]['5'].heldout.label.kappa)
+      expect(held.recipe.lens.fitted_on.method === 'mass_mean' && held.rows.length === 24 && held.rows.every((row, layer) => row['κ'] === kappas[layer]),
+        `the chart's κ begins ${held.rows.slice(0, 3).map(row => row['κ'])}, and the validation's ${kappas.slice(0, 3)}`)
+      // the table of answers opens at the best layer, with the validation's own counts, and reads another layer when asked
+      const table = body.getByRole('table', { name: `Answers at layer ${best.layer}`, exact: true })
+      await seen(table, `the table of answers does not open at L${best.layer}`)
+      const cells = (await table.getByRole('row').filter({ has: page.getByRole('rowheader', { name: /^scuba/ }) }).getByRole('cell').allInnerTexts()).map(cell => cell.trim())
+      const counts = validation.layers[String(best.layer)]['5'].confusion[SENSES.indexOf('scuba')]
+      expect(cells.slice(0, 5).join(',') === counts.join(','), `scuba's row reads ${cells.join(',')}, and the validation holds ${counts.join(',')}`)
+      await body.getByRole('combobox', { name: /^at layer/ }).selectOption('0')
+      await seen(body.getByRole('table', { name: 'Answers at layer 0', exact: true }), 'the table does not follow the layer chosen')
+      // the list's own group in view beside the bench's head
+      await list().getByRole('region', { name: 'Lenses of designed values' }).evaluate(el => el.scrollIntoView({ block: 'start' }))
+      await box.locator('header').evaluate(el => el.scrollIntoView({ block: 'start' }))
+      await page.waitForTimeout(500)
+      await shot(size, 'values-top')
+      await shotOf(body, size, 'values-results')
+    })
+
+    await check(size, `jobs: ${VALUES.two} built from the form: logistic regression on two chosen values of the label; a lens of those values' items, its table of answers two by two`, async () => {
+      if (!(await lensNamed(VALUES.two))) await buildValues(size, VALUES.two, 'Logistic regression', ['aquarium', 'scuba'], 'values-made-two-form')
+      await idle()
+      await room(query(TANK, VALUES.two, 'results'))
+      const lens = await lensNamed(VALUES.two)
+      const options = await api(`/api/captures/${TANK}/lens-options`)
+      const items = options.designed_axes.label.aquarium + options.designed_axes.label.scuba
+      expect(lens.fitted_on.method === 'logistic' && lens.fitted_on.values.join(',') === 'aquarium,scuba' && lens.n_items === items,
+        `the lens was fitted on ${JSON.stringify(lens.fitted_on)} with ${lens.n_items} items (the two values have ${items})`)
+      const head = await text(lensBox(VALUES.two).locator('header'))
+      expect(head.includes(`${items} probes`) && /2 nodes\/layer, one for each value of label fitted by logistic regression on/.test(head)
+        && head.includes('aquarium, scuba · token position 1'), `the header reads "${head.slice(0, 300)}"`)
+      const line = await text(inList(VALUES.two))
+      expect(line.includes('logistic regression') && line.includes('label: 2 values'), `its line in the list reads "${line}"`)
+      const table = panel('Results').getByRole('table', { name: `Answers at layer ${lens.validation.best.layer}`, exact: true })
+      await seen(table, 'the table of answers is not drawn', 1, 20000)
+      expect((await table.getByRole('rowheader').count()) === 2 && (await table.getByRole('columnheader').count()) === 4, 'the table is not two by two')
+    })
+
+    await check(size, `a reading: the whole capture through ${VALUES.two}, each class on one value's direction; the lens's own items are read by the fits that did not see them; another direction; the export`, async () => {
+      expect(await lensNamed(VALUES.two), `${VALUES.two} is not built`)
+      await room(query(TANK, VALUES.two, 'results'))
+      const body = panel('Results')
+      const reading = await api(`/api/sessions/${TANK}/lenses/${VALUES.two}/readings?target=${TANK}`)
+      const own = reading.items.filter(item => item.held_out).length
+      expect(reading.items.length > own && own === (await lensNamed(VALUES.two)).n_items, `the reading holds ${reading.items.length} items, ${own} of them the lens's own`)
+      await seen(body.getByText(new RegExp(`^${reading.items.length} items of ${TANK} at token position 1, by their label; the ${own} the lens was fitted on are read by the fits that did not see them`)),
+        'the reading does not say what it read', 1, 30000)
+      await charts('Results', 3, 30000)
+      const direction = body.getByRole('combobox', { name: /^direction of/ })
+      expect((await direction.locator('option').allInnerTexts()).map(o => o.trim()).join(',') === 'aquarium,scuba', 'the directions offered are not the lens\'s two values')
+      await direction.selectOption({ label: 'scuba' })
+      await page.waitForTimeout(800)
+      const file = JSON.parse((await exported(body.getByRole('button', { name: 'Export ▾' }).last(), 'JSON data')).text)
+      expect(file.recipe.direction === 'scuba' && file.recipe.held_out_items === own && file.recipe.classes.length === 5,
+        `the export's recipe says ${JSON.stringify({ direction: file.recipe.direction, held_out_items: file.recipe.held_out_items, classes: file.recipe.classes })}`)
+      // the chart draws the reading's own numbers: the median of each class on scuba's direction at the last layer
+      const last = reading.layers.length - 1
+      for (const sense of SENSES) {
+        const real = median(reading.items.flatMap((item, i) => (item.label === sense ? [reading.positions[i][last][1]] : [])))
+        const drawn = file.rows[last][sense]
+        expect(Math.abs(drawn - real) < 1e-6, `${sense}'s median on scuba's direction at L${reading.layers[last]} is drawn as ${drawn}, and the reading gives ${real}`)
+      }
+      const scuba = file.rows[last].scuba
+      expect(SENSES.every(sense => sense === 'scuba' || file.rows[last][sense] < scuba), 'the scuba items do not sit highest on scuba\'s direction at the last layer')
+      await shotOf(body.getByText('Readings', { exact: true }).locator('xpath=../..'), size, 'values-reading', 1)
+    })
+
+    await check(size, `compare: ${VALUES.whole} beside a lens with nodes on the label, each named for what made it; on another axis it has no line, and the chart says why`, async () => {
+      expect(await lensNamed(VALUES.whole), `${VALUES.whole} is not built`)
+      await room(query(TANK, VALUES.whole, 'compare'))
+      const body = panel('Compare lenses')
+      const box = name => body.locator('label').filter({ has: page.getByText(name, { exact: true }) }).getByRole('checkbox')
+      await seen(box(VALUES.whole), 'the comparison does not offer the lens of designed values', 1, 15000)
+      while (await body.getByRole('checkbox', { checked: true }).count()) await body.getByRole('checkbox', { checked: true }).first().uncheck()
+      await box(VALIDATED).check()
+      await box(VALUES.whole).check()
+      await charts('Compare lenses', 1)
+      await seen(body.getByText(/A lens of designed values was fitted on the values it is scored on/), 'the chart does not say what such a lens\'s line is', 1, 15000)
+      const said = await text(body)
+      expect(said.includes(`${VALIDATED}: UMAP, Ward`) && said.includes(`${VALUES.whole}: mass-mean`), 'the chart does not say which lens is of which kind')
+      const validation = await validationOf(VALUES.whole)
+      const drawn = JSON.parse((await exported(body.getByRole('button', { name: 'Export ▾' }), 'JSON data')).text)
+      const column = `${VALUES.whole} (fitted on the values)`
+      const real = Array.from({ length: 24 }, (_, layer) => validation.layers[String(layer)]['5'].heldout.label.ami)
+      expect(drawn.rows.length === 24 && drawn.rows.every((row, layer) => row[column] === real[layer]),
+        `the lens's line begins ${drawn.rows.slice(0, 3).map(row => row[column])}, and its validation's AMI ${real.slice(0, 3)}`)
+      expect(drawn.rows.some(row => typeof row[VALIDATED] === 'number'), `the lens with nodes has no line beside it`)
+      await shotOf(body, size, 'values-compare', 1)
+      await body.getByRole('combobox', { name: 'Axis', exact: true }).selectOption('register')
+      await seen(body.getByText(`scored on the axis it was fitted on only, so not shown on register: ${VALUES.whole} (label)`), 'the chart does not say why the lens has no line on register')
+      const other = JSON.parse((await exported(body.getByRole('button', { name: 'Export ▾' }), 'JSON data')).text)
+      expect(!Object.keys(other.rows[0]).some(key => key.startsWith(VALUES.whole)), 'the lens has a line on an axis it was not fitted on')
+    })
+
+    await check(size, `a \`show\` command opens the form for designed values, and such a lens with its results; Open in the observatory takes ${VALUES.whole} there, where its flows between its five values are drawn`, async () => {
+      expect(await lensNamed(VALUES.whole), `${VALUES.whole} is not built`)
+      await room(query(TANK, VALIDATED))
+      await show({ workspace: 'workshop', session: TANK, lens: VALIDATED, open: ['values'] })
+      await until(() => param('open') === 'values', () => `after the command the address is ${page.url().split('/rooms/')[1]}`)
+      await seen(valuesForm(), 'the command did not open the form for designed values')
+      await show({ workspace: 'workshop', session: TANK, lens: VALUES.whole, open: 'results' })
+      await until(() => param('lens') === VALUES.whole && param('open') === 'results', () => `after the second command the address is ${page.url().split('/rooms/')[1]}`)
+      await seen(lensBox(VALUES.whole).getByRole('button', { name: 'Open in the observatory' }), 'the lens the command named is not on the bench', 1, 15000)
+      await lensBox(VALUES.whole).getByRole('button', { name: 'Open in the observatory' }).click()
+      await until(() => path() === '/rooms/observatory' && param('lens') === VALUES.whole && param('session') === TANK, () => `the button led to ${page.url()}`)
+      await seen(page.locator('[data-panel][id="charts"] canvas'), 'the observatory did not draw the lens', 2, 30000)
+      await page.waitForTimeout(2500)
+      await shot(size, 'values-observatory')
+    })
+  }
+
   // PARTS
   try {
     for (const size of SIZES) {
@@ -1308,6 +1521,8 @@ async (page) => {
       await kindsForm(size)
       if (size === SIZES[0]) await kindsMaking(size)
       else await kindsFinishing(size)
+      // the lenses of designed values: every check at both sizes; its two jobs run once, at whichever size comes first
+      await designed(size)
     }
   } finally {
     page.off('pageerror', onPageError)

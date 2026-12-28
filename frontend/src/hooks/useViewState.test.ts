@@ -51,6 +51,13 @@ describe('the view state in the address', () => {
     expect(readOpen('massmean build')).toEqual(['massmean'])
     expect(readOpen(['build', 'massmean', 'compare'])).toEqual(['build', 'compare'])
   })
+
+  it('keeps the form for designed values among them: of the three ids the first named wins', () => {
+    expect(readOpen('values results')).toEqual(['values', 'results'])
+    expect(readOpen('values build massmean')).toEqual(['values'])
+    expect(readOpen(['massmean', 'values', 'compare'])).toEqual(['massmean', 'compare'])
+    expect(parse('open=values+preview').open).toEqual(['values', 'preview']) // the address as written; the page folds the preview with its form
+  })
 })
 
 describe('changing the view', () => {

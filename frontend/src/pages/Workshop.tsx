@@ -52,7 +52,7 @@ export default function Workshop() {
     <div className="flex h-full min-h-0 flex-col bg-panel">
       <PanelLine name={LIST} onFold={setListFolded} />
       <div className="flex shrink-0 flex-wrap gap-1 border-b border-line-soft p-2">
-        <Button onClick={() => atTop('build')} disabled={visitor} title="Make a lens on this capture: nodes per layer, or one mass-mean axis">
+        <Button onClick={() => atTop('build')} disabled={visitor} title="Make a lens on this capture: nodes per layer, one mass-mean axis, or a direction for each designed value">
           New lens
         </Button>
         <Button onClick={() => atTop('compare')} title="Held-out scores per layer for several lenses on one chart">Compare</Button>
@@ -70,7 +70,7 @@ export default function Workshop() {
           visitor={visitor} rebuildFrom={rebuildFrom} scroller={bench}
           onRebuild={lens => { setRebuildFrom(lens); if (lens) atTop('build') }}
           onObserve={(lens, at) => observe(lens.name, !!lens.legacy, at)} onBuilt={name => { setRebuildFrom(null); observe(name, false) }}
-          onAxisBuilt={name => { // the new axis goes on the bench with its results; the form stays for the next contrast
+          onFittedBuilt={name => { // the new lens goes on the bench with its results; the form stays for the next one
             capture.reload()
             update({ lens: name, legacy: false, sel: '', step: null, open: toggleOpen(open, 'results', true) })
           }}

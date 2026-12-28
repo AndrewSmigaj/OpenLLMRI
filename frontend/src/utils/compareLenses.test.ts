@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { LensSearch, LensSummary, Validation } from '../types/lens'
 import { compareLenses } from './compareLenses'
 import { answering } from '../test/lenses'
+import { VALUES_LENS, VALUES_VALIDATION } from '../test/designedValues'
 
 const lens = (name: string, k: number[], extra: Partial<LensSummary> = {}): LensSummary =>
   answering({ name, kind: 'umap', legacy: false, session_id: 's', n_items: 100, settings: {}, k_per_layer: k, filters: {}, ...extra })
@@ -68,5 +69,29 @@ describe('comparing lenses', () => {
     expect(warnings).toContain('not validated, so not shown: c')
     expect(warnings).toContain('12 folds (merged from 30), whole families by "order"')
     expect(warnings).toContain('different numbers of items: 100, 80')
+  })
+})
+
+// A real lens of designed values (test/designedValues.ts) beside a lens with nodes of the same layers
+describe('comparing a lens of designed values', () => {
+  const LAYERS = [0, 4, 10, 16, 23]
+  const fitted = { lens: VALUES_LENS, validation: VALUES_VALIDATION, search: null }
+  const nodes = { lens: lens('tank-k5', Array(24).fill(5), { n_items: 100, filters: VALUES_LENS.filters }),
+    validation: validation(Object.fromEntries(LAYERS.map(layer => [layer, { 5: 0.4 }])), VALUES_VALIDATION.folds), search: null }
+
+  it('draws its line on the axis it was fitted on, at its one k, and says it was fitted on the values', () => {
+    const found = compareLenses([nodes, fitted], 'label', 'kappa')
+    expect(found.layers).toEqual(LAYERS)
+    expect(found.lines.map(l => l.name)).toEqual(['tank-k5', 'walk-values-logistic (fitted on the values)'])
+    expect(found.lines[1].values).toEqual([0.35, 0.7875, 0.7625, 0.75, 0.7375])
+    expect(compareLenses([fitted], 'label', 'ami').lines[0].values).toEqual([0.0819, 0.6516, 0.6165, 0.5918, 0.5369])
+    expect(found.gaps).toEqual([])
+    expect(found.warnings).toEqual([]) // the same folds, filters and items
+  })
+
+  it('draws no line on any other axis, and says why', () => {
+    const found = compareLenses([nodes, fitted], 'register', 'kappa')
+    expect(found.lines.map(l => l.lens)).toEqual(['tank-k5'])
+    expect(found.warnings).toEqual(['scored on the axis it was fitted on only, so not shown on register: walk-values-logistic (label)'])
   })
 })

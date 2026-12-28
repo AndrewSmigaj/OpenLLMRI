@@ -21,7 +21,7 @@ export function quantile(sorted: number[], q: number): number {
 }
 
 // One band per class, in the order the classes first appear among the items.
-export function classBands(found: MassMeanReadings): ClassBand[] {
+export function classBands(found: Pick<MassMeanReadings, 'items' | 'layers' | 'readings'>): ClassBand[] {
   const members = new Map<string, number[]>()
   found.items.forEach((item, i) => {
     const list = members.get(item.label) ?? []

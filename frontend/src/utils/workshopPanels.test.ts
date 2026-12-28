@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { LensSummary } from '../types/lens'
-import { approachOf, benchOpen, groupLenses, lensPanels, listKind, listLine, newLensApproach, panelState, toggleOpen } from './workshopPanels'
-import { NODES_NO_TREE, POSITION, answering } from '../test/lenses'
+import { approachOf, benchOpen, formOf, groupLenses, lensPanels, listKind, listLine, newLensApproach, panelState, toggleOpen } from './workshopPanels'
+import { NODES_NO_TREE, POSITION, VALUES, answering } from '../test/lenses'
+import { VALUES_LENS, VALUES_LENS_MASS_MEAN } from '../test/designedValues'
 
 const lens = (name: string, extra: Partial<LensSummary> = {}): LensSummary => answering({
   name, kind: 'umap', legacy: false, session_id: 's1', n_items: 499, settings: {}, ...extra,
@@ -36,6 +37,8 @@ describe("the workshop's list", () => {
     expect(approachOf(lens('tank-pca', { kind: 'pca' }))).toBe('nodes')
     expect(approachOf(lens('later', { kind: 'some-later-reduction', answers: NODES_NO_TREE }))).toBe('nodes')
     expect(approachOf(lens('later-axis', { kind: 'some-later-axis', answers: POSITION }))).toBe('axis')
+    expect(approachOf(lens('later-values', { kind: 'some-later-fit', answers: VALUES }))).toBe('values')
+    expect(approachOf(VALUES_LENS)).toBe('values') // a real lens of designed values, as the backend lists it
     expect(groupLenses([lens('tank-pca', { kind: 'pca' }), PLAIN]).map(g => [g.approach, g.lenses.length])).toEqual([['nodes', 2]])
   })
 
@@ -48,6 +51,23 @@ describe("the workshop's list", () => {
     ])
     expect(groupLenses([PLAIN]).map(g => g.approach)).toEqual(['nodes'])
     expect(groupLenses([])).toEqual([])
+  })
+
+  it('gives the lenses of designed values a group of their own, after the mass-mean axes', () => {
+    const groups = groupLenses([VALUES_LENS, LEGACY, AXIS, VALUES_LENS_MASS_MEAN, PLAIN])
+    expect(groups.map(g => [g.title, g.lenses.map(l => l.name)])).toEqual([
+      ['Lenses with nodes', ['tank-k5']],
+      ['Mass-mean axes', ['harm-axis']],
+      ['Lenses of designed values', ['walk-values-logistic', 'walk-values-mass-mean']],
+      ['Legacy schemas', ['tank_polysemy_k6_n15']],
+    ])
+  })
+
+  it("says a lens of designed values' method as its kind, and its axis and best held-out score as its line", () => {
+    expect([VALUES_LENS, VALUES_LENS_MASS_MEAN].map(listKind)).toEqual(['logistic regression', 'mass-mean'])
+    expect(listLine(VALUES_LENS)).toBe('label: 5 values · κ 0.79 at L4')
+    expect(listLine(VALUES_LENS_MASS_MEAN)).toBe('label: 5 values · κ 0.79 at L15')
+    expect(listLine({ ...VALUES_LENS, validation: null })).toBe('label: 5 values · no held-out scores')
   })
 })
 
@@ -85,6 +105,12 @@ describe("the bench's sections", () => {
   it('shows a mass-mean lens its results, and a legacy schema nothing', () => {
     expect(lensPanels(AXIS)).toEqual(['results'])
     expect(lensPanels(LEGACY)).toEqual([])
+  })
+
+  it('shows a lens of designed values its results only: it has no k to choose, nothing to validate again or tune, and no cards', () => {
+    expect(lensPanels(VALUES_LENS)).toEqual(['results'])
+    expect(panelState(VALUES_LENS, 'results')).toBe('κ 0.79 at L4 · weaker folds')
+    expect(panelState({ ...VALUES_LENS, validation: null }, 'results')).toBe('no held-out scores')
   })
 
   it("says each section's state on its title line", () => {
@@ -125,6 +151,18 @@ describe('opening and folding panels', () => {
     expect(newLensApproach(['build', 'validation'])).toBe('nodes')
     expect(newLensApproach(['massmean'])).toBe('axis')
     expect(newLensApproach(['validation'])).toBeNull()
+  })
+
+  it('makes the form for designed values the third approach, one of the three in view at a time', () => {
+    expect(toggleOpen(['build', 'preview', 'compare'], 'values')).toEqual(['values', 'compare'])
+    expect(toggleOpen(['massmean', 'results'], 'values')).toEqual(['values', 'results'])
+    expect(toggleOpen(['values'], 'massmean')).toEqual(['massmean'])
+    expect(toggleOpen(['values'], 'build')).toEqual(['build'])
+    expect(toggleOpen(['values'], 'preview')).toEqual(['build', 'preview'])
+    expect(toggleOpen(['values', 'compare'], 'values')).toEqual(['compare'])
+    expect(newLensApproach(['values', 'results'])).toBe('values')
+    expect((['nodes', 'axis', 'values'] as const).map(formOf)).toEqual(['build', 'massmean', 'values'])
+    expect(benchOpen(['values'], [])).toEqual(['values']) // chosen on a capture with no lenses yet
   })
 
   it('opens the build form on a capture with no lenses, and leaves the address alone otherwise', () => {
