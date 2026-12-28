@@ -21,7 +21,7 @@ const sameSteps = (a: number[] | null | undefined, b: number[]) =>
 export function useStepReading(session: string, lens: string, listing: LensSummary | undefined, step: number | null,
                                version: string | undefined, rank: number): StepReading {
   const steps = listing?.filters?.steps
-  const covered = step === null || !listing || listing.kind !== 'umap' || !steps || steps.includes(step)
+  const covered = step === null || !listing || !listing.answers.places || !steps || steps.includes(step)
   const lastOnly = listing?.filters?.last_occurrence_only ?? true
   const listed = covered || step === null ? null : listing?.readings?.find(r =>
     r.target === listing.session_id && sameSteps(r.steps, [step]) && (r.filters.last_occurrence_only ?? true) === lastOnly) ?? null

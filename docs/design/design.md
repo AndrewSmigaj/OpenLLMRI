@@ -392,8 +392,8 @@ building [LENS-1].
     projection. The classes choose the neurons, so they are chosen inside each training fold,
     judged only held out, and compared with the supervised ceiling, never with unsupervised
     groupings [LENS-6].
-- **PCA and other ways of clustering, as lenses of their own** (decided 2026-12-21; built in the
-  backend on 2026-12-27, the workshop's form not yet) [LENS-58]: the same capture can be read
+- **PCA and other ways of clustering, as lenses of their own** (decided 2026-12-21; built on
+  2026-12-27, the backend and then the workshop's form and labels) [LENS-58]: the same capture can be read
   through a PCA lens as well as a UMAP one, and grouped by other methods than Ward's, each shown
   in the same charts. Before this the PCA groupings existed only as the comparison inside a
   lens's validation. They are built with the lens workshop, the next step
@@ -402,8 +402,8 @@ building [LENS-1].
   step's plan. Proposed there on 2026-12-26 and chosen by Andrew on 2026-12-27 (L62): PCA beside
   UMAP; spectral and k-means beside Ward; any reduction with any grouping; density methods and
   mixtures later, because they choose their own number of groups. The backend is opened for this
-  part alone, after the room's walk. **Designed on 2026-12-27, and built in the backend that
-  day; the workshop's form, the labels and the skill's lines are not built** (the plan's reading
+  part alone, after the room's walk. **Designed and built on 2026-12-27: the backend, then
+  the workshop's form and the labels; the skill's lines are not written yet** (the plan's reading
   step; `docs/plans/new-app-step-7.md`, "Part B, designed"): a reduction is fitted on a layer and
   places other items in its space; a grouping gives the groups at every k; a lens's record names
   both, and lenses that exist read as UMAP and Ward. A grouping without a tree saves its groups for
@@ -1513,6 +1513,21 @@ of lens.
   three groupings the software has (Ward; Spectral; K-means) where it named Ward alone, because
   it prints the backend's list [LENS-58]. Andrew kept it. Build's form still builds Ward only,
   and goes away with the old views.
+- **New (approved, 2026-12-27, L62), built and walked that day: the new kinds of lens in the
+  room** [LENS-58]. The form for nodes is in two halves: Reduction (UMAP or PCA) with that
+  reduction's own settings, and Grouping (Ward, Spectral or K-means) with k, and for spectral the
+  neighbours of its graph. One reduction and one grouping are in view at a time, each with a
+  sentence on what it is read for, and each keeps its settings while the other is in view
+  [LENS-60]. The one-layer preview has the same two switches of its own, so a layer can be tried
+  on another approach without touching the form. A lens's kind stands beside its name in the
+  list. The tune form searches the lens's own reduction and says the lens keeps its grouping. A
+  lens whose grouping has no tree takes a new k up to 20 and is offered no levels. Every chart
+  that reads a lens names the lens's own reduction; a UMAP lens reads as it did. The walk grew to
+  82 checks over the two sizes, with a lens on PCA with K-means built, validated, cut, searched
+  and analysed from the room's forms, and one on PCA with Ward. These particulars are Claude's.
+- **Changed with it in Build too, in charts both share** (Claude's, each a mend of wording): a
+  tuned lens's table names a layer's metric when it is not the usual one, and the compare chart's
+  note for a capture without such lenses says "lenses with nodes" where it said UMAP lenses.
 
 - **The layout:** the capture's lenses in a list at the left, grouped by approach, each with its
   name, version and headline badge; at the right a bench for the lens chosen in the list, its
@@ -1522,8 +1537,8 @@ of lens.
   open panels, so a link, a reload or a `show` command reopens the room as it was left. The
   backend's list of view keys gains the one word this needs.
 - **A new lens** is made in one panel at the top of the bench, with a switch for the approach at
-  its head (today nodes per layer by UMAP, or one mass-mean axis) and that approach's form under
-  it; Compare is the second panel there. Both open from buttons over the list. This is Claude's
+  its head (nodes per layer, or one mass-mean axis) and that approach's form under it; the form
+  for nodes then asks for a reduction and a grouping. Compare is the second panel there. Both open from buttons over the list. This is Claude's
   particular, made on Andrew's note that one approach is shown at a time [LENS-60]; the plan first
   had a panel for each form.
 - **Values set visually** [APP-2]: sliders for neighbours, dimensions, minimum distance and k,
@@ -2385,12 +2400,18 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-27:** the workshop's form and the labels built for the new kinds of lens, and
+  walked: the form builds and tunes a lens of any reduction and grouping, one of each in view at
+  a time [LENS-58, LENS-60]; whatever reads a lens asks it what it answers and names its own
+  reduction [LENS-61]. The axes analysis now serves the lens's own rows under `nodes`, where it
+  said `umap`. No question is put to Andrew with it; the standing last question (L25) is the one
+  open card.
 - **2026-12-27:** the step that changes everything reading a lens built in the backend:
   validation, tuning, readings, routes, the axes analysis, node details and the reports' evidence
   ask a lens what it can answer, so a lens of any reduction and grouping goes through each
   [LENS-58, LENS-61]; the raw-space comparison is worked out by the exact PCA, and a validation,
   a search and the axes analysis name the method that made their lines [LENS-5]. The statuses in
-  "Kinds of lens and grouping" say so. Nothing in the app shows it yet.
+  "Kinds of lens and grouping" say so. Nothing in the app showed it until the form's step.
 - **2026-12-27:** Andrew's answer to L69 written in (given in chat: Claude's recommendation):
   Build's line under "Grouping and site" keeps naming all three groupings [LENS-58]. One open
   card is left, the standing last question (L25).

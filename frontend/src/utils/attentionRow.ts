@@ -4,6 +4,7 @@
 // 3, beside L3C2 and L3E17), its flows and paths in those ids, and the build the row offers when no
 // lens pairs. The names (`attention_write`, L3A2, `-attention`) are proposals waiting for a decision.
 import type { LensBuildBody, LensFlows, LensSummary } from '../types/lens'
+import { groupingOf, ownSettings, reductionForm, reductionOf } from './lensKinds'
 import { ATTENTION_WRITE, onAttentionWrite } from './lensSource'
 import { nodePath, type PathOf } from './lighting'
 
@@ -24,9 +25,9 @@ export const sameItems = (a: LensSummary, b: LensSummary) =>
 // first. None for a legacy schema, and none for a lens that is itself on attention's write (its
 // cluster chart is the attention chart)
 export function pairedAttentionLenses(viewed: LensSummary | undefined, all: LensSummary[]): LensSummary[] {
-  if (!viewed || viewed.legacy || viewed.kind !== 'umap' || onAttentionWrite(viewed)) return []
+  if (!viewed || viewed.legacy || !viewed.answers.nodes || onAttentionWrite(viewed)) return []
   return all
-    .filter(lens => !lens.legacy && lens.kind === 'umap' && onAttentionWrite(lens) && !!lens.current && sameItems(viewed, lens))
+    .filter(lens => !lens.legacy && lens.answers.nodes && onAttentionWrite(lens) && !!lens.current && sameItems(viewed, lens))
     .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))
 }
 
@@ -63,17 +64,19 @@ const SUFFIX = '-attention'
 export const attentionLensName = (viewed: string) => `${viewed.slice(0, NAME_MAX - SUFFIX.length)}${SUFFIX}`
 
 // The build the row offers when no lens pairs: the lens in view's items (its filters and read
-// position), its hold-out design, seed, lens-wide UMAP settings and k per layer, on attention's
-// write. A lens tuned layer by layer gives its lens-wide settings: its layers' own were chosen for
-// the state, not for what attention writes.
+// position), its hold-out design, seed, its own reduction with its lens-wide settings, its grouping
+// and k per layer, on attention's write. A lens tuned layer by layer gives its lens-wide settings:
+// its layers' own were chosen for the state, not for what attention writes.
 export function attentionBuild(viewed: LensSummary, createdBy: string): LensBuildBody | null {
   const { settings } = viewed
-  if (viewed.legacy || viewed.kind !== 'umap' || onAttentionWrite(viewed) || !viewed.k_per_layer?.length) return null
+  if (viewed.legacy || !viewed.answers.nodes || onAttentionWrite(viewed) || !viewed.k_per_layer?.length) return null
+  const reduction = reductionOf(settings)
   return {
     session_id: viewed.session_id,
     name: attentionLensName(viewed.name),
-    n_neighbors: settings.n_neighbors ?? 15, dimensions: settings.dimensions ?? 6, min_dist: settings.min_dist ?? 0.1,
-    metric: settings.metric ?? 'euclidean',
+    reduction, ...ownSettings(reductionForm(reduction), settings),
+    grouping: groupingOf(settings),
+    ...(typeof settings.grouping_neighbors === 'number' ? { grouping_neighbors: settings.grouping_neighbors } : {}),
     ...(viewed.holdout ? { holdout: viewed.holdout } : {}),
     k_per_layer: viewed.k_per_layer,
     source: ATTENTION_WRITE,

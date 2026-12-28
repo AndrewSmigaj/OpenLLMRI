@@ -12,14 +12,16 @@ import type * as echarts from 'echarts'
 import { apiClient, ApiError } from '../../api/client'
 import type { AxesTechnique, LensAxes as Axes, LensSummary } from '../../types/lens'
 import { exportElementChart, type ExportFormat } from '../../utils/exportFigure'
+import { reductionForm, reductionOf } from '../../utils/lensKinds'
 import { useEChart } from '../../hooks/useEChart'
 import { useShell } from '../shell/shellContext'
 import ExportMenu from '../common/ExportMenu'
 
-type Row = AxesTechnique | 'umap_at_k' | 'umap_best_k'
-const ROWS: { id: Row; label: string; color: string; type: 'solid' | 'dashed' | 'dotted' }[] = [
-  { id: 'umap_at_k', label: 'UMAP lens (its k)', color: '#5470c6', type: 'solid' },
-  { id: 'umap_best_k', label: "UMAP lens (each attribute's best k)", color: '#5470c6', type: 'dashed' },
+// The lens's own rows (from its validation) are named after its reduction; the others are the same for every lens
+type Row = AxesTechnique | 'nodes_at_k' | 'nodes_best_k'
+const rowsOf = (reduction: string): { id: Row; label: string; color: string; type: 'solid' | 'dashed' | 'dotted' }[] => [
+  { id: 'nodes_at_k', label: `${reduction} lens (its k)`, color: '#5470c6', type: 'solid' },
+  { id: 'nodes_best_k', label: `${reduction} lens (each attribute's best k)`, color: '#5470c6', type: 'dashed' },
   { id: 'raw_ward', label: 'raw: PCA-50, Ward', color: '#91cc75', type: 'solid' },
   { id: 'raw_spectral', label: 'raw: PCA-50, spectral', color: '#fac858', type: 'solid' },
   { id: 'component', label: 'one principal component', color: '#9a60b4', type: 'solid' },
@@ -29,14 +31,14 @@ const ROWS: { id: Row; label: string; color: string; type: 'solid' | 'dashed' | 
 const SPECTRUM_SHOWN = 30
 
 function kappaOf(axes: Axes, row: Row, li: number, attribute: string): number | null {
-  if (row === 'umap_at_k') return axes.umap?.at_k[li]?.[attribute] ?? null
-  if (row === 'umap_best_k') return axes.umap?.best_k[li]?.[attribute]?.kappa ?? null
+  if (row === 'nodes_at_k') return axes.nodes?.at_k[li]?.[attribute] ?? null
+  if (row === 'nodes_best_k') return axes.nodes?.best_k[li]?.[attribute]?.kappa ?? null
   return axes.scores[row]?.[li]?.real?.[attribute] ?? null
 }
 
 function limitOf(axes: Axes, row: Row, attribute: string): number | null {
-  if (row === 'umap_at_k' || row === 'umap_best_k') {
-    return axes.umap?.decoys ? axes.umap.thresholds[row === 'umap_at_k' ? 'at_k' : 'best_k'][attribute] ?? null : null
+  if (row === 'nodes_at_k' || row === 'nodes_best_k') {
+    return axes.nodes?.decoys ? axes.nodes.thresholds[row === 'nodes_at_k' ? 'at_k' : 'best_k'][attribute] ?? null : null
   }
   return axes.thresholds[row]?.[attribute] ?? null
 }
@@ -98,7 +100,8 @@ export default function LensAxes({ session, lens, disabled }: { session: string;
       .catch(err => setError(err instanceof Error ? err.message : String(err)))
   }
 
-  const rows = useMemo(() => (axes ? ROWS.filter(r => axes.recovered[r.id]) : []), [axes])
+  const reduction = reductionForm(reductionOf(lens.settings)).name
+  const rows = useMemo(() => (axes ? rowsOf(reduction).filter(r => axes.recovered[r.id]) : []), [axes, reduction])
   const attrs = useMemo(() => (axes ? Object.keys(axes.attributes) : []), [axes])
   // The layer shown in the matrices and the spectrum: chosen, else where the partial directions
   // read best (the most attributes recovered, then the highest kappa summed over attributes)
@@ -130,7 +133,7 @@ export default function LensAxes({ session, lens, disabled }: { session: string;
       yAxis: { type: 'value', min: 0, max: attrs.length, minInterval: 1, axisLabel: { fontSize: 9 } },
       series: rows.map(r => ({
         name: r.label, type: 'line' as const, data: counts[r.id] ?? [], symbolSize: 4,
-        itemStyle: { color: r.color }, lineStyle: { color: r.color, type: r.type, width: r.id === 'umap_at_k' ? 2.5 : 1.5 },
+        itemStyle: { color: r.color }, lineStyle: { color: r.color, type: r.type, width: r.id === 'nodes_at_k' ? 2.5 : 1.5 },
       })),
       animation: false,
     }
@@ -317,9 +320,9 @@ export default function LensAxes({ session, lens, disabled }: { session: string;
   }
   if (error && !axes) return <p className="text-xs text-red-600">{error}</p>
   if (!axes) return <p className="text-xs text-gray-500">Loading the axes analysis…</p>
-  const umapNote = !axes.umap
-    ? "The UMAP lens's own rows come from its validation: validate it to add them."
-    : !axes.umap.decoys ? "Its validation predates decoys: validate it again to give the UMAP rows a threshold." : null
+  const lensNote = !axes.nodes
+    ? `The ${reduction} lens's own rows come from its validation: validate it to add them.`
+    : !axes.nodes.decoys ? `Its validation predates decoys: validate it again to give the ${reduction} rows a threshold.` : null
   return (
     <div className="space-y-2 pt-2 border-t border-gray-100">
       <div className="flex flex-wrap items-center gap-3 text-[11px] text-gray-600">
@@ -332,7 +335,7 @@ export default function LensAxes({ session, lens, disabled }: { session: string;
           {' '}means above the {Math.round(100 * axes.level)}th percentile of the technique's decoy scores, pooled over layers
           (the probe's decoys at {axes.probe_decoy_layers.map(l => `L${l}`).join(', ')}).
         </span>
-        {umapNote && <span className="text-amber-700">{umapNote}</span>}
+        {lensNote && <span className="text-amber-700">{lensNote}</span>}
         <span className="ml-auto">{form}</span>
       </div>
       {error && <p className="text-xs text-red-600">{error}</p>}

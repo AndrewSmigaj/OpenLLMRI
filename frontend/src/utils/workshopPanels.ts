@@ -3,14 +3,15 @@
 // Pure, so it is unit-tested.
 import { OPEN_PANELS, type OpenPanel } from '../hooks/useViewState'
 import type { LensSummary } from '../types/lens'
+import { kindWords } from './lensKinds'
 
 // The approaches a lens can take (LENS-60): nodes per layer (a reduction and a grouping), one
 // mass-mean axis, or a legacy schema from before lenses. The list groups its lenses by these, and the
 // new-lens panel shows one approach's form at a time.
 export type Approach = 'nodes' | 'axis' | 'legacy'
 
-export const approachOf = (lens: Pick<LensSummary, 'legacy' | 'kind'>): Approach =>
-  lens.legacy ? 'legacy' : lens.kind === 'mass_mean' ? 'axis' : 'nodes'
+export const approachOf = (lens: Pick<LensSummary, 'legacy' | 'answers'>): Approach =>
+  lens.legacy ? 'legacy' : lens.answers.position ? 'axis' : 'nodes'
 
 export const APPROACH_GROUPS: { approach: Approach; title: string }[] = [
   { approach: 'nodes', title: 'Lenses with nodes' },
@@ -84,6 +85,9 @@ export function panelState(lens: LensSummary, panel: LensPanel): string {
       return ''
   }
 }
+
+// The kind of a lens with nodes, for its place in the list: its reduction and its grouping. Other approaches have none.
+export const listKind = (lens: LensSummary): string | null => (approachOf(lens) === 'nodes' ? kindWords(lens.settings) : null)
 
 // A lens's line in the list: where it stands, in a few words
 export function listLine(lens: LensSummary): string {

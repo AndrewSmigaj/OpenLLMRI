@@ -11,6 +11,7 @@ import type { ShellContext } from '../components/shell/shellContext'
 import JumpBox from '../components/shell/JumpBox'
 import type { LensSummary } from '../types/lens'
 import RoomPage from './RoomPage'
+import { answering } from '../test/lenses'
 
 // The lens's own view needs a canvas and the whole lens API; its panels are tested apart, and the
 // whole of it in the browser
@@ -144,7 +145,7 @@ describe('the observatory', () => {
   })
 
   it('reads the lens in the address once the capture\'s lenses are listed, and visitors only look', async () => {
-    const lens = (name: string, extra: Partial<LensSummary> = {}) => ({ name, kind: 'umap', legacy: false, ...extra }) as LensSummary
+    const lens = (name: string, extra: Partial<LensSummary> = {}) => answering({ name, kind: 'umap', legacy: false, ...extra }) as LensSummary
     vi.spyOn(apiClient, 'listLenses').mockResolvedValue([lens('tank'), lens('harm', { kind: 'mass_mean' })])
     const first = renderAt('/rooms/observatory?session=s1&lens=tank')
     expect(screen.queryByText('Reading tank')).toBeNull() // not before it knows the lens has nodes to read
@@ -165,7 +166,7 @@ describe('the observatory', () => {
   })
 
   it('opens a lens of the chosen capture from the jump box, and lists them', async () => {
-    const lens = (name: string, extra: Partial<LensSummary> = {}) => ({ name, kind: 'umap', legacy: false, ...extra }) as LensSummary
+    const lens = (name: string, extra: Partial<LensSummary> = {}) => answering({ name, kind: 'umap', legacy: false, ...extra }) as LensSummary
     const list = vi.spyOn(apiClient, 'listLenses').mockResolvedValue([lens('tank-k5-n15'), lens('old_k6', { legacy: true })])
     renderAt('/rooms/entrance_hall?session=s1&zoom=12&sel=L3C1')
     const box = screen.getByRole('combobox', { name: 'Jump to a room' })

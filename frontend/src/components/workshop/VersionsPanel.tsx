@@ -1,15 +1,16 @@
 // The workshop's k per layer and versions (ROOM-38), drawn from utils/kVersions.ts: a built lens's
 // k, layer by layer, beside each layer's suggestions (the elbow, the silhouette, the tree's clear
-// levels, and once validated the held-out best). On a validated lens the k profile is drawn above
-// the table, and a click on a cell sets that layer's k; the change shows on the chart and in the
-// table before a version is cut. A changed k cuts the saved trees again as a new draft version,
-// with no refit; Save freezes a version with its keywords, and its reports are then written.
+// levels when its grouping has a tree, and once validated the held-out best). On a validated lens
+// the k profile is drawn above the table, and a click on a cell sets that layer's k; the change
+// shows on the chart and in the table before a version is cut. A changed k is cut from what the
+// build kept (a tree, or the groups at every k the grouping keeps) as a new draft version, with no
+// refit; a k above what the lens answers is not offered. Save freezes a version with its keywords,
+// and its reports are then written.
 import { useEffect, useState } from 'react'
 import { apiClient } from '../../api/client'
 import { useJobRunner } from '../../hooks/useJobRunner'
 import type { KSuggestion, LensSummary, Validation } from '../../types/lens'
-import { changedLayers, keywordsOf, setLayerK, suggestionRows, takeRow } from '../../utils/kVersions'
-import { LIMITS } from '../../utils/lensForm'
+import { changedLayers, keywordsOf, setLayerK, suggestionRows, takeRow, versionK } from '../../utils/kVersions'
 import { heldoutBest } from '../../utils/validation'
 import { Button } from '../controls'
 import JobProgress from '../lenses/JobProgress'
@@ -63,12 +64,15 @@ export default function VersionsPanel({ session, lens, disabled, onChanged }: Ve
   const best = validation ? heldoutBest(validation) : null // once validated: each layer's k with the best held-out AMI
   const changed = changedLayers(ks, lens.k_per_layer)
   const saved = lens.state === 'saved'
+  const answers = lens.answers.versions
+  const range = versionK(answers) // the k a new version can take
+  const levels = answers?.levels ?? false
   return (
     <div className="space-y-2">
       {validation && best && (
         <div>
-          <KProfileChart validation={validation} suggestions={suggestions} best={best} own={ks} edited={changed.length > 0}
-            onPick={disabled ? undefined : (layer, k) => setKs(old => setLayerK(old, layers.indexOf(layer), k))} />
+          <KProfileChart validation={validation} suggestions={suggestions} best={best} own={ks} edited={changed.length > 0} levels={levels}
+            onPick={disabled ? undefined : (layer, k) => setKs(old => setLayerK(old, layers.indexOf(layer), k, range.max))} />
           {!disabled && <p className={NOTE}>Click a cell to set that layer's k; the table below follows, and nothing is cut until you say.</p>}
         </div>
       )}
@@ -81,7 +85,7 @@ export default function VersionsPanel({ session, lens, disabled, onChanged }: Ve
             </tr>
           </thead>
           <tbody>
-            {suggestionRows(layers, suggestions, best).map(row => (
+            {suggestionRows(layers, suggestions, best, levels).map(row => (
               <tr key={row.id} className="text-ink-muted">
                 <td className="whitespace-nowrap pr-2">
                   <button type="button" disabled={disabled} title={row.title} onClick={() => setKs(old => takeRow(old, row))}
@@ -94,8 +98,8 @@ export default function VersionsPanel({ session, lens, disabled, onChanged }: Ve
               <td className="pr-2 font-semibold text-ink">k</td>
               {layers.map((l, i) => (
                 <td key={l} className="px-0.5">
-                  <input type="number" {...LIMITS.k} value={ks[i] ?? ''} disabled={disabled} aria-label={`k at L${l}`}
-                    onChange={e => setKs(old => setLayerK(old, i, Number(e.target.value)))} onFocus={e => e.target.select()}
+                  <input type="number" {...range} step={1} value={ks[i] ?? ''} disabled={disabled} aria-label={`k at L${l}`}
+                    onChange={e => setKs(old => setLayerK(old, i, Number(e.target.value), range.max))} onFocus={e => e.target.select()}
                     className={cellBox(changed.includes(i))} />
                 </td>
               ))}
@@ -127,6 +131,9 @@ export default function VersionsPanel({ session, lens, disabled, onChanged }: Ve
           </>
         )}
       </div>
+      {answers && !answers.levels && (
+        <p className={NOTE}>This lens's grouping has no tree: it kept its groups for k up to {range.max}, and has no levels to suggest.</p>
+      )}
       {error && <p className={PROBLEM}>{error}</p>}
       {reports.job && <JobProgress job={reports.job} title="Reports" onCancel={reports.running ? reports.cancel : undefined} />}
       {lens.validation && <LensReport session={session} lens={lens.name} cardId="k" label="k advisor" disabled={disabled} />}

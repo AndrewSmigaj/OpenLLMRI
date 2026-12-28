@@ -1,17 +1,19 @@
-// Tuning a lens in the workshop (ROOM-38; DESIGN.md C3, C4), drawn from utils/tuneForm.ts: a search
-// over UMAP's settings and k, layer by layer, chosen by held-out AMI on selection folds and scored on
-// a test portion the search never sees; then the tuned lens is built and validated. Basic asks for
-// the axis to tune for and a name. Advanced holds the grid as values that switch on and off (with a
-// box to add one), the k range, the test share, the folds, the family field, the seed, and how many
-// test portions to draw (the tuned lens is built from the first; the others give its test scores a
-// spread, LENS-21). The estimate is the search alone.
+// Tuning a lens in the workshop (ROOM-38, LENS-58; DESIGN.md C3, C4), drawn from utils/tuneForm.ts:
+// a search over the settings of the lens's own reduction and k, layer by layer, chosen by held-out
+// AMI on selection folds and scored on a test portion the search never sees; then the tuned lens is
+// built, with the lens's grouping, and validated. Basic asks for the axis to tune for and a name.
+// Advanced holds the grid as values that switch on and off (with a box to add a number), the k
+// range, the test share, the folds, the family field, the seed, and how many test portions to draw
+// (the tuned lens is built from the first; the others give its test scores a spread, LENS-21). The
+// estimate is the search alone.
 import { useEffect, useState } from 'react'
 import { apiClient } from '../../api/client'
 import { useJobRunner } from '../../hooks/useJobRunner'
 import type { LensMethods, LensSummary } from '../../types/lens'
+import { fieldRange } from '../../utils/lensKinds'
 import {
-  GRID_LIMITS, TUNE_LIMITS, gridChoices, gridValue, setGrid, setMetrics, startTune, tunableAxes, tuneBody, tuneEstimate, tuneProblem,
-  type GridList, type TuneForm,
+  TUNE_LIMITS, gridChoices, gridValue, setGrid, startTune, tunableAxes, tuneBody, tuneEstimate, tuneFields, tuneMethod, tuneProblem,
+  tuneScope, type TuneForm,
 } from '../../utils/tuneForm'
 import { Button, NumberSlider, ValueChips } from '../controls'
 import JobProgress from '../lenses/JobProgress'
@@ -25,12 +27,6 @@ interface TunePanelProps {
   disabled: boolean
   onTuned: (name: string) => void
 }
-
-const GRID: { list: GridList; label: string; title: string }[] = [
-  { list: 'neighbours', label: 'Neighbours', title: "UMAP's neighbourhood sizes to try" },
-  { list: 'dimensions', label: 'Dimensions', title: 'The dimensions UMAP reduces each layer to' },
-  { list: 'minDist', label: 'Min. distance', title: 'How tightly UMAP may pack points (0 to 0.99)' },
-]
 
 export default function TunePanel({ session, lens, methods, takenNames, disabled, onTuned }: TunePanelProps) {
   const [form, setForm] = useState<TuneForm>(() => startTune(lens, methods))
@@ -46,7 +42,8 @@ export default function TunePanel({ session, lens, methods, takenNames, disabled
   }, [session, lens.name])
 
   const set = (change: Partial<TuneForm>) => setForm(f => ({ ...f, ...change }))
-  const problem = tuneProblem(form, methods, takenNames)
+  const problem = tuneProblem(form, lens, methods, takenNames)
+  const method = tuneMethod(lens, methods)
   const locked = disabled || tune.running || tune.starting
   return (
     <div role="group" aria-label={`Tune ${lens.name}`} className="@container space-y-2">
@@ -67,23 +64,24 @@ export default function TunePanel({ session, lens, methods, takenNames, disabled
         </Button>
         <Button look="quiet" aria-expanded={advanced} onClick={() => setAdvanced(a => !a)}>Advanced {advanced ? '▴' : '▾'}</Button>
       </div>
+      <p className={NOTE}>{tuneScope(lens)}</p>
       <p className={NOTE}>{tuneEstimate(form, lens, methods)}</p>
       {advanced && (
         <div className="grid gap-x-8 gap-y-3 border-t border-line-soft pt-2 @3xl:grid-cols-2">
           <div className="space-y-1.5">
             <div className={HEADING}>The grid: every combination is tried at every layer</div>
-            {GRID.map(({ list, label, title }) => (
-              <div key={list} title={title}>
-                <ValueChips label={label} choices={gridChoices(list, form, methods)} value={form[list]} disabled={locked}
-                  onChange={values => setForm(f => setGrid(f, list, values))}
-                  add={{ label: `Add a ${label.toLowerCase()} value`, parse: text => gridValue(list, text),
-                    placeholder: `${GRID_LIMITS[list].min}–${GRID_LIMITS[list].max}` }} />
-              </div>
-            ))}
-            <div title={`Distance metrics to try: ${methods.metrics.join(', ')}`}>
-              <ValueChips label="Metrics" choices={methods.metrics} value={form.metrics} disabled={locked}
-                onChange={metrics => setForm(f => setMetrics(f, metrics, methods))} />
-            </div>
+            {tuneFields(lens).map(field => {
+              const label = field.listLabel ?? field.label
+              const range = field.kind === 'number' ? fieldRange(method, field) : null
+              return (
+                <div key={field.key} title={field.tries}>
+                  <ValueChips label={label} choices={gridChoices(field, form, method)} value={form.grid[field.key] ?? []} disabled={locked}
+                    onChange={values => setForm(f => setGrid(f, method, field, values))}
+                    add={field.kind === 'number' && range ? { label: `Add a ${label.toLowerCase()} value`,
+                      parse: text => gridValue(method, field, text), placeholder: `${range.min}–${range.max}` } : undefined} />
+                </div>
+              )
+            })}
           </div>
           <div className="space-y-1.5">
             <div className={HEADING}>The search</div>

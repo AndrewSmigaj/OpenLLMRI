@@ -6,21 +6,23 @@
 import '../../test/dom'
 import { useState, type ComponentProps, type ReactElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom'
 import { apiClient } from '../../api/client'
 import type { ShellContext } from '../shell/shellContext'
 import { MUTED, pointColor, type ColourSpec } from '../../color/scheme'
 import { DEFAULT_VIEW, type UpdateView, type ViewState } from '../../hooks/useViewState'
-import type { JobView, KSuggestion, LayerPreview, LensDetail, LensFlows, LensMethods, LensOptions, LensSummary, LensTrajectory,
+import type { JobView, KSuggestion, LayerPreview, LensDetail, LensFlows, LensOptions, LensSummary, LensTrajectory,
   Validation } from '../../types/lens'
+import { MARKS } from '../../utils/kProfile'
 import type { LensFormStart } from '../../utils/lensForm'
 import BuildPanel from './BuildPanel'
 import GlancePanel from './GlancePanel'
 import MassMeanPanel from './MassMeanPanel'
 import TunePanel from './TunePanel'
 import VersionsPanel from './VersionsPanel'
+import { METHODS, NODES_NO_TREE, answering } from '../../test/lenses'
 
 // A chart's click handler is kept, so a test can click a cell of the k profile; and what it was last
 // given to draw, so a test can read the layers at a glance
@@ -37,16 +39,7 @@ vi.mock('../../hooks/useEChart', () => ({
 vi.mock('../../hooks/useElementSize', () => ({ useElementSize: () => ({ width: 1200, height: 0 }) })) // jsdom lays nothing out
 vi.mock('../lenses/LensReport', () => ({ default: ({ label }: { label: string }) => <p>The {label}'s card</p> }))
 
-const HOLDOUT = { family_field: null, whole_families: false, max_folds: null, test_share: 0.2 }
-const METHODS = {
-  reductions: [{ id: 'umap', label: 'UMAP', defaults: {} }], groupings: [{ id: 'ward', label: 'Ward (hierarchical); any k is a cut of its tree' }],
-  k_auto: [{ id: 'elbow', note: 'the elbow' }, { id: 'silhouette', note: 'best separated' }, { id: 'levels', note: 'clear levels' }],
-  defaults: { n_neighbors: 15, dimensions: 6, min_dist: 0.1, metric: 'euclidean', k: 6, seed: 1, source: 'residual_stream',
-    token_position: 1, last_occurrence_only: true },
-  metrics: ['euclidean', 'cosine', 'correlation', 'manhattan'], holdout: HOLDOUT,
-  tuning: { grid: { n_neighbors: [5, 15, 50], dimensions: [3, 6, 12], min_dist: [0.1] }, k_min: 2, k_max: 10, test_share: 0.2, n_folds: 5,
-    family_field: null, max_settings: 60, seconds_per_fit: [0.005, 0.25], workers: 2, draws: 5 },
-} as unknown as LensMethods
+const HOLDOUT = METHODS.holdout
 const OPTIONS: LensOptions = {
   session_id: 's1', n_records: 600, target_words: { tank: 600 }, labels: { aquarium: 100, septic: 96, vehicle: 100 }, steps: {},
   sources: { residual_stream: [0, 1], attention_write: [1] }, default_items: 499, max_items: 4095,
@@ -169,8 +162,10 @@ describe('the build form', () => {
     await retype(typed('k', beside), '3')
     await userEvent.click(within(beside).getByRole('button', { name: 'Hold out' }))
     expect(apiClient.previewLayer).toHaveBeenCalledWith(expect.objectContaining({
-      session_id: 's1', layer: 2, k: 3, held_out: true, settings: { n_neighbors: 30, dimensions: 6, min_dist: 0.1, metric: 'euclidean' },
+      session_id: 's1', layer: 2, k: 3, held_out: true, grouping: 'ward',
+      settings: { reduction: 'umap', n_neighbors: 30, dimensions: 6, min_dist: 0.1, metric: 'euclidean' },
     }))
+    expect(vi.mocked(apiClient.previewLayer).mock.calls[0][0]).not.toHaveProperty('grouping_neighbors')
     await userEvent.click(await within(beside).findByRole('button', { name: 'Use for L2' }))
     const table = screen.getByRole('table', { name: 'Settings per layer' })
     expect((within(table).getByRole('spinbutton', { name: 'L2 neighbours' }) as HTMLInputElement).value).toBe('30')
@@ -187,6 +182,105 @@ describe('the build form', () => {
     show(<Form disabled />)
     expect(button('Build').disabled).toBe(true)
     expect(typed('Neighbours').disabled).toBe(true)
+  })
+
+  it('shows one reduction and one grouping at a time, each with what it is read for, and sends the chosen kind its own settings', async () => {
+    show(<Form />)
+    expect(screen.getByText('Who is near whom.')).toBeTruthy()
+    expect(screen.getByText('A merge tree: every k is a cut of it.')).toBeTruthy()
+    await retype(typed('Neighbours'), '30')
+    await userEvent.click(screen.getByRole('radio', { name: 'PCA' }))
+    expect(screen.queryByRole('slider', { name: 'Neighbours' })).toBeNull() // UMAP's settings leave the form
+    expect(screen.queryByRole('radio', { name: 'cosine' })).toBeNull()
+    expect(screen.getByText('The layer along its main directions of variance.')).toBeTruthy()
+    expect(screen.queryByText('Who is near whom.')).toBeNull()
+    expect(typed('Components').value).toBe('50')
+    await retype(typed('Components'), '20')
+    await userEvent.click(screen.getByRole('radio', { name: 'K-means' }))
+    expect(screen.getByText('Round groups around their centres.')).toBeTruthy()
+    expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('tank-k6-pca20-kmeans')
+    await userEvent.click(button('Build'))
+    const sent = vi.mocked(apiClient.buildLens).mock.calls[0][0]
+    expect(sent).toMatchObject({ name: 'tank-k6-pca20-kmeans', reduction: 'pca', components: 20, grouping: 'kmeans', k: 6 })
+    for (const key of ['n_neighbors', 'dimensions', 'min_dist', 'metric', 'grouping_neighbors']) expect(sent).not.toHaveProperty(key)
+    // back on UMAP, its settings are as they were left
+    await userEvent.click(screen.getByRole('radio', { name: 'UMAP' }))
+    expect(typed('Neighbours').value).toBe('30')
+  })
+
+  it("offers a graph's neighbours with Spectral only, caps k at what a grouping without a tree keeps, and drops the tree's levels", async () => {
+    show(<Form />)
+    expect(screen.queryByRole('slider', { name: 'Graph' })).toBeNull()
+    await retype(typed('k'), '30')
+    await userEvent.click(button(/^Advanced/))
+    await userEvent.click(screen.getByRole('radio', { name: 'by levels' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Spectral' }))
+    expect(screen.queryByRole('radio', { name: 'by levels' })).toBeNull()
+    expect(screen.getByRole('radio', { name: 'k = 20 everywhere' }).getAttribute('aria-checked')).toBe('true')
+    expect(typed('k').value).toBe('20')
+    await retype(typed('Graph'), '30')
+    await userEvent.click(button('Build'))
+    expect(vi.mocked(apiClient.buildLens).mock.calls[0][0]).toMatchObject({
+      reduction: 'umap', grouping: 'spectral', grouping_neighbors: 30, k: 20, name: 'tank-k20-n15-spectral' })
+    await userEvent.click(screen.getByRole('radio', { name: 'Ward' }))
+    expect(screen.queryByRole('slider', { name: 'Graph' })).toBeNull()
+    expect(screen.getByRole('radio', { name: 'by levels' })).toBeTruthy()
+  })
+
+  it("draws the table's columns from the reduction in view", async () => {
+    show(<Form />)
+    await userEvent.click(button(/^Advanced/))
+    await userEvent.click(screen.getByRole('switch', { name: 'Settings per layer' }))
+    const heads = () => within(screen.getByRole('table', { name: 'Settings per layer' })).getAllByRole('columnheader').map(h => h.textContent)
+    expect(heads()).toEqual(['layer', 'neighbours', 'dimensions', 'min dist', 'metric', 'k', 'from'])
+    await userEvent.click(screen.getByRole('radio', { name: 'PCA' }))
+    expect(screen.getByRole('switch', { name: 'Settings per layer' }).getAttribute('aria-checked')).toBe('false') // PCA has no table yet
+    await userEvent.click(screen.getByRole('switch', { name: 'Settings per layer' }))
+    expect(heads()).toEqual(['layer', 'components', 'k', 'from'])
+    const cell = within(screen.getByRole('table', { name: 'Settings per layer' })).getByRole('spinbutton', { name: 'L1 components' }) as HTMLInputElement
+    fireEvent.change(cell, { target: { value: '10' } })
+    await userEvent.click(button('Build'))
+    expect(vi.mocked(apiClient.buildLens).mock.calls[0][0]).toMatchObject({
+      reduction: 'pca', per_layer: [{ components: 50 }, { components: 10 }, { components: 50 }, { components: 50 }],
+      sources: ['form', 'table', 'form', 'form'] })
+  })
+
+  it('tries another approach on one layer without touching the form, and switches the form only when its preview is used', async () => {
+    const preview = {
+      layer: 2, settings: { reduction: 'pca', components: 20 }, grouping: 'kmeans', k: 4, n_items: 4,
+      axes: { label: ['aquarium', 'vehicle'] }, share: 0.6, ks: [2, 3, 4],
+      items: ['a', 'b', 'c', 'd'].map((id, i) => ({ probe_id: id, label: i % 2 ? 'vehicle' : 'aquarium', categories: {}, input_text: `the ${id} tank` })),
+      points: [[0, 0, 0], [1, 1, 1], [2, 2, 2], [3, 3, 3]], nodes: [2, 0, 2, 1],
+      in_sample: { ami: { label: { 2: 0.4, 3: 0.512, 4: 0.3 } }, silhouette: { 4: 0.337 } },
+      test: { n_items: 100, weaker: true, kind: 'stratified' }, heldout: null, folds: null, holdout: HOLDOUT, seconds: 0.4,
+    } as unknown as LayerPreview
+    vi.spyOn(apiClient, 'previewLayer').mockResolvedValue({ job_id: 'p1', session_id: 's1', layer: 2 })
+    vi.spyOn(apiClient, 'getPreview').mockResolvedValue(preview)
+    show(<Form />)
+    await userEvent.click(button(/^Preview a layer/))
+    const beside = screen.getByRole('region', { name: 'Preview one layer' })
+    await userEvent.click(within(beside).getByRole('radio', { name: 'PCA' }))
+    await userEvent.click(within(beside).getByRole('radio', { name: 'K-means' }))
+    expect(within(beside).queryByRole('slider', { name: 'Neighbours' })).toBeNull()
+    await retype(typed('Components', beside), '20')
+    await retype(typed('k', beside), '4')
+    await userEvent.click(within(beside).getByRole('button', { name: 'Preview' }))
+    const sent = vi.mocked(apiClient.previewLayer).mock.calls[0][0]
+    expect(sent).toMatchObject({ layer: 2, k: 4, held_out: false, grouping: 'kmeans', settings: { reduction: 'pca', components: 20 } })
+    expect(sent).not.toHaveProperty('grouping_neighbors')
+    expect(await within(beside).findByText(/^L2: 4 items, PCA \(20 components\), K-means, k 4;/)).toBeTruthy()
+    // the form is still on UMAP and Ward
+    expect(screen.getAllByRole('radio', { name: 'UMAP' })[0].getAttribute('aria-checked')).toBe('true')
+    expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('tank-k6-n15')
+    await userEvent.click(within(beside).getByRole('button', { name: 'Use for L2, on PCA with K-means' }))
+    expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('tank-k6-pca50-kmeans')
+    const table = screen.getByRole('table', { name: 'Settings per layer' })
+    expect((within(table).getByRole('spinbutton', { name: 'L2 components' }) as HTMLInputElement).value).toBe('20')
+    expect(within(table).getAllByRole('row')[3].lastElementChild?.textContent).toBe('preview')
+    await userEvent.click(button('Build'))
+    expect(vi.mocked(apiClient.buildLens).mock.calls[0][0]).toMatchObject({
+      reduction: 'pca', components: 50, grouping: 'kmeans', k_per_layer: [6, 6, 4, 6],
+      per_layer: [{ components: 50 }, { components: 50 }, { components: 20 }, { components: 50 }] })
   })
 })
 
@@ -210,9 +304,11 @@ describe('the mass-mean form', () => {
   })
 })
 
-const LENS = { name: 'tank-k5', kind: 'umap', legacy: false, session_id: 's1', n_items: 499, current: 'v1', state: 'draft', versions: ['v1'],
+const LENS = answering({ name: 'tank-k5', kind: 'umap', legacy: false, session_id: 's1', n_items: 499, current: 'v1', state: 'draft', versions: ['v1'],
   settings: { n_neighbors: 15, dimensions: 6, min_dist: 0.1, metric: 'euclidean' }, k_per_layer: [5, 5],
-  holdout: { ...HOLDOUT, family_field: 'scene' } } as unknown as LensSummary
+  holdout: { ...HOLDOUT, family_field: 'scene' } }) as unknown as LensSummary
+const PCA_LENS = answering({ ...LENS, name: 'tank-pca', kind: 'pca', settings: { reduction: 'pca', components: 20, grouping: 'kmeans' },
+  answers: NODES_NO_TREE }) as LensSummary
 const s = (elbow: number, silhouette: number, levels: number[]) => ({ elbow, silhouette, levels, silhouette_by_k: {} }) as KSuggestion
 const DETAIL = { name: 'tank-k5', legacy: false, layers: [0, 1], axes: { label: ['aquarium', 'vehicle'], register: ['plain', 'formal'], scene: ['x'] },
   n_items: 499, manifest: { suggestions: { 0: s(2, 3, [2, 6]), 1: s(2, 5, []) }, versions: ['v1'], current: 'v1' } } as unknown as LensDetail
@@ -247,6 +343,22 @@ describe('the tune form', () => {
     show(<TunePanel session="s1" lens={LENS} methods={METHODS} takenNames={['tank-k5-tuned']} disabled={false} onTuned={() => {}} />)
     expect(screen.getByText('a lens of this name exists.')).toBeTruthy()
     expect(button('Tune').disabled).toBe(true)
+  })
+
+  it("searches a PCA lens over PCA's own setting, and says its grouping is kept", async () => {
+    vi.spyOn(apiClient, 'getLens').mockResolvedValue(DETAIL)
+    vi.spyOn(apiClient, 'tuneLens').mockResolvedValue({ job_id: 'j3', session_id: 's1', source: 'tank-pca', name: 'tank-pca-tuned' })
+    vi.spyOn(apiClient, 'getJob').mockImplementation(async id => done(id))
+    show(<TunePanel session="s1" lens={PCA_LENS} methods={METHODS} takenNames={[]} disabled={false} onTuned={() => {}} />)
+    expect(screen.getByText("Searches PCA's components and k at every layer; the lens keeps its grouping (K-means).")).toBeTruthy()
+    expect(screen.getByText(/^4 settings × 2 layers × 5 folds × 5 test draws/)).toBeTruthy()
+    await userEvent.click(button(/^Advanced/))
+    expect(screen.queryByRole('group', { name: 'Neighbours' })).toBeNull()
+    expect(screen.queryByRole('group', { name: 'Metrics' })).toBeNull()
+    await userEvent.click(within(screen.getByRole('group', { name: 'Components' })).getByRole('button', { name: '100' }))
+    await userEvent.type(screen.getByRole('textbox', { name: 'Add a components value' }), '30{Enter}')
+    await userEvent.click(button('Tune'))
+    expect(vi.mocked(apiClient.tuneLens).mock.calls[0][2].grid).toEqual({ components: [10, 20, 30, 50] })
   })
 })
 
@@ -284,6 +396,7 @@ describe('k per layer and versions', () => {
   it("on a validated lens, a click on the k profile sets that layer's k, and the held-out best is a row", async () => {
     show(<VersionsPanel session="s1" lens={VALIDATED} disabled={false} onChanged={changed} />)
     await screen.findByRole('img', { name: /^The k profile/ })
+    expect((chart.option as { legend: { data: string[] } }).legend.data).toContain(MARKS.levels)
     expect(screen.getByText("The k advisor's card")).toBeTruthy()
     await waitFor(() => expect(chart.click).toBeTruthy())
     chart.click?.({ value: [1, 2] }) // the second layer's cell at the third k scored
@@ -308,6 +421,24 @@ describe('k per layer and versions', () => {
     expect(apiClient.saveLensVersion).toHaveBeenCalledWith('s1', 'tank-k5', 'v1', ['tank', 'polysemy'])
     expect(await screen.findByText('Reports running')).toBeTruthy()
     expect(apiClient.getJob).toHaveBeenCalledWith('j9')
+  })
+
+  it("leaves the tree's levels out for a lens whose grouping has no tree, and offers no k above what it kept", async () => {
+    vi.spyOn(apiClient, 'newLensVersion').mockResolvedValue({ version: 'v2' } as never)
+    show(<VersionsPanel session="s1" lens={{ ...PCA_LENS, validation: VALIDATED.validation }} disabled={false} onChanged={changed} />)
+    const table = await screen.findByRole('table', { name: 'k per layer' })
+    await screen.findByRole('img', { name: /^The k profile/ })
+    expect(within(table).getAllByRole('row').map(r => r.firstElementChild?.textContent)).toEqual(['layer', 'elbow', 'silhouette', 'held-out best', 'k'])
+    expect(screen.queryByRole('button', { name: 'levels' })).toBeNull()
+    expect(screen.getByText("This lens's grouping has no tree: it kept its groups for k up to 20, and has no levels to suggest.")).toBeTruthy()
+    expect((chart.option as { legend: { data: string[] } }).legend.data).not.toContain(MARKS.levels)
+    const box = screen.getByRole('spinbutton', { name: 'k at L0' }) as HTMLInputElement
+    expect(box.max).toBe('20')
+    await userEvent.clear(box)
+    await userEvent.type(box, '35')
+    expect(k(0)).toBe('20')
+    await userEvent.click(button('Cut a new version with these k'))
+    expect(apiClient.newLensVersion).toHaveBeenCalledWith('s1', 'tank-pca', { k_per_layer: [20, 5] })
   })
 
   it('shows a visitor the k and its suggestions, with nothing to set', async () => {
@@ -336,7 +467,7 @@ describe('the layers at a glance', () => {
     nodes: [node(0, 0, { aquarium: 1, vehicle: 1 }), node(0, 1, { vehicle: 1 }), node(1, 0, { aquarium: 1 }), node(1, 1, { vehicle: 2 })],
     assignments: { a: { 0: 0, 1: 0 }, b: { 0: 0, 1: 1 }, c: { 0: 1, 1: 1 } },
   } as unknown as LensFlows
-  const LENS = { name: 'tank-k5', kind: 'umap', legacy: false, session_id: 's1', current: 'v1', k_per_layer: [2, 2] } as LensSummary
+  const LENS = answering({ name: 'tank-k5', kind: 'umap', legacy: false, session_id: 's1', current: 'v1', k_per_layer: [2, 2] }) as LensSummary
   const LABEL: ColourSpec = { axis: 'label', values: ['aquarium', 'vehicle'], gradient: 'red-blue' }
   const seen: ViewState[] = []
   const observed = vi.fn()

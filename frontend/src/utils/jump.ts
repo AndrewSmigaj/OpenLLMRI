@@ -99,13 +99,13 @@ export function readJump(text: string, layout: InstituteLayout): Jump {
 export type LensPlace = 'observatory' | 'workshop'
 
 export function findLens(name: string, lenses: LensSummary[]): { lens: LensSummary; place: LensPlace } | { message: string } {
-  const told = (l: LensSummary) => (l.legacy ? `${l.name} (legacy)` : l.kind === 'mass_mean' ? `${l.name} (mass-mean)` : l.name)
+  const told = (l: LensSummary) => (l.legacy ? `${l.name} (legacy)` : l.answers.position ? `${l.name} (mass-mean)` : l.name)
   const listed = lenses.length ? `This capture's lenses: ${lenses.map(told).join(', ')}.` : 'This capture has no lenses yet.'
   if (!name) return { message: listed }
   const typed = name.toLowerCase()
   const exact = lenses.filter(l => l.name.toLowerCase() === typed)
   const found = exact.length ? exact : lenses.filter(l => l.name.toLowerCase().startsWith(typed))
-  if (found.length === 1) return { lens: found[0], place: !found[0].legacy && found[0].kind === 'mass_mean' ? 'workshop' : 'observatory' }
+  if (found.length === 1) return { lens: found[0], place: !found[0].legacy && found[0].answers.position ? 'workshop' : 'observatory' }
   if (found.length > 1) return { message: `"${name}" fits ${found.length} lenses: ${found.map(told).join(', ')}.` }
   return { message: `No lens called "${name}". ${listed}` }
 }

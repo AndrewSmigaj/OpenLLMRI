@@ -1274,3 +1274,33 @@ backend's lens code read whole and three short probes on the tank capture. Nothi
   in no direction; at three layers (12, 14, 20) whether the lens sits above raw Ward at k 5
   depends on which PCA made the line. A difference between a lens and raw Ward smaller than about
   0.05 of κ in a record marked `approximate` should not be read as a difference.
+
+## 2026-12-27 — the workshop's form and the labels for the new kinds of lens
+
+- **A fixture written from memory tests the memory.** The app's unit test for the tuning table
+  passed with a search record whose grouping was a word; the real record holds
+  `grouping: {grouping, grouping_neighbors}`, and the tuned lens's page broke in the browser until
+  the walk opened it. **Suggestion:** when a record's shape is new, take the fixture from a real
+  record (a small lens in the test lake, or a saved reply), not from the type as I remember it.
+  The backend's tests already do; in the app, the walk now opens a tuned lens of a new kind.
+- **The search record's grouping is nested under its own name** (`search.json`: `"grouping":
+  {"grouping": "kmeans", "grouping_neighbors": null}`), where a lens's listing has the word.
+  Harmless, but an agent reading both will trip as the app did. **Suggestion:** say the shape in
+  the `/cluster` skill's lines for a search (the next step), or flatten it there while only the
+  walk's lenses hold it.
+- **PCA lenses are cheap to make:** on 100 items a build took 7 s with K-means and 4 s with Ward,
+  a validation about 25 s, and the smallest search with its build and validation 38 s (the small
+  UMAP build took 42 s). A search across reductions per layer, already on the list, looks
+  affordable on that side.
+- **A history of what was tried on a layer in the preview** (Claude's idea, not built): the
+  preview now tries any approach on a layer without touching the form, and each try replaces the
+  last. A short list of the tries with their scores, to click back to, would make the comparing
+  the tool is for. A small step of its own if wanted.
+- **The Seed box is offered for a lens whose fits use no seed** (PCA with Ward). It still seeds
+  the self-check, so it is not idle, but the form could say what it does for that kind.
+- **A number cleared by hand in the settings table snaps to its lowest value** before the new one
+  is typed (older behaviour, seen again in the walk's writing). Selecting and typing over works.
+- **`docs/studies/animal_ontology/analysis/held_out.py` writes the key `lens` twice** in its
+  result (ruff's F601; older than this plan): the lens's name is replaced by its rows. The figure
+  script reads the rows, so nothing shows; the name is lost from the result file. Left as found:
+  renaming one changes a study's result format.

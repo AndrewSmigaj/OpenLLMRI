@@ -215,4 +215,25 @@ def test_the_family_field_groups_items_and_is_never_an_attribute(client: Any) ->
     found = client.get(f"/api/sessions/{SESSION}/lenses/synth/axes").json()
     assert list(found["attributes"]) == ["label"] and found["decoys"]["given_per"] == "families"
     assert "grouped" in found["folds"]["kind"]  # each register holds both labels, so whole registers are held out
-    assert found["umap"] is None and found["recovered"]["probe"]  # not validated: no UMAP rows
+    assert found["nodes"] is None and found["recovered"]["probe"]  # not validated: no rows of the lens's own
+
+
+def test_a_validated_lens_serves_its_own_rows_under_nodes_whatever_made_them(client: Any) -> None:  # noqa: F811
+    from services.jobs.kinds import JobContext
+    from services.lenses.axes import run_axes
+    from services.lenses.validate import validate_lens
+
+    store = client.app.state.jobs.store
+    run_job(client, client.post("/api/lenses", json={"session_id": SESSION, "name": "plain", "reduction": "pca", "components": 5,
+                                                     "grouping": "kmeans", "k": 2, "workers": 1}).json()["job_id"])
+    for route, run, body in (("validate", validate_lens, {"seeds": 1, "workers": 1}), ("axes", run_axes, {"workers": 1})):
+        started = client.post(f"/api/sessions/{SESSION}/lenses/plain/{route}", json=body)
+        run(store.load(started.json()["job_id"]).params, JobContext(store, started.json()["job_id"]))
+    found = client.get(f"/api/sessions/{SESSION}/lenses/plain/axes").json()
+    layers = len(found["layers"])
+    assert "umap" not in found and set(found["nodes"]) == {"at_k", "best_k", "thresholds", "decoys"}
+    assert len(found["nodes"]["at_k"]) == layers and "label" in found["nodes"]["at_k"][0]
+    assert found["nodes"]["best_k"][0]["label"]["k"] >= 2 and found["nodes"]["decoys"]
+    for counted in (found["recovered"], found["recovered_strict"]):
+        assert len(counted["nodes_at_k"]) == layers and len(counted["nodes_best_k"]) == layers
+        assert not any(key.startswith("umap") for key in counted)

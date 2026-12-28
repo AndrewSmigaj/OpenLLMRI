@@ -10,10 +10,13 @@
 // a lens whose axes analysis has run. Its last part starts jobs from the room's own forms, on about
 // 100 items of the tank capture: a preview of one layer, a build, a validation, a new version cut from
 // a click on the k profile, the smallest search, the axes analysis and a mass-mean axis. After the
-// jobs at each size comes the layers at a glance (the flat plots; nothing is started). The jobs' part
-// leaves three small lenses in the lake (MADE below; no route deletes a lens), once: a later run finds
-// them and reads them without starting the job again. It never presses Save, a report's Write button
-// or the analysts' test, each of which starts analysts.
+// jobs at each size comes the layers at a glance (the flat plots; nothing is started), then the new
+// kinds of lens (step B4): the form with one reduction and one grouping in view at a time, and from it a
+// preview, a lens on PCA with K-means, its validation, a version, its smallest search and its axes
+// analysis, and a lens on PCA with Ward, validated. The jobs' parts leave six small lenses in the lake
+// (MADE and KINDS below; no route deletes a lens), once: a later run finds them and reads them without
+// starting the job again. It never presses Save, a report's Write button or the analysts' test, each
+// of which starts analysts.
 //
 // Its `show` command reaches every open app, so close other windows of the app first. It returns one
 // line per check: ok, or what went wrong; then the requests the backend refused.
@@ -138,7 +141,7 @@ async (page) => {
       await seen(list().getByRole('region', { name: 'Lenses with nodes' }).getByRole('button'), 'the list has fewer than six lenses with nodes', 6)
       await seen(list().getByRole('region', { name: 'Legacy schemas' }).getByRole('button'), 'the list has fewer than five legacy schemas', 5)
       const chosen = await text(list().locator('button[aria-current="true"]'))
-      expect(/v1 saved · κ 0\.62 at L13/.test(chosen), `the chosen lens's line reads "${chosen}"`)
+      expect(/UMAP, Ward v1 saved · κ 0\.62 at L13/.test(chosen), `the chosen lens's line reads "${chosen}"`)
       const box = lensBox(VALIDATED)
       const head = await text(box.locator('header'))
       expect(/v1 saved/.test(head) && /held out: κ 0\.62 at L13 \(k 5\)/.test(head), `the header reads "${head.slice(0, 200)}"`)
@@ -559,7 +562,7 @@ async (page) => {
       await counted()
       await finished(async () => (await use.count()) > 0, 'the preview did not come back')
       const said = await text(preview)
-      expect(/L12: (9\d|100) items, 20 neighbours/.test(said), `the preview's line reads "${said.slice(0, 220)}"`)
+      expect(/L12: (9\d|100) items, UMAP \(20 neighbours, 6-D, min distance 0\.1, euclidean\), Ward, k \d+/.test(said), `the preview's line reads "${said.slice(0, 220)}"`)
       expect(/AMI by k \(in-sample\)/.test(said) && /AMI, in-sample/.test(said), 'the preview lacks its scores by axis or by k')
       await seen(preview.locator('canvas'), 'the preview has no 3-D view', 1, 15000)
       const file = await exported(preview.getByRole('button', { name: 'Export ▾' }), 'JSON data')
@@ -969,6 +972,327 @@ async (page) => {
     })
   }
 
+  // The new kinds of lens (docs/plans/new-app-step-7.md, Part B, step B4): the form builds any reduction
+  // with any grouping, one of each in view at a time, and whatever reads a lens says its own kind. Its
+  // jobs leave three more small lenses on the tank capture, once.
+  const KINDS = { lens: 'walk-pca-kmeans', tuned: 'walk-pca-kmeans-tuned', plain: 'walk-pca-ward' }
+  const choices = (within, group) => within.getByRole('radiogroup', { name: group, exact: true })
+  const pick = (within, group, name) => choices(within, group).getByRole('radio', { name, exact: true }).click()
+  const chosenIn = (within, group) => text(choices(within, group).locator('[role="radio"][aria-checked="true"]'))
+  const typedValue = (within, label) => within.getByRole('textbox', { name: `${label}, typed`, exact: true }).first().inputValue()
+  const halves = form => ({ reduction: form.getByRole('region', { name: 'Reduction', exact: true }), grouping: form.getByRole('region', { name: 'Grouping', exact: true }) })
+  const approach = async form => `${await chosenIn(form, 'Reduction')} with ${await chosenIn(form, 'Grouping')}`
+  // a lens built from the form on PCA with 20 components, k 5 and about 100 items, with the grouping given
+  const buildOnPca = async (size, name, grouping, part) => {
+    await idle()
+    await room(query(TANK, VALIDATED, 'build'))
+    const form = buildForm()
+    const half = halves(form)
+    await pick(form, 'Reduction', 'PCA')
+    await typeIn(half.reduction, 'Components', 20)
+    await pick(form, 'Grouping', grouping)
+    await typeIn(half.grouping, 'k', 5)
+    await advanced(form)
+    await form.getByRole('spinbutton', { name: 'Max items' }).fill('100')
+    await form.getByRole('textbox', { name: 'Name', exact: true }).fill(name)
+    await shotOf(panel('New lens'), size, part, 2)
+    const started = Date.now()
+    await form.getByRole('button', { name: 'Build', exact: true }).click()
+    await seen(form.getByText(/^Build (queued|running)/), 'the build shows no progress line', 1, 15000)
+    await finished(() => path() === '/rooms/observatory' && param('lens') === name, 'the build is still running: run this check again when it is done')
+    results.push(`${size.name} |   (the build of ${name} took ${Math.round((Date.now() - started) / 1000)} s)`)
+    await seen(page.locator('[data-panel][id="charts"] canvas'), 'the observatory did not draw the new lens', 2, 30000)
+    await page.waitForTimeout(1500)
+  }
+  // the room on a lens's validation, run from its Validate button when it has none
+  const validated = async (size, name) => {
+    const before = await lensNamed(name)
+    expect(before, `${name} is not built`)
+    await idle()
+    await room(query(TANK, name, 'validation'))
+    if (!before.validation) {
+      const started = Date.now()
+      await lensBox(name).getByRole('button', { name: 'Validate', exact: true }).click()
+      await seen(lensBox(name).getByText(/^Validation (queued|running)/), 'the validation shows no progress line', 1, 15000)
+      await finished(async () => /^Validation κ/.test(await titleOf('Validation')), 'the validation is still running: run this check again when it is done')
+      results.push(`${size.name} |   (the validation of ${name} took ${Math.round((Date.now() - started) / 1000)} s)`)
+    }
+    await charts('Validation', 3)
+    return panel('Validation')
+  }
+  // the figure the validation's third chart, the lens against raw space, says it is in its export
+  const versusFigure = async body => JSON.parse((await exported(body.getByRole('button', { name: 'Export ▾' }).nth(2), 'JSON data')).text).recipe?.figure
+
+  const kindsForm = async (size) => {
+    await check(size, "the list says each lens's kind beside its name, whole, and no line under a name is cut short", async () => {
+      await room(query(TANK, VALIDATED))
+      const lenses = await list().getByRole('region', { name: 'Lenses with nodes' }).getByRole('button').evaluateAll(all => all.map(button => {
+        const cut = el => !!el && el.scrollWidth > el.clientWidth
+        const kind = button.querySelector('[data-kind]')
+        const line = button.lastElementChild
+        return { name: button.querySelector('span[title]').textContent, kind: kind?.textContent ?? '', kindCut: cut(kind), line: line.textContent, lineCut: cut(line) }
+      }))
+      const unnamed = lenses.filter(lens => !/^(UMAP|PCA), (Ward|Spectral|K-means)$/.test(lens.kind))
+      expect(lenses.length >= 6 && !unnamed.length, `lenses without a kind: ${unnamed.map(lens => `${lens.name} "${lens.kind}"`).join(', ')}`)
+      const cut = lenses.filter(lens => lens.kindCut || lens.lineCut)
+      expect(!cut.length, `cut short: ${cut.map(lens => `${lens.name}: ${lens.kindCut ? lens.kind : lens.line}`).join(' | ')}`)
+      expect((await list().getByRole('region', { name: 'Mass-mean axes' }).locator('[data-kind]').count()) === 0, 'a mass-mean axis is given a kind of lens with nodes')
+      await shot(size, 'kinds-list')
+    })
+
+    await check(size, 'a new lens: one reduction and one grouping in view at a time, each keeping its settings; a grouping without a tree stops k at 20 and offers no levels; Spectral asks for its graph', async () => {
+      await room(query(TANK, VALIDATED, 'build'))
+      const form = buildForm()
+      const { reduction, grouping } = halves(form)
+      const name = form.getByRole('textbox', { name: 'Name', exact: true })
+      const named = pattern => until(async () => pattern.test(await name.inputValue()), async () => `the proposed name is "${await name.inputValue()}", not like ${pattern}`)
+      expect((await approach(form)) === 'UMAP with Ward', `the form starts on ${await approach(form)}`)
+      const ofWard = await text(grouping.locator('p').first())
+      await typeIn(reduction, 'Neighbours', 23)
+      await named(/-n23$/)
+      await pick(form, 'Reduction', 'PCA')
+      await seen(reduction.getByRole('slider', { name: 'Components', exact: true }), 'PCA shows no Components slider')
+      await gone(reduction.getByRole('slider', { name: 'Neighbours', exact: true }), "UMAP's sliders stay in view with PCA")
+      await gone(form.getByRole('radiogroup', { name: 'Metric', exact: true }), "UMAP's metric stays in view with PCA")
+      await named(/-pca50$/)
+      await typeIn(reduction, 'Components', 20)
+      await named(/-pca20$/)
+      await pick(form, 'Grouping', 'K-means')
+      await named(/-pca20-kmeans$/)
+      expect((await text(grouping.locator('p').first())) !== ofWard, 'K-means says of itself what Ward does')
+      await typeIn(grouping, 'k', 35)
+      await until(async () => (await typedValue(grouping, 'k')) === '20', async () => `with K-means, a k of 35 typed stays at "${await typedValue(grouping, 'k')}"`)
+      await shotOf(panel('New lens'), size, 'kinds-form', 1)
+      await advanced(form)
+      const byK = async () => (await choices(form, "Each layer's k").getByRole('radio').allTextContents()).map(label => label.trim())
+      expect((await byK()).length >= 3 && !(await byK()).includes('by levels'), `K-means offers: ${(await byK()).join(', ')}`)
+      await form.getByRole('switch', { name: 'Settings per layer' }).click()
+      const rows = form.getByRole('table', { name: 'Settings per layer' })
+      await seen(rows.getByRole('spinbutton', { name: /components$/ }), "the table lacks PCA's column for the 24 layers", 24)
+      expect((await rows.getByRole('spinbutton', { name: /neighbours$/ }).count()) === 0, "the table keeps UMAP's columns with PCA in view")
+      expect(await fits(rows.locator('xpath=..')), 'the settings table scrolls sideways')
+      await shotOf(panel('New lens'), size, 'kinds-form-advanced', 2)
+      await form.getByRole('switch', { name: 'Settings per layer' }).click()
+      await pick(form, 'Grouping', 'Spectral')
+      await seen(grouping.getByRole('slider', { name: 'Graph', exact: true }), 'Spectral does not ask for its graph')
+      await named(/-pca20-spectral$/)
+      await shotOf(panel('New lens'), size, 'kinds-form-spectral', 1)
+      await pick(form, 'Grouping', 'Ward')
+      await gone(grouping.getByRole('slider', { name: 'Graph', exact: true }), "Spectral's graph stays in view with Ward")
+      expect((await byK()).includes('by levels'), `Ward offers: ${(await byK()).join(', ')}`)
+      await pick(form, 'Reduction', 'UMAP')
+      await until(async () => (await typedValue(reduction, 'Neighbours')) === '23', "UMAP's 23 neighbours were not kept while PCA was in view")
+      await pick(form, 'Reduction', 'PCA')
+      await until(async () => (await typedValue(reduction, 'Components')) === '20', "PCA's 20 components were not kept while UMAP was in view")
+      expect(await fits(bench()), 'the bench scrolls sideways')
+    })
+  }
+
+  const kindsMaking = async (size) => {
+    await check(size, 'jobs: a one-layer preview on PCA with K-means, tried in the preview without touching the form; "Use for L12, on PCA with K-means" then switches the form', async () => {
+      await idle()
+      await room(query(TANK, VALIDATED, 'build+preview'))
+      const form = buildForm()
+      await advanced(form)
+      await form.getByRole('spinbutton', { name: 'Max items' }).fill('100')
+      const preview = page.getByRole('region', { name: 'Preview one layer' })
+      await typeIn(preview, 'Layer', 12)
+      await pick(preview, 'Try', 'PCA')
+      await pick(preview, 'with', 'K-means')
+      await typeIn(preview, 'Components', 20)
+      expect((await approach(form)) === 'UMAP with Ward', `trying another approach in the preview left the form on ${await approach(form)}`)
+      await preview.getByRole('button', { name: 'Preview', exact: true }).click()
+      const use = preview.getByRole('button', { name: 'Use for L12, on PCA with K-means', exact: true })
+      await finished(async () => (await use.count()) > 0, 'the preview did not come back')
+      const said = await text(preview)
+      expect(/L12: (9\d|100) items, PCA \(20 components\), K-means, k \d+/.test(said), `the preview's line reads "${said.slice(0, 260)}"`)
+      await seen(preview.locator('canvas'), 'the preview has no 3-D view', 1, 15000)
+      await page.waitForTimeout(1500)
+      await shotOf(panel('New lens'), size, 'kinds-preview', 2)
+      await use.click()
+      await until(async () => (await approach(form)) === 'PCA with K-means', async () => `after "Use for L12" the form is on ${await approach(form)}`)
+      const l12 = form.getByRole('table', { name: 'Settings per layer' }).getByRole('spinbutton', { name: 'L12 components', exact: true })
+      await until(async () => (await l12.count()) === 1 && (await l12.inputValue()) === '20', "the preview's settings are not in the row for L12")
+      await idle(30000)
+    })
+
+    await check(size, `jobs: ${KINDS.lens} built from the form: PCA with 20 components, K-means, k 5, about 100 items; opened in the observatory when done`, async () => {
+      if (!(await lensNamed(KINDS.lens))) await buildOnPca(size, KINDS.lens, 'K-means', 'kinds-made-form')
+      await idle()
+      const made = await lensNamed(KINDS.lens)
+      expect(made.settings.reduction === 'pca' && made.settings.components === 20 && made.settings.grouping === 'kmeans',
+        `the lens was built with ${JSON.stringify(made.settings).slice(0, 200)}`)
+      expect(made.answers.nodes && made.answers.versions.k_max === 20 && made.answers.versions.levels === false, `the lens answers ${JSON.stringify(made.answers)}`)
+      await room(query(TANK, KINDS.lens))
+      const line = await text(inList(KINDS.lens))
+      expect(/PCA, K-means v\d draft/.test(line), `the new lens's line in the list reads "${line}"`)
+      const head = await text(lensBox(KINDS.lens).locator('header'))
+      // (a later run finds the lens with its second version, whose k differs at one layer)
+      expect(/\b100 probes/.test(head) && /\b5(–\d+)? k-means clusters\/layer over PCA 20 components of/.test(head), `the new lens's header reads "${head.slice(0, 260)}"`)
+      await lensBox(KINDS.lens).getByRole('button', { name: 'Rebuild with…' }).click()
+      await until(async () => (await approach(buildForm())) === 'PCA with K-means', async () => `a rebuild starts on ${await approach(buildForm())}`)
+      expect((await typedValue(halves(buildForm()).reduction, 'Components')) === '20', "a rebuild does not start from the lens's 20 components")
+      await shot(size, 'kinds-made-lens')
+    })
+
+    await check(size, `jobs: Validate on ${KINDS.lens}: its chart against raw space names PCA, and K-means, which starts from a seed, has its agreement across seeds`, async () => {
+      const body = await validated(size, KINDS.lens)
+      expect((await versusFigure(body)) === 'PCA against raw space', `the chart against raw space says it is "${await versusFigure(body)}"`)
+      await seen(body.getByRole('option', { name: /^agreement across \d+ seeds/ }), 'the measures lack the agreement across seeds')
+      expect((await body.getByText(/rest on an approximate PCA/).count()) === 0, 'a validation made today says its raw-space lines are approximate')
+      await until(async () => /PCA, K-means v\d draft · κ -?0\.\d+ at L\d+/.test(await text(inList(KINDS.lens))), async () => `the list's line reads "${await text(inList(KINDS.lens))}"`)
+      await shotOf(body, size, 'kinds-made-validation', 2)
+    })
+
+    await check(size, `jobs: ${KINDS.plain} built and validated: PCA with Ward has no seed in it, and its validation says so`, async () => {
+      if (!(await lensNamed(KINDS.plain))) await buildOnPca(size, KINDS.plain, 'Ward', 'kinds-plain-form')
+      await idle()
+      const made = await lensNamed(KINDS.plain)
+      expect(made.answers.seeded === false && made.answers.versions.levels === true, `the lens answers ${JSON.stringify(made.answers)}`)
+      const body = await validated(size, KINDS.plain)
+      await seen(body.getByText(/nothing in this lens depends on a seed, so it has no agreement across seeds/), 'the validation does not say the lens has no seed')
+      expect((await body.getByRole('option', { name: /^agreement across/ }).count()) === 0, 'the measures offer an agreement across seeds the lens does not have')
+      expect((await versusFigure(body)) === 'PCA against raw space', `the chart against raw space says it is "${await versusFigure(body)}"`)
+      expect(/ PCA, Ward v\d /.test(await text(inList(KINDS.plain))), `the list's line reads "${await text(inList(KINDS.plain))}"`)
+      await shotOf(body, size, 'kinds-plain-validation', 1)
+      await setPanel('k per layer', true)
+      await seen(panel('k per layer').getByRole('button', { name: 'levels', exact: true }), "a lens with a tree has lost its levels row")
+    })
+  }
+
+  const kindsFinishing = async (size) => {
+    await check(size, `jobs: a new version of ${KINDS.lens}: k up to the 20 its grouping kept and no levels to take; cut, and Save not pressed`, async () => {
+      const before = await lensNamed(KINDS.lens)
+      expect(before && before.validation, `${KINDS.lens} is not validated`)
+      await room(query(TANK, KINDS.lens, 'versions'))
+      const body = panel('k per layer')
+      await seen(body.getByText("This lens's grouping has no tree: it kept its groups for k up to 20, and has no levels to suggest."), 'the panel does not say the grouping has no tree')
+      await seen(body.getByRole('button', { name: 'silhouette', exact: true }), 'the suggestions lack the silhouette row')
+      expect((await body.getByRole('button', { name: 'levels', exact: true }).count()) === 0, 'a grouping without a tree is offered its levels')
+      const l10 = body.getByRole('spinbutton', { name: 'k at L10', exact: true })
+      expect((await l10.getAttribute('max')) === '20', `k at a layer may go to ${await l10.getAttribute('max')}`)
+      if ((before.versions?.length ?? 1) < 2) {
+        const next = (await l10.inputValue()) === '7' ? 6 : 7
+        await l10.fill(String(next))
+        await body.getByRole('button', { name: 'Cut a new version with these k' }).click()
+        await until(async () => /v2 draft · 2 versions/.test(await titleOf('k per layer')), async () => `after the cut the title line reads "${await titleOf('k per layer')}"`, 30000)
+        const now = panel('k per layer').getByRole('spinbutton', { name: 'k at L10', exact: true })
+        await until(async () => (await now.count()) === 1 && (await now.inputValue()) === String(next), 'the new version does not hold the k that was set')
+      }
+      expect(/v2 draft · 2 versions/.test(await titleOf('k per layer')), `the title line reads "${await titleOf('k per layer')}"`)
+      await seen(panel('k per layer').getByRole('button', { name: 'Save v2', exact: true }), 'the new version has no Save button') // never pressed: a save starts the analysts
+      await shotOf(panel('k per layer'), size, 'kinds-versions', 1)
+    })
+
+    await check(size, `jobs: the smallest search from ${KINDS.lens}: the list to search is PCA's own, one setting, one test draw; ${KINDS.tuned} keeps K-means and its search says so`, async () => {
+      expect(await lensNamed(KINDS.lens), `${KINDS.lens} is not built`)
+      if (!(await lensNamed(KINDS.tuned))) {
+        await idle()
+        await room(query(TANK, KINDS.lens, 'tune'))
+        const form = page.getByRole('group', { name: `Tune ${KINDS.lens}`, exact: true })
+        expect((await form.getByRole('textbox', { name: 'Name', exact: true }).inputValue()) === KINDS.tuned, 'the proposed name is not the lens\'s with -tuned')
+        await advanced(form)
+        const grid = form.getByRole('group', { name: 'Components', exact: true })
+        await seen(grid.getByRole('button'), "the list to search is not PCA's components", 2)
+        expect((await form.getByRole('group', { name: 'Neighbours', exact: true }).count()) === 0, "the search still lists UMAP's neighbours")
+        const switchedOn = async () => (await grid.locator('button[data-state="on"]').allInnerTexts()).map(value => value.trim())
+        for (const value of (await switchedOn()).filter(value => value !== '20')) await grid.getByRole('button', { name: value, exact: true }).click()
+        if (!(await switchedOn()).includes('20')) await grid.getByRole('button', { name: '20', exact: true }).click()
+        expect((await switchedOn()).join() === '20', `the components left to search: ${(await switchedOn()).join(', ')}`)
+        await typeIn(form, 'Test draws', 1)
+        const estimate = () => text(form.getByText(/settings × \d+ layers/))
+        await until(async () => /^1 settings × 24 layers × 5 folds × 1 test draws: /.test(await estimate()), async () => `the estimate reads "${await estimate()}"`)
+        results.push(`${size.name} |   (the form's estimate: ${await estimate()})`)
+        await shotOf(panel('Tune'), size, 'kinds-tune', 1)
+        const started = Date.now()
+        await form.getByRole('button', { name: 'Tune', exact: true }).click()
+        await seen(form.getByText(/^Tuning (queued|running)/), 'the search shows no progress line', 1, 15000)
+        await finished(() => param('lens') === KINDS.tuned, 'the search is still running: run this check again when it is done', SEARCH)
+        results.push(`${size.name} |   (the search, the tuned lens's build and its validation took ${Math.round((Date.now() - started) / 1000)} s)`)
+      }
+      await idle()
+      await room(query(TANK, KINDS.tuned, 'tuning'))
+      expect(/^Tuning test AMI (-?0\.\d+|\?) at L\d+ \(k \d+\)/.test(await titleOf('Tuning')), `the title line reads "${await titleOf('Tuning')}"`)
+      const body = panel('Tuning')
+      await seen(body.getByText('Every candidate was grouped by K-means, the grouping of the lens the search started from.'), 'the search does not say it kept K-means')
+      await seen(body.getByRole('table').getByText('20 components', { exact: true }), "the winners' settings are not said as PCA's", 24)
+      const line = await text(inList(KINDS.tuned))
+      expect(/PCA, K-means v1 draft · .* · tuned$/.test(line), `the list's line reads "${line}"`)
+      const made = await lensNamed(KINDS.tuned)
+      expect(made.settings.reduction === 'pca' && made.settings.grouping === 'kmeans', `the tuned lens was built with ${JSON.stringify(made.settings).slice(0, 200)}`)
+      await charts('Tuning', 1)
+      await shotOf(body, size, 'kinds-tuning', 2)
+    })
+
+    await check(size, `jobs: the axes analysis on ${KINDS.lens}: the lens's own rows are named for its reduction, and a UMAP lens's as they were`, async () => {
+      const before = await lensNamed(KINDS.lens)
+      expect(before && before.validation, `${KINDS.lens} is not validated`)
+      await idle()
+      await room(query(TANK, KINDS.lens, 'axes'))
+      if ((await titleOf('Axes')) !== 'Axes run') {
+        const started = Date.now()
+        await panel('Axes').getByRole('button', { name: 'Work out the axes' }).click()
+        await counted()
+        await finished(async () => (await titleOf('Axes')) === 'Axes run', 'the axes analysis is still running: run this check again when it is done')
+        results.push(`${size.name} |   (the axes analysis took ${Math.round((Date.now() - started) / 1000)} s)`)
+      }
+      await charts('Axes', 4)
+      const techniques = async () => (await panel('Axes').getByRole('option').allTextContents()).map(label => label.trim())
+      expect((await techniques()).includes('PCA lens (its k)') && (await techniques()).includes("PCA lens (each attribute's best k)"), `the techniques to choose from: ${(await techniques()).join(', ')}`)
+      await shotOf(panel('Axes'), size, 'kinds-axes', 1)
+      await room(query(OBJECTS, AXES_RUN, 'axes'))
+      await charts('Axes', 4)
+      expect((await techniques()).includes('UMAP lens (its k)'), `on a UMAP lens the techniques are: ${(await techniques()).join(', ')}`)
+    })
+
+    await check(size, `a PCA lens elsewhere: beside a UMAP lens the comparison says which is which; its flat plots are drawn; the 3-D view says what its distances mean`, async () => {
+      for (const name of [MADE.lens, KINDS.lens]) expect((await lensNamed(name))?.validation, `${name} is not validated`)
+      await room(query(TANK, KINDS.lens))
+      await listPanel().getByRole('button', { name: 'Compare', exact: true }).click()
+      const compare = panel('Compare lenses')
+      for (const name of [MADE.lens, KINDS.lens]) await compare.getByRole('checkbox', { name, exact: true }).check()
+      await seen(compare.getByText(new RegExp(`${MADE.lens}: UMAP, Ward`)), 'the comparison does not say which lens is UMAP with Ward')
+      await seen(compare.getByText(new RegExp(`${KINDS.lens}: PCA, K-means`)), 'the comparison does not say which lens is PCA with K-means')
+      await charts('Compare lenses', 1)
+      await shotOf(compare, size, 'kinds-compare', 1)
+      await room(query(TANK, KINDS.lens, 'layers'))
+      await charts('Layers at a glance', 1)
+      await page.waitForTimeout(600)
+      const drawn = await drawnPlots()
+      const empty = drawn.cells.flatMap((cell, layer) => (cell.inked < 150 ? [`L${layer}`] : []))
+      expect(!empty.length, `nearly nothing is drawn at ${empty.join(', ')}`)
+      await shotOf(panel('Layers at a glance'), size, 'kinds-glance', 1)
+      await page.goto(`${APP}/rooms/observatory?${query(TANK, KINDS.lens)}&fill=d3&zoom=24`)
+      await seen(page.getByText(/^Distances inside a layer are the lens's own/), 'the 3-D view of a PCA lens does not say what its distances mean', 1, 30000)
+      await page.waitForTimeout(3500)
+      await shot(size, 'kinds-3d')
+      await page.goto(`${APP}/rooms/observatory?${query(TANK, VALIDATED)}&fill=d3&zoom=24`)
+      await seen(page.getByText(/^Near points are neighbours/), "the 3-D view of a UMAP lens has lost its own note", 1, 30000)
+    })
+
+    await check(size, 'Build, kept as it is until the retirement: it lists a lens of a new kind and opens its results; its line under "Grouping and site" names the three groupings', async () => {
+      expect((await lensNamed(KINDS.lens))?.validation, `${KINDS.lens} is not validated`)
+      await page.goto(`${APP}/build?${query(TANK, KINDS.lens)}`)
+      await page.getByText('Lenses on this capture').waitFor({ timeout: 15000 })
+      const card = page.locator('div.bg-white.border.border-gray-200.rounded.p-2').filter({ has: page.getByText(KINDS.lens, { exact: true }) }).first()
+      await seen(card, 'Build does not list the PCA lens', 1, 15000)
+      await card.getByRole('button', { name: /^validation/ }).first().click()
+      await seen(card.locator('canvas'), "Build does not draw the PCA lens's validation", 3, 20000)
+      await card.evaluate(el => el.scrollIntoView({ block: 'start' }))
+      await page.waitForTimeout(1500)
+      await shot(size, 'kinds-build-validation')
+      await card.getByRole('button', { name: /^validation/ }).first().click()
+      await page.getByRole('button', { name: /^Advanced/ }).click()
+      const heading = page.getByText('Grouping and site', { exact: true })
+      await seen(heading, 'Build\'s form has no "Grouping and site"')
+      const line = await text(heading.locator('xpath=following-sibling::p[1]'))
+      expect(line === 'Ward; Spectral; K-means', `the line under it reads "${line}"`)
+      await heading.evaluate(el => el.scrollIntoView({ block: 'center' }))
+      await page.waitForTimeout(600)
+      await shot(size, 'kinds-build-grouping-line')
+    })
+  }
+
   // PARTS
   try {
     for (const size of SIZES) {
@@ -980,6 +1304,10 @@ async (page) => {
       if (size === SIZES[0]) await making(size)
       else await finishing(size)
       await glance(size)
+      // the new kinds of lens: the form at both sizes; its jobs once, the first four at the desktop size
+      await kindsForm(size)
+      if (size === SIZES[0]) await kindsMaking(size)
+      else await kindsFinishing(size)
     }
   } finally {
     page.off('pageerror', onPageError)

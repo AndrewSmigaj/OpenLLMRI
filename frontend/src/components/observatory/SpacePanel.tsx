@@ -7,6 +7,7 @@
 import { useRef } from 'react'
 import type { ReadingSpace, SpaceColour } from '../../hooks/useReadingSpace'
 import type { ExportFormat } from '../../utils/exportFigure'
+import { reductionForm } from '../../utils/lensKinds'
 import TrajectorySpace, { type TrajectoryExport } from '../charts/TrajectorySpace'
 import ExportMenu from '../common/ExportMenu'
 import { Button, Popover, Segmented, Slider, Toggle } from '../controls'
@@ -27,15 +28,16 @@ interface SpacePanelProps {
   onPick: (probeId: string) => void
   onPickNode: (nodeId: string) => void
   onExport: (format: ExportFormat, handle: TrajectoryExport) => void
+  nearness?: string // what this lens's space can be read for, when it is not UMAP's
 }
 
 const tenths = (value: number) => value.toFixed(1)
 // What the view can and cannot be read for: UMAP keeps neighbourhoods, not distances, and the layers
-// are set side by side by the Spacing setting
-export const NEARNESS = "Near points are neighbours in the lens's space. Gaps between clusters, and between layers, are not measures."
+// are set side by side by the Spacing setting. A lens on another reduction says its own (utils/lensKinds.ts).
+export const NEARNESS = reductionForm('umap').nearness
 
 export default function SpacePanel({ space, layers, axis, shapeValues, lit, selected, showRead, folded, onFold, filled, onFill, onPick,
-                                     onPickNode, onExport }: SpacePanelProps) {
+                                     onPickNode, onExport, nearness = NEARNESS }: SpacePanelProps) {
   const handle = useRef<TrajectoryExport | null>(null)
   const { trajectory, sampleSize, settings, change } = space
   return (
@@ -91,7 +93,7 @@ export default function SpacePanel({ space, layers, axis, shapeValues, lit, sele
             </p>
           )}
           {trajectory.data && (
-            <p className="pointer-events-none absolute bottom-1 right-2 text-[10px] text-ink-faint">{NEARNESS}</p>
+            <p className="pointer-events-none absolute bottom-1 right-2 text-[10px] text-ink-faint">{nearness}</p>
           )}
         </div>
       )}

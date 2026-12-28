@@ -28,10 +28,10 @@ function Section({ title, note, children }: { title: string; note: string; child
 
 export default function NodeDetails({ state, layer, node, disabled }: NodeDetailsProps) {
   const { details, missing, error, runner, compute } = state
-  const atLayer = details?.kind === 'umap' ? details.layers[String(layer)] : undefined
+  const atLayer = details && details.kind !== 'mass_mean' ? details.layers[String(layer)] : undefined
   const found = atLayer?.nodes[String(node)]
   const surface = found?.surface
-  const write = details?.kind === 'umap' ? writeRead(details.read_from) : null // a lens on a write: said, so it is not read as the state
+  const write = details && details.kind !== 'mass_mean' ? writeRead(details.read_from) : null // a lens on a write: said, so it is not read as the state
 
   return (
     <div className="border-t border-gray-200 pt-2 space-y-2 text-[11px] text-gray-700">

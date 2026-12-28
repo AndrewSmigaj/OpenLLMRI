@@ -8,14 +8,18 @@ import type { KProfileEntry, KSuggestion, Validation } from '../types/lens'
 
 export interface Measure { id: string; label: string; read: (entry: KProfileEntry) => number | null | undefined }
 
-// The measures a validation holds for an axis: held out, then in-sample
+// The measures a validation holds for an axis: held out, then in-sample. Agreement across seeds is
+// left out for a lens with no seed in it: no other seed was fitted, and a full score there would
+// read as steadiness when it is only the absence of chance.
 export function measuresFor(validation: Validation, axis: string): Measure[] {
   const agreement = Object.keys(Object.values(Object.values(validation.layers)[0] ?? {})[0]?.agreement ?? {})
+  const seeds: Measure[] = validation.seeds === null ? []
+    : [{ id: 'seed_ari', label: `agreement across ${validation.seeds} seeds (ARI)`, read: e => e.seed_ari }]
   return [
     { id: 'kappa', label: `held-out κ (${axis})`, read: e => e.heldout[axis]?.kappa },
     { id: 'ami', label: `held-out AMI (${axis})`, read: e => e.heldout[axis]?.ami },
     { id: 'silhouette', label: 'silhouette (in-sample)', read: e => e.silhouette },
-    { id: 'seed_ari', label: `agreement across ${validation.seeds} seeds (ARI)`, read: e => e.seed_ari },
+    ...seeds,
     ...agreement.map(name => ({ id: `agree:${name}`, label: `agreement with ${name} (AMI, in-sample)`, read: (e: KProfileEntry) => e.agreement[name] })),
   ]
 }
@@ -47,9 +51,11 @@ export interface KProfileInput {
   best: Record<string, number> // the held-out best k by layer
   suggestions: Record<string, KSuggestion> // the build's in-sample suggestions by layer
   ownName?: string // what the marked k is called, when it is not a version's
+  levels?: boolean // false for a lens whose grouping has no tree: the levels mark is left out
 }
 
-export function kProfileOption({ validation, measure, own, best, suggestions, ownName = MARKS.own }: KProfileInput): echarts.EChartsOption {
+export function kProfileOption({ validation, measure, own, best, suggestions, ownName = MARKS.own,
+                                 levels = true }: KProfileInput): echarts.EChartsOption {
   const layers = profileLayers(validation)
   const ks = profileKs(validation)
   const values = layers.flatMap((layer, li) => ks.map((k, ki) => {
@@ -63,7 +69,7 @@ export function kProfileOption({ validation, measure, own, best, suggestions, ow
     title: { text: `k profile: ${measure.label}`, left: 'center', textStyle: { fontSize: 12 } },
     tooltip: { formatter: p => { const v = (p as { value: (number | string)[] }).value; return `L${layers[v[0] as number]}, k ${ks[v[1] as number]}: ${v[2] ?? ''}` } },
     legend: { bottom: 0, itemWidth: 16, itemHeight: 10, itemGap: 8, textStyle: { fontSize: 10 },
-      data: [ownName, MARKS.best, MARKS.elbow, MARKS.silhouette, MARKS.levels] },
+      data: [ownName, MARKS.best, MARKS.elbow, MARKS.silhouette, ...(levels ? [MARKS.levels] : [])] },
     grid: { left: 40, right: 70, top: 28, bottom: LEGEND_ROOM },
     xAxis: { type: 'category', data: layers.map(l => `L${l}`), axisLabel: { fontSize: 9 } },
     yAxis: { type: 'category', data: ks.map(k => `k ${k}`), axisLabel: { fontSize: 9 } },
@@ -79,9 +85,9 @@ export function kProfileOption({ validation, measure, own, best, suggestions, ow
         symbolSize: 6, symbolOffset: [-11, 0], itemStyle: { color: '#ffffff', borderColor: '#111', borderWidth: 1 }, z: 5 },
       { name: MARKS.silhouette, type: 'scatter', data: marks(layer => suggestions[String(layer)]?.silhouette),
         symbol: 'triangle', symbolSize: 7, symbolOffset: [11, 0], itemStyle: { color: '#22c55e', borderColor: '#111', borderWidth: 0.5 }, z: 5 },
-      { name: MARKS.levels, type: 'scatter', symbol: 'rect', symbolSize: [10, 2], symbolOffset: [0, 7],
+      ...(levels ? [{ name: MARKS.levels, type: 'scatter' as const, symbol: 'rect', symbolSize: [10, 2], symbolOffset: [0, 7],
         itemStyle: { color: '#7c3aed' }, z: 5,
-        data: layers.flatMap((layer, li) => (suggestions[String(layer)]?.levels ?? []).filter(k => ks.includes(k)).map(k => [li, ks.indexOf(k)])) },
+        data: layers.flatMap((layer, li) => (suggestions[String(layer)]?.levels ?? []).filter(k => ks.includes(k)).map(k => [li, ks.indexOf(k)])) }] : []),
     ],
     animation: false,
   }

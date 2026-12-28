@@ -4,9 +4,10 @@ import { asAttentionFlows, asClusterSelection, attentionBuild, attentionLensName
   pairedAttentionLenses, sameItems, toAttentionId, toClusterId } from './attentionRow'
 import { flowsToRoutes } from './flowsToRoutes'
 import { clusterPath, expertPath, linkKey, litFlows, litItems } from './lighting'
+import { answering } from '../test/lenses'
 
 const FILTERS = { labels: null, steps: null, last_occurrence_only: true, max_items: null }
-const lens = (name: string, extra: Partial<LensSummary> = {}): LensSummary => ({
+const lens = (name: string, extra: Partial<LensSummary> = {}): LensSummary => answering({
   name, kind: 'umap', legacy: false, session_id: 's1', n_items: 400, current: 'v1', created_at: '2026-12-01T00:00:00+00:00',
   settings: { n_neighbors: 15, dimensions: 6, min_dist: 0.1, metric: 'euclidean', seed: 42 },
   site: { source: 'residual_stream', token_position: 1 }, filters: FILTERS, k_per_layer: [3, 2, 4],
@@ -56,6 +57,8 @@ describe('which lenses pair with the lens in view', () => {
     expect(pairedAttentionLenses(undefined, [pair])).toEqual([])
     expect(pairedAttentionLenses(lens('old', { legacy: true }), [pair])).toEqual([])
     expect(pairedAttentionLenses(lens('axis', { kind: 'mass_mean' }), [pair])).toEqual([])
+    // a lens is paired by what it answers: a PCA lens with nodes pairs as a UMAP one does
+    expect(pairedAttentionLenses(lens('framing', { kind: 'pca' }), [{ ...pair, kind: 'pca' }]).map(l => l.name)).toEqual([pair.name])
     expect(pairedAttentionLenses(pair, [pair, onWrite('another')])).toEqual([])
   })
 })
@@ -197,10 +200,21 @@ describe('the build the row offers', () => {
   it("copies the lens in view's items, hold-out design, seed, lens-wide settings and k per layer, on attention's write", () => {
     const viewed = lens('framing', { filters: { ...FILTERS, steps: [1] }, settings: { n_neighbors: 30, dimensions: 4, min_dist: 0.2, metric: 'cosine', seed: 7 } })
     expect(attentionBuild(viewed, 'app')).toEqual({
-      session_id: 's1', name: 'framing-attention', n_neighbors: 30, dimensions: 4, min_dist: 0.2, metric: 'cosine', seed: 7,
+      session_id: 's1', name: 'framing-attention', reduction: 'umap', n_neighbors: 30, dimensions: 4, min_dist: 0.2, metric: 'cosine',
+      grouping: 'ward', seed: 7,
       holdout: viewed.holdout, k_per_layer: [3, 2, 4], source: 'attention_write', token_position: 1,
       filters: { labels: null, steps: [1], last_occurrence_only: true, max_items: null }, created_by: 'app',
     })
+  })
+
+  it("copies a lens of another kind as that kind: its own reduction's settings, its grouping, and a graph's neighbours when it has them", () => {
+    const pca = lens('tank-pca', { kind: 'pca', settings: { reduction: 'pca', components: 20, grouping: 'kmeans', seed: 7 } })
+    const build = attentionBuild(pca, 'app')
+    expect(build).toMatchObject({ name: 'tank-pca-attention', reduction: 'pca', components: 20, grouping: 'kmeans', source: 'attention_write' })
+    for (const key of ['n_neighbors', 'dimensions', 'min_dist', 'metric', 'grouping_neighbors']) expect(build).not.toHaveProperty(key)
+    const spectral = lens('tank-spectral', { settings: { n_neighbors: 15, dimensions: 6, min_dist: 0.1, metric: 'euclidean',
+      grouping: 'spectral', grouping_neighbors: 30, seed: 7 } })
+    expect(attentionBuild(spectral, 'app')).toMatchObject({ reduction: 'umap', grouping: 'spectral', grouping_neighbors: 30 })
   })
 
   it("gives a lens tuned layer by layer its lens-wide settings, not its layers' own", () => {

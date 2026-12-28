@@ -7,9 +7,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import type * as echarts from 'echarts'
 import { apiClient } from '../../api/client'
-import type { LensSearch, LensSummary, SearchScores, UmapSettings } from '../../types/lens'
+import type { LensSearch, LensSummary, SearchScores, SearchedSettings } from '../../types/lens'
 import { bandSeries, legendNames } from '../../utils/bands'
 import { exportElementChart } from '../../utils/exportFigure'
+import { groupingName, groupingOf, ownSettings, reductionForm, reductionOf } from '../../utils/lensKinds'
 import { useEChart } from '../../hooks/useEChart'
 import ExportMenu from '../common/ExportMenu'
 
@@ -17,7 +18,11 @@ type Measure = 'ami' | 'kappa' | 'accuracy' // the measures a search's draws spr
 const MEASURES: { id: Measure; label: string }[] = [
   { id: 'ami', label: 'AMI' }, { id: 'kappa', label: 'κ' }, { id: 'accuracy', label: 'accuracy' },
 ]
-const settingsText = (s: UmapSettings) => `n ${s.n_neighbors}, ${s.dimensions}-D${s.min_dist !== 0.1 ? `, min ${s.min_dist}` : ''}`
+// A candidate's settings in a cell, as its reduction shortens them (a search made before reductions were named is UMAP's)
+function settingsText(settings: SearchedSettings): string {
+  const reduction = reductionForm(reductionOf(settings))
+  return reduction.brief(ownSettings(reduction, settings))
+}
 const num = (v: number | null | undefined) => (v === null || v === undefined ? '' : v.toFixed(2))
 
 export default function LensTuning({ session, lens }: { session: string; lens: LensSummary }) {
@@ -141,6 +146,9 @@ export default function LensTuning({ session, lens }: { session: string; lens: L
           </tbody>
         </table>
       </div>
+      {groupingOf(search.grouping ?? {}) !== 'ward' && (
+        <p className="text-[11px] text-gray-500">Every candidate was grouped by {groupingName(groupingOf(search.grouping ?? {}))}, the grouping of the lens the search started from.</p>
+      )}
       {search.notes.map(note => <p key={note} className="text-[11px] text-gray-400">{note}.</p>)}
     </div>
   )

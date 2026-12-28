@@ -13,17 +13,18 @@ interface KProfileChartProps {
   best: Record<string, number> // the held-out best k by layer
   own: number[] // the k being set, by layer index
   edited: boolean // the k differ from the version's
+  levels: boolean // the lens's grouping has a tree, so its levels are among the marks
   onPick?: (layer: number, k: number) => void // a cell was clicked
 }
 
 const AXIS = 'label'
 const MEASURE = 'ami' // the held-out best is chosen by it, so the grid shows what that choice saw
 
-export default function KProfileChart({ validation, suggestions, best, own, edited, onPick }: KProfileChartProps) {
+export default function KProfileChart({ validation, suggestions, best, own, edited, levels, onPick }: KProfileChartProps) {
   const option = useMemo(() => {
     const measure = measuresFor(validation, AXIS).find(m => m.id === MEASURE)
-    return measure ? kProfileOption({ validation, measure, own, best, suggestions, ownName: edited ? 'the k set here' : undefined }) : null
-  }, [validation, suggestions, best, own, edited])
+    return measure ? kProfileOption({ validation, measure, own, best, suggestions, levels, ownName: edited ? 'the k set here' : undefined }) : null
+  }, [validation, suggestions, best, own, edited, levels])
   const box = useEChart(option, {
     onClick: params => {
       const cell = cellAt(validation, params.value)

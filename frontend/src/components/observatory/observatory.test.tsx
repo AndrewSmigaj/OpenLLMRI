@@ -16,6 +16,7 @@ import type { AttentionRowView } from './AttentionLine'
 import FlowsPanel from './FlowsPanel'
 import NarrowControl from './NarrowControl'
 import ViewBar from './ViewBar'
+import { answering } from '../../test/lenses'
 
 // jsdom has no canvas: the charts themselves are checked in the browser
 vi.mock('../charts/AllLayerSankeyView', () => ({ default: ({ top }: { top?: number | null }) => <p>a chart{top === undefined ? '' : `, links ${top ?? 'all'}`}</p> }))
@@ -127,7 +128,7 @@ describe("the observatory's charts", () => {
   })
 })
 
-const lensOf = (name: string, source: string, extra: Partial<LensSummary> = {}): LensSummary => ({
+const lensOf = (name: string, source: string, extra: Partial<LensSummary> = {}): LensSummary => answering({
   name, kind: 'umap', legacy: false, session_id: 's1', n_items: 400, current: 'v1', settings: { n_neighbors: 15, dimensions: 6, min_dist: 0.1, metric: 'euclidean', seed: 42 },
   site: { source, token_position: 1 }, filters: { last_occurrence_only: true }, k_per_layer: [3, 2, 4, 6], ...extra,
 })

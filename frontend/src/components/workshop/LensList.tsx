@@ -1,8 +1,9 @@
 // The lens workshop's list (ROOM-38): the capture's lenses in groups by approach (lenses with nodes,
-// mass-mean axes, legacy schemas), each with one line saying where it stands. Choosing one puts it on
-// the bench; it is the same chosen lens as the top bar's, kept in the address.
+// mass-mean axes, legacy schemas), each with one line saying where it stands; a lens with nodes has its
+// kind (its reduction and grouping) beside its name, where a long name gives way and the kind stays whole.
+// Choosing one puts it on the bench; it is the same chosen lens as the top bar's, kept in the address.
 import type { LensSummary } from '../../types/lens'
-import { groupLenses, listLine } from '../../utils/workshopPanels'
+import { groupLenses, listKind, listLine } from '../../utils/workshopPanels'
 
 interface LensListProps {
   lenses: LensSummary[] | null // null while they load
@@ -22,14 +23,18 @@ export default function LensList({ lenses, chosen, onChoose, disabled = false }:
           <ul className="mt-1 space-y-0.5">
             {group.lenses.map(lens => {
               const current = chosen !== null && chosen.name === lens.name && !!chosen.legacy === !!lens.legacy
+              const kind = listKind(lens)
               return (
                 <li key={lens.name}>
                   <button type="button" onClick={() => onChoose(lens)} disabled={disabled} aria-current={current ? 'true' : undefined}
                     className={`block w-full rounded-control border-l-2 px-2 py-1 text-left disabled:cursor-default focus-visible:outline-2
                       focus-visible:-outline-offset-2 focus-visible:outline-focus ${current
                         ? 'border-accent bg-accent-soft' : 'border-transparent hover:bg-line-soft'}`}>
-                    <span className="block truncate font-mono text-xs text-ink" title={lens.name}>{lens.name}</span>
-                    <span className="block truncate text-[11px] text-ink-muted">{listLine(lens)}</span>
+                    <span className="flex items-baseline gap-2">
+                      <span className="min-w-0 flex-1 truncate font-mono text-xs text-ink" title={lens.name}>{lens.name}</span>
+                      {kind && <span data-kind className="shrink-0 text-[10px] text-ink-muted">{kind}</span>}
+                    </span>
+                    <span className="block truncate text-[11px] text-ink-muted" title={listLine(lens)}>{listLine(lens)}</span>
                   </button>
                 </li>
               )

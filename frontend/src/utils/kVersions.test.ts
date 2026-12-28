@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { KSuggestion } from '../types/lens'
-import { HELD_OUT_BEST, changedLayers, kByMethod, keywordsOf, setLayerK, suggestionRows, takeRow } from './kVersions'
+import { HELD_OUT_BEST, changedLayers, kByMethod, keywordsOf, setLayerK, suggestionRows, takeRow, versionK } from './kVersions'
 
 const s = (elbow: number, silhouette: number, levels: number[]) => ({ elbow, silhouette, levels }) as KSuggestion
 const SUGGESTIONS = { 0: s(2, 3, [2, 6]), 1: s(2, 5, []) } // layer 2 has none
@@ -21,6 +21,20 @@ describe("a built lens's k per layer", () => {
     const validated = suggestionRows(LAYERS, SUGGESTIONS, { 0: 8, 2: 4 })
     expect(validated[3]).toMatchObject({ id: HELD_OUT_BEST, shown: ['8', '', '4'], picks: [8, undefined, 4] })
     expect(validated[3].title).toContain('selection-biased')
+  })
+
+  it("leaves the tree's levels out for a lens whose grouping has no tree", () => {
+    expect(suggestionRows(LAYERS, SUGGESTIONS, null, false).map(r => r.id)).toEqual(['elbow', 'silhouette'])
+    expect(suggestionRows(LAYERS, SUGGESTIONS, { 0: 8 }, false).map(r => r.id)).toEqual(['elbow', 'silhouette', HELD_OUT_BEST])
+  })
+
+  it('offers a new version the k the lens answers: up to what its grouping kept, and never above the form\'s limit', () => {
+    expect(versionK({ k_max: 20, levels: false })).toEqual({ min: 1, max: 20 })
+    expect(versionK({ k_max: 499, levels: true })).toEqual({ min: 1, max: 50 }) // a tree cuts at any k; the form stops at 50
+    expect(versionK({ k_max: 12, levels: true })).toEqual({ min: 1, max: 12 }) // a lens of 12 items
+    expect(versionK(null)).toEqual({ min: 1, max: 50 })
+    expect(setLayerK([5, 5, 5], 1, 35, 20)).toEqual([5, 20, 5])
+    expect(setLayerK([5, 5, 5], 1, 35)).toEqual([5, 35, 5])
   })
 
   it("takes a whole row, keeping a layer's own k where the row has none", () => {

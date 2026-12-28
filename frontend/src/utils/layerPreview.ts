@@ -2,13 +2,35 @@
 // by, the 3-D chart of the layer's items, the line that says what was fitted, the scores under the
 // chart and what an export holds. A preview fits one layer in seconds with the settings and k tried,
 // so they can be judged before every layer is built. Its scores leave out the test portion a later
-// tune would hold out, so that tune's test score stays honest.
+// tune would hold out, so that tune's test score stays honest. A preview tries one approach (a
+// reduction and a grouping) on its layer, and another on the same layer when switched [LENS-60].
 import type * as echarts from 'echarts'
 import { paletteColor } from '../color/scheme'
-import type { LayerPreview, PreviewBody } from '../types/lens'
+import type { LayerPreview, LensMethods, PreviewBody } from '../types/lens'
+import { groupingBody, kLimit, kStops, type Tried } from './lensForm'
+import { groupingName, groupingOf, ownSettings, reductionForm, reductionOf } from './lensKinds'
 
 // What every preview of one form shares: the capture, the site, the filters, the seed, the held-out families
-export type PreviewBase = Omit<PreviewBody, 'layer' | 'settings' | 'k' | 'held_out' | 'created_by'>
+export type PreviewBase = Omit<PreviewBody, 'layer' | 'settings' | 'grouping' | 'grouping_neighbors' | 'k' | 'held_out' | 'created_by'>
+
+// What a preview sends: the layer, the reduction with its own settings there, the grouping, and k
+export function previewBody(base: PreviewBase, methods: LensMethods, layer: number, tried: Tried, heldOut: boolean): PreviewBody {
+  return { ...base, layer, settings: { reduction: tried.reduction, ...tried.settings },
+    ...groupingBody(methods, tried.grouping, tried.graphNeighbors), k: tried.k, held_out: heldOut, created_by: 'app' }
+}
+
+// A preview groups into two nodes or more, up to what its grouping answers
+export function previewK(methods: LensMethods, grouping: string): { min: number; max: number; stops: number[] } {
+  return { min: 2, max: kLimit(methods, grouping).max, stops: kStops(methods, grouping).filter(k => k >= 2) }
+}
+
+// What a finished preview tried: its approach, settings and k as its result names them (the graph's
+// neighbours as last set, when its grouping has no graph)
+export function triedOf(result: LayerPreview, graphNeighbors: number): Tried {
+  const reduction = reductionOf(result.settings)
+  return { reduction, grouping: groupingOf(result), graphNeighbors: result.grouping_neighbors ?? graphNeighbors,
+    settings: ownSettings(reductionForm(reduction), result.settings), k: result.k }
+}
 
 export const BY_NODE = 'node'
 export const fixed = (x: number | undefined, digits = 2) => (x === undefined ? '–' : x.toFixed(digits))
@@ -51,11 +73,13 @@ export function previewOption(result: LayerPreview, colourBy: string): echarts.E
   } as echarts.EChartsOption
 }
 
-// What was fitted, in one line
-export const previewHeadline = (result: LayerPreview): string =>
-  `L${result.layer}: ${result.n_items} items, ${result.settings.n_neighbors} neighbours, ${result.settings.dimensions}-D, `
-  + `min distance ${result.settings.min_dist}, ${result.settings.metric}, k ${result.k}; `
-  + `three main directions hold ${Math.round(result.share * 100)}% of its spread; ${result.seconds} s`
+// What was fitted, in one line: the reduction with its settings, the grouping, and k
+export function previewHeadline(result: LayerPreview): string {
+  const reduction = reductionForm(reductionOf(result.settings))
+  return `L${result.layer}: ${result.n_items} items, ${reduction.name} (${reduction.full(ownSettings(reduction, result.settings))}), `
+    + `${groupingName(groupingOf(result))}, k ${result.k}; `
+    + `three main directions hold ${Math.round(result.share * 100)}% of its spread; ${result.seconds} s`
+}
 
 export interface PreviewScores {
   axes: string[] // the designed axes scored, in the capture's order
@@ -99,7 +123,8 @@ export function previewExport(result: LayerPreview, base: PreviewBase, colourBy:
     name: `${base.session_id}_preview_L${result.layer}_${colourBy}`,
     made: { app: 'OpenLLMRI', figure: `one-layer preview, L${result.layer}`, link, exported_at: at.toISOString(),
       capture: base.session_id, site: { source: base.source, token_position: base.token_position }, filters: base.filters,
-      seed: base.seed, layer: result.layer, settings: result.settings, k: result.k, colour_by: colourBy,
+      seed: base.seed, layer: result.layer, settings: result.settings, grouping: groupingOf(result),
+      grouping_neighbors: result.grouping_neighbors ?? null, k: result.k, colour_by: colourBy,
       held_out: !!result.heldout, share: result.share, test: { n_items: result.test.n_items, weaker: result.test.weaker },
       holdout: result.holdout, seconds: result.seconds },
     rows: result.items.map((item, j) => ({ item: item.probe_id, text: item.input_text, label: item.label, node: result.nodes[j],

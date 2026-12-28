@@ -62,6 +62,20 @@ describe('the k profile', () => {
     expect(named(o, MARKS.levels)).toEqual([[0, 0], [0, 2]]) // the levels among the k scored
   })
 
+  it("leaves the tree's levels out of the marks and the legend for a lens whose grouping has no tree", () => {
+    const o = kProfileOption({ validation: VALIDATION, measure: ami(), own: [3, 3, 4], best: { 2: 2 }, suggestions: SUGGESTIONS, levels: false })
+    expect(series(o).map(s => s.name)).not.toContain(MARKS.levels)
+    expect((o.legend as { data: string[] }).data).toEqual([MARKS.own, MARKS.best, MARKS.elbow, MARKS.silhouette])
+    expect(named(o, MARKS.elbow)).toEqual([[0, 1]]) // the other marks are as they were
+  })
+
+  it('offers no agreement across seeds for a lens with no seed in it, though every cell holds a score', () => {
+    const seedless = { ...VALIDATION, seeds: null,
+      layers: { 2: { 2: entry(0.2, { seed_ari: 1 }), 3: entry(0.1, { seed_ari: 1 }) } } }
+    expect(measuresFor(seedless, 'label').map(m => m.id)).toEqual(['kappa', 'ami', 'silhouette', 'agree:label', 'agree:label×register'])
+    expect(measuresFor(VALIDATION, 'label').map(m => m.id)).toContain('seed_ari')
+  })
+
   it('leaves out a mark whose k was not scored, and follows a draft of k', () => {
     expect(named(option([1, 3, 12]), MARKS.own)).toEqual([[1, 1]])
     expect(named(option([2, 2, 2]), MARKS.own)).toEqual([[0, 0], [1, 0], [2, 0]])

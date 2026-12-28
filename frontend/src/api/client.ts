@@ -296,7 +296,7 @@ class ConceptMriApiClient {
       { method: 'POST', body: JSON.stringify(body) });
   }
 
-  // Tunes a UMAP lens in the background: a search over its settings and k per layer, then the
+  // Tunes a lens in the background: a search over its reduction's settings and k per layer, then the
   // tuned lens is built and validated (DESIGN.md C4)
   async tuneLens(sessionId: string, name: string, body: TuneBody): Promise<{ job_id: string; session_id: string; source: string; name: string }> {
     return this.request(`/sessions/${sessionId}/lenses/${encodeURIComponent(name)}/tune`,
@@ -307,7 +307,7 @@ class ConceptMriApiClient {
     return this.request<LensSearch>(`/sessions/${sessionId}/lenses/${encodeURIComponent(name)}/search`);
   }
 
-  // Reads a capture through a saved UMAP lens in the background (DESIGN.md B5)
+  // Reads a capture through a saved lens that places items in its space, in the background (DESIGN.md B5)
   async readLens(sessionId: string, name: string, body: ReadBody): Promise<{ job_id: string; session_id: string; name: string; key: string }> {
     return this.request(`/sessions/${sessionId}/lenses/${encodeURIComponent(name)}/readings`,
       { method: 'POST', body: JSON.stringify(body) });

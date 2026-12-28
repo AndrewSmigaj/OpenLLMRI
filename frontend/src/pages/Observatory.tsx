@@ -22,7 +22,7 @@ function useAxes(session: string): ReadonlySet<string> | null {
     let current = true
     const keep = (axes: ReadonlySet<string>) => { if (current) setListed({ session, axes }) }
     apiClient.listLenses(session)
-      .then(found => keep(new Set(found.filter(l => !l.legacy && l.kind === 'mass_mean').map(l => l.name))))
+      .then(found => keep(new Set(found.filter(l => !l.legacy && l.answers.position).map(l => l.name))))
       .catch(() => keep(new Set())) // not listed: the reading view says what it can't load
     return () => { current = false }
   }, [session, events.lensRevision])

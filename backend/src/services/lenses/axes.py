@@ -8,8 +8,8 @@ counts a technique that swaps two values as wrong: a probe that gets every held-
 backwards scores below zero, not one. The techniques:
 - **the lens**: its own validation (each held-out item takes its voted node's majority value),
   at the version's k and at the attribute's best k; validation scores the decoys too, with no
-  extra fits. Its rows are served under the key `umap`, from when every lens of nodes was a
-  UMAP lens;
+  extra fits. Its rows are served under the key `nodes` (they score the lens's nodes, whatever
+  reduction and grouping made them), and counted as `nodes_at_k` and `nodes_best_k`;
 - **raw groupings**: Ward and spectral on standardized PCA-50 (the validation's recipe and its
   PCA: raw.py; the record names it in `raw_pca`), at the version's k;
 - **a linear probe** on the residual stream (logistic regression): the ceiling;
@@ -553,7 +553,7 @@ def lens_rows(validation: Optional[Dict[str, Any]], layers: List[int], k_per_lay
 
 
 def serve_axes(folder: Any, view: Any) -> Dict[str, Any]:
-    """axes.json with the lens's own rows merged in (under `umap`: see the module notes), at the
+    """axes.json with the lens's own rows merged in (under `nodes`: see the module notes), at the
     view's version, the attributes each technique recovers per layer, and the PCA that made its
     raw-space rows."""
     from services.lenses.raw import with_method
@@ -567,26 +567,26 @@ def serve_axes(folder: Any, view: Any) -> Dict[str, Any]:
     validation = json.loads(validation_path.read_text(encoding="utf-8")) if validation_path.exists() else None
     k_per_layer = read_version(folder, str(view.version)).k_per_layer
     attrs = list(analysis["attributes"])
-    umap = lens_rows(validation, analysis["layers"], k_per_layer, attrs)
-    analysis["umap"] = umap
+    own = lens_rows(validation, analysis["layers"], k_per_layer, attrs)
+    analysis["nodes"] = own
     analysis["k_per_layer"] = k_per_layer
     strict = strict_limits(analysis)
     counted = recovered(analysis)
     counted_strict = recovered(analysis, strict)
-    if umap and umap["decoys"]:
+    if own and own["decoys"]:
         for which in ("at_k", "best_k"):
-            limits = umap["thresholds"][which]
+            limits = own["thresholds"][which]
 
             def kappa(row: Dict[str, Any], axis: str, which: str = which) -> Optional[float]:
                 value = row.get(axis)
                 found: Optional[float] = value if which == "at_k" else (value or {}).get("kappa")
                 return found
 
-            counted[f"umap_{which}"] = [sum(1 for axis in attrs if _passes(kappa(row, axis), limits.get(axis), None, axis))
-                                        for row in umap[which]]
-            counted_strict[f"umap_{which}"] = [
+            counted[f"nodes_{which}"] = [sum(1 for axis in attrs if _passes(kappa(row, axis), limits.get(axis), None, axis))
+                                        for row in own[which]]
+            counted_strict[f"nodes_{which}"] = [
                 sum(1 for axis in attrs if _passes(kappa(row, axis), limits.get(axis), strict, axis))
-                for row in umap[which]]
+                for row in own[which]]
     analysis["recovered"] = counted
     analysis["recovered_strict"] = counted_strict
     analysis["strict_limits"] = strict

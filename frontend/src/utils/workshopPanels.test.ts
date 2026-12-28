@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { LensSummary } from '../types/lens'
-import { approachOf, benchOpen, groupLenses, lensPanels, listLine, newLensApproach, panelState, toggleOpen } from './workshopPanels'
+import { approachOf, benchOpen, groupLenses, lensPanels, listKind, listLine, newLensApproach, panelState, toggleOpen } from './workshopPanels'
+import { NODES_NO_TREE, POSITION, answering } from '../test/lenses'
 
-const lens = (name: string, extra: Partial<LensSummary> = {}): LensSummary => ({
+const lens = (name: string, extra: Partial<LensSummary> = {}): LensSummary => answering({
   name, kind: 'umap', legacy: false, session_id: 's1', n_items: 499, settings: {}, ...extra,
 })
 const FOLDS = { kind: 'stratified', n_folds: 5, weaker: true }
@@ -31,6 +32,13 @@ describe("the workshop's list", () => {
     expect(approachOf(lens('odd', { legacy: true, kind: 'mass_mean' }))).toBe('legacy')
   })
 
+  it('asks a lens what it answers, not what made its space', () => {
+    expect(approachOf(lens('tank-pca', { kind: 'pca' }))).toBe('nodes')
+    expect(approachOf(lens('later', { kind: 'some-later-reduction', answers: NODES_NO_TREE }))).toBe('nodes')
+    expect(approachOf(lens('later-axis', { kind: 'some-later-axis', answers: POSITION }))).toBe('axis')
+    expect(groupLenses([lens('tank-pca', { kind: 'pca' }), PLAIN]).map(g => [g.approach, g.lenses.length])).toEqual([['nodes', 2]])
+  })
+
   it('groups a capture’s lenses by approach, in the order they are listed, and leaves an empty group out', () => {
     const groups = groupLenses([LEGACY, VALIDATED, AXIS, PLAIN])
     expect(groups.map(g => [g.title, g.lenses.map(l => l.name)])).toEqual([
@@ -50,6 +58,14 @@ describe("a lens's line in the list", () => {
     expect(listLine(TUNED)).toBe('v2 draft · κ 0.63 at L12 · tuned')
     const unlabelled = lens('plain', { validation: { folds: FOLDS, best: null, created_at: '' } })
     expect(listLine(unlabelled)).toBe('v1 draft · no label scores')
+  })
+
+  it("names the kind of a lens with nodes apart from its line: its reduction and its grouping", () => {
+    const pca = lens('tank-pca', { kind: 'pca', settings: { reduction: 'pca', components: 50, grouping: 'kmeans' } })
+    expect([listKind(pca), listLine(pca)]).toEqual(['PCA, K-means', 'v1 draft · not validated'])
+    expect(listKind(lens('tank-spectral', { settings: { reduction: 'umap', grouping: 'spectral', grouping_neighbors: 15 } }))).toBe('UMAP, Spectral')
+    expect(listKind(PLAIN)).toBe('UMAP, Ward') // built before reductions and groupings were named
+    expect([listKind(AXIS), listKind(LEGACY)]).toEqual([null, null])
   })
 
   it("says a mass-mean lens's contrast and best accuracy, and a legacy schema's size", () => {

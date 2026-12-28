@@ -14,6 +14,7 @@ import type { ShellContext } from '../components/shell/shellContext'
 import type { InstituteLayout, InstituteRoom } from '../types/institute'
 import type { LensMethods, LensOptions, LensSummary } from '../types/lens'
 import RoomPage from './RoomPage'
+import { answering } from '../test/lenses'
 
 type Given = { lens: LensSummary; disabled?: boolean }
 const looking = (disabled?: boolean) => (disabled ? ', only looking' : '')
@@ -79,10 +80,10 @@ const SHELL = {
 const VISITOR = { ...SHELL, room: { role: 'visitor' } } as unknown as ShellContext
 
 const folds = { kind: 'stratified, identical texts kept together', n_folds: 5, weaker: true }
-const lens = (name: string, extra: Partial<LensSummary> = {}): LensSummary => ({
+const lens = (name: string, extra: Partial<LensSummary> = {}): LensSummary => answering({
   name, kind: 'umap', legacy: false, session_id: 's1', n_items: 499, settings: { n_neighbors: 15, dimensions: 6 }, current: 'v1',
   state: 'draft', versions: ['v1'], k_per_layer: [5, 5], ...extra,
-} as LensSummary)
+}) as LensSummary
 const LENSES = [
   lens('tank-k5', { state: 'saved', validation: { folds, best: { layer: 13, k: 5, accuracy: 0.7, kappa: 0.62, worst_fold: 0.5 }, created_at: 't' } }),
   lens('tank-k5-tuned', { tuning: { source: 'tank-k5', target_axis: 'label', layer: 12, k: 6, test: { ami: 0.55 }, test_items: 100, weaker: true } as unknown as LensSummary['tuning'] }),
@@ -141,8 +142,8 @@ describe('the lens workshop', () => {
     renderAt(`${WORKSHOP}?session=s1`)
     const list = await screen.findByRole('navigation', { name: "The capture's lenses" })
     expect(within(list).getAllByRole('heading').map(h => h.textContent)).toEqual(['Lenses with nodes (3)', 'Mass-mean axes (1)', 'Legacy schemas (1)'])
-    expect(within(list).getByRole('button', { name: /tank-k5 v1 saved · κ 0.62 at L13/ })).toBeTruthy()
-    expect(within(list).getByRole('button', { name: /tank-k5-tuned v1 draft · not validated · tuned/ })).toBeTruthy()
+    expect(within(list).getByRole('button', { name: /tank-k5\s*UMAP, Ward\s*v1 saved · κ 0.62 at L13/ })).toBeTruthy()
+    expect(within(list).getByRole('button', { name: /tank-k5-tuned\s*UMAP, Ward\s*v1 draft · not validated · tuned/ })).toBeTruthy()
     expect(within(list).getByRole('button', { name: /harm-axis harmless − \/ harmful \+ · accuracy 0.91 at L9/ })).toBeTruthy()
     expect(within(list).getByRole('button', { name: /old_k6 499 items/ })).toBeTruthy()
     expect(screen.getByText('Choose a lens in the list to see where it stands.')).toBeTruthy()
@@ -151,7 +152,7 @@ describe('the lens workshop', () => {
 
   it('puts the chosen lens on the bench and in the address; each section says where the lens stands while folded', async () => {
     renderAt(`${WORKSHOP}?session=s1`)
-    await userEvent.click(await screen.findByRole('button', { name: /^tank-k5 v1 saved/ }))
+    await userEvent.click(await screen.findByRole('button', { name: /^tank-k5\s*UMAP, Ward\s*v1 saved/ }))
     await waitFor(() => expect(query().get('lens')).toBe('tank-k5'))
     expect(query().get('session')).toBe('s1') // the rest of the view stays
     const bench = await screen.findByRole('region', { name: 'The lens tank-k5' })
@@ -160,7 +161,7 @@ describe('the lens workshop', () => {
     expect(within(bench).getByText(/v1 saved · 1 version\(s\)/)).toBeTruthy()
     expect(titles(within(bench).getAllByRole('button', { expanded: false }))).toEqual([
       'Layers at a glance2 flat plots', 'Validationκ 0.62 at L13 (k 5) · weaker folds', 'k per layer and versionsv1 saved · 1 version', 'Tune', 'Axesnot run', 'Report'])
-    expect(screen.getByRole('button', { name: /^tank-k5 v1 saved/ }).getAttribute('aria-current')).toBe('true')
+    expect(screen.getByRole('button', { name: /^tank-k5\s*UMAP, Ward\s*v1 saved/ }).getAttribute('aria-current')).toBe('true')
     expect(screen.queryByText('Validation charts of tank-k5')).toBeNull() // a folded section isn't drawn
   })
 

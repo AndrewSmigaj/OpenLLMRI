@@ -26,7 +26,7 @@ export default function LensBadges({ session, lens, disabled, onValidated }: Len
   const headline = lens.validation
   const best = headline?.best
 
-  if (lens.kind === 'mass_mean') {
+  if (lens.answers.position) {
     return (
       <div className="flex flex-wrap items-center gap-2">
         {best ? (

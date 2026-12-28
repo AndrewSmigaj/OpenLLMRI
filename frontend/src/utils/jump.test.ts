@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { InstituteLayout, InstituteRoom } from '../types/institute'
 import type { LensSummary } from '../types/lens'
 import { findLens, matchRooms, readJump, suggestRooms } from './jump'
+import { POSITION, answering } from '../test/lenses'
 
 const room = (id: string, name: string, extra: Partial<InstituteRoom> = {}): InstituteRoom => ({
   id, name, area: [0, 0, 0, 0], summary: '', opens: null, department: null, corridor: false, notes: [], stairs: null, preset: null,
@@ -93,7 +94,7 @@ describe('reading the jump box', () => {
   })
 
   it('finds the lens a name means among a capture\'s lenses', () => {
-    const lens = (name: string, extra: Partial<LensSummary> = {}) => ({ name, kind: 'umap', legacy: false, ...extra }) as LensSummary
+    const lens = (name: string, extra: Partial<LensSummary> = {}) => answering({ name, kind: 'umap', legacy: false, ...extra }) as LensSummary
     const lenses = [lens('tank-k5-n15'), lens('tank-k5-n15-tuned'), lens('lab-k4-n15'), lens('old_k6', { legacy: true }),
       lens('axis', { kind: 'mass_mean' })]
     expect(findLens('tank-k5-n15', lenses)).toEqual({ lens: lenses[0], place: 'observatory' }) // the name itself, though it starts another
@@ -106,6 +107,12 @@ describe('reading the jump box', () => {
       message: "This capture's lenses: tank-k5-n15, tank-k5-n15-tuned, lab-k4-n15, old_k6 (legacy), axis (mass-mean)." })
     expect(findLens('nope', lenses)).toMatchObject({ message: expect.stringContaining('No lens called "nope".') })
     expect(findLens('', [])).toEqual({ message: 'This capture has no lenses yet.' })
+    // a lens is sent where what it answers can be read: nodes in the observatory whatever made its space, a position in the workshop
+    const pca = lens('tank-pca', { kind: 'pca' })
+    const later = lens('later-axis', { kind: 'some-later-kind', answers: POSITION })
+    expect(findLens('tank-pca', [pca, later])).toEqual({ lens: pca, place: 'observatory' })
+    expect(findLens('later', [pca, later])).toEqual({ lens: later, place: 'workshop' })
+    expect(findLens('', [pca, later])).toEqual({ message: "This capture's lenses: tank-pca, later-axis (mass-mean)." })
   })
 
   it('opens the studies room for study <name>', () => {

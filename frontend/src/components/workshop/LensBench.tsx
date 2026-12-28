@@ -105,7 +105,7 @@ export default function LensBench({ session, capture, chosen, named, open, onOpe
         return <GlancePanel key={`${lens.name}:${lens.current}`} session={session} lens={lens} view={view} update={update} disabled={visitor}
           onObserve={at => onObserve(lens, at)} />
       case 'validation':
-        return lens.validation ? <LensValidation session={session} lens={lens} />
+        return lens.validation ? <LensValidation session={session} lens={lens} rawPcaNote />
           : <p className="text-xs text-ink-muted">Not validated yet. "Validate" in the lens's badges scores it on held-out items at every layer and k.</p>
       case 'results':
         return lens.validation

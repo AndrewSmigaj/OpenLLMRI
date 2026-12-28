@@ -17,12 +17,35 @@ export interface UmapSettings {
 // out) or a search. Held-out previews and searches make the lens's own validation selection-biased.
 export type SettingsSource = 'form' | 'table' | 'preview' | 'preview held out' | 'tuned'
 
-// A UMAP lens's settings, as its manifest holds them
+// One layer's settings of one reduction, by the names the backend gives them (UMAP: n_neighbors,
+// dimensions, min_dist, metric; PCA: components). Forms and words read them through
+// utils/reductions.ts, which says what each reduction's are.
+export type SettingValue = number | string
+export type ReductionSettings = Record<string, SettingValue>
+
+// A lens's settings, as its manifest holds them: its reduction's own, lens-wide and flat (a UMAP
+// lens's four, a PCA lens's components), its grouping, and each layer's own when they differ.
+// `per_layer` is typed as UMAP's for Build's frozen forms, which build UMAP lenses only; a lens of
+// another reduction holds its own there (read them with utils/reductions.ts).
 export interface LensSettings extends Partial<UmapSettings> {
+  reduction?: string // 'umap' or 'pca'; settings written before reductions were named are UMAP's
+  components?: number // a PCA lens's
   seed?: number
-  grouping?: string
+  grouping?: string // 'ward', 'spectral' or 'kmeans'
+  grouping_neighbors?: number | null // spectral's graph; no other grouping has one
   per_layer?: UmapSettings[] | null
   sources?: SettingsSource[] | null
+}
+
+// What a lens can answer (LENS-61), worked out by the backend from the lens's record. Whatever
+// reads a lens asks this, in place of testing which kind it is.
+export interface LensAnswers {
+  nodes: boolean // items belong to a node at every layer
+  flows: boolean // items flow between nodes from layer to layer
+  places: boolean // another capture can be placed in its space (a reading made by a job)
+  versions: { k_max: number; levels: boolean } | null // a new k with no refit, up to k_max; whether its grouping has a tree's levels
+  position: boolean // each item has a position on one contrast (a mass-mean lens)
+  seeded: boolean // another seed would give another lens
 }
 
 // How a lens is held out (DESIGN.md C4): whole families by a categories field (null: stratified
@@ -36,7 +59,8 @@ export interface HoldoutDesign {
 
 export interface LensSummary {
   name: string
-  kind: string // 'umap' or 'mass_mean'
+  kind: string // what makes the lens's space: 'umap', 'pca' or 'mass_mean'
+  answers: LensAnswers
   legacy: boolean
   contrast?: { label_a: string; label_b: string } | null
   session_id: string
@@ -57,11 +81,11 @@ export interface LensSummary {
   validation?: ValidationHeadline | null
   tuning?: TuningHeadline | null // a tuned lens: its headline layer (picked on selection folds) and that layer's test scores
   details?: string[] // the versions with node details worked out ('mass_mean' for a mass-mean lens)
-  readings?: ReadingListing[] // a UMAP lens: the captures read through it
-  axes?: boolean // a UMAP lens: whether the axes analysis has run on it
+  readings?: ReadingListing[] // a lens that places: the captures read through it
+  axes?: boolean // a lens with nodes: whether the axes analysis has run on it
 }
 
-// A capture read through a UMAP lens (DESIGN.md B5), as the lens's summary lists it
+// A capture read through a lens (DESIGN.md B5), as the lens's summary lists it
 export interface ReadingListing {
   key: string
   target: string // the capture read
@@ -177,14 +201,15 @@ export interface LensAxes {
   geometry: AxesGeometry[]
   design: { names: string[]; correlations: number[][] }
   provenance: { commit: string; dirty: boolean; job_id: string; seconds: number }
-  umap: {
+  raw_pca?: RawPca // the PCA under the raw-space rows
+  nodes: { // the lens's own rows (its nodes scored on each attribute), from its validation (none before it is validated)
     at_k: Record<string, number>[]
     best_k: Record<string, { k: number; kappa: number }>[]
     thresholds: { at_k: Record<string, number | null>; best_k: Record<string, number | null> }
-    decoys: boolean // whether the lens's validation scored decoys (else no UMAP threshold)
+    decoys: boolean // whether the lens's validation scored decoys (else its rows have no threshold)
   } | null
   k_per_layer: number[]
-  recovered: Record<string, number[]> // per technique (and umap_at_k, umap_best_k): attributes recovered per layer
+  recovered: Record<string, number[]> // per technique (and nodes_at_k, nodes_best_k): attributes recovered per layer
   // The stricter line beside the decoys' (LENS-22): strict_share of the best κ the probe reaches for
   // each attribute at any layer; recovered_strict counts the attributes past both lines
   recovered_strict?: Record<string, number[]>
@@ -221,11 +246,12 @@ export interface ReadBody {
   created_by?: string
 }
 
-export interface UmapSettings {
-  n_neighbors: number
-  dimensions: number
-  min_dist: number
-}
+// One layer's settings as a search's record holds them: of the searched lens's own reduction
+export type SearchedSettings = { reduction?: string } & Partial<UmapSettings> & { components?: number }
+
+// The PCA that made a record's raw-space lines (LENS-5): the exact method since 2026-12-27; a
+// record made before is served as the approximate one, and keeps its numbers until run again
+export type RawPca = 'exact' | 'approximate'
 
 export interface SearchScores {
   ami: number | null
@@ -250,12 +276,17 @@ export interface TuningHeadline {
 export interface ScoreSpread { mean: number; min: number; max: number; n: number }
 export type SearchSpread = Partial<Record<'ami' | 'kappa' | 'accuracy', ScoreSpread>>
 
+// UMAP's grid, as the methods list's top-level tuning defaults and Build's tune form hold it
 export interface SearchGrid {
   n_neighbors: number[]
   dimensions: number[]
   min_dist: number[]
   metric?: Metric[] | null // none: the source lens's own metric
 }
+
+// A search's grid: lists of the searched lens's own reduction's settings, by the backend's names
+// (a list left out or null takes the lens's own value)
+export type ReductionGrid = Record<string, SettingValue[] | null>
 
 // What a lens search starts from, and the numbers its time estimate uses (GET /lenses/methods)
 export interface TuningDefaults {
@@ -274,7 +305,7 @@ export interface TuningDefaults {
 export interface TuneBody {
   name?: string
   target_axis?: string
-  grid?: SearchGrid
+  grid?: SearchGrid | ReductionGrid // of the lens's own reduction: another's settings are refused
   k_min?: number
   k_max?: number
   test_share?: number
@@ -293,9 +324,12 @@ export interface LensSearch {
   target_axis: string
   values: string[]
   n_items: number
-  grid: SearchGrid
+  grid: ReductionGrid // as the search read it
+  // the source lens's grouping, kept throughout (searches made before 2026-12-27 name none: Ward)
+  grouping?: Pick<LensSettings, 'grouping' | 'grouping_neighbors'>
+  raw_pca?: RawPca
   ks: number[]
-  configs: (UmapSettings & { id: number; eligible: boolean; self_check: { passed: boolean; ari_k5: number; ami_k5: number } })[]
+  configs: (SearchedSettings & { id: number; eligible: boolean; self_check: { passed: boolean; ari_k5: number; ami_k5: number } })[]
   split: {
     test: { kind: string; weaker: boolean; n_items: number; share: number; families: Record<string, string[]> | null }
     selection: { n_items: number; folds: { kind: string; n_folds: number; weaker: boolean; merged_from?: number } }
@@ -304,13 +338,13 @@ export interface LensSearch {
   winners: {
     layer: number
     config: number
-    settings: UmapSettings
+    settings: SearchedSettings
     k: number
     selection: SearchScores
     test: SearchScores | null
-    runners_up: { config: number; settings: UmapSettings; k: number; ami: number }[]
+    runners_up: { config: number; settings: SearchedSettings; k: number; ami: number }[]
   }[]
-  baseline: { name: string; version: string | null; layers: { settings: UmapSettings; k: number; test: SearchScores | null }[] }
+  baseline: { name: string; version: string | null; layers: { settings: SearchedSettings; k: number; test: SearchScores | null }[] }
   comparison: { k: number; raw_ward: SearchScores | null; raw_spectral: SearchScores | null; neurons: SearchScores | null; ceiling: SearchScores | null }[]
   // Every test draw (LENS-21; searches made before draws have none): its portion, winners and test
   // scores, and per layer each score's spread over the draws. The tuned lens comes from draw 1.
@@ -318,7 +352,7 @@ export interface LensSearch {
   draws?: {
     draw: number
     test: { kind: string; weaker: boolean; n_items: number; share: number; families: Record<string, string[]> | null }
-    winners: { layer: number; config: number; settings: UmapSettings; k: number; selection: SearchScores; test: SearchScores | null }[]
+    winners: { layer: number; config: number; settings: SearchedSettings; k: number; selection: SearchScores; test: SearchScores | null }[]
     baseline: (SearchScores | null)[]
     baseline_selection_biased: boolean
   }[]
@@ -450,11 +484,41 @@ export interface LensOptions {
 }
 
 // The methods a build can use (GET /lenses/methods)
+// One setting's range, as the methods list gives it: a number between two ends, or one of some choices
+export type SettingRange = { default: number; min: number; max: number } | { default: string; choices: string[] }
+
+// A reduction a lens can be built on: its own settings with their ranges and defaults, what a
+// search of it tries to start with, a rough cost of one fit (seconds per item, and per fit), and
+// one sentence on what its space can be read for
+export interface ReductionMethod {
+  id: string
+  label: string
+  reads: string
+  seeded: boolean
+  defaults: ReductionSettings
+  settings: Record<string, SettingRange>
+  search: ReductionGrid
+  seconds_per_fit: [number, number]
+}
+
+// A grouping a lens's layers can be cut into nodes by: whether every k is a cut of a tree (so its
+// clear levels can suggest k), the largest k it keeps when it has none, and its own settings
+export interface GroupingMethod {
+  id: string
+  label: string
+  note: string
+  tree: boolean
+  seeded: boolean
+  k_max: number | null // null: any k
+  settings: Record<string, { default: number; min: number; max: number }>
+}
+
 export interface LensMethods {
-  reductions: { id: string; label: string; defaults: Record<string, number> }[]
-  groupings: { id: string; label: string }[]
+  reductions: ReductionMethod[]
+  groupings: GroupingMethod[]
   k_auto: { id: string; note: string }[]
-  defaults: UmapSettings & { k: number; seed: number; source: string; token_position: number; last_occurrence_only: boolean }
+  defaults: UmapSettings & { k: number; seed: number; source: string; token_position: number; last_occurrence_only: boolean;
+    reduction: string; grouping: string }
   metrics: Metric[]
   holdout: HoldoutDesign // the defaults for a capture that declares none
   tuning?: TuningDefaults
@@ -468,14 +532,16 @@ export interface LensFiltersBody {
 }
 
 // POST /lenses: exactly one of k, k_per_layer or k_auto chooses each layer's k
-export interface LensBuildBody {
+// The request is flat: it names its reduction (UMAP when left out) beside that reduction's own
+// settings, and its grouping (Ward when left out). Another reduction's settings in it are refused.
+export interface LensBuildBody extends Partial<UmapSettings> {
   session_id: string
   name: string
-  n_neighbors: number
-  dimensions: number
-  min_dist: number
-  metric: Metric
-  per_layer?: UmapSettings[] | null // each layer's own settings, with where each came from in sources
+  reduction?: string
+  components?: number // a PCA lens's
+  grouping?: string
+  grouping_neighbors?: number // spectral's graph; refused for a grouping without one
+  per_layer?: (UmapSettings | ReductionSettings)[] | null // each layer's own settings, with where each came from in sources
   sources?: SettingsSource[] | null
   holdout?: HoldoutDesign
   k?: number
@@ -492,7 +558,9 @@ export interface LensBuildBody {
 export interface PreviewBody {
   session_id: string
   layer: number
-  settings: UmapSettings
+  settings: UmapSettings | ReductionSettings // one layer's, naming its reduction (UMAP when left out)
+  grouping?: string
+  grouping_neighbors?: number
   k: number
   seed: number
   source: string
@@ -505,9 +573,13 @@ export interface PreviewBody {
 
 // A finished preview (GET /lenses/previews/{job}): the layer's points on its three main directions,
 // its nodes at k, and its scores, none of them taken on the test portion a tune would hold out
+// `settings` is typed as UMAP's for Build's frozen preview; a preview of another reduction holds
+// that reduction's own (read them with utils/reductions.ts).
 export interface LayerPreview {
   layer: number
-  settings: UmapSettings
+  settings: UmapSettings & { reduction?: string }
+  grouping?: string // previews made before groupings were named: Ward
+  grouping_neighbors?: number | null
   k: number
   n_items: number
   axes: Record<string, string[]>
@@ -619,7 +691,8 @@ export interface Validation {
   format: number
   folds: Folding
   axes: Record<string, string[]>
-  seeds: number
+  seeds: number | null // null: nothing in the lens depends on a seed, so no other seed was fitted
+  raw_pca?: RawPca // the PCA under the comparison's raw-space lines
   vote_neighbours: number
   layers: Record<string, Record<string, KProfileEntry>>
   comparison?: Record<string, Comparison>
@@ -632,7 +705,7 @@ export interface ValidationHeadline {
   created_at: string
 }
 
-// Where the UMAP lens and the best raw grouping disagree, per layer (GET .../marks)
+// Where the lens and the best raw grouping disagree, per layer (GET .../marks)
 export interface LensMarks {
   threshold: number
   layers: Record<string, { method: string; k: number; marked: string[]; nodes: Record<string, number> }>
@@ -687,9 +760,9 @@ export interface NodeDetail {
   routing: { share: number; shift: number } | null // null at the last layer
 }
 
-// A UMAP lens version's node details (GET .../details)
+// A version's node details, of a lens with nodes (GET .../details); `kind` is the lens's own
 export interface LensNodeDetails {
-  kind: 'umap'
+  kind: 'umap' | 'pca'
   read_from?: string // what the lens is built on, so what the details were read from; records from before the field lack it
   layers: Record<string, {
     surface_kappa: number | null // surface features alone predicting the layer's nodes, held out

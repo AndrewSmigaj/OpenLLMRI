@@ -56,7 +56,7 @@ export function useReadingSummaries(view: ViewState, data: ReadingData): Describ
       const record = chart.nodes.get(id)
       if (!record) return undefined
       const from = inRow ? rowDetails : details
-      const worked = at.kind === 'cluster' && from?.kind === 'umap' ? from.layers[String(at.layer)]?.nodes[String(at.index)] : undefined
+      const worked = at.kind === 'cluster' && from && from.kind !== 'mass_mean' ? from.layers[String(at.layer)]?.nodes[String(at.index)] : undefined
       const lines = nodeSummary({
         id, count: record.token_count, total: chart.total, of, axis, counts: countsOf(record),
         tokens: worked?.logit_lens.distinctive.map(([token]) => token),

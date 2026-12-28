@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { LensSearch, LensSummary, Validation } from '../types/lens'
 import { compareLenses } from './compareLenses'
+import { answering } from '../test/lenses'
 
 const lens = (name: string, k: number[], extra: Partial<LensSummary> = {}): LensSummary =>
-  ({ name, kind: 'umap', legacy: false, session_id: 's', n_items: 100, settings: {}, k_per_layer: k, filters: {}, ...extra })
+  answering({ name, kind: 'umap', legacy: false, session_id: 's', n_items: 100, settings: {}, k_per_layer: k, filters: {}, ...extra })
 
 const scores = (ami: number) => ({ heldout: { label: { ami, kappa: ami - 0.1, accuracy: ami + 0.1, worst_fold: 0 } },
   silhouette: 0, seed_ari: null, agreement: {} })

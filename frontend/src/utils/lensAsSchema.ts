@@ -2,42 +2,34 @@
 // described the same way.
 import type { ClusteringSchema } from '../types/api'
 import type { LensSummary } from '../types/lens'
+import { groupingOf, ownSettings, reductionForm, reductionOf } from './lensKinds'
 
-const span = (values: number[]) => {
-  const low = Math.min(...values)
-  const high = Math.max(...values)
-  return low === high ? `${low}` : `${low}–${high}`
-}
-
-// The settings in words, when they say more than "6D, n=15": per layer (tuned by a search, or set by
-// hand), or a minimum distance or metric other than UMAP's defaults
+// The settings in words, when they say more than the summary's own "6D, n=15": per layer (tuned by
+// a search, or set by hand), or settings those words don't hold (a minimum distance or metric other
+// than UMAP's usual ones; any reduction's that are not dimensions and neighbours). Each reduction
+// puts its own settings in words (utils/lensKinds.ts).
 export function settingsNote(lens: LensSummary): string | undefined {
-  const settings = lens.settings
-  const perLayer = settings.per_layer ?? []
-  const extras = (rows: { min_dist?: number; metric?: string }[]) => {
-    const dists = rows.map(r => r.min_dist ?? 0.1)
-    const metrics = [...new Set(rows.map(r => r.metric ?? 'euclidean'))]
-    return [dists.some(d => d !== 0.1) ? `min dist ${span(dists)}` : '',
-      metrics.some(m => m !== 'euclidean') ? metrics.join('/') : ''].filter(Boolean).map(t => `, ${t}`).join('')
-  }
+  const reduction = reductionForm(reductionOf(lens.settings))
+  const perLayer = lens.settings.per_layer ?? []
   if (perLayer.length && lens.settings_origin !== 'form') {
     const how = lens.settings_origin === 'by hand' ? 'set by hand per layer' : 'tuned per layer'
-    return `${how} (${span(perLayer.map(l => l.dimensions))}D, n=${span(perLayer.map(l => l.n_neighbors))}${extras(perLayer)})`
+    return `${how} (${reduction.span(perLayer.map(layer => ownSettings(reduction, layer)))})`
   }
-  const more = extras([settings])
-  return more ? `${settings.dimensions ?? '?'}D, n=${settings.n_neighbors ?? '?'}${more}` : undefined
+  const own = ownSettings(reduction, lens.settings)
+  return reduction.usual(own) ? undefined : reduction.span([own])
 }
 
 export function lensAsSchema(lens: LensSummary): ClusteringSchema {
   const settings = lens.settings
+  const reduction = reductionForm(reductionOf(settings))
   return {
     name: lens.name,
     created_at: lens.created_at ?? '',
     created_by: lens.created_by ?? '',
     params: {
-      clustering_method: settings.grouping === 'ward' ? 'hierarchical' : String(settings.grouping ?? ''),
+      clustering_method: groupingOf(settings) === 'ward' ? 'hierarchical' : groupingOf(settings),
       reduction_method: lens.kind,
-      reduction_dimensions: settings.dimensions ?? 0,
+      reduction_dimensions: reduction.width(ownSettings(reduction, settings)),
       n_neighbors: settings.n_neighbors,
       settings_note: settingsNote(lens),
       embedding_source: lens.site?.source ?? 'residual_stream',

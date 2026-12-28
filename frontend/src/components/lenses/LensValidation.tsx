@@ -10,12 +10,21 @@ import { heldoutBest } from '../../utils/validation'
 import { K_PROFILE_HEIGHT, kProfileOption, measuresFor, profileLayers } from '../../utils/kProfile'
 import { foldsLabel } from '../../utils/foldsLabel'
 import { exportElementChart } from '../../utils/exportFigure'
+import { reductionForm, reductionOf } from '../../utils/lensKinds'
 import { useEChart } from '../../hooks/useEChart'
 import ExportMenu from '../common/ExportMenu'
 
 const NO_KS: number[] = []
 
-export default function LensValidation({ session, lens }: { session: string; lens: LensSummary }) {
+interface LensValidationProps {
+  session: string
+  lens: LensSummary
+  rawPcaNote?: boolean // say so under the raw-space chart when its lines rest on the approximate PCA
+}
+
+export default function LensValidation({ session, lens, rawPcaNote = false }: LensValidationProps) {
+  const reduction = reductionForm(reductionOf(lens.settings)).name
+  const levels = lens.answers.versions?.levels !== false // a grouping without a tree has no levels to mark
   const [validation, setValidation] = useState<Validation | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [axis, setAxis] = useState('label')
@@ -61,8 +70,8 @@ export default function LensValidation({ session, lens }: { session: string; len
   }, [validation, layers, own, axis])
 
   const profile = useMemo<echarts.EChartsOption | null>(
-    () => (validation && measure ? kProfileOption({ validation, measure, own, best, suggestions }) : null),
-    [validation, measure, own, best, suggestions])
+    () => (validation && measure ? kProfileOption({ validation, measure, own, best, suggestions, levels }) : null),
+    [validation, measure, own, best, suggestions, levels])
 
   // The fair comparison (label only): the same folds and the same k for every grouping; the
   // relevant neurons use the labels, so they stand beside the ceiling, not the unsupervised ones
@@ -76,13 +85,13 @@ export default function LensValidation({ session, lens }: { session: string; len
     const raw = (method: 'raw_ward' | 'raw_spectral' | 'neurons') => (li: number) =>
       comparison[String(layers[li])]?.[method]?.[at(li)]?.kappa
     return {
-      title: { text: "UMAP against raw space: held-out κ on label at this version's k", left: 'center', textStyle: { fontSize: 12 } },
+      title: { text: `${reduction} against raw space: held-out κ on label at this version's k`, left: 'center', textStyle: { fontSize: 12 } },
       tooltip: { trigger: 'axis' }, legend: { bottom: 0, textStyle: { fontSize: 10 } },
       grid: { left: 40, right: 16, top: 28, bottom: 40 },
       xAxis: { type: 'category', data: layers.map(l => `L${l}`), axisLabel: { fontSize: 9 } },
       yAxis: { type: 'value', min: -0.2, max: 1, axisLabel: { fontSize: 9 } },
       series: [
-        series('UMAP lens', li => validation.layers[String(layers[li])]?.[at(li)]?.heldout.label?.kappa),
+        series(`${reduction} lens`, li => validation.layers[String(layers[li])]?.[at(li)]?.heldout.label?.kappa),
         series('raw: PCA-50, Ward', raw('raw_ward')),
         series('raw: PCA-50, spectral', raw('raw_spectral')),
         series('relevant neurons (uses labels)', raw('neurons'), 'dashed'),
@@ -90,7 +99,7 @@ export default function LensValidation({ session, lens }: { session: string; len
       ],
       animation: false,
     }
-  }, [validation, layers, own])
+  }, [validation, layers, own, reduction])
 
   const lineBox = useEChart(byLayer)
   const gridBox = useEChart(profile)
@@ -126,7 +135,8 @@ export default function LensValidation({ session, lens }: { session: string; len
             <> (class shares within {Math.round(validation.folds.balance.worst_held_out_gap * 100)} points of the
               overall ones held out, {Math.round(validation.folds.balance.worst_training_gap * 100)} in training)</>
           )};
-          each held-out item votes by its {validation.vote_neighbours} nearest training items; {validation.provenance.seconds} s
+          each held-out item votes by its {validation.vote_neighbours} nearest training items
+          {validation.seeds === null && '; nothing in this lens depends on a seed, so it has no agreement across seeds'}; {validation.provenance.seconds} s
         </span>
       </div>
       {lens.tuning && (
@@ -142,8 +152,14 @@ export default function LensValidation({ session, lens }: { session: string; len
           <div ref={gridBox} style={{ height: K_PROFILE_HEIGHT }} /></div>
       </div>
       {validation.comparison
-        ? <div>{exporter(versusBox, versus, 'UMAP against raw space', 'versus_raw')}
-            <div ref={versusBox} style={{ height: 260 }} /></div>
+        ? <div>{exporter(versusBox, versus, `${reduction} against raw space`, 'versus_raw')}
+            <div ref={versusBox} style={{ height: 260 }} />
+            {rawPcaNote && validation.raw_pca === 'approximate' && (
+              <p className="text-[11px] text-gray-500">
+                The raw-space lines of this validation rest on an approximate PCA, which moves a little with the seed.
+                Validate again for lines on the exact one.
+              </p>
+            )}</div>
         : <p className="text-[11px] text-gray-400">Validate again to compare with raw space (this validation predates it).</p>}
     </div>
   )

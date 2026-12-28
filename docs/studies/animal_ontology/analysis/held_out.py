@@ -32,7 +32,7 @@ def main() -> None:
         axes = json.loads(r.read())
     attributes = list(axes["attributes"])
     probe = [layer["real"] for layer in axes["scores"]["probe"]]
-    lens_at_k = axes["umap"]["at_k"]
+    lens_at_k = axes["nodes"]["at_k"]
     result = {
         "session": args.session, "lens": args.lens, "version": axes["version"],
         "layers": axes["layers"], "attributes": attributes,
@@ -40,8 +40,8 @@ def main() -> None:
         "probe": [{a: layer.get(a) for a in attributes} for layer in probe],
         "probe_line": axes["thresholds"]["probe"],
         "lens": [{a: layer.get(a) for a in attributes} for layer in lens_at_k],
-        "lens_line": axes["umap"]["thresholds"]["at_k"],
-        "recovered": {"probe": axes["recovered"]["probe"], "lens": axes["recovered"]["umap_at_k"]},
+        "lens_line": axes["nodes"]["thresholds"]["at_k"],
+        "recovered": {"probe": axes["recovered"]["probe"], "lens": axes["recovered"]["nodes_at_k"]},
     }
     print(f"{len(attributes)} axes over {len(result['layers'])} layers, folds: "
           f"{axes['folds'].get('n_folds')} by {axes['folds'].get('field')}")

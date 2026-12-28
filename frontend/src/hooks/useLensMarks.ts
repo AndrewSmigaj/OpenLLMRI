@@ -1,4 +1,4 @@
-// Where a validated UMAP lens and raw space disagree: each cluster node holding items whose
+// Where a validated lens and raw space disagree: each cluster node holding items whose
 // co-members differ in the best raw grouping, with how many. Nothing for legacy schemas or lenses
 // not yet validated (`validated` comes from the lens's listing; undefined while it loads). Given the
 // kept items of a narrowed view with their nodes, the nodes are counted again for those items alone.

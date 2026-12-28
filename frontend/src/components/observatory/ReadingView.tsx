@@ -15,6 +15,7 @@ import { useReadingLists } from '../../hooks/useReadingLists'
 import { useReadingSpace } from '../../hooks/useReadingSpace'
 import { useReadingSummaries } from '../../hooks/useReadingSummaries'
 import type { ExportFormat } from '../../utils/exportFigure'
+import { reductionForm, reductionOf } from '../../utils/lensKinds'
 import { exportFlows, exportTrajectories, type FlowKind } from '../../utils/readingExport'
 import { chainNodes, pipelineChips } from '../../utils/network'
 import { chartsFolded, foldPatch, shownFolds, type ReadingPanel } from '../../utils/readingFolds'
@@ -85,9 +86,9 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
   }, [view.sel, network])
   const pipelines = useMemo(() => pipelineChips(light.pipelines ?? [], network, view.sel, PIPELINE_CHIPS),
     [light.pipelines, network, view.sel])
-  // The attention row: for a UMAP lens that is not itself on attention's write
+  // The attention row: for a lens with nodes that is not itself on attention's write
   const { attention } = data
-  const row = useMemo(() => (attention.viewed?.kind === 'umap' && !attention.onWrite
+  const row = useMemo(() => (attention.viewed?.answers.nodes && !attention.onWrite
     ? { viewed: attention.viewed, pairs: attention.pairs, lens: attention.lens, state: attention.state, quiet: !!data.reading } : null),
     [attention.viewed, attention.onWrite, attention.pairs, attention.lens, attention.state, data.reading])
   // The lens the row built is listed again, and the row opens on it
@@ -123,7 +124,8 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
       lit={light.litSet} selected={ringed} showRead={!!data.reading} onPick={probeId => lists.pick(probeId, '')}
       onPickNode={sel => update({ sel: view.sel === sel ? '' : sel })} onExport={spaceOut}
       folded={!folds.d3 && !filled('d3')} onFold={filled('d3') ? undefined : fold('d3')}
-      filled={filled('d3')} onFill={fill('d3')} />
+      filled={filled('d3')} onFill={fill('d3')}
+      nearness={attention.viewed && !attention.viewed.legacy ? reductionForm(reductionOf(attention.viewed.settings)).nearness : undefined} />
   )
   const tables = (
     <TablesPanel view={view} update={update} data={data} light={light} lists={lists} visitor={visitor} onReport={showReport}

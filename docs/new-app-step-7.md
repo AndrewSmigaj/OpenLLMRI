@@ -30,11 +30,11 @@ listed under "Lenses this plan made".
 
 ## State
 
-Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Andrew answered L64 and L65 the same evening, each the recommended choice: Build's charts keep following their box, and the six throwaway lenses stay until this plan is finished, then go. The layers at a glance is built and walked the same evening. Andrew answered L66 that night, in chat: Claude's recommendation, which was to build both small additions (a click on a point opening the observatory there, and a held-out score with each plot). Both are built and walked. Part B's reading and design (B0) is done the same night: the backend's lens code read whole, three probes run, the two interfaces and the record written into the plan, six corrections to the plan, the certainty table redone (the last entry below). Its two questions (L67, L68) were answered the same night with Claude's recommendation on both: the comparison inside a validation moves to the exact PCA (built in B3), and a mass-mean lens with one axis per value is a small step of its own after this plan. B1, the reductions, is built the same night: UMAP sits behind the new interface and gives the same lens to the last number, PCA is the second reduction, a lens's record names its reduction, and a lens says what it can answer. B2, the groupings, is built the same day: Ward sits behind its own interface and gives the same lens to the last number, spectral and k-means are the two other groupings, a lens without a tree keeps its groups for every k from 1 to 20 so that a new k is still a new version with no refit, and a lens says what its grouping answers. Andrew answered L69 the same day, in chat: Build's line under "Grouping and site" keeps naming the three groupings. B3, everything that reads a lens, is built the same day: validation, tuning, readings, routes, the axes analysis, node details and the reports' evidence ask a lens what it can answer, so a lens of any reduction and grouping goes through all of them; tuning searches the lens's own reduction and keeps its grouping; the raw-space comparison is worked out by the exact PCA, and each record names the method that made its lines. One of its checks did not hold as written (the stored raw-space lines of the tank lens, made in October, are not given exactly by any of four versions of the code; the last entry says what does hold). Next: B4, the workshop's form and the labels.
+Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Andrew answered L64 and L65 the same evening, each the recommended choice: Build's charts keep following their box, and the six throwaway lenses stay until this plan is finished, then go. The layers at a glance is built and walked the same evening. Andrew answered L66 that night, in chat: Claude's recommendation, which was to build both small additions (a click on a point opening the observatory there, and a held-out score with each plot). Both are built and walked. Part B's reading and design (B0) is done the same night: the backend's lens code read whole, three probes run, the two interfaces and the record written into the plan, six corrections to the plan, the certainty table redone (the last entry below). Its two questions (L67, L68) were answered the same night with Claude's recommendation on both: the comparison inside a validation moves to the exact PCA (built in B3), and a mass-mean lens with one axis per value is a small step of its own after this plan. B1, the reductions, is built the same night: UMAP sits behind the new interface and gives the same lens to the last number, PCA is the second reduction, a lens's record names its reduction, and a lens says what it can answer. B2, the groupings, is built the same day: Ward sits behind its own interface and gives the same lens to the last number, spectral and k-means are the two other groupings, a lens without a tree keeps its groups for every k from 1 to 20 so that a new k is still a new version with no refit, and a lens says what its grouping answers. Andrew answered L69 the same day, in chat: Build's line under "Grouping and site" keeps naming the three groupings. B3, everything that reads a lens, is built the same day: validation, tuning, readings, routes, the axes analysis, node details and the reports' evidence ask a lens what it can answer, so a lens of any reduction and grouping goes through all of them; tuning searches the lens's own reduction and keeps its grouping; the raw-space comparison is worked out by the exact PCA, and each record names the method that made its lines. One of its checks did not hold as written (the stored raw-space lines of the tank lens, made in October, are not given exactly by any of four versions of the code; its entry says what does hold). B4, the workshop's form and the labels, is built the same day: the form builds and tunes a lens of any reduction and grouping, one of each in view at a time; whatever reads a lens asks it what it answers and names its own reduction and grouping; the room is walked whole at both sizes with a lens on PCA with K-means built, validated, cut, searched and analysed from its forms, and one on PCA with Ward. The backend changed in one function (the axes analysis serves the lens's own rows under `nodes`). Next: B5, the `/cluster` skill.
 
 ## In flight
 
-Nothing. B3 ended 2026-12-27 (the last entry). B4 has not started: its check decision is written here before any code.
+Nothing: B4 is built, checked and recorded (the last entry). B5, the `/cluster` skill's lines with a worked example, is next; its check decision goes in before any change.
 
 ## Checklist
 
@@ -60,13 +60,13 @@ Part B, the new kinds of lens (the backend opened for it alone):
 - [x] B1. Reductions: UMAP behind the interface unchanged; PCA
 - [x] B2. Groupings: Ward behind the interface unchanged; spectral and k-means
 - [x] B3. Everything that reads a lens, with the cross-check on the tank capture (as B0 corrected it); the raw-space comparison on the exact PCA, each record naming its method (L67)
-- [ ] B4. The workshop's form and the labels
+- [x] B4. The workshop's form and the labels
 - [ ] B5. The `/cluster` skill, with a worked example
 - [ ] B6. First lenses and records
 
 ## Lenses this plan made
 
-All on the tank capture (`session_1434a9be`), about 100 items each (the axis: the 200 items of its two labels); they stay until this plan is finished, then are removed (L65).
+All on the tank capture (`session_1434a9be`), about 100 items each (the axis: the 200 items of its two labels); they stay until this plan is finished, then are removed (L65). Nine now: the three last are B4's.
 
 | Lens | Made by | For |
 |---|---|---|
@@ -76,6 +76,9 @@ All on the tank capture (`session_1434a9be`), about 100 items each (the axis: th
 | `walk-axis` (mass-mean, aquarium at −1 and vehicle at +1; 540 KB) | step A6's walk, from the room's mass-mean form | the walk's axis |
 | `walk-skill` (UMAP, 100 items, k 5; 404 KB) | step A7, the `/cluster` skill's small build run as written | the skill's command |
 | `walk-skill-tuned` (the smallest search from `walk-skill` over two metrics, one test draw; 816 KB) | step A7, the `/cluster` skill's smallest search run as written | the skill's command |
+| `walk-pca-kmeans` (PCA with 20 components, K-means, 100 items, k 5; validated; v2 a draft with its own k at one layer; axes run) | step B4's walk, from the room's build form, its Validate button, its k table and its Axes panel | the walk's jobs on a lens of a new kind |
+| `walk-pca-kmeans-tuned` (the smallest search from `walk-pca-kmeans`: 20 components alone, one test draw) | step B4's walk, from the room's tune form | the walk's search of a PCA lens |
+| `walk-pca-ward` (PCA with 20 components, Ward, 100 items, k 5; validated) | step B4's walk, from the room's build form and its Validate button | a lens with no seed in it, for the validation's line and measures |
 
 ## Actions for agents
 
@@ -87,9 +90,9 @@ Filled in as steps add actions: the room's action, the route it calls, the skill
 | the list: a capture's lenses by approach, each with its version, its best held-out score and whether it was tuned | `GET /api/sessions/SID/lenses` (`kind`, `legacy`, `current`, `state`, `validation.best`, `tuning`, `contrast`) | `/cluster` OP-L3 | A4 |
 | New lens, nodes per layer; "Rebuild with…" (the same form filled in from a lens's listing: `settings`, `k_per_layer`, `site`, `filters`, `holdout`) | `POST /api/lenses`, then `GET /api/jobs/JOB_ID` | `/cluster` OP-L1 and OP-L2, or `/app` OP-2 | A4 |
 | New lens, one mass-mean axis | `POST /api/lenses/mass-mean` | `/cluster` OP-L5 | A4 |
-| (no form yet: B4) a lens on PCA, and one layer previewed on PCA | `POST /api/lenses` with `"reduction": "pca"` and `"components"` (2 to 200; 50 when left out), the other fields as for any lens; `POST /api/lenses/preview` with `"settings": {"reduction": "pca", "components": 50}`; `GET /api/lenses/methods` lists each reduction with its settings' ranges; a lens's listing gains `answers` | waits for B5 (`/cluster`) | B1 |
-| (no form yet: B4) a lens grouped by spectral or k-means, one layer previewed with a grouping, and a new k for such a lens | `POST /api/lenses` with `"grouping": "kmeans"` or `"spectral"` (and for spectral `"grouping_neighbors"`, 2 to 200; 15 when left out), the other fields as for any lens, either reduction; `POST /api/lenses/preview` with the same two words beside `settings`; `GET /api/lenses/methods` lists each grouping (`tree`, `seeded`, `k_max`, `settings`); a lens's listing says what its grouping answers in `answers.versions` (`k_max`, `levels`); `POST …/versions` needs no refit for k up to 20 and refuses `levels` and a larger k with the reason | waits for B5 (`/cluster`) | B2 |
-| (no form yet: B4) a lens of any kind validated, tuned, read through, analysed and reported on; a search of a PCA lens | every job route of a lens takes a lens of any reduction and grouping (`validate`, `tune`, `readings`, `routes`, `axes`, `details`, and the cards' routes); a lens's listing says what it answers in `answers` (now with `seeded`); `POST …/tune` takes `grid` as lists of the lens's own reduction's settings (a PCA lens: `"grid": {"components": [10, 20, 50, 100]}`; another reduction's settings in it are refused with the reason) and keeps the lens's grouping; `GET /api/lenses/methods` gives each reduction's `search` (its default grid) and `seconds_per_fit`; `GET …/validation`, `…/search`, `…/axes` and `…/marks` name the PCA under their raw-space lines in `raw_pca` (`exact`, or `approximate` for a record made before 2026-12-27); a validation's `seeds` and every `seed_ari` are empty for a lens with no seed in it | waits for B5 (`/cluster`) | B3 |
+| New lens on PCA (the form's Reduction switch), and one layer previewed on PCA (the preview's own switch) | `POST /api/lenses` with `"reduction": "pca"` and `"components"` (2 to 200; 50 when left out), the other fields as for any lens; `POST /api/lenses/preview` with `"settings": {"reduction": "pca", "components": 50}`; `GET /api/lenses/methods` lists each reduction with its settings' ranges; a lens's listing gains `answers` | waits for B5 (`/cluster`) | B1 |
+| New lens grouped by spectral or k-means (the form's Grouping switch), one layer previewed with a grouping, and a new k for such a lens | `POST /api/lenses` with `"grouping": "kmeans"` or `"spectral"` (and for spectral `"grouping_neighbors"`, 2 to 200; 15 when left out), the other fields as for any lens, either reduction; `POST /api/lenses/preview` with the same two words beside `settings`; `GET /api/lenses/methods` lists each grouping (`tree`, `seeded`, `k_max`, `settings`); a lens's listing says what its grouping answers in `answers.versions` (`k_max`, `levels`); `POST …/versions` needs no refit for k up to 20 and refuses `levels` and a larger k with the reason | waits for B5 (`/cluster`) | B2 |
+| a lens of any kind validated, tuned, read through, analysed and reported on from the bench; a search of a PCA lens from the tune form | every job route of a lens takes a lens of any reduction and grouping (`validate`, `tune`, `readings`, `routes`, `axes`, `details`, and the cards' routes); a lens's listing says what it answers in `answers` (now with `seeded`); `POST …/tune` takes `grid` as lists of the lens's own reduction's settings (a PCA lens: `"grid": {"components": [10, 20, 50, 100]}`; another reduction's settings in it are refused with the reason) and keeps the lens's grouping; `GET /api/lenses/methods` gives each reduction's `search` (its default grid) and `seconds_per_fit`; `GET …/validation`, `…/search`, `…/axes` and `…/marks` name the PCA under their raw-space lines in `raw_pca` (`exact`, or `approximate` for a record made before 2026-12-27); a validation's `seeds` and every `seed_ari` are empty for a lens with no seed in it | waits for B5 (`/cluster`) | B3 |
 | Validate, Validate again; the Validation panel; Compare lenses | `POST` and `GET /api/sessions/SID/lenses/NAME/validate` and `/validation` | `/cluster` OP-L4 | A4 |
 | k per layer and versions: cut a version, save one | `POST …/versions`, `POST …/save` (a save queues reports unless `analysis_budget` is 0) | `/cluster` OP-L3 | A4 |
 | Tune; the Tuning panel | `POST …/tune`, `GET …/search` on the tuned lens | `/cluster` OP-L7 | A4 |
@@ -104,6 +107,8 @@ Filled in as steps add actions: the room's action, the route it calls, the skill
 | the layers at a glance: a flat plot of each layer, by node or by item on the colour axis (it shows; it changes nothing) | read `GET …/trajectory` (`points` as `[item][layer]`, `share`) and `GET …/flows` (`assignments`); open it with `show` and `open: ["layers"]`, `color` | `/cluster`'s table of panels and OP-L3; `/app` OP-1 | the layers at a glance |
 | the number under each plot of a validated lens: the layer's held-out κ at the version's k | read `GET …/validation` (`layers[L][k].heldout[AXIS].kappa`; `axes` names the axes scored) with the lens listing's `k_per_layer` | `/cluster`, under its table of panels (a command that prints them), and OP-L4 | the two additions (L66) |
 | a click on a point of a plot: the observatory at the point's node | `POST /api/commands`, verb `show`, with `workspace: observatory`, `sel` (the node, `L12C2`) and `layer` (the node's layer counted from 0, less one) | `/app` OP-1 (an example under the layers at a glance) | the two additions (L66) |
+| the axes chart's rows for the lens itself | `GET …/axes`: the lens's own rows are under `nodes` (`at_k`, `best_k`, `thresholds`, `decoys`) and counted in `recovered` and `recovered_strict` as `nodes_at_k` and `nodes_best_k`, whatever made the lens's nodes (until 2026-12-27 they were `umap`, `umap_at_k`, `umap_best_k`) | `/cluster` OP-L10 (its wording follows in B5) | B4 |
+| what the forms draw for each kind | `GET /api/lenses/methods`: each reduction's `settings` (ranges or choices), `defaults`, `search` and `seconds_per_fit`; each grouping's `tree`, `seeded`, `k_max` and `settings`; a tuned lens's `GET …/search` names the grouping it kept as `grouping: {grouping, grouping_neighbors}` | waits for B5 (`/cluster`) | B4 |
 
 The gaps, closed at step A7 (its entry says what the skill already had): `/cluster` OP-L1 now
 names `filters` and `seed` and how a rebuild's fields are read from a lens's listing; OP-L11 names
@@ -1094,3 +1099,206 @@ synthetic capture, through the routes.
 - **Why the October record's spectral line differs** (above): bounded to before this plan, not
   found.
 
+
+### B4, the workshop's form and the labels (2026-12-27)
+
+**Check decision (written before any code):** `unit` and `e2e`, as the plan's row says, with the
+app's whole suite, its types and its lint; for the one backend function this step changes (below),
+its test, the backend's suite, ruff, mypy and a full restart; `/verify` before the commit. Why: a
+form that sends the wrong request builds the wrong lens without an error, so what each kind sends
+is worth tests that stay; and whether a person can pick an approach, switch it and read which kind
+of lens a chart is about can only be seen in the room. The unit tests:
+1. **what a build sends, kind by kind:** UMAP with Ward as before, with the two words that name
+   it; PCA with its components and none of UMAP's settings; spectral with its graph's neighbours,
+   Ward and k-means without them; a table of settings per layer in the form's own reduction;
+2. **switching:** each reduction keeps its lens-wide settings and its table while the other is in
+   view; a grouping without a tree caps k at what it keeps and drops "levels"; a rebuild from a
+   PCA or k-means lens opens on that lens's own reduction, settings and grouping;
+3. **the preview:** what it sends for each kind; its line names the reduction and the grouping;
+   "Use" from another approach than the form's switches the form to it and fills the layer's row;
+4. **the tune form:** its grid is the lens's own reduction's, from the backend's list; what is
+   sent (a UMAP lens's as before); the estimate uses that reduction's seconds per fit;
+5. **asking the lens:** the list, the pickers, the compare chart, a step's reading, the attention
+   row, the jump box and the badges take a PCA lens as a lens with nodes and a mass-mean lens by
+   its position, from what the lens says it answers;
+6. **labels:** the summary line, the comparison with raw space, the axes chart's rows, the tuning
+   table's settings and the 3-D view's note read as before for a UMAP lens and name PCA for a PCA
+   lens;
+7. **the k profile:** no "agreement across seeds" measure when a validation has no seeds; the
+   levels mark and the levels row left out for a lens without a tree; k capped at what it keeps;
+8. **node details** show for a PCA lens's record.
+The walk (`docs/testing/walks/workshop.js`, at 1600 by 900 and 1280 by 800) gains: the form
+switched to PCA with K-means and back; a one-layer preview on PCA with K-means; a small PCA lens
+with K-means built from the form (`walk-pca-kmeans`, 100 items), validated from the room, its k
+set, and the smallest search of it run from the tune form (`walk-pca-kmeans-tuned`); the labels on
+its bench; and Build's lines again with the new lens in its list and its grey grouping line
+pictured. Both lenses are throwaways for the list under "Lenses this plan made". No Save, no
+analysts.
+
+**Design particulars settled before coding** (Claude's, inside "Part B, designed"):
+- **The choice sits at the head of the form for nodes:** Reduction (UMAP, PCA) and Grouping
+  (Ward, Spectral, K-means), from the backend's list, each with the backend's sentence on what it
+  is read for. Under them the chosen reduction's own settings, and for spectral its graph's
+  neighbours. One reduction and one grouping are in view at a time [LENS-60]. The grey line under
+  Advanced that listed the groupings goes from the workshop's form (the choice replaces it);
+  Build's stays (L69).
+- **The app holds one description of each reduction's settings** (`utils/reductions.ts`): the
+  fields a form draws, in order, with their labels and slider stops, and how the settings are put
+  in words (the preview's line, the tuning table, the summary line, a suggested name). Ranges and
+  defaults are read from the backend's list, no longer repeated in the app. The build form, its
+  table, the preview and the tune form draw from it, so none of them names a reduction.
+- **Each reduction's settings and table are kept while another is in view,** so trying PCA on a
+  form filled from a tuned UMAP lens loses nothing.
+- **The preview has its own two switches,** starting from the form's: a layer can be tried on
+  another approach without touching the form. "Use for L…" says so when it would switch the
+  form's reduction or grouping.
+- **A suggested name tells the kinds apart:** a PCA lens `…-pca50`, a grouping other than Ward as
+  a last part (`…-kmeans`).
+- **Asking the lens** (`answers`, from the listing): the shared readers that tested a kind ask it.
+  Build's own file keeps its tests of the kind (frozen), which read a PCA lens as a lens with
+  nodes already.
+- **Labels in shared charts name the lens's own reduction** (the plan names this for the frozen
+  pages too): a UMAP lens reads as it did, letter for letter. Two additions are shown in the
+  workshop only, through props Build does not pass, so Build stays as in the original: the line
+  under the comparison saying which PCA made its raw-space lines when it was the approximate one,
+  and each lens's kind in the list.
+- **The axes analysis's `umap` key** (looked at again, as B3 left it): it is not stored. The
+  backend puts the lens's own rows under it each time the analysis is served, and it has three
+  readers: the app's chart, one study's script, and one study's record of an exported figure.
+  **Renamed** to `lens` (`lens_at_k`, `lens_best_k` among the counts): a PCA lens answering under
+  `umap` would mislead an agent reading the route. This is the one backend change of the step
+  (`serve_axes` in `axes.py`); the study's script follows in three lines, and the exported
+  figure's record is left as the history it is.
+- **Types:** two fields that Build's frozen forms read stay typed as UMAP's (`per_layer` in a
+  lens's settings, a preview's `settings`); the workshop reads them through the one description
+  above. A known smell until Build retires.
+- Not in this step: the skill (B5); the first real lenses (B6); a history of what was tried on a
+  layer in the preview (a suggestion, recorded at the end if it still looks worth it).
+
+**Built (2026-12-27):**
+- **One description of each kind** (`utils/lensKinds.ts`, new): each reduction's settings as
+  fields a form draws (label, slider stops, the values a search offers) and in words (the
+  preview's line, the tuning table, the summary line, a suggested name, what nearness means in its
+  space); each grouping's name; a lens's reduction and grouping read from its settings (UMAP and
+  Ward when a record names none). Ranges, defaults and choices come from the backend's list.
+- **The build form** (`utils/lensForm.ts` rewritten, `BuildPanel.tsx`): two halves side by side,
+  Reduction (a switch, the backend's sentence, that reduction's settings) and Grouping (a switch,
+  the backend's sentence, k, and spectral's graph); they stack on a narrow form. The form keeps a
+  part per reduction, so each one's lens-wide settings and table are there when it comes back
+  into view. A grouping without a tree stops k at what it keeps (20), in the form and in every
+  table, and is not offered "by levels". The table's columns are the reduction's own.
+- **The preview** (`PreviewPanel.tsx`, `utils/layerPreview.ts`): its own two switches ("Try …
+  with …"), starting from the form's and following the form when its approach changes; its line
+  names the reduction with its settings and the grouping; "Use for L…" says "on PCA with K-means"
+  when it would switch the form, and then switches it.
+- **The tune form** (`utils/tuneForm.ts` rewritten, `TunePanel.tsx`): the lists to search are the
+  lens's own reduction's, from the backend's list; a line says what is searched and that the lens
+  keeps its grouping; the estimate uses that reduction's seconds per fit.
+- **Versions** (`VersionsPanel.tsx`, `KProfileChart.tsx`, `utils/kVersions.ts`,
+  `utils/kProfile.ts`): k up to what the lens answers; for a lens without a tree no levels row, no
+  levels mark, and a line saying so; no "agreement across seeds" measure when a validation has no
+  seeds.
+- **Asking the lens** (`answers`): the list (each line now starts with the lens's kind), the top
+  bar's pickers, the jump box, the badges, the observatory and its reading view, a step's reading,
+  the reading summaries, the attention row's copy of a lens (it copies the lens's reduction, its
+  own settings and its grouping), the summary line, node details.
+- **Labels in shared charts:** the comparison with raw space, the axes chart's rows and notes, the
+  tuning table's settings and its line on a grouping other than Ward, the compare chart's line of
+  kinds when the lenses compared differ, the 3-D view's note (a prop; PCA's says its distances
+  mean the same across the space). A UMAP lens reads as it did. In the workshop only: the line
+  under the comparison when its raw-space lines rest on the approximate PCA.
+- **The backend's one change:** `serve_axes` serves the lens's own rows under `nodes`, counted as
+  `nodes_at_k` and `nodes_best_k`; one new test builds, validates and analyses a PCA lens with
+  K-means and reads them. `docs/studies/animal_ontology/analysis/held_out.py` follows in three
+  lines; the exported figure's record in `docs/studies/single_words/showcase/` is left.
+- **Tests:** `utils/lensKinds.test.ts` (new), `utils/lensForm.test.ts` and `utils/tuneForm.test.ts`
+  (rewritten), `components/lenses/labels.test.tsx` (new: the validation's, the tuning table's and
+  the compare chart's labels, from what each chart is given to draw), `test/lenses.ts` (new: the
+  answers of each kind and the backend's list, for fixtures), and cases added to the panels', the
+  preview's, the list's, the attention row's, the k profile's, the versions', the summary line's,
+  the jump box's and node details' tests.
+- **The walk** (`docs/testing/walks/workshop.js`): eleven checks added, two at both sizes (the
+  list's lines; the form's switches) and nine once (four at the desktop size, five at the
+  laptop's).
+
+**What the checks showed:**
+- **The app's unit tests:** 548 pass in 51 files (507 before the step). Types and lint are clean,
+  and the production build is made.
+- **Do the tests see a broken rule?** Eleven rules were broken one at a time (a build sending
+  spectral's graph for every grouping; k not brought down for a grouping without a tree; UMAP's
+  settings sent with a PCA build; a preview not naming its reduction; the tune form listing UMAP's
+  settings for any lens; the list asking a lens's kind by name; the validation's series named UMAP
+  for any lens; the seeds measure offered without seeds; node details shown for UMAP alone; the
+  attention row copying UMAP's neighbours into any lens; the levels row offered without a tree).
+  Each made a test fail.
+- **The backend:** 404 pass and one expected failure (403 before; the new one is the axes reply
+  of a PCA lens with K-means). Ruff is clean over the backend and mypy over its source (with a
+  fresh cache). Restarted without the model; the route serves `nodes`.
+- **The walk** (`docs/testing/walks/workshop.js`): 82 checks pass, 40 at 1600 by 900 and 42 at
+  1280 by 800 (69 before: eleven checks are new, two of them run at both sizes), with no console error. The
+  two requests the backend refused are expected: the axes of a lens whose analysis is not run,
+  and the request the walk breaks on purpose. Its new jobs, from the room's own forms on about
+  100 items of the tank capture: a one-layer preview on PCA with K-means; `walk-pca-kmeans` built,
+  validated, a second version cut with its own k at one layer, its smallest search
+  (`walk-pca-kmeans-tuned`) and its axes analysis; `walk-pca-ward` built and validated. Save, the
+  reports' buttons and the analysts' test were not pressed. The whole walk was run twice: once
+  with the new jobs, and again after the list's change, reading what the first run left. A first
+  run's one failure was the walk's own (a check that read k 5 in a header that says "5–7" once
+  the lens has its second version).
+- **What the walk found that the unit tests had not:** a search's record names the grouping it
+  kept as an object (`{grouping, grouping_neighbors}`), not as a word. The app's type and the
+  label test's fixture had it as a word, so the unit test passed and the tuned lens's page broke
+  in the browser. The type, the tuning table and the fixture now follow the record. The lesson is
+  the one the walk exists for: a fixture I write from memory tests my memory.
+- **What the pictures showed:** at 1280 the line under a tuned PCA lens's name was cut at its last
+  word ("tuned"), by one pixel. The kind moved beside the name (below); the walk now fails on any
+  line that is cut.
+- **How long the new kinds take,** on 100 items, two job workers: a PCA build 7 s with K-means
+  and 4 s with Ward (the small UMAP build of step A7, `walk-skill`, took 42 s with a preview
+  running beside it); a
+  validation 27 s and 21 s; the smallest search with its build and validation 38 s (the form
+  estimated "about 1 min" for the search alone); the axes analysis 21 s; a one-layer preview on
+  PCA with K-means 0.6 s.
+- **`/verify`:** the MUD's gates, compose config, validation, probes and its 232 pure tests pass.
+  Its live smoke was not run: the MUD's containers are stopped.
+
+**Changed from the particulars:**
+- **The description's file** is `utils/lensKinds.ts`, not `utils/reductions.ts`: it describes the
+  groupings' names and a lens's kind too.
+- **The axes key** is `nodes` (`nodes_at_k`, `nodes_best_k`), not `lens`: the axes reply already
+  has a `lens`, the lens's name.
+- **The form's Basic block is two halves,** Reduction with its settings and Grouping with k and
+  the graph, not two switches over one block of settings: k belongs to the grouping, and each
+  half carries the backend's sentence on what it is for.
+- **A lens's kind sits beside its name in the list,** not at the start of its line: the line
+  stays as it was (the version, the best held-out score, "tuned"), a long name gives way with its
+  tooltip, and the kind is never cut. The list's lines read as before this step.
+- **The preview's line** now names the reduction with its settings in brackets and the grouping
+  ("L12: 100 items, PCA (20 components), K-means, k 6; …"); a UMAP preview's line changed with it
+  ("UMAP (20 neighbours, 6-D, min distance 0.1, euclidean), Ward, k 6").
+- **Two wordings that show in Build too** (shared charts): the tuning table now names a metric
+  other than Euclidean in a layer's settings (it was left out, so two layers tuned to different
+  metrics read alike), and the compare chart's note for a capture without such lenses reads "No
+  lenses with nodes on this capture yet." (it said UMAP lenses).
+- **A third throwaway lens,** `walk-pca-ward`: K-means starts from a seed, so the validation of a
+  lens with no seed in it could only be seen on PCA with Ward.
+- **The levels mark** is left out of the validation's k profile, not only the versions', for a
+  lens without a tree (the same chart in both places).
+
+**Not tested, and why:**
+- **Node details of a PCA lens in the browser:** working them out reads the model's files, and
+  the model stays off. The component's test shows a PCA record; the backend's tests work one out.
+- **A spectral lens built from the form:** the form's switch, its graph slider and the name are
+  walked, and the request is unit-tested; the first spectral lens comes with the first real
+  lenses (B6).
+- **The axes chart's legend and the titles drawn inside charts:** they are drawn on a canvas. The
+  walk reads the technique list beside the chart and the figure named in an export; the unit tests
+  read what each chart is given to draw.
+- **Build's own forms on a new kind:** they build and tune UMAP lenses only, by the plan's
+  correction 5. The walk checks that Build lists a PCA lens and draws its validation.
+
+**Noticed, not changed** (in `docs/RECOMMENDATIONS.md`): the study script
+`docs/studies/animal_ontology/analysis/held_out.py` writes the key `lens` twice in its result, so
+the lens's name is replaced by its rows (ruff's F601; older than this plan); a number cleared by
+hand in the settings table snaps to its lowest value; the Seed box is offered for a lens whose
+fits use no seed (it still seeds the self-check).

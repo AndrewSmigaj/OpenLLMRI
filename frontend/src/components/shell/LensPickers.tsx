@@ -48,8 +48,8 @@ export default function LensPickers({ view, update, visitor, locked, lensRevisio
     update({ lens: rest.join(':'), legacy: kind === 'legacy', sel: '' })
   }
   const session = sessions.find(s => s.session_id === view.session)
-  const made = lenses.filter(l => !l.legacy && l.kind === 'umap') // mass-mean lenses have no clusters to show
-  const axes = massMean ? lenses.filter(l => !l.legacy && l.kind === 'mass_mean') : []
+  const made = lenses.filter(l => !l.legacy && l.answers.nodes) // mass-mean lenses have no clusters to show
+  const axes = massMean ? lenses.filter(l => !l.legacy && l.answers.position) : []
   const legacy = lenses.filter(l => l.legacy)
 
   return (

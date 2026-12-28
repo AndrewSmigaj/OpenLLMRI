@@ -9,8 +9,8 @@ import NodeDetails from './NodeDetails'
 
 afterEach(cleanup)
 
-const details = (readFrom?: string): LensNodeDetails => ({
-  kind: 'umap',
+const details = (readFrom?: string, kind: LensNodeDetails['kind'] = 'umap'): LensNodeDetails => ({
+  kind,
   ...(readFrom ? { read_from: readFrom } : {}),
   layers: { 3: { surface_kappa: null, routing_effect: null, nodes: { 2: {
     neurons: [[2090, -0.57]], logit_lens: { top: [[' march', 4.1]], distinctive: [[' tension', 1.2]] }, surface: null, routing: null } } } },
@@ -33,6 +33,13 @@ describe('what node details were read from', () => {
   it("says so for a lens on the experts' write", () => {
     const view = renderDetails(details('expert_output'))
     expect(view.container.querySelector('[data-read-from]')?.textContent).toContain('what the experts write at each layer')
+  })
+
+  it("shows a PCA lens's node as a UMAP lens's: by what the record holds, not by what made the lens's space", () => {
+    const view = renderDetails(details('attention_write', 'pca'))
+    expect(screen.getByText('Logit lens').getAttribute('title')).toContain("its members' mean write")
+    expect(view.container.querySelector('[data-read-from]')?.textContent).toMatch(/^Read from what attention writes/)
+    expect(view.container.textContent).toContain('march')
   })
 
   it('adds nothing for a lens on the state, or for a record from before the field', () => {

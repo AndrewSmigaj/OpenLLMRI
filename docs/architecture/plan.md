@@ -114,7 +114,10 @@ everything that reads a lens (2026-12-27): validation, tuning, readings, routes,
 node details and the reports' evidence ask a lens what it can answer, so a lens of any reduction and
 grouping goes through all of them; tuning searches the lens's own reduction and keeps its grouping;
 and the raw-space comparison is worked out by the exact PCA, each record naming the method that made
-its lines. Next in that plan: the workshop's form and the labels.
+its lines. The workshop's form and the labels followed (2026-12-27): the form builds and tunes a
+lens of any reduction and grouping, one of each in view at a time, whatever reads a lens names its
+own reduction and grouping, and the room was walked whole at both sizes with lenses on PCA built from
+its forms. Next in that plan: the `/cluster` skill's lines, then the first lenses of the new kinds.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -190,7 +193,7 @@ the vocabulary set (L50) [ORDER-21].
 |---|---|---|
 | 1 | Finish the work that needs no model | done 2026-10-20: attention's test, and the four re-scores written up |
 | 2 | The two documents | done; Andrew's review through the boxes goes on alongside the new app (L38.1) |
-| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 to 5 done by 2026-10-29: the floor plan and its map, the shell, the MUD's rooms, the AI scientists, the studies room; step 6, the observatory, built 2026-12-20 and kept as built 2026-12-21, with two approved changes and Claude's picks from the critics' suggestions to build; beside it the labelling of the demonstration lenses, starting with a vocabulary run; step 7, the lens workshop: the room and the layers at a glance built and walked 2026-12-27, the new kinds of lens next, then a mass-mean lens with one axis per value as a small step of its own (L68) |
+| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 to 5 done by 2026-10-29: the floor plan and its map, the shell, the MUD's rooms, the AI scientists, the studies room; step 6, the observatory, built 2026-12-20 and kept as built 2026-12-21, with two approved changes and Claude's picks from the critics' suggestions to build; beside it the labelling of the demonstration lenses, starting with a vocabulary run; step 7, the lens workshop: the room and the layers at a glance built and walked 2026-12-27, the new kinds of lens built the same day in the backend and in the room's form, their skill's lines and first lenses next, then a mass-mean lens with one axis per value as a small step of its own (L68) |
 | 4 | Slice 2, capture and jobs | needs the GPU |
 | 5 | Slice 3, the builder for sentence sets and scenarios | |
 | 6 | Slice 4, agents in scenarios | |

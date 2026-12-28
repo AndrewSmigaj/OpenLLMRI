@@ -1,7 +1,7 @@
 // The attention row's title line (APP-37), under the expert chart: the lens on attention's write
 // that holds the same items as the lens in view, folded until opened. With several such lenses the
 // line lists them, the newest first; with none it says so and offers to build one, with the lens in
-// view's items, hold-out design, seed, lens-wide UMAP settings and k per layer, and shows the build
+// view's items, hold-out design, seed, lens-wide settings, grouping and k per layer, and shows the build
 // as it goes. Visitors look: the offer is off for them.
 import type { ReactNode } from 'react'
 import { apiClient } from '../../api/client'
@@ -78,7 +78,7 @@ export default function AttentionLine({ row, height, width, visitor, onShow, onB
           {!busy && (
             <Button disabled={visitor || !build} onClick={() => { if (build) void runner.start(() => apiClient.buildLens(build)) }}
               title={visitor ? 'Visitors look: building a lens is for researchers'
-                : build ? `Builds ${build.name} on attention's write: this lens's items, hold-out design, seed, lens-wide UMAP settings and k per layer. About a minute`
+                : build ? `Builds ${build.name} on attention's write: this lens's items, hold-out design, seed, lens-wide settings, grouping and k per layer. About a minute`
                   : 'This lens has no k per layer to copy'}>
               Build one
             </Button>

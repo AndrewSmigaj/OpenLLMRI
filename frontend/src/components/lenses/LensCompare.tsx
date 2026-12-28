@@ -1,5 +1,5 @@
-// Compare lenses (DESIGN.md E3): several UMAP lenses of one capture on one chart, so the better
-// settings show at a glance: each lens's held-out score per layer at its version's k, and for a
+// Compare lenses (DESIGN.md E3): several lenses with nodes of one capture on one chart, whatever
+// reduction and grouping each was built on, so the better approach and settings show at a glance: each lens's held-out score per layer at its version's k, and for a
 // tuned lens its test score and its source lens's on the same test items. Lenses whose settings
 // were chosen on held-out scores say so, and the chart warns when the lenses were held out
 // differently, filtered differently or hold other items.
@@ -10,6 +10,7 @@ import type { LensSearch, LensSummary, Validation } from '../../types/lens'
 import { bandSeries, legendNames } from '../../utils/bands'
 import { compareLenses, type CompareMeasure, type ComparedLens } from '../../utils/compareLenses'
 import { exportElementChart } from '../../utils/exportFigure'
+import { kindWords } from '../../utils/lensKinds'
 import { paletteColor } from '../../color/scheme'
 import { useEChart } from '../../hooks/useEChart'
 import ExportMenu from '../common/ExportMenu'
@@ -22,7 +23,7 @@ const input = 'px-1.5 py-0.5 text-xs border border-gray-300 rounded bg-white'
 const keyOf = (lens: LensSummary) => `${lens.name}@${lens.validation?.created_at ?? ''}@${lens.tuning ? 't' : ''}`
 
 export default function LensCompare({ session, lenses }: { session: string; lenses: LensSummary[] }) {
-  const umap = useMemo(() => lenses.filter(l => !l.legacy && l.kind === 'umap'), [lenses])
+  const umap = useMemo(() => lenses.filter(l => !l.legacy && l.answers.nodes), [lenses]) // every lens with nodes, whatever made its space
   const [picked, setPicked] = useState<string[]>(() => umap.filter(l => l.validation).slice(0, 3).map(l => l.name))
   const [axis, setAxis] = useState('label')
   const [measure, setMeasure] = useState<CompareMeasure>('ami')
@@ -79,7 +80,10 @@ export default function LensCompare({ session, lenses }: { session: string; lens
   }, [found, measure, axis, picked])
   const box = useEChart(option)
 
-  if (!umap.length) return <p className="text-xs text-gray-500">No UMAP lenses on this capture yet.</p>
+  if (!umap.length) return <p className="text-xs text-gray-500">No lenses with nodes on this capture yet.</p>
+  // Lenses of more than one kind in the chart: say which is which
+  const kinds = umap.filter(l => picked.includes(l.name)).map(l => ({ name: l.name, kind: kindWords(l.settings) }))
+  const mixed = new Set(kinds.map(k => k.kind)).size > 1
   return (
     <div className="bg-white border border-gray-200 rounded p-2 space-y-1.5">
       <div className="flex flex-wrap items-center gap-3 text-xs text-gray-700">
@@ -113,6 +117,7 @@ export default function LensCompare({ session, lenses }: { session: string; lens
           </span>
         )}
       </div>
+      {mixed && <p className="text-[11px] text-gray-500">{kinds.map(k => `${k.name}: ${k.kind}`).join(' · ')}</p>}
       {found.warnings.map(w => <p key={w} className="text-[11px] text-amber-700">{w}</p>)}
       {found.gaps.map(g => (
         <p key={g.lens} className="text-[11px] text-gray-500">{g.lens}: no score at {g.layers.map(l => `L${l}`).join(', ')}, {g.why}.</p>
