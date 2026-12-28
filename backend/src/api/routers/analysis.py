@@ -44,15 +44,19 @@ class TestsRequest(BaseModel):
 
 
 def _lens(session_id: str, name: str) -> Any:
-    """The lens's folder and manifest; 404 for no such lens, 400 for a mass-mean lens."""
-    from services.lenses.store import answers, lens_dir, read_manifest
+    """The lens's folder and manifest; 404 for no such lens, 400 for a lens fitted on the designed
+    values (cards describe what a lens found without them)."""
+    from services.lenses.store import answers, lens_dir, read_manifest, supervised_name
 
     folder = lens_dir(session_id, name)
     if not (folder / "lens.json").exists():
         raise HTTPException(status_code=404, detail=f"Lens '{name}' not found in {session_id}")
     manifest = read_manifest(folder)
-    if not answers(manifest)["nodes"]:
-        raise HTTPException(status_code=400, detail=f"'{name}' is a mass-mean lens: cards are for lenses with nodes")
+    can = answers(manifest)
+    if can["supervised"]:
+        why = ("cards are for lenses whose nodes were found without the labels" if can["nodes"]
+               else "cards are for lenses with nodes")
+        raise HTTPException(status_code=400, detail=f"'{name}' is {supervised_name(manifest)}: {why}")
     return folder, manifest
 
 

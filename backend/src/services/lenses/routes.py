@@ -317,7 +317,7 @@ def write_routes(session_id: str, name: str, family_field: Optional[str] = None,
     manifest = read_manifest(folder)
     design = resolve_holdout(folder, manifest, family_field, whole)
     started = time.time()
-    routes = compute_routes(open_lens(session_id, name), design.family_field, manifest.settings.seed,
+    routes = compute_routes(open_lens(session_id, name), design.family_field, manifest.seed,
                             design.whole_families)
     routes["seconds"] = round(time.time() - started, 2)
     tmp = folder / ".routes.json.tmp"

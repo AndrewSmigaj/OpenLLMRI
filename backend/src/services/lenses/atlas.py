@@ -117,7 +117,7 @@ def node_entries(session_id: str, name: str, version: str) -> Dict[str, Any]:
                 "report": _report(folder, str(view.version), card, tested)})
     return {"format": FORMAT,
             "lens": {"session_id": view.session_id, "name": name, "version": view.version, "items": len(view.items),
-                     "site": manifest.site.model_dump(), "settings": manifest.settings.model_dump()},
+                     "site": manifest.site.model_dump(), "settings": manifest.made_with()},
             "validation": validation_headline(folder, manifest, read_version(folder, str(view.version))),
             "nodes": entries}
 

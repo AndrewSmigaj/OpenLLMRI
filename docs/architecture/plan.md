@@ -131,11 +131,12 @@ to Claude by this computer's permission rules; they go when he runs the one line
 mass-mean lens with one axis per value and a lens made by logistic regression, which Andrew added
 to the sources that day [LENS-62, LENS-63]. Their short plan was written the same day
 ([below](plan.md#designed-values)), after a calculation on the tank capture of what each would
-read. He approved it that evening as designed (L71), with the old Build page left as it is (L72);
+read. He approved it the same day as designed (L71), with the old Build page left as it is (L72);
 building began with its reading and design step, done the same day (the design is in the plan,
-and one question came of it, L73), and the build and the record, done the same day too: the
-backend builds such a lens by either method. Everything else that reads a lens is next. The backend is open for
-these two sources only.
+and one question came of it, L73), then the build and the record, and everything else that
+reads a lens, both done that day too: the backend builds such a lens by either method, and
+every route that reads a lens works on it or refuses it with the reason. The backend's part is
+finished; the workshop is next, in the app. The backend is open for these two sources only.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -1189,7 +1190,12 @@ the validation's shape, each reader's outcome, the limits). What it changed is l
 lens by either method and read any capture through it at once; on the tank capture it gives
 the numbers in the table below at 24 of 24 layers, the logistic line equal to the stored
 ceiling on all four scores; 12 new tests, the one for held-out placing shown to fail once.
-Everything else that reads a lens is next.
+**Everything else that reads a lens is done (2026-12-28):** opening it, its flows, pipes and
+hubs, the network, node details, the 3-D points, its readings and a save work (a save queues no
+reports); a new k, validating, tuning, the axes analysis, the marks against raw space and cards
+refuse, each with its reason; the table is in the run log, and as tests. A new k asked of a
+two-value lens, which answered with a missing file's path, is refused in words too. The
+workshop is next.
 
 **What it is.** A mass-mean lens with one axis per value (L68) [LENS-62] and a lens made by
 logistic regression [LENS-63] are both told the design: at each layer they fit one direction for
@@ -1838,6 +1844,9 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-28:** everything that reads a lens works on a lens of designed values or refuses it
+  in plain words; the backend's part of the two new lens sources is finished
+  [LENS-61, LENS-62, LENS-63].
 - **2026-12-28:** the two new lens sources' build and record done in the backend: a job and a
   route by either method, readings at once, the tank capture's recorded numbers met at 24 of 24
   layers [LENS-62, LENS-63].

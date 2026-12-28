@@ -37,9 +37,11 @@ validation's ceiling at 24 of 24 layers; mass-mean with one axis per value 0.677
 
 ## State
 
-Approved 2026-12-28. Steps 0 and 1 are done: the design is in the plan's section "Designed after
-the reading", and the backend builds a lens of designed values by either method, as a job, with
-its record, its validation and its readings. Step 2, everything else that reads a lens, is next.
+Approved 2026-12-28. Steps 0 to 2 are done: the design is in the plan's section "Designed after
+the reading"; the backend builds a lens of designed values by either method, as a job, with its
+record, its validation and its readings; and every route that reads a lens either works on such
+a lens or refuses it with the reason. The backend's part is finished. Step 3, the workshop, is
+next, in the app.
 One question is open for Andrew (L73, the old Build page read more closely); it touches
 nothing before step 3.
 
@@ -51,7 +53,7 @@ Nothing.
 
 - [x] 0. Reading and design: every reader of a lens read whole; the record's shape and the two new `answers` entries written into the plan; the shapes checked against real records (the app's fixture is copied in step 3 from a real lens of step 1: none exists before)
 - [x] 1. The build and the record: one module with the two fits, the build job, its route, readings at once; the record's kind and field, and what such a lens answers; the options route lists each axis's values; the methods list names the two methods
-- [ ] 2. Everything that reads a lens: each route works on such a lens or refuses in plain words (the `answers` entries came with step 1)
+- [x] 2. Everything that reads a lens: each route works on such a lens or refuses in plain words (the `answers` entries came with step 1)
 - [ ] 3. The workshop: the switch's third choice, the form, the list's group, the bench, the compare chart's line
 - [ ] 4. The observatory and the old pages: flows, the 3-D view, a node's panel; Build and Layers pictured, none of their files touched
 - [ ] 5. The skill, the first lenses, the records: `/cluster` gains the operation; three lenses on the whole tank capture; the report; the pages
@@ -246,3 +248,79 @@ or the cards: that is step 2's table, and the two throwaway lenses are what it w
 
 **Found on the way:** the type check does not take a `Field` default given by position for a
 model built in code (`Field(5, …)`): the new params spell it `default=5`.
+
+### 2026-12-28 14:33 PST: step 2 begins, its check decision
+
+**Step 2's check decision: unit (one table, as tests, of every route that reads a lens and its
+outcome on a lens of designed values of each method: works, with what it must return, or
+refuses, with the words; the same refusals for the two-value lens where it shares the gate; a
+saved version queues no reports; the old kinds' suites unchanged).** No measurement: nothing is
+fitted in this step. No end-to-end walk: nothing on screen changes until step 3; the live check
+is the same table's routes asked of the two throwaway lenses on the tank capture.
+
+Why a table: the step's whole risk is a reader left out, and a table that names every route
+makes a missing row visible.
+
+### 2026-12-28 14:46 PST: step 2 done, everything that reads a lens
+
+**Changed.** The record says three more things about itself, so that no reader looks into
+reduction settings a lens may not have: its seed (step 1), what made it, for a figure's recipe
+and an atlas entry (`made_with`: its settings, or what it was fitted on), and how wide its own
+space is at a layer (`width`: its reduction's dimensions, or one for each value). A refusal names
+the lens by what it is ("a mass-mean lens", "a lens of designed values"), from one place in the
+store. The gates:
+
+| Reader | On a lens of designed values | What changed |
+|---|---|---|
+| The lens's record, flows, expert flows, fingerprints, members | work | the record is served without settings; a recipe carries what the lens was fitted on, and its site |
+| Pipes and hubs (the job and its result), the network of latent space, brought by attention | work | they draw with the record's seed |
+| Node details (the job and its result) | work; the record's `kind` is `designed_values`, in the shape of a lens with nodes | none |
+| The 3-D points | work; three values or fewer are kept as they are, more are shown on their three main directions | the record's width |
+| Its validation, its readings | work | none (step 1) |
+| Saving a version | works: the version is frozen, the atlas entries are written with what the lens was fitted on, and **no reports are queued**, whatever the budget | the save asks whether the lens was fitted on the design |
+| A new k | refused: its nodes are its values, so there is no other k to cut it at | the route asks `versions` |
+| Validate | refused: it is validated when it is built | the gate asks `supervised` |
+| Tune | refused: a direction for each value, with no settings to tune | the same |
+| The axes analysis: the request, the job, and its result | refused: the analysis asks what a lens finds without the labels, and this one was fitted on them | the same, in one function the three share; the result's route says why in place of "run it" |
+| The marks against raw space | refused: it reads raw space itself, so there is no raw grouping to mark it against | a check the route lacked |
+| Cards: the list, a card, a packet, a submitted card, a question, the questions, the analysts' run and their tests | refused: cards are for lenses whose nodes were found without the labels | the gate asks `supervised` |
+| The reading job | refused: its readings need no job | none (`places`); the refusal names the lens |
+| Its search record, a re-score | 404, not made by a tuning, as for any lens that was not tuned | none |
+
+The two-value lens keeps each refusal's words as they were. Two things about it are mended on
+the way: **a new k asked of a two-value lens answered 404 with a missing file's path, and is now
+refused in words** (a bug older than this plan, found at the reading step), and the two refusals
+that printed the record's kind as `mass_mean` now say "a mass-mean lens".
+
+**Unit: the table as tests, in `backend/tests/test_lens_designed_values.py`** (16 tests in the
+file now). One test, run for each method, asks every route above of a small lens and checks the
+reply or the refusal's words, that nothing refused was queued, that the axes job itself refuses,
+the two jobs run in-process, and the save (frozen, atlas entries with `fitted_on`, no job
+queued with a budget of 25). One test for the two-value lens's new k and marks. One for the
+record's width, what made it and its seed. **Shown to fail once:** with the new-k gate taken out
+on purpose, three tests failed with `assert (404 == 400)`; restored, they pass.
+
+**Live, after a full restart (backend task `bclz7b0l4`, without the model),** the same table
+asked of `walk-values-mass-mean` and `walk-values-logistic` on the tank capture by a scratch
+script: every row as above, nothing queued by a refusal. With five values the 3-D points keep
+79% to 96% of the positions' variance on their three directions. The routes job (0.6 s, and what
+attention brought written again in 2.1 s) and the node details job (28.6 s, read from the
+model's files on the processor; the model was not loaded) ran on `walk-values-logistic` under
+the holder script: at L10 the node for the aquarium sense favours " aquarium", " Aquarium",
+" Pond".
+
+**The suites.** Backend: 422 passed, 1 expected failure (418 before; the four new). Lint clean;
+the type check clean in a new cache folder. The MUD's static gate passed; its live smoke was not
+run (the MUD's containers are stopped). The app's suite was not run: no file of the app changed.
+
+**Not tested, and why:** saving on the real capture (a save writes records into the repo, and
+the two lenses there are throwaways); a capture without the expert outputs is the only case the
+unit test has for what attention brought (the live check has the other); the app with such a
+lens: it still asks for cards and settings it will not get, which steps 3 and 4 change and walk.
+
+**Suggestions, for Andrew's word, none built:** the 3-D view of such a lens turns each layer's
+positions onto the one before, as it does for a reduction whose orientation is arbitrary; these
+positions have fixed axes (one a value), so a view that keeps the axes as they are would say
+more (to look at in the observatory's step, with pictures). A reading's reply holds every item
+at every layer on every value (570 KB for 499 items, 5 values): a `layer` filter would keep it
+small for large captures.

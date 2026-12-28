@@ -117,7 +117,7 @@ def get_lens(session_id: str, name: str, legacy: bool = False) -> Dict[str, Any]
     detail: Dict[str, Any] = {"name": name, "legacy": legacy, "layers": view.layers,
                               "axes": axes_of(view), "n_items": len(view.items)}
     if not legacy:
-        detail["manifest"] = read_manifest(lens_dir(session_id, name)).model_dump()
+        detail["manifest"] = read_manifest(lens_dir(session_id, name)).record()
     return detail
 
 
@@ -328,12 +328,16 @@ def new_lens_version(request: Request, session_id: str, name: str, body: Version
     """Cut the lens at a new k (by hand, per layer, or a named method) from what it kept of its
     grouping, with no refit: a new draft version. A grouping without a tree answers k up to 20 and
     has no levels to suggest one."""
-    from services.lenses.store import lens_dir, read_manifest
+    from services.lenses.store import answers, lens_dir, read_manifest, supervised_name
     from services.lenses.versions import heldout_best, new_version, resolve_k
 
     try:
         folder = lens_dir(session_id, name)
         manifest = read_manifest(folder)
+        can = answers(manifest)
+        if can["versions"] is None:
+            why = "its nodes are its values, so there is no other k to cut it at" if can["nodes"] else "it has no nodes to cut at a k"
+            raise ValueError(f"'{name}' is {supervised_name(manifest)}: {why}")
         suggestions = manifest.suggestions
         if body.k_auto == "heldout" and (folder / "validation.json").exists():
             best = heldout_best(json.loads((folder / "validation.json").read_text(encoding="utf-8")))
@@ -362,14 +366,15 @@ def start_validation(request: Request, session_id: str, name: str, body: Validat
     """Score the lens on held-out data, with its k profile, in the background; returns the job."""
     from services.jobs.scheduler import JobScheduler
     from services.lenses.data import session_dir
-    from services.lenses.store import answers, lens_dir, read_manifest
+    from services.lenses.store import answers, lens_dir, read_manifest, supervised_name
 
     try:
         session = session_dir(session_id).name
         if not (lens_dir(session, name) / "lens.json").exists():
             raise FileNotFoundError(f"Lens '{name}' not found in {session}")
-        if not answers(read_manifest(lens_dir(session, name)))["nodes"]:
-            raise ValueError(f"'{name}' is a mass-mean lens: it is validated when it is built")
+        manifest = read_manifest(lens_dir(session, name))
+        if answers(manifest)["supervised"]:
+            raise ValueError(f"'{name}' is {supervised_name(manifest)}: it is validated when it is built")
     except (FileNotFoundError, ValueError) as e:
         raise _fail(e)
     scheduler: JobScheduler = request.app.state.jobs
@@ -570,15 +575,16 @@ def start_reading(request: Request, session_id: str, name: str, body: ReadReques
     from services.jobs.scheduler import JobScheduler
     from services.lenses.data import session_dir
     from services.lenses.readout import reading_key, readings_dir, valid_key
-    from services.lenses.store import answers, lens_dir, read_manifest
+    from services.lenses.store import answers, lens_dir, read_manifest, supervised_name
 
     try:
         session = session_dir(session_id).name
         folder = lens_dir(session, name)
         if not (folder / "lens.json").exists():
             raise FileNotFoundError(f"Lens '{name}' not found in {session}")
-        if not answers(read_manifest(folder))["places"]:
-            raise ValueError(f"'{name}' is a mass-mean lens: GET its readings with ?target=<capture>")
+        manifest = read_manifest(folder)
+        if not answers(manifest)["places"]:
+            raise ValueError(f"'{name}' is {supervised_name(manifest)}: GET its readings with ?target=<capture>")
         target = session_dir(body.target or session).name
         key = body.key or reading_key(target, body.filters)
         if not valid_key(key):
@@ -635,9 +641,13 @@ def lens_marks(session_id: str, name: str, version: Optional[str] = None) -> Dic
     how many sit in each node. Needs the lens validated (the raw groupings come from it; `raw_pca`
     names the PCA that made them)."""
     from services.lenses.raw import lens_marks as find_marks
-    from services.lenses.store import lens_dir
+    from services.lenses.store import answers, lens_dir, read_manifest, supervised_name
 
     view = _open(session_id, name, False, version)
+    manifest = read_manifest(lens_dir(session_id, name))
+    if answers(manifest)["supervised"]:
+        raise HTTPException(status_code=400, detail=f"'{name}' is {supervised_name(manifest)}: it reads raw space "
+                                                    "itself, so there is no raw grouping to mark it against")
     found = find_marks(view, lens_dir(session_id, name))
     if found is None:
         raise HTTPException(status_code=404, detail=f"Lens '{name}' has no raw groupings yet: validate it first")
@@ -710,13 +720,14 @@ def save_lens_version(request: Request, session_id: str, name: str, body: SaveRe
     """Freeze a version, with its keywords, and copy its records into the repo. Its reports are
     then written in the background within `analysis_budget` calls (DESIGN.md E8; 0 for none)."""
     from services.jobs.scheduler import JobScheduler
-    from services.lenses.store import save_version
+    from services.lenses.store import answers, lens_dir, read_manifest, save_version
 
     try:
         record = save_version(session_id, name, body.version, body.keywords).model_dump()
+        reports = not answers(read_manifest(lens_dir(session_id, name)))["supervised"]  # cards are refused it
     except (FileNotFoundError, ValueError) as e:
         raise _fail(e)
-    if body.analysis_budget > 0:
+    if reports and body.analysis_budget > 0:
         scheduler: JobScheduler = request.app.state.jobs
         job = scheduler.submit("lens_analysis", {"session_id": session_id, "name": name, "version": body.version,
                                                  "budget": body.analysis_budget}, created_by=body.created_by)
@@ -833,16 +844,16 @@ def start_axes(request: Request, session_id: str, name: str, body: AxesRequest) 
     """The axes analysis of a lens's capture (DESIGN.md C8), in the background: how many
     designed attributes each technique recovers, layer by layer, against decoys."""
     from services.jobs.scheduler import JobScheduler
+    from services.lenses.axes import analysable
     from services.lenses.data import session_dir
-    from services.lenses.store import answers, lens_dir, read_manifest
+    from services.lenses.store import lens_dir, read_manifest
 
     try:
         session = session_dir(session_id).name
         folder = lens_dir(session, name)
         if not (folder / "lens.json").exists():
             raise FileNotFoundError(f"Lens '{name}' not found in {session}")
-        if not answers(read_manifest(folder))["nodes"]:
-            raise ValueError(f"'{name}' is a mass-mean lens: the axes analysis reads the capture of a lens with nodes")
+        analysable(name, read_manifest(folder))
     except (FileNotFoundError, ValueError) as e:
         raise _fail(e)
     scheduler: JobScheduler = request.app.state.jobs
@@ -859,11 +870,12 @@ def start_axes(request: Request, session_id: str, name: str, body: AxesRequest) 
 def lens_axes(session_id: str, name: str, version: Optional[str] = None) -> Dict[str, Any]:
     """The axes analysis, with the lens's own rows from its validation at `version` (under the
     key `umap`, from when every lens of nodes was a UMAP lens)."""
-    from services.lenses.axes import serve_axes
-    from services.lenses.store import lens_dir
+    from services.lenses.axes import analysable, serve_axes
+    from services.lenses.store import lens_dir, read_manifest
 
     view = _open(session_id, name, False, version)
     try:
+        analysable(name, read_manifest(lens_dir(session_id, name)))  # never run on it: say why, not "run it"
         return serve_axes(lens_dir(session_id, name), view)
     except (FileNotFoundError, ValueError) as e:
         raise _fail(e)
@@ -895,7 +907,7 @@ def lens_trajectory(session_id: str, name: str, legacy: bool = False, reading: O
             manifest = read_manifest(folder)
             embed = np.load(folder / "fit" / "embed.npz")["embedding"].astype(np.float64)
             items = view.items
-            embeddings = [embed[li][:, :min(manifest.settings.at(li).width, len(items) - 1)]
+            embeddings = [embed[li][:, :min(manifest.width(li), len(items) - 1)]
                           for li in range(len(view.layers))]
         frame = lens_frame(embeddings)
 

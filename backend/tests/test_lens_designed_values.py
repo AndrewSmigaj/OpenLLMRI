@@ -19,7 +19,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from api import config
-from api.routers import jobs, lenses
+from api.routers import analysis, jobs, lenses
 from core.parquet_writer import write_records_batch
 from schemas.tokens import ProbeRecord
 from services.jobs.kinds import JobContext
@@ -74,8 +74,8 @@ def _client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **capture: Any) -> 
     monkeypatch.setattr(config, "LENS_RECORDS_PATH", tmp_path / "records")
     make_capture(tmp_path / "lake", **capture)
     app = FastAPI()
-    app.include_router(jobs.router, prefix="/api")
-    app.include_router(lenses.router, prefix="/api")
+    for module in (jobs, lenses, analysis):
+        app.include_router(module.router, prefix="/api")
     app.state.jobs = JobScheduler(JobStore(tmp_path / "lake" / "_jobs"))
     return TestClient(app)
 
@@ -355,3 +355,123 @@ def test_the_other_kinds_of_lens_say_they_have_no_designed_values(client: TestCl
     assert (contrast["answers"]["values"], contrast["answers"]["supervised"], contrast["answers"]["position"]) == (None, True, True)
     assert found["validation"] is None and contrast["validation"]["best"]["accuracy"] == 1.0
     assert (LEGACY_ANSWERS["values"], LEGACY_ANSWERS["supervised"]) == (None, False)
+
+
+# Every route that reads a lens, and what it does with a lens of designed values: a row a route.
+# The ones that work, with something the reply must say:
+WORKS: Dict[str, Any] = {
+    "": lambda r, method: r["manifest"]["fitted_on"]["method"] == method and "settings" not in r["manifest"],
+    "/flows": lambda r, _: len(r["nodes"]) == LAYERS * len(LABELS) and set(r["recipe"]["settings"]) == {"fitted_on", "site"},
+    "/expert-flows": lambda r, _: len({node["layer"] for node in r["nodes"]}) == LAYERS and r["recipe"]["view"]["rank"] == 1,
+    "/fingerprint?layer=1&node=0": lambda r, _: r["n_items"] == PER_VALUE,
+    "/members?layer=1&node=0": lambda r, _: r["total"] == PER_VALUE and {item["label"] for item in r["items"]} == {"a"},
+    "/routes": lambda r, _: r["version"] == "v1" and r["rules"]["family_field"] == "scene",
+    "/network": lambda r, _: r["version"] == "v1" and "pipelines" in r and "hubs" in r,
+    "/trajectory": lambda r, _: np.array(r["points"]).shape == (len(LABELS) * PER_VALUE, LAYERS, 3) and r["share"] == [1.0] * LAYERS,
+    "/validation": lambda r, method: r["kind"] == "designed_values" and r["fitted_on"]["method"] == method,
+    "/readings": lambda r, _: all(item["held_out"] for item in r["items"]) and r["values"] == list(LABELS),
+}
+# The ones that refuse, each with its reason (every refusal also says what the lens is):
+WITHOUT_LABELS = "cards are for lenses whose nodes were found without the labels"
+NOT_ASKED = "what a lens finds without the labels, and this one was fitted on them"
+REFUSED_GET = {"/marks": "it reads raw space itself", "/axes": NOT_ASKED, "/cards": WITHOUT_LABELS,
+               "/cards/lens": WITHOUT_LABELS, "/packets/L1C0": WITHOUT_LABELS, "/questions": WITHOUT_LABELS}
+REFUSED_POST: Dict[str, Any] = {
+    "/versions": ({"k": 2}, "its nodes are its values, so there is no other k to cut it at"),
+    "/validate": ({}, "it is validated when it is built"),
+    "/tune": ({}, "a direction for each value, with no settings to tune"),
+    "/axes": ({}, NOT_ASKED),
+    "/readings": ({}, "GET its readings with ?target=<capture>"),
+    "/analysis": ({}, WITHOUT_LABELS),
+    "/ask": ({"card_id": "L1C0", "question": "How many items?"}, WITHOUT_LABELS),
+    "/cards/L1C0": ({"output": {}}, WITHOUT_LABELS),
+}
+
+
+def _run(client: TestClient, started: Any, job: Any) -> Dict[str, Any]:
+    """Run a job a route has just submitted, here, as the worker would."""
+    assert started.status_code == 202, started.text
+    store: JobStore = client.app.state.jobs.store  # type: ignore[attr-defined]
+    job_id = started.json()["job_id"]
+    result: Dict[str, Any] = job(store.load(job_id).params, JobContext(store, job_id))
+    return result
+
+
+@pytest.mark.parametrize("method", ["mass_mean", "logistic"])
+def test_every_reader_of_a_lens_works_on_a_lens_of_designed_values_or_refuses_in_words(
+        client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, method: str) -> None:
+    from test_lens_details import FakeWeights
+
+    import services.lenses.model_weights as weights
+    from services.lenses.axes import run_axes
+    from services.lenses.details import build_details
+    from services.lenses.routes import routes_job
+
+    monkeypatch.setattr(weights, "ModelWeights", FakeWeights)
+    build(client, method=method)
+    base = f"/api/sessions/{SESSION}/lenses/senses"
+    store: JobStore = client.app.state.jobs.store  # type: ignore[attr-defined]
+    for route, says in WORKS.items():
+        reply = client.get(base + route)
+        assert reply.status_code == 200 and says(reply.json(), method), route
+    for route, reason in REFUSED_GET.items():
+        refused = client.get(base + route)
+        assert refused.status_code == 400 and reason in refused.json()["detail"], route
+        assert "'senses' is a lens of designed values: " in refused.json()["detail"], route
+    for route, (body, reason) in REFUSED_POST.items():
+        refused = client.post(base + route, json=body)
+        assert refused.status_code == 400 and reason in refused.json()["detail"], route
+        assert "'senses' is a lens of designed values: " in refused.json()["detail"], route
+    tests = client.post("/api/analysts/tests", json={"session_id": SESSION, "name": "senses"})
+    assert tests.status_code == 400 and WITHOUT_LABELS in tests.json()["detail"]  # the analysts are not tested on it
+    # it was never tuned, and cannot be: its search record and a re-score say so as for any untuned lens
+    assert "not made by a tuning" in client.get(f"{base}/search").json()["detail"]
+    assert client.post(f"{base}/rescore", json={}).status_code == 404
+    assert [job.kind for job in store.list()] == ["designed_values_build"]  # nothing refused was queued
+    with pytest.raises(ValueError, match="fitted on them"):  # the axes job itself refuses too, not only its route
+        run_axes({"session_id": SESSION, "name": "senses"}, JobContext(store, store.list()[0].id))
+    # this capture holds nothing of what attention wrote, so there is no record of what it brought
+    assert "no record of what attention brought" in client.get(f"{base}/brought").json()["detail"]
+
+    # the two jobs that read it: pipes and hubs again, and what comes with each node
+    again = _run(client, client.post(f"{base}/routes", json={}), routes_job)
+    assert again["name"] == "senses" and client.get(f"{base}/routes").status_code == 200
+    assert client.get(f"{base}/details").status_code == 404
+    _run(client, client.post(f"{base}/details", json={}), build_details)
+    details = client.get(f"{base}/details").json()
+    assert details["kind"] == "designed_values" and set(details["layers"]) == {"0", "1", "2"}
+    assert set(details["layers"]["0"]["nodes"]["0"]) == {"neurons", "surface", "routing", "logit_lens"}
+    assert listed(client)["details"] == ["v1"]
+
+    # a save freezes its one version and writes its atlas entries, and queues no reports, whatever the budget
+    before = len(store.list())
+    saved = client.post(f"{base}/save", json={"version": "v1", "keywords": ["senses"], "analysis_budget": 25})
+    assert saved.status_code == 200 and saved.json()["state"] == "saved" and "analysis_job_id" not in saved.json()
+    assert len(store.list()) == before and listed(client)["state"] == "saved"
+    entries = json.loads((tmp_path / "records" / SESSION / "senses" / "v1" / "nodes.json").read_text())
+    assert entries["lens"]["settings"] == {"fitted_on": listed(client)["fitted_on"]}
+    assert len(entries["nodes"]) == LAYERS * len(LABELS) and entries["validation"]["axis"] == "label"
+    assert "settings" not in json.loads((tmp_path / "records" / SESSION / "senses" / "lens.json").read_text())
+
+
+def test_a_two_value_lens_is_refused_a_new_k_and_its_marks_in_words(client: TestClient) -> None:
+    from services.lenses.massmean import build_mass_mean
+
+    _run(client, client.post("/api/lenses/mass-mean", json={"session_id": SESSION, "name": "ab", "label_a": "a",
+                                                            "label_b": "b"}), build_mass_mean)
+    base = f"/api/sessions/{SESSION}/lenses/ab"
+    new_k = client.post(f"{base}/versions", json={"k": 2})
+    assert new_k.status_code == 400 and new_k.json()["detail"] == "'ab' is a mass-mean lens: it has no nodes to cut at a k"
+    marks = client.get(f"{base}/marks")
+    assert marks.status_code == 400 and marks.json()["detail"].startswith("'ab' is a mass-mean lens: it has no clusters")
+
+
+def test_a_lens_says_how_wide_its_own_space_is_and_what_made_it() -> None:
+    from services.lenses.store import FittedOn, LensManifest
+
+    found = LensManifest(name="found", session_id=SESSION)
+    assert found.width(0) == 6 and found.made_with() == found.settings.model_dump() and found.seed == found.settings.seed
+    fitted = FittedOn(axis="label", values=["a", "b", "c", "d", "e"], method="logistic", seed=7)
+    senses = LensManifest(name="senses", kind="designed_values", fitted_on=fitted, session_id=SESSION)
+    assert senses.width(0) == 5 and senses.made_with() == {"fitted_on": fitted.model_dump()} and senses.seed == 7
+    assert LensManifest(name="ab", kind="mass_mean", session_id=SESSION).made_with() == {}

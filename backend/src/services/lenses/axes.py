@@ -370,6 +370,19 @@ def _axes_one(folder: str, layer: int, li: int, folds: List[Array], code_sets: D
             "spectrum": spectrum(states), "geometry": geometry(states, code_sets["real"], values, rng)}
 
 
+def analysable(name: str, manifest: Any) -> None:
+    """The axes analysis asks how much of the design each technique finds without the labels,
+    beside a lens that found its own groups; it refuses a lens fitted on the designed values with
+    the reason."""
+    from services.lenses.store import answers, supervised_name
+
+    can = answers(manifest)
+    if can["supervised"]:
+        why = ("the axes analysis asks what a lens finds without the labels, and this one was fitted on them"
+               if can["nodes"] else "the axes analysis reads the capture of a lens with nodes")
+        raise ValueError(f"'{name}' is {supervised_name(manifest)}: {why}")
+
+
 def run_axes(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     """The `lens_axes` job: the axes analysis of the capture of a lens with nodes (see the
     module notes)."""
@@ -381,7 +394,6 @@ def run_axes(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     from services.lenses.flows import axes_of
     from services.lenses.raw import RAW_PCA
     from services.lenses.store import (
-        answers,
         git_state,
         lens_dir,
         read_manifest,
@@ -395,8 +407,7 @@ def run_axes(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     session, name = params["session_id"], params["name"]
     folder = lens_dir(session, name)
     manifest = read_manifest(folder)
-    if not answers(manifest)["nodes"]:
-        raise ValueError(f"'{name}' is a mass-mean lens: the axes analysis reads the capture of a lens with nodes")
+    analysable(name, manifest)
     design = resolve_holdout(folder, manifest, params.get("family_field"), params.get("whole_families"))
     family_field, whole = design.family_field, design.whole_families
     view = open_lens(session, name)
@@ -405,7 +416,7 @@ def run_axes(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     real = attributes(view.items, values)
     if not real:
         raise ValueError("the items carry no designed attribute with two values or more")
-    seed = manifest.settings.seed
+    seed = manifest.seed
     families, texts = decoy_units(view.items, family_field, whole)
     drawn, decoy_record = decoy_sets(real, families, texts, seed)
     code_sets: Dict[str, Dict[str, Array]] = {"real": real}

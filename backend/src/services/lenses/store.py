@@ -168,8 +168,9 @@ class FittedOn(BaseModel):
     n_folds: int = 5
 
 
-# The kinds fitted on the designed values: validated as they are built, with no settings to search
-SUPERVISED_KINDS = ("mass_mean", "designed_values")
+# The kinds fitted on the designed values: validated as they are built, with no settings to search;
+# and what a refusal calls a lens of each
+SUPERVISED_KINDS = {"mass_mean": "a mass-mean lens", "designed_values": "a lens of designed values"}
 
 
 class LensManifest(BaseModel):
@@ -210,6 +211,18 @@ class LensManifest(BaseModel):
     def record(self) -> Dict[str, Any]:
         """The record as it is written and served: without settings when the lens has none."""
         return self.model_dump(exclude=None if self.has_settings else {"settings"})
+
+    def made_with(self) -> Dict[str, Any]:
+        """What made the lens, for a figure's recipe and an atlas entry: its settings, or what it
+        was fitted on."""
+        if self.has_settings:
+            return self.settings.model_dump()
+        return {} if self.fitted_on is None else {"fitted_on": self.fitted_on.model_dump()}
+
+    def width(self, li: int) -> int:
+        """The dimensions of the lens's own space at its li-th layer: its reduction's, or one for
+        each value it was fitted on."""
+        return self.settings.at(li).width if self.fitted_on is None else len(self.fitted_on.values)
 
     @model_validator(mode="after")
     def _kind_names_the_reduction(self) -> "LensManifest":
@@ -355,6 +368,12 @@ def save_version(session_id: str, name: str, version: str, keywords: List[str],
     shutil.copy2(folder / "lens.json", target / "lens.json")
     shutil.copy2(folder / version / "version.json", target / version / "version.json")
     return record
+
+
+def supervised_name(manifest: LensManifest) -> Optional[str]:
+    """What a refusal calls a lens fitted on the designed values ("a mass-mean lens", "a lens of
+    designed values"); None for a lens that found its own groups."""
+    return SUPERVISED_KINDS.get(manifest.kind)
 
 
 def answers(manifest: LensManifest) -> Dict[str, Any]:

@@ -458,11 +458,14 @@ def _search(p: LensSearchParams, manifest: Any, view: Any, design: Any, codes: A
 
 
 def tunable(name: str, manifest: Any) -> None:
-    """A search tunes the settings of a lens that has nodes; it refuses any other with the reason."""
-    from services.lenses.store import answers
+    """A search tunes the settings of a lens that found its own groups; it refuses a lens fitted
+    on the designed values with the reason."""
+    from services.lenses.store import answers, supervised_name
 
-    if not answers(manifest)["nodes"]:
-        raise ValueError(f"'{name}' is a mass-mean lens: one contrast, with no settings to tune")
+    can = answers(manifest)
+    if can["supervised"]:
+        fitted = "a direction for each value" if can["values"] else "one contrast"
+        raise ValueError(f"'{name}' is {supervised_name(manifest)}: {fitted}, with no settings to tune")
 
 
 def run_search(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:

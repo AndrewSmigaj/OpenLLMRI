@@ -126,14 +126,14 @@ def read_lens(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     from services.lenses import reductions
     from services.lenses.build import _write_items
     from services.lenses.data import load_items, load_routing, load_states, own_top4, session_dir
-    from services.lenses.store import answers, git_state, lens_dir, read_manifest
+    from services.lenses.store import answers, git_state, lens_dir, read_manifest, supervised_name
 
     started = time.time()
     p = ReadParams.model_validate(params)
     folder = lens_dir(p.session_id, p.name)
     manifest = read_manifest(folder)
     if not answers(manifest)["places"]:
-        raise ValueError(f"'{p.name}' is a {manifest.kind} lens: its readings need no job")
+        raise ValueError(f"'{p.name}' is {supervised_name(manifest)}: its readings need no job")
     reductions.check_libraries(manifest.settings.reduction, manifest.provenance.libraries)
     key = p.key or reading_key(session_dir(p.target).name, p.filters)
     if not valid_key(key):

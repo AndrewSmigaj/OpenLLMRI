@@ -98,14 +98,14 @@ def open_lens(session_id: str, name: str, version: Optional[str] = None,
     """A new lens at one of its versions (its current one by default)."""
     import pyarrow.parquet as pq
 
-    from services.lenses.store import answers, lens_dir, read_manifest
+    from services.lenses.store import answers, lens_dir, read_manifest, supervised_name
 
     folder = lens_dir(session_id, name, lake)
     if not (folder / "lens.json").exists():
         raise FileNotFoundError(f"Lens '{name}' not found in {session_id}")
     manifest = read_manifest(folder)
     if not answers(manifest)["nodes"]:
-        raise ValueError(f"'{name}' is a {manifest.kind} lens: it has no clusters (read it with its readings)")
+        raise ValueError(f"'{name}' is {supervised_name(manifest)}: it has no clusters (read it with its readings)")
     chosen = version or manifest.current
     if chosen not in manifest.versions:
         raise FileNotFoundError(f"Lens '{name}' has no version {chosen!r}")
@@ -116,7 +116,7 @@ def open_lens(session_id: str, name: str, version: Optional[str] = None,
         items=[_item_dict(r) for r in pq.read_table(folder / "items.parquet").to_pylist()],
         nodes=np.load(folder / str(chosen) / "assign.npz")["nodes"],
         experts=top4["experts"], weights=top4["weights"].astype(np.float32),
-        settings=manifest.settings.model_dump() | {"site": manifest.site.model_dump()},
+        settings=manifest.made_with() | {"site": manifest.site.model_dump()},
         provenance=manifest.provenance.model_dump())
 
 

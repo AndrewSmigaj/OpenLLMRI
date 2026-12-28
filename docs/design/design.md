@@ -479,8 +479,10 @@ building [LENS-1].
   method, on the label or a categories field, and reads any capture through it at once. On
   the tank capture the module gives the numbers measured before the plan, layer for layer:
   0.68 mean κ by mass-mean and 0.79 by logistic regression, the second equal to the ceiling
-  a validation stores. Everything else that reads a lens, the workshop and the observatory
-  follow.
+  a validation stores. Every route that reads a lens then works on such a lens (its flows,
+  pipes and hubs, the network, node details, the 3-D points, a save, which queues no reports) or
+  refuses it with the reason (a new k, validating, tuning, the axes analysis, the marks against
+  raw space, cards). The workshop and the observatory follow.
 - **Lenses are used beyond the workshop** (Andrew, the same note) [LENS-61]: dashboards, analyses
   and other parts will read them. Claude's reading of it, for the second part's design: a lens of
   any kind says what it can answer (nodes per layer, flows, a space to place another capture in,
@@ -2473,6 +2475,8 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-28:** every route that reads a lens works on a lens of designed values or refuses it
+  with the reason; the backend's part is finished [LENS-61].
 - **2026-12-28:** the two new lens sources built in the backend (the build as a job, the lens's
   record, readings at once), their numbers on the tank capture equal to those measured before
   the plan; not yet in the app [LENS-62, LENS-63, LENS-59].

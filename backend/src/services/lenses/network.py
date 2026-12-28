@@ -160,5 +160,4 @@ def lens_network(view: LensView) -> Dict[str, Any]:
     design = resolve_holdout(folder, manifest)
     path = folder / "routes.json"
     routes = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    return compute_network(view, routes.get("pipelines"), design.family_field, manifest.settings.seed,
-                           design.whole_families)
+    return compute_network(view, routes.get("pipelines"), design.family_field, manifest.seed, design.whole_families)
