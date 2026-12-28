@@ -1302,3 +1302,17 @@ analysts.
 the lens's name is replaced by its rows (ruff's F601; older than this plan); a number cleared by
 hand in the settings table snaps to its lowest value; the Seed box is offered for a lens whose
 fits use no seed (it still seeds the self-check).
+
+**Found after the commit, while writing the pictures page (2026-12-27):**
+- **A second line of Build changed at the groupings step and was not said then.** Build's note
+  beside the "levels" choice for k ends with "(a grouping with a tree only)": it prints the
+  backend's list, like the line under "Grouping and site" (L69). The walk's picture of Build
+  shows it beside the original's. Put to Andrew as L70, status "changed (waiting for a
+  decision)"; nothing is changed until he answers.
+- **The picture of the PCA lens's tune form was older than the list's change** (the last whole
+  walk found the tuned lens already made, so it skipped the form). Retaken by hand with the
+  walk's own steps, without pressing Tune; it says that the proposed name is taken, which is
+  true now.
+- **An older flaw seen in the pictures, not changed:** at 1280 the axes panel's first chart cuts
+  its title at both ends when the stricter count is chosen (the title is longer than the chart
+  is wide). It is in a chart Build shares. In `docs/RECOMMENDATIONS.md`, with a suggestion.

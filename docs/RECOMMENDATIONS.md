@@ -1304,3 +1304,18 @@ backend's lens code read whole and three short probes on the tank capture. Nothi
   result (ruff's F601; older than this plan): the lens's name is replaced by its rows. The figure
   script reads the rows, so nothing shows; the name is lost from the result file. Left as found:
   renaming one changes a study's result format.
+- **The axes panel's first chart cuts its title at laptop width** (1280 by 800, the stricter
+  count chosen): "Attributes recovered (of 3), held out, beyond the decoys and at half the
+  probe's best κ" is wider than the chart when two charts share the row. Older than this plan;
+  the chart is shared with Build, where the card is wider. **Suggestion:** keep "Attributes
+  recovered (of N), held out" as the title and put the count's rule on a second line under it.
+  It changes how a chart of Build's reads, so it waits for a word.
+- **The flat plots' note reads the same for every kind of lens** ("gaps between clusters … are
+  not measures"), while the 3-D view's note for a PCA lens says its distances inside a layer are
+  the lens's own. Both are true of what they show (a flat plot keeps a quarter to a third of a
+  layer's spread), but they read as if they disagreed. **Suggestion:** one sentence per kind for
+  both views, from the same description.
+- **A wording of Build's changed twice with the backend's list, and I reported one** (L69, then
+  L70 a step late). **Suggestion for the retirement step's plan:** list every line Build prints
+  from the backend, so a change to a list is checked against the frozen page when it is made.
+

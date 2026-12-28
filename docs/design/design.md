@@ -101,6 +101,25 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
+### L70. Build's note on choosing k by levels gained a few words [Open]
+
+Status: changed (waiting for a decision). A second line of the old Build form changed with the
+groupings step, for the same reason as the line under "Grouping and site" (L69): Build prints
+the backend's list, and the list's note on the "levels" choice now says which groupings it is
+for [LENS-58]. No file of Build's was touched. It was missed when L69 was asked and found on
+2026-12-27 in the pictures, which show both lines beside the original's:
+
+- before: the finest clear level of the merge tree; a layer without one takes the silhouette's k
+- now: the finest clear level of the merge tree; a layer without one takes the silhouette's k (a grouping with a tree only)
+
+Build's form builds Ward only, which has a tree, so the added words say nothing a Build user
+needs. The lens workshop's form reads the same note, and there they matter: a grouping without a
+tree is not offered the choice.
+
+- ( ) Keep it: one note for both forms, and Build goes away with the old views (recommended)
+- ( ) Put the old words back in Build: the backend keeps a second note read only by Build, removed when Build retires
+- ( ) Other
+
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -1528,6 +1547,9 @@ of lens.
 - **Changed with it in Build too, in charts both share** (Claude's, each a mend of wording): a
   tuned lens's table names a layer's metric when it is not the usual one, and the compare chart's
   note for a capture without such lenses says "lenses with nodes" where it said UMAP lenses.
+- **Changed (waiting for a decision), L70:** Build's note beside the "levels" choice for k ends
+  with "(a grouping with a tree only)", words that came with the backend's list at the
+  groupings step and were missed when L69 was asked [LENS-58].
 
 - **The layout:** the capture's lenses in a list at the left, grouped by approach, each with its
   name, version and headline badge; at the right a bench for the lens chosen in the list, its
@@ -2404,8 +2426,9 @@ What the design replaced, and with what:
   walked: the form builds and tunes a lens of any reduction and grouping, one of each in view at
   a time [LENS-58, LENS-60]; whatever reads a lens asks it what it answers and names its own
   reduction [LENS-61]. The axes analysis now serves the lens's own rows under `nodes`, where it
-  said `umap`. No question is put to Andrew with it; the standing last question (L25) is the one
-  open card.
+  said `umap`. One question put to Andrew after it, found in the step's pictures: a second line
+  of the old Build form changed with the backend's list, its note on choosing k by levels
+  (L70).
 - **2026-12-27:** the step that changes everything reading a lens built in the backend:
   validation, tuning, readings, routes, the axes analysis, node details and the reports' evidence
   ask a lens what it can answer, so a lens of any reduction and grouping goes through each
@@ -2831,4 +2854,12 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     with the backend's list; keep it or put the old line back for Build (L69) [LENS-58].
   - his answer the same day, in chat, Claude's recommendation:
     - L69: the line stays as it now reads; Build goes away with the old views [LENS-58].
-  - open: the standing last question (L25).
+  - made on L62, the same day: the workshop's form and the labels for the new kinds of lens,
+    built and walked [LENS-58, LENS-60, LENS-61]. Claude's own choices while building: the form
+    in two halves, a reduction with its settings and a grouping with k; the preview with two
+    switches of its own; a lens's kind beside its name in the list; the lens's own rows of the
+    axes analysis served under `nodes`.
+  - put to him after it: the old Build form's note on choosing k by levels gained a few words
+    with the backend's list, missed when L69 was asked; keep it or put the old words back for
+    Build (L70) [LENS-58].
+  - open: L70, and the standing last question (L25).

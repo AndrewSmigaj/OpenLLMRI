@@ -1696,6 +1696,11 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-27:** the new kinds of lens built: reductions, groupings and everything that reads a
+  lens in the backend, then the workshop's form and the labels in the app, walked whole at both
+  sizes [LENS-58, LENS-60, LENS-61]. Two small wordings of the old Build form changed with the
+  backend's list: one kept by Andrew (L69), one put to him (L70). The skill's lines and the
+  first lenses follow.
 - **2026-12-27:** the new kinds of lens read and designed (the lens workshop's second part, its
   first step): the two interfaces, the record, what each kind of lens can answer, six corrections
   and the certainty table redone, in the plan's file; nothing built [LENS-58, LENS-61]. Two
