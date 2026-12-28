@@ -65,8 +65,8 @@ export interface LensSummary {
   contrast?: { label_a: string; label_b: string } | null
   session_id: string
   n_items: number | null
-  settings: LensSettings
-  settings_origin?: 'tuned' | 'by hand' | 'form' // only a search's settings read as tuned
+  settings: LensSettings // a mass-mean lens has none: an empty object
+  settings_origin?: 'tuned' | 'by hand' | 'form' | null // only a search's settings read as tuned; null for a mass-mean lens
   selection_biased?: boolean // some layer's settings were chosen on held-out scores of these items
   holdout?: HoldoutDesign // the lens's own design (older lenses: the one their validation used)
   site?: { source: string; token_position: number }

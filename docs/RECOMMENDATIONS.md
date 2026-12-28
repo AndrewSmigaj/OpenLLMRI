@@ -1332,8 +1332,10 @@ skill step, `docs/new-app-step-7.md`).
   (`settings.reduction: umap`, `grouping: ward`, neighbours and the rest: the record's starting
   values). Nothing reads them for an axis, and the skill's side-by-side command asks
   `answers.position` first, but an agent that printed `settings` for every lens would be misled.
-  **Suggestion:** serve an axis's `settings` as null, or leave them out of its record. A backend
-  change outside the new kinds of lens, so it waits for a word.
+  **Suggestion:** serve an axis's `settings` as null, or leave them out of its record.
+  **Done 2026-12-28,** allowed that day: the list serves an axis's `settings` as an empty object
+  (not null: the app's type already allows it, and the frozen Build page's forms need no change)
+  with no origin, and an axis's record is written without the field.
 - **One refusal, two status codes:** a k above 20 or "levels" for a grouping without a tree
   answers 422 from a build or a preview (the request's own check) and 400 from a new version (the
   route's). The reason reads the same. The skill names both. Making them one code is a small

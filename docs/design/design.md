@@ -2409,6 +2409,9 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-28:** a mass-mean lens's entry in the lens list stops carrying UMAP and Ward
+  settings it never used, on Andrew's word of the same day: its settings are served empty, and
+  its record is written without them [LENS-61]. One function in the backend; no screen changes.
 - **2026-12-28:** the `/cluster` skill's lines for the new kinds of lens written, with a worked
   example of three approaches on one capture, and every command it gained run as written
   [LENS-58, LENS-59, LENS-60]. Nothing in the app or the backend changed.
@@ -2864,4 +2867,10 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     approach on the same capture and puts their held-out scores side by side; it says what a
     mass-mean axis's score answers beside a lens with nodes', and does not rank one against the
     other [LENS-60].
+  - his word with the next hand-over: the backend may make the one change Claude had suggested
+    for a mass-mean lens's entry in the lens list, which carried UMAP and Ward settings the lens
+    never used [LENS-61]. Claude's own choices: the settings are served as an empty object and
+    not as null, so no reader in the app changes and the frozen Build page stays untouched; the
+    lens's record is written without the field; records already in the lake are left as they
+    are.
   - open: the standing last question (L25).

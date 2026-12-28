@@ -1447,3 +1447,105 @@ carries UMAP and Ward settings it never used; the same refusal answers 422 from 
 preview and 400 from a new version; a search's k stops at 10 though a lens without a tree keeps
 20; a PCA lens is about ten times a UMAP lens on disk (it keeps each layer's components);
 `CLAUDE.md` still describes a lens as UMAP with Ward alone (for B6's documents).
+
+### His word on a mass-mean lens's listing (2026-12-28)
+
+With the hand-over to this step, Andrew allowed the one backend change suggested in B5's entry: a
+mass-mean lens's entry in the lens list stops carrying UMAP and Ward settings it never used. It
+is a change outside the new kinds of lens, allowed by itself; nothing else in the backend opens
+with it.
+
+**Read first** (who reads a mass-mean lens's settings):
+- **The backend:** nothing. The record's settings field has UMAP's starting values because every
+  record has the field; `answers` returns before reading them for an axis, and every job that
+  reads settings refuses an axis first (B3). The reports' evidence reads a record's settings
+  with "or none", for lenses with nodes only.
+- **The app:** every reader of `lens.settings` is behind a test of what the lens answers (the
+  workshop's list, the compare panel, the tune form, the observatory's nearness note) or reads
+  one field with a fallback (the frozen Build page's forms). The app's type for a lens's
+  settings already has every field optional.
+- **The repo's saved records** (`data/lenses/`): four lenses, none a mass-mean lens.
+
+**The change, and why this shape:** for a mass-mean lens the list serves `settings` as an empty
+object and `settings_origin` as null, and the lens's record is written without a `settings`
+field. An empty object and not null: the app's type already says a lens's settings may hold
+nothing, so no reader changes, and the frozen Build page's forms (which read
+`lens.settings.metric` and the like without asking) keep working untouched; null would need
+their types changed. Records written before keep their unused field on disk until something
+writes them again; they list the same as new ones.
+
+**Check decision (written before the code):** `unit`: a mass-mean lens built through its route
+lists with empty settings and no origin while still naming its contrast and what it answers; its
+record on disk has no settings field; a record that still has the old field reads and lists the
+same way; a lens with nodes lists its settings as before. Why a test: the list is a contract
+between the backend, the app and agents, and a slip here is silent (a field quietly back, or a
+lens with nodes losing its settings). Beside it: the backend's suite, ruff and mypy; the app's
+type check and suite (one type gains "or null"); a look at the workshop's list and Build's list
+with an axis in them after a full restart; the `/cluster` skill's side-by-side command run as
+written, since it prints each lens's settings.
+
+**Built** (`backend/src/services/lenses/store.py`, about ten lines): a lens's record says whether
+it has settings (`has_settings`: every kind but mass-mean); the list serves an axis's `settings`
+empty, its `settings_origin` null and `selection_biased` false; `write_manifest` leaves the
+field out of an axis's record. In the app, one type gains "or null" (`settings_origin`), with a
+comment on `settings`; no component changes. The `/cluster` skill's line on what the list says
+of each lens gains a clause (empty for a mass-mean lens).
+
+**What the check showed:**
+- **The new test** (`test_a_mass_mean_lens_has_no_settings_in_the_list_or_in_its_record`, in
+  `backend/tests/test_lens_raw.py`) passes, and fails each way the change could come undone: with
+  the list serving the record's settings again (ten unused fields back), and with the record
+  written whole again. Its older record is the settings field of a real one in the lake.
+- **The backend's suite:** 405 passed, one expected failure (404 before, and this test). Ruff
+  and mypy strict: clean.
+- **The app:** the type check passes with no component touched; 548 tests in 51 files pass.
+- **After a full restart,** the tank capture's two axes (records written before the change) list
+  with empty settings, no origin, their contrast and `answers.position`; a lens with nodes lists
+  as before. The skill's side-by-side command, run as written, prints every lens.
+- **In the browser at 1280×800:** the workshop's list and bench with an axis chosen, its New
+  lens form opened from there (it starts from the usual values, as before), and Build's list
+  with the two axes: no error on the page, and no line reads differently.
+
+**Not tested, and why:** saving a version of a mass-mean lens (it copies the record's file as it
+is, so an older record's unused field would go into the repo's copy; no axis is saved today and
+Save starts analysts, so it was not pressed). The MUD's live smoke was not run: its containers
+are stopped.
+
+**Left as it is:** the five axes' records already in the lake keep their unused field on disk
+(they are data, and nothing reads it); the record's model keeps the field in memory, since
+making it optional would touch every reader of a lens's settings for no gain in what is served
+or written.
+
+### B6, the first lenses of the new kinds on the whole tank capture (2026-12-28)
+
+**Check decision (written before any lens is built):** `capture (for the owner)`, with
+measurements beside it. Nothing in the code changes in this step; a lens is data, and whether a
+new kind of lens reads is Andrew's to judge from the lenses themselves and their pictures. No
+unit test and no new walk lines. What is made and shown:
+1. **Five lenses on the whole tank capture** (`session_1434a9be`, 499 items), one of each new
+   kind, at k 5 with the settings of the capture's own UMAP lens with Ward (`tank-k5-n15`: 15
+   neighbours, 6-D, seed 42, last occurrence) and PCA at its default 50 components, so the six
+   kinds stand side by side on the same items: PCA with Ward, with spectral groups and with
+   K-means; UMAP with spectral groups and with K-means. The plan's row names the first two; the
+   others complete the table that says which of the two choices matters. Each is built through
+   the live route as the skill writes it, followed to its end and validated.
+2. **One search of a PCA lens** (the PCA lens with Ward, its default grid of 10, 20, 50 and 100
+   components, k 2 to 10), which builds and validates a tuned lens: beside the capture's tuned
+   UMAP lens it gives the test-portion score for each reduction.
+3. **Pictures at 1600×900 and 1280×800:** the workshop's list with the new lenses, its compare
+   panel with the six kinds on one chart, the layers at a glance of a PCA lens, and a PCA lens
+   and a spectral lens open in the observatory, each beside the UMAP lens's own picture.
+**Measured and written down** (none a gate):
+- each lens's build and validation time on two job workers, and its size on disk;
+- each lens's best held-out κ and its line per layer, beside the UMAP lens's, and whether the
+  100-item hint holds (the reduction mattering more than the grouping);
+- whether the lenses are scored on the same folds as the UMAP lens (their validations'
+  raw-space Ward lines should be the same numbers), since lines compare only then;
+- on real data, what B1's test shows on its fixture: a PCA lens with Ward should score, held
+  out, what its own validation reports for Ward in raw space at 50 components;
+- how steady PCA with Ward is beside PCA with K-means (the plan's lowest certainty, 60%);
+- the time of a PCA search at 499 items, for the form's estimate.
+**Names** (Claude's proposals, in the form's suggested style): `tank-k5-pca50`,
+`tank-k5-pca50-spectral`, `tank-k5-pca50-kmeans`, `tank-k5-n15-spectral`, `tank-k5-n15-kmeans`;
+the search's lens `tank-k5-pca50-tuned`. They are real lenses, kept; no version is saved, no
+analyst is started, and the model stays off. The jobs run under a heavy slot.

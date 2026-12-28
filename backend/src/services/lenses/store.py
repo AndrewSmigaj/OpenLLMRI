@@ -171,11 +171,17 @@ class LensManifest(BaseModel):
     self_check: Optional[Dict[str, Any]] = None  # planted and null layers, with the build's settings
     holdout: Optional[HoldoutDesign] = None  # lenses built before the record: see `holdout_of`
 
+    @property
+    def has_settings(self) -> bool:
+        """A lens of nodes has its reduction's and its grouping's settings. A mass-mean lens has one
+        contrast and nothing to set: its `settings` field holds the starting values only because
+        every record has the field, and it is never read, written to disk or served."""
+        return self.kind != "mass_mean"
+
     @model_validator(mode="after")
     def _kind_names_the_reduction(self) -> "LensManifest":
-        """A lens of nodes is named by its reduction, which its settings name too (a mass-mean
-        lens's settings are unused)."""
-        if self.kind != "mass_mean" and self.settings.reduction != self.kind:
+        """A lens of nodes is named by its reduction, which its settings name too."""
+        if self.has_settings and self.settings.reduction != self.kind:
             raise ValueError(f"a {self.kind} lens with {self.settings.reduction} settings")
         return self
 
@@ -211,7 +217,9 @@ def read_manifest(folder: Path) -> LensManifest:
 
 
 def write_manifest(folder: Path, manifest: LensManifest) -> None:
-    _write_text_atomic(folder / "lens.json", manifest.model_dump_json(indent=2))
+    """A lens's record. A mass-mean lens's is written without settings: it has none."""
+    without = None if manifest.has_settings else {"settings"}
+    _write_text_atomic(folder / "lens.json", manifest.model_dump_json(indent=2, exclude=without))
 
 
 def read_version(folder: Path, version: str) -> VersionRecord:
@@ -342,15 +350,16 @@ LEGACY_ANSWERS: Dict[str, Any] = {"nodes": True, "flows": True, "places": False,
 def summary(manifest: LensManifest, folder: Path) -> Dict[str, Any]:
     """What a lens list shows: name, kind, what it can answer, settings, items, versions and the
     current k, and what has been worked out for it (its validation headline; the versions with node
-    details)."""
+    details). A mass-mean lens has no settings: they are served empty, with no origin."""
     current = read_version(folder, manifest.current) if manifest.current else None
+    settings = manifest.settings if manifest.has_settings else None
     return {
         "name": manifest.name, "kind": manifest.kind, "legacy": False, "contrast": manifest.contrast,
         "answers": answers(manifest),
         "session_id": manifest.session_id, "n_items": manifest.n_items,
-        "settings": manifest.settings.model_dump(), "site": manifest.site.model_dump(),
-        "settings_origin": manifest.settings.origin(),
-        "selection_biased": manifest.settings.chosen_on_heldout(),
+        "settings": settings.model_dump() if settings is not None else {}, "site": manifest.site.model_dump(),
+        "settings_origin": settings.origin() if settings is not None else None,
+        "selection_biased": settings is not None and settings.chosen_on_heldout(),
         "holdout": holdout_of(folder, manifest).model_dump(),
         "filters": manifest.filters.model_dump(),
         "versions": manifest.versions, "current": manifest.current,

@@ -1,6 +1,7 @@
 """Raw space beside UMAP: neuron choice inside the fold, the supervised ceiling, the disagreement
 marks, and mass-mean lenses (their readings and their API)."""
 
+import json
 from pathlib import Path
 from typing import Any, Dict
 
@@ -104,6 +105,39 @@ def test_mass_mean_lenses_build_validate_and_read_any_capture(client: TestClient
     assert client.post(f"{base}/validate", json={}).status_code == 400
     listed = {lens["name"]: lens for lens in client.get(f"/api/sessions/{SESSION}/lenses").json()}
     assert listed["ab-axis"]["kind"] == "mass_mean" and listed["ab-axis"]["validation"]["best"]["accuracy"] > 0.95
+
+
+# What a mass-mean lens's record held under `settings` until 2026-12-28 (copied from one in the lake):
+# UMAP's and Ward's starting values, which the lens never used.
+UNUSED_SETTINGS = {"grouping": "ward", "grouping_neighbors": None, "seed": 42, "per_layer": None, "sources": None,
+                   "reduction": "umap", "n_neighbors": 15, "dimensions": 6, "min_dist": 0.1, "metric": "euclidean"}
+
+
+def test_a_mass_mean_lens_has_no_settings_in_the_list_or_in_its_record(client: TestClient) -> None:  # noqa: F811
+    from services.lenses.massmean import build_mass_mean
+    from services.lenses.store import lens_dir, read_manifest, write_manifest
+
+    def listed() -> Dict[str, Any]:
+        return {lens["name"]: lens for lens in client.get(f"/api/sessions/{SESSION}/lenses").json()}
+
+    _run(client, client.post("/api/lenses/mass-mean", json={"session_id": SESSION, "name": "ab-axis", "label_a": "a",
+                                                           "label_b": "b"}).json()["job_id"], build_mass_mean)
+    run_job(client, client.post("/api/lenses", json=BODY).json()["job_id"])
+    axis = listed()["ab-axis"]
+    assert axis["settings"] == {} and axis["settings_origin"] is None and axis["selection_biased"] is False
+    assert axis["contrast"] == {"label_a": "a", "label_b": "b"} and axis["answers"]["position"]  # what it does have
+    record = lens_dir(SESSION, "ab-axis") / "lens.json"
+    assert "settings" not in json.loads(record.read_text())
+    # a record written before still has the field: it reads, lists the same way, and loses it when written again
+    record.write_text(json.dumps(json.loads(record.read_text()) | {"settings": UNUSED_SETTINGS}))
+    assert listed()["ab-axis"] == axis
+    write_manifest(record.parent, read_manifest(record.parent))
+    assert "settings" not in json.loads(record.read_text()) and listed()["ab-axis"] == axis
+    # a lens with nodes keeps its settings, in the list and in its record
+    nodes = listed()[BODY["name"]]
+    assert nodes["settings"]["reduction"] == "umap" and nodes["settings"]["grouping"] == "ward"
+    assert nodes["settings_origin"] == "form"
+    assert json.loads((lens_dir(SESSION, BODY["name"]) / "lens.json").read_text())["settings"] == nodes["settings"]
 
 
 def test_marks_come_from_a_validated_umap_lens(client: TestClient) -> None:  # noqa: F811

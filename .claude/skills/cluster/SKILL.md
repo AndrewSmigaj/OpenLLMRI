@@ -192,7 +192,8 @@ A legacy schema opens through the same endpoints with `?legacy=true`. Saving fre
 version and copies its records into `data/lenses/<session>/<name>/` in the repo.
 
 **What the list says of each lens.** `kind` (`umap`, `pca` or `mass_mean`), `settings` (with its
-`reduction`, that reduction's settings, its `grouping` and, for spectral, `grouping_neighbors`),
+`reduction`, that reduction's settings, its `grouping` and, for spectral, `grouping_neighbors`;
+empty for a mass-mean lens, which has a `contrast` and nothing to set),
 `k_per_layer`, `validation.best` (its best layer's held-out scores) and `answers`, which is what
 to ask in place of testing a lens's kind:
 
