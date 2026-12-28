@@ -104,7 +104,13 @@ same day (the run log is `docs/new-app-step-7.md`, the report
 `docs/testing/reports/new-app-step-7.md`). The layers at a glance were built and walked that
 evening. The plan's second part, the new kinds of lens, was read and designed that night (nothing
 built), and its two questions were answered the same night with Claude's recommendation on both
-(L67, L68). Next in that plan: the reductions.
+(L67, L68). Its first building step, the reductions, was built that night too: UMAP sits behind
+one interface and gives the same lenses as before, PCA is the second reduction, and a lens says
+what it can answer; nothing in the app shows it yet (the form comes later in that plan). The groupings
+followed (2026-12-27): Ward sits behind its own interface and gives the same lenses as before,
+spectral and k-means are the two other groupings, a lens without a tree keeps its groups for every k
+from 1 to 20 so that a new k still needs no refit, and a lens says what its grouping answers. Next in
+that plan: everything that reads a lens, and the raw-space comparison on the exact PCA.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and

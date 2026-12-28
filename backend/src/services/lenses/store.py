@@ -6,8 +6,9 @@ A lens is a folder in its capture's session: `<session>/lenses/<name>/`.
 - `items.parquet`: the calibration items, in capture order.
 - `fit/`: what does not depend on k, written once by the build: each layer's reduction without
   its training rows (`umap_LXX.joblib` or `pca_LXX.npz`: services/lenses/reductions.py), the
-  embeddings (`embed.npz`), the Ward trees (`ward.npz`) and the model's own top-4 routing
-  (`top4.npz`).
+  embeddings (`embed.npz`), what the grouping keeps so that a new k needs no refit (the Ward trees,
+  `ward.npz`, or the cuts of a grouping without a tree, `cuts.npz`: services/lenses/groupings.py)
+  and the model's own top-4 routing (`top4.npz`).
 - `v1/`, `v2/`, ...: one folder per choice of k, each with `version.json` and `assign.npz`.
   A saved version never changes, and is also copied into the repo under `data/lenses/`.
 """
@@ -28,6 +29,7 @@ from api import config
 from api.config import PROJECT_ROOT
 from services.jobs.store import now_iso
 from services.lenses.data import LensFilters, session_dir
+from services.lenses.groupings import GroupingSettings, grouping, largest_k
 from services.lenses.reductions import (
     LayerSettings,
     PcaSettings,
@@ -56,14 +58,14 @@ SettingsSource = Literal["form", "table", "preview", "preview held out", "tuned"
 CHOSEN_ON_HELDOUT = ("preview held out", "tuned")
 
 
-class _LensSettings(BaseModel):
+class _LensSettings(GroupingSettings):
     """What every lens's settings hold beside its reduction's own (the classes below add those,
-    flat). A lens tuned or set by hand per layer keeps each layer's own in `per_layer` (aligned
+    flat): its grouping, which is the lens's and not a layer's, and its seed. A lens tuned or set
+    by hand per layer keeps each layer's own reduction settings in `per_layer` (aligned
     with the manifest's layers), and where each came from in `sources`; the lens-wide values record
     where it started. Lenses built before `sources` existed read as tuned when they have settings
     per layer (only a search made those), else as the form's."""
     seed: int = 42
-    grouping: Literal["ward"] = "ward"
     per_layer: Optional[Sequence[LayerSettings]] = None  # each class below: its own reduction's
     sources: Optional[List[SettingsSource]] = None
 
@@ -315,14 +317,17 @@ def answers(manifest: LensManifest) -> Dict[str, Any]:
 
     - `nodes`, `flows`: it groups its items at every layer, so it has nodes and the flows between them;
     - `places`: another capture can be placed in its space, item by item (the `lens_read` job);
-    - `versions`: a new k is a new version with no refit, for any k up to `k_max`; `levels` says
-      whether its grouping has a tree whose clear levels can suggest k. None: it has no k;
+    - `versions`: a new k is a new version with no refit, for any k up to `k_max` (the items, or
+      the cuts a grouping without a tree keeps); `levels` says whether its grouping has a tree
+      whose clear levels can suggest k. None: it has no k;
     - `position`: it reads any capture as a position on one contrast, with no job.
     """
     if manifest.kind == "mass_mean":
         return {"nodes": False, "flows": False, "places": False, "versions": None, "position": True}
+    name = manifest.settings.grouping
     return {"nodes": True, "flows": True, "places": True,
-            "versions": {"k_max": manifest.n_items, "levels": True}, "position": False}
+            "versions": {"k_max": largest_k(name, manifest.n_items), "levels": grouping(name).has_tree},
+            "position": False}
 
 
 LEGACY_ANSWERS: Dict[str, Any] = {"nodes": True, "flows": True, "places": False, "versions": None,

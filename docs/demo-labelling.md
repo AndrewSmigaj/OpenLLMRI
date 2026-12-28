@@ -407,3 +407,21 @@ counted with the tokenizer first (no model loaded).
   and categories, its recorded token count against its `tokens` value, one row per item and
   layer, every vector finite). Tried on the animals capture: no problems; the word starts after
   token 63 of a 67-token prompt there, and the same is expected here, since both pin one date.
+
+
+## 2026-12-27: the graphics card's queue, looked into (nothing run)
+
+Andrew asked what queue his other sessions use for the graphics card. Read only: the shared
+machine's guide (`~/.claude/machine/README.md`), its state and its log.
+
+- **The queue is the shared `gpu` lock** (`mlock lock gpu -- <command>`): one holder at a time, the
+  others wait in turn. Over the three days to this one, another project took 74 turns of about
+  half a minute each, and two more took 7 and 4. Nobody held or waited for it when looked at.
+- **The capture's script already queues there** (the entry above: it took that lock at once on
+  2026-12-26). The lock gives turns; it reserves no memory.
+- **What stopped the capture was memory.** Looked at again today: 3,077 MiB in use with no Linux
+  program on the card, so the holder is on the Windows side, which the lock cannot see. The model
+  takes 14.3 GB of the card's 16.
+- **When he says go:** the capture joins the queue as before and keeps the card for the model's
+  load and the run, so the other projects' short jobs wait behind it; about 1 GB has to be free on
+  the Windows side first. Nothing was loaded or queued.

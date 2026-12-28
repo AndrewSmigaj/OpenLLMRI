@@ -1,7 +1,8 @@
 """Building a lens of nodes (a UMAP lens or a PCA lens): the `lens_build` background job.
 
 Stages: load the capture's states at the site, fit every layer once with the lens's reduction
-(layers spread over worker processes), save each layer's reduction and Ward tree, record the
+(layers spread over worker processes), group each with the lens's grouping, save each layer's
+reduction and what its grouping keeps (the Ward tree, or with no tree its cuts), record the
 model's own top-4 routing, write the manifest, and cut version v1 at the requested k. Everything
 is written into a temporary folder and renamed into place at the end, so a lens is either whole
 or absent.
@@ -17,10 +18,11 @@ from pathlib import Path
 from typing import Annotated, Any, Dict, List, Optional, Union
 
 import numpy as np
-from pydantic import BaseModel, Discriminator, Field, RootModel, Tag
+from pydantic import BaseModel, Discriminator, Field, RootModel, Tag, model_validator
 
 from services.jobs.workers import default_workers
 from services.lenses.data import LensFilters
+from services.lenses.groupings import check_k, grouping_settings
 from services.lenses.reductions import LayerSettings, reduction_of
 from services.lenses.store import HoldoutDesign, PcaLensSettings, UmapLensSettings
 
@@ -41,6 +43,14 @@ class _Build(BaseModel):
     token_position: int = 1
     filters: LensFilters = Field(default_factory=LensFilters)
     workers: Optional[int] = None
+
+    @model_validator(mode="after")
+    def _a_k_its_grouping_answers(self) -> "_Build":
+        """Refused where the request is read, not after every layer is fitted: the tree's levels
+        or a k above the kept cuts, asked of a grouping without a tree (the classes below hold
+        the lens's settings beside these fields)."""
+        check_k(grouping_settings(self).grouping, self.k, self.k_per_layer, self.k_auto)
+        return self
 
 
 class UmapBuildParams(UmapLensSettings, _Build):
@@ -71,21 +81,22 @@ def _layer_settings(p: LensBuildParams, n_layers: int) -> List[LayerSettings]:
     return [p.at(li) for li in range(n_layers)]
 
 
-def _fit_one(folder: str, layer: int, settings: Dict[str, Any], seed: int) -> Dict[str, Any]:
-    """Fit one layer in a worker process; save its reduction without the training rows.
+def _fit_one(folder: str, layer: int, settings: Dict[str, Any], seed: int, grouping: Dict[str, Any]) -> Dict[str, Any]:
+    """Fit and group one layer in a worker process; save its reduction without the training rows.
 
     The rows are re-read from the capture when the layer is loaded, and checked against a hash of
-    them, so a lens stays small and can't silently read a changed capture.
+    them, so a lens stays small and can't silently read a changed capture. `kept` is what the
+    grouping keeps so that a new k needs no refit (groupings.py).
     """
-    from services.lenses import reductions
-    from services.lenses.fit import suggest_k, ward_tree
+    from services.lenses import groupings, reductions
 
     states = np.load(Path(folder) / "work" / f"X_L{layer:02d}.npy")
     fitted = reductions.fit(states, reductions.layer_settings(settings), seed)
     fitted.save(Path(folder), layer)
     embedding = fitted.embedding
-    tree = ward_tree(embedding)
-    return {"layer": layer, "embedding": embedding, "tree": tree, "suggestions": suggest_k(embedding, tree)}
+    grouped = groupings.fit(embedding, groupings.grouping_settings(grouping), seed)
+    return {"layer": layer, "embedding": embedding, "kept": grouped.kept(),
+            "suggestions": groupings.suggest_k(embedding, grouped)}
 
 
 def build_lens(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
@@ -167,7 +178,9 @@ def _fit_layers(folder: str, layers: List[int], settings: List[LayerSettings], p
 
     ctx.progress("fitting", 0, len(layers))
     results: Dict[int, Dict[str, Any]] = {}
-    jobs = (delayed(_fit_one)(folder, layer, settings[li].model_dump(), p.seed) for li, layer in enumerate(layers))
+    grouping = grouping_settings(p).model_dump()
+    jobs = (delayed(_fit_one)(folder, layer, settings[li].model_dump(), p.seed, grouping)
+            for li, layer in enumerate(layers))
     for fitted in Parallel(n_jobs=_workers(p), backend="loky", return_as="generator_unordered")(jobs):
         results[int(fitted["layer"])] = fitted
         ctx.progress("fitting", len(results), len(layers))
@@ -184,7 +197,7 @@ def _self_checks(n: int, dim: int, settings: List[LayerSettings], p: LensBuildPa
 
     distinct = list({s.model_dump_json(): s for s in settings}.values())  # whole settings, every field
     checks = Parallel(n_jobs=min(_workers(p), len(distinct)), backend="loky")(
-        delayed(self_check)(n, dim, s, p.seed) for s in distinct)
+        delayed(self_check)(n, dim, s, p.seed, grouping_settings(p)) for s in distinct)
     if len(checks) == 1:
         only: Dict[str, Any] = checks[0]
         return only
@@ -199,16 +212,17 @@ def _self_checks(n: int, dim: int, settings: List[LayerSettings], p: LensBuildPa
 
 def _write_lens(tmp: Path, p: LensBuildParams, items: List[Any], layers: List[int],
                 fits: Dict[int, Dict[str, Any]], ctx: Any, started: float, check: Dict[str, Any]) -> None:
+    from services.lenses import groupings
     from services.lenses.data import load_routing, own_top4
 
     ctx.progress("writing", 0, 1)
     # Layers tuned to different dimensions are zero-padded to the widest: zero columns change no
-    # distance, so the Ward trees, silhouettes and votes are the same
+    # distance, so the groupings, silhouettes and votes are the same
     width = max(int(fits[layer]["embedding"].shape[1]) for layer in layers)
     padded = [np.pad(fits[layer]["embedding"], ((0, 0), (0, width - fits[layer]["embedding"].shape[1])))
               for layer in layers]
     np.savez_compressed(tmp / "fit" / "embed.npz", embedding=np.stack(padded))  # the 3-D view draws this (frame.py)
-    np.savez_compressed(tmp / "fit" / "ward.npz", trees=np.stack([fits[layer]["tree"] for layer in layers]))
+    groupings.save(tmp, p.grouping, [fits[layer]["kept"] for layer in layers])
     experts, weights = own_top4(load_routing(p.session_id, [r.probe_id for r in items], p.token_position))
     np.savez_compressed(tmp / "fit" / "top4.npz", experts=experts, weights=weights.astype(np.float16))
     _write_items(tmp / "items.parquet", items)
@@ -217,7 +231,7 @@ def _write_lens(tmp: Path, p: LensBuildParams, items: List[Any], layers: List[in
     from services.lenses.versions import new_version, resolve_k
 
     k_per_layer, k_source = resolve_k(layers, {str(layer): fits[layer]["suggestions"] for layer in layers},
-                                      p.k, p.k_per_layer, p.k_auto)
+                                      p.k, p.k_per_layer, p.k_auto, p.grouping)
     if p.k_per_layer is not None and p.k_source:
         k_source = [p.k_source] * len(layers)
     new_version(tmp, k_per_layer, k_source)

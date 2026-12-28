@@ -1,4 +1,5 @@
-"""Versions of a lens: one choice of k per layer, cut from the saved Ward trees.
+"""Versions of a lens: one choice of k per layer, cut from what the lens kept of its grouping
+(Ward's trees, or the saved cuts of a grouping without a tree: services/lenses/groupings.py).
 
 Choosing k needs no refit. The build makes `v1`; each new choice of k makes the next version, a
 draft until it is saved.
@@ -11,7 +12,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from services.lenses.fit import cut
+from services.lenses.groupings import check_k, cut_saved
 from services.lenses.store import (
     LensManifest,
     VersionRecord,
@@ -38,13 +39,15 @@ def heldout_best(validation: Dict[str, Any], axis: str = "label") -> Dict[str, i
 
 def resolve_k(layers: List[int], suggestions: Dict[str, Dict[str, object]], k: Optional[int] = None,
               k_per_layer: Optional[List[int]] = None,
-              k_auto: Optional[str] = None) -> Tuple[List[int], List[str]]:
+              k_auto: Optional[str] = None, grouping: str = "ward") -> Tuple[List[int], List[str]]:
     """k for each layer, and where each came from: chosen by hand, or a named method's suggestion.
 
     `levels` takes the finest clear level of the tree; a layer without one falls back to the
-    silhouette's choice, and says so. `heldout` needs the lens validated (its best held-out k is
-    merged into the suggestions as "heldout").
+    silhouette's choice, and says so. A grouping without a tree is refused them, and any k above
+    the cuts it keeps. `heldout` needs the lens validated (its best held-out k is merged into the
+    suggestions as "heldout").
     """
+    check_k(grouping, k, k_per_layer, k_auto)
     if k_per_layer is not None:
         if len(k_per_layer) != len(layers):
             raise ValueError(f"k_per_layer has {len(k_per_layer)} values for {len(layers)} layers")
@@ -78,16 +81,10 @@ def resolve_k(layers: List[int], suggestions: Dict[str, Dict[str, object]], k: O
 
 
 def new_version(folder: Path, k_per_layer: List[int], k_source: List[str]) -> VersionRecord:
-    """Cut every layer's tree at its k and record the result as the lens's next (draft) version."""
+    """Cut every layer at its k, from what the lens kept, and record the result as the lens's next
+    (draft) version."""
     manifest: LensManifest = read_manifest(folder)
-    trees = np.load(folder / "fit" / "ward.npz")["trees"]
-    if len(k_per_layer) != trees.shape[0]:
-        raise ValueError(f"{len(k_per_layer)} values of k for {trees.shape[0]} layers")
-    largest = trees.shape[1] + 1  # items
-    for k in k_per_layer:
-        if not 1 <= k <= largest:
-            raise ValueError(f"k must be between 1 and {largest}, got {k}")
-    nodes = np.stack([cut(trees[i], k) for i, k in enumerate(k_per_layer)], axis=1)
+    nodes = cut_saved(folder, manifest.settings.grouping, k_per_layer)
     record = VersionRecord(version=f"v{len(manifest.versions) + 1}", k_per_layer=k_per_layer,
                            k_source=k_source)
     write_version(folder, record)

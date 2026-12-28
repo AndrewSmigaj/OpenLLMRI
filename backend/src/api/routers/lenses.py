@@ -325,7 +325,9 @@ class SaveRequest(BaseModel):
 
 @router.post("/sessions/{session_id}/lenses/{name}/versions")
 def new_lens_version(request: Request, session_id: str, name: str, body: VersionRequest) -> Dict[str, Any]:
-    """Cut the saved trees at a new k (by hand, per layer, or a named method): a new draft version."""
+    """Cut the lens at a new k (by hand, per layer, or a named method) from what it kept of its
+    grouping, with no refit: a new draft version. A grouping without a tree answers k up to 20 and
+    has no levels to suggest one."""
     from services.lenses.store import lens_dir, read_manifest
     from services.lenses.versions import heldout_best, new_version, resolve_k
 
@@ -337,7 +339,8 @@ def new_lens_version(request: Request, session_id: str, name: str, body: Version
             best = heldout_best(json.loads((folder / "validation.json").read_text(encoding="utf-8")))
             suggestions = {layer: found | ({"heldout": best[layer]} if layer in best else {})
                            for layer, found in suggestions.items()}
-        ks, sources = resolve_k(manifest.layers, suggestions, body.k, body.k_per_layer, body.k_auto)
+        ks, sources = resolve_k(manifest.layers, suggestions, body.k, body.k_per_layer, body.k_auto,
+                                manifest.settings.grouping)
         record = new_version(folder, ks, sources).model_dump()
     except (FileNotFoundError, ValueError) as e:
         raise _fail(e)
@@ -402,7 +405,7 @@ def start_tuning(request: Request, session_id: str, name: str, body: TuneRequest
     from services.jobs.scheduler import JobScheduler
     from services.lenses.data import session_dir
     from services.lenses.flows import axes_of
-    from services.lenses.search import tuned_name
+    from services.lenses.search import tuned_name, ward_only
     from services.lenses.store import lens_dir, read_manifest
     from services.lenses.view import open_lens
 
@@ -413,6 +416,7 @@ def start_tuning(request: Request, session_id: str, name: str, body: TuneRequest
             raise FileNotFoundError(f"Lens '{name}' not found in {session}")
         if read_manifest(lens_dir(session, name)).kind != "umap":
             raise ValueError(f"'{name}' is a mass-mean lens; only UMAP lenses are tuned")
+        ward_only(name, read_manifest(lens_dir(session, name)))
         tuned = tuned_name(name, body.name)
         if lens_dir(session, tuned).exists():
             raise FileExistsError(f"Lens '{tuned}' already exists in {session}")

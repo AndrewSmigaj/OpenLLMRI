@@ -26,7 +26,6 @@ Array = np.ndarray[Any, Any]
 RAW_PCS = 50
 NEURONS = 200
 NEURON_PCS = 10
-SPECTRAL_EIGENVECTORS = 10
 
 
 def pca_features(train: Array, test: Array, seed: int, components: int = RAW_PCS) -> Tuple[Array, Array]:
@@ -42,24 +41,22 @@ def pca_features(train: Array, test: Array, seed: int, components: int = RAW_PCS
 
 
 def ward_cuts(features: Array, ks: List[int]) -> Dict[int, Array]:
-    from services.lenses.fit import cut, ward_tree
+    from services.lenses.groupings import Ward
 
-    tree = ward_tree(features)
-    return {k: cut(tree, k) for k in ks}
+    tree = Ward.fit(features)
+    return {k: tree.cut(k) for k in ks}
 
 
 def spectral_cuts(features: Array, ks: List[int], n_neighbors: int, seed: int) -> Dict[int, Array]:
-    """Spectral clustering at every k from one embedding: k-means on its first k eigenvectors."""
-    from sklearn.cluster import KMeans
-    from sklearn.manifold import spectral_embedding
-    from sklearn.neighbors import kneighbors_graph
+    """Spectral clustering at every k from one embedding: k-means on its first k eigenvectors.
 
-    graph = kneighbors_graph(features, n_neighbors=max(2, min(n_neighbors, len(features) - 1)), include_self=False)
-    graph = 0.5 * (graph + graph.T)
-    vectors = spectral_embedding(graph, n_components=min(max(ks), SPECTRAL_EIGENVECTORS, len(features) - 1),
-                                 drop_first=False, random_state=seed)
-    return {k: KMeans(n_clusters=k, n_init=10, random_state=seed).fit_predict(vectors[:, :min(k, vectors.shape[1])])
-            for k in ks}
+    The recipe is the spectral grouping's (groupings.py), with two things of the comparison's own
+    kept as they were, so that a stored validation's numbers reproduce: it takes no more
+    eigenvectors than the largest k asked for, and it keeps k-means' own numbering."""
+    from services.lenses.groupings import EIGENVECTORS, kmeans_labels, spectral_vectors
+
+    vectors = spectral_vectors(features, n_neighbors, min(max(ks), EIGENVECTORS, len(features) - 1), seed)
+    return {k: kmeans_labels(vectors[:, :min(k, vectors.shape[1])], k, seed) for k in ks}
 
 
 def relevant_neurons(train: Array, labels: Array, count: int = NEURONS) -> Array:

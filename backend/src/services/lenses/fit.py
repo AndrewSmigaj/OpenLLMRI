@@ -1,17 +1,15 @@
-"""Fitting one layer of a UMAP lens, cutting its Ward tree at any k, and suggesting k.
+"""UMAP's fit for one layer of a lens, and a mass-mean lens's axis and reading.
 
-A layer is fitted once. Its Ward tree is saved whole, so every k is a cut of the same tree and a
-new k needs no refit. Settings and seeds match today's clusterings (UMAP seed 42, min_dist 0.1,
-n_neighbors clamped to the item count), so a lens reproduces a clustering built the old way.
+A layer is fitted once. Settings and seeds match the clusterings built before lenses (UMAP seed
+42, min_dist 0.1, n_neighbors clamped to the item count), so a lens reproduces one built the old
+way. Grouping a fitted layer into nodes, and suggesting k, is services/lenses/groupings.py.
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Dict, List, Tuple
+from typing import TYPE_CHECKING, Any, Tuple
 
 import numpy as np
-from scipy.cluster.hierarchy import fcluster, linkage
-from sklearn.metrics import silhouette_score
 
 if TYPE_CHECKING:
     from services.lenses.reductions import UmapSettings
@@ -34,53 +32,6 @@ def fit_reducer(states: Array, settings: UmapSettings, seed: int) -> Tuple[Any, 
     reducer = umap.UMAP(n_components=dims, n_neighbors=n, min_dist=settings.min_dist, metric=settings.metric,
                         random_state=seed).fit(states)
     return reducer, np.asarray(reducer.embedding_, dtype=np.float32)
-
-
-def ward_tree(embedding: Array) -> Array:
-    return np.asarray(linkage(embedding, "ward"), dtype=np.float64)
-
-
-def cut(tree: Array, k: int) -> Array:
-    """Node ids 0..k-1 for a cut of the tree, numbered by first appearance in item order."""
-    raw = fcluster(tree, t=k, criterion="maxclust")
-    first: Dict[int, int] = {}
-    for label in raw:
-        first.setdefault(int(label), len(first))
-    return np.array([first[int(label)] for label in raw], dtype=np.int16)
-
-
-def suggest_k(embedding: Array, tree: Array, k_max: int = 10,
-              level_ratio: float = 1.5, min_share: float = 0.02) -> Dict[str, Any]:
-    """In-sample suggestions for one layer, each named by its method.
-
-    - elbow: the k after which the within-cluster sum of squares stops falling steeply;
-    - silhouette: the k with the best silhouette;
-    - levels: every k where the tree has a clear level: the merge into k-1 clusters is at least
-      `level_ratio` times the merge into k, and every cluster holds at least `min_share` of the
-      items (for example 2 and 5 when five clusters pair into two groups).
-
-    These are suggestions; the k profile (validation) shows how each k agrees with the designed
-    axes. On the tank set, elbow chose 2 and silhouette wandered (plan review, 2026-10-08).
-    """
-    n = len(embedding)
-    top = max(2, min(k_max, n - 1))
-    heights = tree[::-1, 2]  # heights[j] is the merge from j+2 clusters into j+1
-    cuts = {k: cut(tree, k) for k in range(1, top + 1)}
-    sse = np.array([sum(float(((embedding[c == j] - embedding[c == j].mean(0)) ** 2).sum())
-                        for j in np.unique(c)) for c in cuts.values()])
-    elbow = int(np.argmax(sse[:-2] - 2 * sse[1:-1] + sse[2:])) + 2 if top >= 3 else 2
-    silhouettes = {k: float(silhouette_score(embedding, cuts[k])) for k in range(2, top + 1)}
-    levels: List[int] = []
-    for k in range(2, top + 1):
-        if k - 1 < len(heights) and heights[k - 1] > 0 and heights[k - 2] / heights[k - 1] >= level_ratio:
-            if np.bincount(cuts[k]).min() >= min_share * n:
-                levels.append(k)
-    return {
-        "elbow": elbow,
-        "silhouette": max(silhouettes, key=lambda k: silhouettes[k]),
-        "levels": levels,
-        "silhouette_by_k": {str(k): round(v, 4) for k, v in silhouettes.items()},
-    }
 
 
 def mass_mean_axis(states: Array, is_b: Array) -> Tuple[Array, Array, float]:

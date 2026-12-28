@@ -17,6 +17,7 @@ import pyarrow.parquet as pq
 from core.parquet_reader import read_records
 from schemas.tokens import ProbeRecord
 from services.jobs.workers import default_workers
+from services.lenses import groupings
 from services.lenses.build import MAX_ITEMS
 from services.lenses.data import (
     ATTENTION_WRITE,
@@ -33,7 +34,8 @@ from services.lenses.versions import AUTO_METHODS
 AUTO_METHOD_NOTES = {
     "elbow": "the k after which the clusters' spread stops falling steeply",
     "silhouette": "the k whose clusters are best separated (in-sample)",
-    "levels": "the finest clear level of the merge tree; a layer without one takes the silhouette's k",
+    "levels": "the finest clear level of the merge tree; a layer without one takes the silhouette's k "
+              "(a grouping with a tree only)",
     "heldout": "the k whose nodes best match the classes on held-out data, by AMI (selection-biased; needs a validated lens)",
 }
 BUILD_METHODS = ("elbow", "silhouette", "levels")  # the held-out best needs a validation first
@@ -82,16 +84,18 @@ def capture_options(session_id: str, lake: Optional[Path] = None) -> Dict[str, A
 
 def lens_methods() -> Dict[str, Any]:
     """The reductions, groupings and automatic k methods a lens build can use, with their defaults.
-    Each reduction comes with its settings' ranges and what its space can be read for; the top-level
-    `defaults` are a UMAP lens's, the form's starting point."""
+    Each reduction comes with its settings' ranges and what its space can be read for, each
+    grouping with whether it has a tree and the largest k a lens answers with it; the top-level
+    `defaults` are a UMAP lens's with Ward, the form's starting point."""
     return {
         "reductions": describe(),
-        "groupings": [{"id": "ward", "label": "Ward (hierarchical); any k is a cut of its tree"}],
+        "groupings": groupings.describe(),
         "k_auto": [{"id": m, "note": AUTO_METHOD_NOTES.get(m, "")} for m in BUILD_METHODS],
         "k_auto_validated": [{"id": m, "note": AUTO_METHOD_NOTES.get(m, "")} for m in AUTO_METHODS
                              if m not in BUILD_METHODS],
         "defaults": {"k": 6, "seed": 42, "source": "residual_stream", "token_position": 1,
-                     "last_occurrence_only": True, **UmapSettings().model_dump()},
+                     "last_occurrence_only": True, **UmapSettings().model_dump(),
+                     "grouping": groupings.WARD.grouping},
         "metrics": list(METRICS),
         "holdout": HoldoutDesign().model_dump(),
         "tuning": _tuning_defaults(),

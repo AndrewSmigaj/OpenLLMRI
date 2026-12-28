@@ -30,7 +30,7 @@ listed under "Lenses this plan made".
 
 ## State
 
-Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Andrew answered L64 and L65 the same evening, each the recommended choice: Build's charts keep following their box, and the six throwaway lenses stay until this plan is finished, then go. The layers at a glance is built and walked the same evening. Andrew answered L66 that night, in chat: Claude's recommendation, which was to build both small additions (a click on a point opening the observatory there, and a held-out score with each plot). Both are built and walked. Part B's reading and design (B0) is done the same night: the backend's lens code read whole, three probes run, the two interfaces and the record written into the plan, six corrections to the plan, the certainty table redone (the last entry below). Its two questions (L67, L68) were answered the same night with Claude's recommendation on both: the comparison inside a validation moves to the exact PCA (built in B3), and a mass-mean lens with one axis per value is a small step of its own after this plan. B1, the reductions, is built the same night: UMAP sits behind the new interface and gives the same lens to the last number, PCA is the second reduction, a lens's record names its reduction, and a lens says what it can answer. Next is B2, the groupings.
+Approved 2026-12-27. Part A is done (A0 to A7): the room is open, with its own forms and Build's results components; it is walked at both sizes with jobs run from its forms (50 checks, all passing); the report is written, the skills' lines are in and run as written, and the three pages are brought up to date. Andrew answered L64 and L65 the same evening, each the recommended choice: Build's charts keep following their box, and the six throwaway lenses stay until this plan is finished, then go. The layers at a glance is built and walked the same evening. Andrew answered L66 that night, in chat: Claude's recommendation, which was to build both small additions (a click on a point opening the observatory there, and a held-out score with each plot). Both are built and walked. Part B's reading and design (B0) is done the same night: the backend's lens code read whole, three probes run, the two interfaces and the record written into the plan, six corrections to the plan, the certainty table redone (the last entry below). Its two questions (L67, L68) were answered the same night with Claude's recommendation on both: the comparison inside a validation moves to the exact PCA (built in B3), and a mass-mean lens with one axis per value is a small step of its own after this plan. B1, the reductions, is built the same night: UMAP sits behind the new interface and gives the same lens to the last number, PCA is the second reduction, a lens's record names its reduction, and a lens says what it can answer. B2, the groupings, is built the same day: Ward sits behind its own interface and gives the same lens to the last number, spectral and k-means are the two other groupings, a lens without a tree keeps its groups for every k from 1 to 20 so that a new k is still a new version with no refit, and a lens says what its grouping answers. Next is B3: everything that reads a lens, and the raw-space comparison on the exact PCA.
 
 ## In flight
 
@@ -58,7 +58,7 @@ Part B, the new kinds of lens (the backend opened for it alone):
 
 - [x] B0. Read and design: the two interfaces, what each kind of lens can answer, the plan redone if the reading changes it
 - [x] B1. Reductions: UMAP behind the interface unchanged; PCA
-- [ ] B2. Groupings: Ward behind the interface unchanged; spectral and k-means
+- [x] B2. Groupings: Ward behind the interface unchanged; spectral and k-means
 - [ ] B3. Everything that reads a lens, with the cross-check on the tank capture (as B0 corrected it); the raw-space comparison on the exact PCA, each record naming its method (L67)
 - [ ] B4. The workshop's form and the labels
 - [ ] B5. The `/cluster` skill, with a worked example
@@ -88,6 +88,7 @@ Filled in as steps add actions: the room's action, the route it calls, the skill
 | New lens, nodes per layer; "Rebuild with…" (the same form filled in from a lens's listing: `settings`, `k_per_layer`, `site`, `filters`, `holdout`) | `POST /api/lenses`, then `GET /api/jobs/JOB_ID` | `/cluster` OP-L1 and OP-L2, or `/app` OP-2 | A4 |
 | New lens, one mass-mean axis | `POST /api/lenses/mass-mean` | `/cluster` OP-L5 | A4 |
 | (no form yet: B4) a lens on PCA, and one layer previewed on PCA | `POST /api/lenses` with `"reduction": "pca"` and `"components"` (2 to 200; 50 when left out), the other fields as for any lens; `POST /api/lenses/preview` with `"settings": {"reduction": "pca", "components": 50}`; `GET /api/lenses/methods` lists each reduction with its settings' ranges; a lens's listing gains `answers` | waits for B5 (`/cluster`) | B1 |
+| (no form yet: B4) a lens grouped by spectral or k-means, one layer previewed with a grouping, and a new k for such a lens | `POST /api/lenses` with `"grouping": "kmeans"` or `"spectral"` (and for spectral `"grouping_neighbors"`, 2 to 200; 15 when left out), the other fields as for any lens, either reduction; `POST /api/lenses/preview` with the same two words beside `settings`; `GET /api/lenses/methods` lists each grouping (`tree`, `seeded`, `k_max`, `settings`); a lens's listing says what its grouping answers in `answers.versions` (`k_max`, `levels`); `POST …/versions` needs no refit for k up to 20 and refuses `levels` and a larger k with the reason | waits for B5 (`/cluster`) | B2 |
 | Validate, Validate again; the Validation panel; Compare lenses | `POST` and `GET /api/sessions/SID/lenses/NAME/validate` and `/validation` | `/cluster` OP-L4 | A4 |
 | k per layer and versions: cut a version, save one | `POST …/versions`, `POST …/save` (a save queues reports unless `analysis_budget` is 0) | `/cluster` OP-L3 | A4 |
 | Tune; the Tuning panel | `POST …/tune`, `GET …/search` on the tuned lens | `/cluster` OP-L7 | A4 |
@@ -776,3 +777,132 @@ as UMAP, and FastAPI 0.104.1 takes the flat tagged request as a body):
 - Until B3, three things are known and unchanged: a PCA lens's validation would show agreement
   across seeds as 1.00 (PCA has no chance in it), tuning refuses a lens that is not UMAP, and
   node details, the axes analysis and the analysts' packets still ask a lens for its kind.
+
+### B2, the groupings (2026-12-27)
+
+**Check decision (written before any code):** `unit`, with the backend's whole suite, ruff and
+mypy, a full restart of the backend, and the same old-against-new comparison B1 ran. Why: a
+grouping is a contract the build, the versions, the validation's folds, the preview and the
+raw-space comparison all depend on, and two claims are worth tests that stay: "Ward lenses come
+out unchanged" and "a new k needs no refit, tree or no tree". No `e2e`: nothing a person sees
+changes until the form does (B4), but for one grey line (below). The tests, in a new file
+`backend/tests/test_lens_groupings.py`:
+1. Ward through the interface gives scipy's own tree and its cuts, numbered by first appearance,
+   and a Ward lens's build keeps writing `fit/ward.npz` and no `fit/cuts.npz`;
+2. for each of the three groupings, every k from 1 to 20 gives k groups, numbered from 0 by first
+   appearance;
+3. spectral's cut at k does not depend on the largest k asked for, and two fits with one seed
+   agree;
+4. all six kinds of lens (UMAP or PCA, with Ward, spectral or k-means) pass the build's own
+   self-check at 100 items;
+5. a k-means lens and a spectral lens build: the record names the grouping, `fit/cuts.npz` holds
+   every cut from 1 to 20 and there is no tree, and v1's nodes are the saved cut at its k;
+6. a new version of such a lens is made with the fitting switched off (so: no refit), at a k per
+   layer; a k above 20 is refused with the reason; "levels" is refused with the reason, at the
+   build's request and at the versions route; elbow and silhouette still suggest;
+7. a lens without a tree validates, and its scores are its own grouping's (the in-sample cut the
+   validation scores is the lens's saved cut);
+8. a preview takes a grouping, and its nodes equal a build's for the same settings and seed;
+9. the settings: neighbours for the graph are refused for a grouping that has no graph, spectral
+   without them records 15, a record from before reads as Ward, and a lens says what it answers
+   (Ward: any k, levels; the others: k to 20, no levels);
+10. the methods list names the three groupings with what each needs;
+11. the raw-space comparison's two functions give what the recipe written out by hand gives
+    (the same eigenvector count and numbering as before, so stored numbers reproduce);
+12. tuning refuses a lens whose grouping is not Ward (until B3 carries the grouping through).
+The old-against-new comparison: the tests' synthetic capture built twice, validated on two seeds
+and read, with the code at `83b0a51` and with this step's; every saved array and record must be
+identical.
+
+**Design particulars settled before coding** (Claude's, inside "Part B, designed"):
+- `groupings.py` is the one place for grouping: Ward's tree and its cut move there from `fit.py`,
+  and so do the k suggestions, which now work from any grouping's cuts. It also owns what a lens
+  keeps so that a new k needs no refit (the trees, or with no tree every cut from 1 to 20) and
+  the one function that cuts a saved lens, so `versions.py` opens no file of its own.
+- The grouping is the lens's, not a layer's: `grouping` and `grouping_neighbors` sit beside the
+  seed, flat in the record and in a build's request, as designed. The neighbours are absent
+  unless the grouping is spectral, where they start at 15; sent with another grouping they are
+  refused, for B1's reason (a setting that would be ignored without a word).
+- A preview takes the same two words, flat, beside its k and seed.
+- **Suggestions keep their shape.** For a grouping without a tree `levels` is an empty list, not
+  a missing field: the app's k tables read it as a list, Build's frozen one included. Whether
+  levels can be asked for is in what the lens answers (`answers.versions.levels`). Asking for
+  them without a tree is refused where the request is read (a build) and at the versions route.
+- The raw-space comparison's two functions call the groupings' own functions and keep their
+  eigenvector count and their numbering, so a stored validation reproduces to the last number.
+  A lens's spectral grouping always takes ten eigenvectors and numbers by first appearance.
+- The validation's folds and seeds, the self-check and the preview fit the lens's own grouping.
+- Tuning keeps a lens's grouping (the design), which the search cannot do before B3: until then
+  it refuses a lens whose grouping is not Ward, with the reason.
+- The methods list describes each grouping the way it describes each reduction: a short label, a
+  sentence, whether it has a tree, whether the seed matters, its largest k, its settings.
+- **One visible side effect, in Build (frozen):** its form prints the groupings the backend lists
+  as one grey line under "Grouping and site". The line follows the list, so it will name three
+  groupings where it named one, though Build's form goes on building Ward only. No file of
+  Build's changes. The alternative is a second, one-entry list kept in the backend for Build
+  until it retires. Told to Andrew with this step's summary.
+- Not in this step: leaving agreement across seeds empty for a lens with no chance in it (B3);
+  anything in the app (B4).
+
+**Built, and what the checks showed (the same day):**
+- `backend/src/services/lenses/groupings.py` is new. Ward's tree and its cut, and the k
+  suggestions, moved into it from `fit.py`; spectral and k-means are the two other groupings. The
+  build, the versions, the validation's folds and seeds, the self-check, the preview and the
+  raw-space comparison's two functions all go through it.
+- `backend/tests/test_lens_groupings.py` holds 12 tests (19 cases), all passing: the twelve of the
+  check decision. All six kinds of lens pass the build's own self-check at 100 items, UMAP with
+  spectral among them (the one kind B0 had not probed with ten eigenvectors).
+- The backend's whole suite: 393 passed and the one expected failure (373 before; 19 new cases,
+  and the import check now counts the new module). One older test changed in what it expects: a
+  record's settings now hold `grouping_neighbors` (empty for Ward). ruff is clean; mypy is clean
+  from a fresh cache, over 100 files.
+- **Ward unchanged, shown beyond the unit test.** B1's comparison again: the tests' synthetic
+  capture built twice (the form's settings; settings per layer with a cosine layer), each lens
+  validated on two seeds, a second capture read through one, with the code at `83b0a51` and with
+  this step's. All 16 saved arrays are identical (embeddings, trees, nodes, raw space's cuts, the
+  reading's places, neighbours, distances and percentiles), and so are the records compared
+  (suggestions, self-checks, validation layers, comparisons, the files in `fit/`). A scratch
+  check, not kept.
+- The backend was restarted on the new code, without the model (task `bjw3efvnr`). Live: the
+  three groupings are listed with what each needs; the tank capture's sixteen lenses list as
+  before (the ten lenses say any k and levels; the mass-mean lens and the five legacy schemas say
+  no versions). Four one-layer previews on the tank capture at L13 ran through the job worker,
+  held out at k 5 against the label, on stratified folds (the weaker kind), one layer and one k,
+  so a first look and not a result:
+
+  | | AMI | kappa | seconds |
+  |---|---|---|---|
+  | PCA 50, k-means | 0.49 | 0.59 | 3.7 |
+  | PCA 50, spectral | 0.48 | 0.56 | 2.6 |
+  | UMAP, Ward (today's request) | 0.44 | 0.52 | 23.6 |
+  | UMAP, k-means | 0.47 | 0.61 | 22.8 |
+
+  (B1's preview of PCA 50 with Ward, the same layer and k: 0.49 and 0.57.) Three requests were
+  refused as designed, each 422: a preview at k 21 with k-means, a build asking k-means for
+  levels (the reply gives the reason), and k-means sent neighbours.
+- `/verify`: the static and unit gate passes; its live smoke was not run, the MUD's containers
+  being stopped.
+
+**Changed from the particulars above while building:**
+- The suggestions' `levels` being an empty list for a grouping without a tree was the design;
+  what follows from it is that the refusal has to come from the grouping, not from the
+  suggestions: `resolve_k` takes the lens's grouping, and one function (`check_k`) refuses in
+  three places (a build's request, a preview's request, a new version).
+- A preview also refuses a k above 20 for a grouping without a tree, so it shows no k that a
+  lens built from it could not hold.
+- The methods list's top-level `defaults` gain `grouping: ward`.
+
+**Not tested, and why:**
+- No lens without a tree was built on a real capture through the live route, and no new version
+  was cut on a real lens: the first ones are B6's, and either now would leave a throwaway to
+  remove by hand. The tests build them on the synthetic capture, through the routes.
+- The app: nothing of it changed and its suite was not run. Build's grey line under "Grouping and
+  site" now reads "Ward; Spectral; K-means" (it prints the backend's list); not looked at in the
+  browser, and pictured with B4's walk of Build.
+- sklearn warns that a graph is not fully connected when spectral meets well-separated groups
+  (the planted layer, the tests' capture); the comparison's spectral always did. The warning goes
+  to the job's log; the groups are the planted ones.
+- Until B3: tuning refuses a lens whose grouping is not Ward; a lens with no chance in it (PCA
+  with Ward) would show agreement across seeds as 1.00; validating a PCA lens through the route
+  is still refused with a mass-mean lens's message (a test of the lens's kind B3 replaces); node
+  details, the axes analysis and the analysts' packets still ask a lens for its kind.

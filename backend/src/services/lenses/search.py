@@ -444,6 +444,16 @@ def _search(p: LensSearchParams, manifest: Any, view: Any, design: Any, codes: A
     }
 
 
+def ward_only(name: str, manifest: Any) -> None:
+    """The search scores its candidates with Ward and builds a Ward lens, so it refuses a lens
+    with another grouping rather than tune it as if it were Ward's."""
+    from services.lenses.groupings import grouping
+
+    if manifest.settings.grouping != "ward":
+        raise ValueError(f"'{name}' groups its layers by {grouping(manifest.settings.grouping).label}: a search "
+                         "keeps its lens's grouping, and so far it can keep only Ward's")
+
+
 def run_search(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     """The `lens_search` job: see the module notes."""
     from services.lenses.build import build_lens
@@ -458,6 +468,7 @@ def run_search(params: Dict[str, Any], ctx: Any) -> Dict[str, Any]:
     manifest = read_manifest(source)
     if manifest.kind != "umap":
         raise ValueError(f"'{p.source_lens}' is a mass-mean lens; only UMAP lenses are tuned")
+    ward_only(p.source_lens, manifest)
     design = resolve_holdout(source, manifest, p.family_field, p.whole_families)
     if p.test_share is not None:
         design = design.model_copy(update={"test_share": p.test_share})

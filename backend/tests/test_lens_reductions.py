@@ -120,7 +120,8 @@ def test_a_pca_build_finds_the_classes_names_its_reduction_and_opens(lake: Path)
         "embed.npz", "pca_L00.npz", "pca_L01.npz", "pca_L02.npz", "top4.npz", "ward.npz"]
     manifest = read_manifest(folder)
     assert manifest.kind == "pca" and isinstance(manifest.settings, PcaLensSettings)
-    assert manifest.settings.model_dump() == {"seed": 42, "grouping": "ward", "per_layer": None, "sources": None,
+    assert manifest.settings.model_dump() == {"seed": 42, "grouping": "ward", "grouping_neighbors": None,
+                                              "per_layer": None, "sources": None,
                                               "reduction": "pca", "components": 5}
     assert manifest.self_check and manifest.self_check["passed"]
     assert "umap-learn" not in manifest.provenance.libraries and "scikit-learn" in manifest.provenance.libraries
