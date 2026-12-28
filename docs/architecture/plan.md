@@ -131,7 +131,9 @@ to Claude by this computer's permission rules; they go when he runs the one line
 mass-mean lens with one axis per value and a lens made by logistic regression, which Andrew added
 to the sources that day [LENS-62, LENS-63]. Their short plan was written the same day
 ([below](plan.md#designed-values)), after a calculation on the tank capture of what each would
-read; nothing is built, and it waits for his word on two questions (L71, L72).
+read. He approved it that evening as designed (L71), with the old Build page left as it is (L72);
+building began with its reading and design step, and the backend is open for these two sources
+only.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -207,7 +209,7 @@ the vocabulary set (L50) [ORDER-21].
 |---|---|---|
 | 1 | Finish the work that needs no model | done 2026-10-20: attention's test, and the four re-scores written up |
 | 2 | The two documents | done; Andrew's review through the boxes goes on alongside the new app (L38.1) |
-| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 to 5 done by 2026-10-29: the floor plan and its map, the shell, the MUD's rooms, the AI scientists, the studies room; step 6, the observatory, built 2026-12-20 and kept as built 2026-12-21, with two approved changes and Claude's picks from the critics' suggestions to build; beside it the labelling of the demonstration lenses, starting with a vocabulary run; step 7, the lens workshop: the room and the layers at a glance built and walked 2026-12-27, the new kinds of lens built the same day in the backend and in the room's form, their skill's lines written and their first lenses built on the whole tank capture on 2026-12-28; the plan closed with its report that day (the throwaway lenses' removal waits for Andrew's own hand); the two new lens sources (a mass-mean lens with one axis per value, L68, and a lens made by logistic regression) planned on 2026-12-28 and waiting for L71 and L72 |
+| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 to 5 done by 2026-10-29: the floor plan and its map, the shell, the MUD's rooms, the AI scientists, the studies room; step 6, the observatory, built 2026-12-20 and kept as built 2026-12-21, with two approved changes and Claude's picks from the critics' suggestions to build; beside it the labelling of the demonstration lenses, starting with a vocabulary run; step 7, the lens workshop: the room and the layers at a glance built and walked 2026-12-27, the new kinds of lens built the same day in the backend and in the room's form, their skill's lines written and their first lenses built on the whole tank capture on 2026-12-28; the plan closed with its report that day (the throwaway lenses' removal waits for Andrew's own hand); the two new lens sources (a mass-mean lens with one axis per value, L68, and a lens made by logistic regression) planned on 2026-12-28 and approved the same day (L71, L72); in hand |
 | 4 | Slice 2, capture and jobs | needs the GPU |
 | 5 | Slice 3, the builder for sentence sets and scenarios | |
 | 6 | Slice 4, agents in scenarios | |
@@ -233,12 +235,13 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-Two are open, on [the design page](design.md#decisions-needed), with the standing last question
-(L25). Both are about [the plan for the two new lens sources](plan.md#designed-values):
-- **L71:** whether they go ahead as designed (nodes and flows, the lens's own items placed by
-  their held-out answers) or in a smaller form (positions and the score only).
-- **L72:** whether the old Build page is left as it is, where such lenses would show with four
-  buttons that do not apply, or leaves them out of its list.
+None is open but the standing last question (L25), on
+[the design page](design.md#decisions-needed).
+
+L71 and L72 were answered on 2026-12-28, each Claude's recommendation, both about
+[the plan for the two new lens sources](plan.md#designed-values): they go ahead as designed
+(nodes and flows, the lens's own items placed by their held-out answers), and the old Build
+page is left as it is, where such lenses will show with four buttons that do not apply.
 
 L69 and L70 were answered on 2026-12-27 and 2026-12-28, each Claude's recommendation: the two
 lines the old Build form prints from the backend's list keep the words they gained with the new
@@ -557,7 +560,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 4 | The characters | a character written for each non-player character (the greeter, an AI with a form, L38.3; each department's AI scientists), each placed in its room as a character visitors can look at and read about; their minds come with slice 11 [MUD-31, ROOM-18]. Reshaped by Andrew on 2026-10-28: a roster of scientists of many views, brainstormed with him department by department, and a cold storage room (below) [MUD-33 to MUD-38, ROOM-27, ORDER-25] |
 | 5 | The studies room | every study from `GET /api/studies`, with its question, sets, captures, lenses, findings, ledger, status, showcase and department [STUDY-3, STUDY-4, ROOM-17]. **Done 2026-10-29:** list plus details, notes read in the room (`GET /api/studies/<id>/notes`, only the notes a study names), the showcase figure, `study <name>` in the jump box, a board of every study in the MUD's studies room, and study files for the three studies that had none (Andrew's answers to four questions) |
 | 6 | The observatory | everything in Layers, laid out with folding panels and the details panel; attention's write as a lens source with its Sankey as the attention row, and brought by attention on the expert node cards (approved 2026-12-21, L35.1 and L35.2) [ROOM-3, LENS-55, LENS-56, APP-37]. **Built 2026-12-20** (below) and kept as built 2026-12-21; the network of latent space shown in it since 2026-12-21 [ROOM-35]; the attention row and the share brought by attention built on 2026-12-22 by a plan of their own (L50) [ORDER-21, ROOM-37] |
-| 7 | The lens workshop | everything in Build [ROOM-4]; the new kinds of lens with it [LENS-58, LENS-59]. **Approved 2026-12-27; the room and the layers at a glance built and walked the same day** ([below](plan.md#step-7)); the new kinds of lens designed that night and built by 2026-12-28, with their first lenses on the whole tank capture; the plan closed that day with the walk run whole and its report (`docs/testing/reports/new-app-step-7-new-kinds.md`), the throwaway lenses' removal waiting for Andrew's own hand; next, as a small step of its own, a mass-mean lens with one axis per value [LENS-62] and a lens made by logistic regression [LENS-63]: [planned on 2026-12-28](plan.md#designed-values), waiting for L71 and L72 |
+| 7 | The lens workshop | everything in Build [ROOM-4]; the new kinds of lens with it [LENS-58, LENS-59]. **Approved 2026-12-27; the room and the layers at a glance built and walked the same day** ([below](plan.md#step-7)); the new kinds of lens designed that night and built by 2026-12-28, with their first lenses on the whole tank capture; the plan closed that day with the walk run whole and its report (`docs/testing/reports/new-app-step-7-new-kinds.md`), the throwaway lenses' removal waiting for Andrew's own hand; next, as a small step of its own, a mass-mean lens with one axis per value [LENS-62] and a lens made by logistic regression [LENS-63]: [planned on 2026-12-28](plan.md#designed-values), approved the same day (L71, L72), in hand |
 | 8 | The departments | the four department rooms, each opening the shared rooms with its own studies loaded and showing its boards; the polysemy lab stays its own room inside linguistics, with its view [ROOM-15, ROOM-17, ROOM-21] |
 | 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24] |
 | 10 | The library | the papers and articles we write [ROOM-5] |
@@ -1167,9 +1170,10 @@ the tank capture (named `walk-…`) are lake data and stay until he says what to
 
 ### The two new lens sources: the plan {#designed-values}
 
-Planned on 2026-12-28; **nothing is built**; it waits for Andrew's word on two questions (L71,
-L72, on [the design page](design.md#decisions-needed)). The full plan is
-`docs/plans/designed-value-lenses.md`. The backend stays closed until he approves it.
+Planned on 2026-12-28 and **approved by Andrew the same day** as designed (L71), with the old
+Build page left as it is (L72). The full plan is `docs/plans/designed-value-lenses.md`; its
+run log is `docs/designed-value-lenses.md`. The backend is open for these two sources only.
+Nothing is built yet: the work is at its first step, reading and design.
 
 **What it is.** A mass-mean lens with one axis per value (L68) [LENS-62] and a lens made by
 logistic regression [LENS-63] are both told the design: at each layer they fit one direction for
@@ -1225,10 +1229,10 @@ design did not name, so it stands beside the other lenses, never in their place 
 
 | Where | Today | The proposal | Status |
 |---|---|---|---|
-| The workshop's new-lens panel | a switch of two: nodes per layer, one mass-mean axis | a third choice, designed values, with its own short form | new (waiting for L71) |
-| The workshop's list | three groups | a fourth group for these lenses, so one approach is shown at a time | new (waiting for L71) |
-| The bench, the compare chart, the observatory | lenses with nodes; mass-mean axes on the bench | these lenses too: results, positions, their line, their flows | new (waiting for L71) |
-| Build (frozen) | lists every lens of the capture | would list these as lenses with nodes; four of its buttons (tune, rebuild with, k per layer, axes) do not apply and answer with the backend's refusal | changed (waiting for a decision, L72) |
+| The workshop's new-lens panel | a switch of two: nodes per layer, one mass-mean axis | a third choice, designed values, with its own short form | new (approved); not built yet |
+| The workshop's list | three groups | a fourth group for these lenses, so one approach is shown at a time | new (approved); not built yet |
+| The bench, the compare chart, the observatory | lenses with nodes; mass-mean axes on the bench | these lenses too: results, positions, their line, their flows | new (approved); not built yet |
+| Build (frozen) | lists every lens of the capture | lists these as lenses with nodes; four of its buttons (tune, rebuild with, k per layer, axes) do not apply and answer with the backend's refusal | changed (approved, 2026-12-28); not built yet |
 
 **How sure.**
 
@@ -1245,11 +1249,11 @@ design did not name, so it stands beside the other lenses, never in their place 
 | A build is quick | mass-mean: seconds. Logistic regression: 1.1 seconds a fit, so 1.5 to 3 minutes for 500 items | 85%. Larger captures and axes with many values: not measured |
 | The design is maintainable | one module beside today's mass-mean one; the reductions' and groupings' interfaces are not bent to take a fit that needs labels. Known smell, flagged: two mass-mean code paths until the two-value lens is folded in | 85% |
 
-**What needs his word.** L71: go ahead as designed (nodes and flows by held-out answers), or the
-smaller form (positions and the score only); Claude recommends the first. L72: leave the old
-Build page as it is, or leave these lenses out of its list (one line in Build's file, an
-exception to its freeze); Claude recommends leaving it. The walk again builds two small
-throwaway lenses named `walk-…`, which stay until he removes them by hand (L65).
+**What needed his word, and his answers (2026-12-28).** L71: go ahead as designed, with nodes
+and flows by held-out answers (the other choice was a smaller form, positions and the score
+only). L72: the old Build page is left as it is (the other choice was one line in Build's file
+to leave these lenses out of its list). Each is Claude's recommendation. The walk again builds
+two small throwaway lenses named `walk-…`, which stay until he removes them by hand (L65).
 
 **Not in this plan:** cards and reports on these lenses; any search of logistic regression's
 strength; the axes analysis and the disagreement marks from such a lens; other captures.
@@ -1810,6 +1814,9 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-28:** the plan for the two new lens sources approved by Andrew as designed (L71), the
+  old Build page left as it is (L72); the backend opened for these two sources only, and the
+  work begun at its reading and design step [LENS-62, LENS-63].
 - **2026-12-28:** the two new lens sources planned (a mass-mean lens with one axis per value, and
   a lens made by logistic regression), as one family, after a read-only calculation on the tank
   capture of what each would read (0.68 and 0.79 κ on the label, held out, where the best lens
