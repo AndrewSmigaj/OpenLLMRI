@@ -1,0 +1,24 @@
+session_1434a9be: 499 items, 24 layers, folds: stratified, identical texts kept together
+the lens drawn for scale: tank-k5-pca50-kmeans, held-out kappa on the label 0.519 (mean over layers)
+
+axis 'label' (5 values: aquarium, clothing, scuba, septic, vehicle)
+  read                                       mean kappa   best (layer)  own items right   moves per item, held out / own
+  mass-mean, each value against the rest          0.677    0.752 (L16)          0.761                1.77 / 1.68
+  mass-mean, the rest balanced                    0.678    0.754 (L16)          0.761                1.75 / 1.67
+  nearest class mean                              0.667    0.750 (L21)          0.747                1.81 / 1.74
+  logistic regression                             0.787    0.830 (L10)          0.994                1.38 / 0.10
+
+axis 'register' (3 values: casual, narrative, technical)
+  read                                       mean kappa   best (layer)  own items right   moves per item, held out / own
+  mass-mean, each value against the rest          0.572    0.707 (L18)          0.747                1.73 / 1.67
+  mass-mean, the rest balanced                    0.566    0.702 (L18)          0.743                1.81 / 1.72
+  nearest class mean                              0.561    0.698 (L18)          0.734                1.83 / 1.74
+
+axis 'structure' (2 values: action, description)
+  read                                       mean kappa   best (layer)  own items right   moves per item, held out / own
+  mass-mean, each value against the rest          0.361    0.472 (L21)          0.722                1.46 / 1.37
+  mass-mean, the rest balanced                    0.361    0.472 (L21)          0.722                1.46 / 1.37
+  nearest class mean                              0.361    0.472 (L21)          0.722                1.46 / 1.37
+
+logistic regression on the label equals the stored ceiling at 24 of 24 layers (stored mean 0.787)
+seconds for all layers: mass-mean 6.6 (18 fits a layer, three reads each), logistic regression 162.9 (6 fits a layer); wall 87.3 with 2 workers

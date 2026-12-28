@@ -101,6 +101,46 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
+### L71. The two new lens sources: go ahead as planned? [Open]
+
+Status: planned on 2026-12-28, nothing built. The plan is on the plan page
+([the two new lens sources](plan.md#designed-values)). In short: a mass-mean lens with one axis
+per value [LENS-62] and a lens made by logistic regression [LENS-63] are built as one family.
+At every layer each fits one direction for each value of one designed axis, reads any capture as
+a position on every direction, and answers with the value an item sits highest on. Measured on
+the tank capture before planning (the label, held out, mean κ over the layers): logistic
+regression 0.79, mass-mean with one axis per value 0.68, the best lens with nodes 0.52. On the
+register, which cuts across the word's senses: 0.57 for mass-mean with one axis per value, 0.08
+to 0.17 for the lenses with nodes.
+
+The choice in it that is yours is whether such a lens has nodes and flows. As designed, a node is
+one value, the same nodes at every layer, and the lens's own items are placed by their held-out
+answers, each by a fit that did not see it; the flows then show where the read mistakes one value
+for another, and the lens opens in the observatory like any lens with nodes. (Placed by a fit on
+all the items, logistic regression gives 99.4% of them their own label at every layer, and the
+flows would be five straight bands.) The smaller form gives positions and the held-out score
+only, as today's two-value lens does.
+
+Going ahead opens the backend for these two sources only.
+
+- ( ) Go ahead as designed: nodes and flows, the lens's own items placed by their held-out answers (recommended)
+- ( ) Go ahead in the smaller form: positions and the score only; nodes and flows later if wanted
+- ( ) Not yet
+- ( ) Other
+
+### L72. The old Build page and the new lenses [Open]
+
+Status: changed (waiting for a decision). Build is frozen until the old views retire, and it
+lists every lens of the capture. A lens of the two new kinds would show there as a lens with
+nodes, and four of its buttons there do not apply to it (tune, rebuild with, k per layer, axes):
+pressed, each would answer with the backend's refusal in words. No file of Build's is touched for
+that, and the lens workshop shows such a lens with its own panels. The other way needs one line
+in Build's own file, an exception to its freeze.
+
+- ( ) Leave Build as it is: it goes away with the old views (recommended)
+- ( ) Leave the new lenses out of Build's list: one line in Build's file
+- ( ) Other
+
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -427,22 +467,29 @@ building [LENS-1].
   space being read. Building a lens is a course of trials, made by an agent or by a person. So
   the workshop keeps every approach to hand and shows one at a time, picked and switched, never
   all of them at once.
-- **A mass-mean lens with one axis per value** (decided 2026-12-27, L68; not planned in detail,
+- **A mass-mean lens with one axis per value** (decided 2026-12-27, L68; planned 2026-12-28,
   not built) [LENS-62]: on a set with more than two values, one axis per value, each value
   against the rest, built in one go. An item is read as its position on every axis, and the value
   whose axis it sits highest on is the lens's answer, which gives the held-out score the other
   approaches have, so mass-mean can sit in the compare chart beside them. It is a small step of
   its own after the new kinds of lens, with its own short plan (Claude's recommendation, chosen
-  by Andrew). Today's two-value lens stays as it is.
-- **A lens made by logistic regression** (decided 2026-12-28 that it joins the sources; not
-  planned in detail, not built) [LENS-63]: a linear read fitted at each layer on the designed
-  values of one axis. Claude's reading, to be settled in its plan: an item is read as its score
-  on every value, and as the value it scores highest on, which gives nodes and flows and the
-  held-out score the other approaches have. Today it is only the ceiling line in a validation
-  (0.79 κ on the tank capture, where the best lens of nodes reads 0.52). It finds the values the
-  design names and nothing else: a group the design did not name shows only in a lens that is
-  not told the labels, so it stands beside those lenses, not in their place. It is planned with
-  the mass-mean lens with one axis per value, its nearest relative.
+  by Andrew). Today's two-value lens stays as it is. Calculated on the tank capture before its
+  plan: held out, it would read the label at 0.68 κ (mean over the layers), and the register at
+  0.57, where the lenses with nodes read 0.08 to 0.17.
+- **A lens made by logistic regression** (decided 2026-12-28 that it joins the sources; planned
+  the same day, not built) [LENS-63]: a linear read fitted at each layer on the designed values
+  of one axis. Today it is only the ceiling line in a validation (0.79 κ on the tank capture,
+  where the best lens of nodes reads 0.52). It finds the values the design names and nothing
+  else: a group the design did not name shows only in a lens that is not told the labels, so it
+  stands beside those lenses, not in their place.
+- **The two as one family** (Claude's design in their plan, waiting for Andrew's word, L71)
+  [LENS-62, LENS-63]: both fit one direction for each value of one designed axis and differ only
+  in how. An item is read as its position on every direction, and as the value it sits highest
+  on, which gives nodes (one for each value, the same at every layer), flows and the held-out
+  score the other approaches have. The lens's own items are placed by their held-out answers,
+  each by a fit that did not see it: placed by a fit on all of them, logistic regression hands
+  99.4% of the tank items their own label at every layer, and the flows would say nothing. Such
+  a lens is validated as it is built, has no k to choose, and reads any capture at once.
 - **Lenses are used beyond the workshop** (Andrew, the same note) [LENS-61]: dashboards, analyses
   and other parts will read them. Claude's reading of it, for the second part's design: a lens of
   any kind says what it can answer (nodes per layer, flows, a space to place another capture in,
@@ -2426,6 +2473,10 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-28:** the two new lens sources planned as one family, with the numbers a calculation
+  on the tank capture gave for each; nothing built. Two questions put to Andrew: whether they go
+  ahead with nodes and flows or in a smaller form (L71), and what the old Build page does with
+  them (L72) [LENS-62, LENS-63].
 - **2026-12-28:** the lens workshop's plan closed with the walk run whole and the closing report
   for the new kinds of lens; nothing in the design changes. The throwaway lenses stay in the lake
   until Andrew removes them himself [LENS-58].
@@ -2912,4 +2963,14 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     not as null, so no reader in the app changes and the frozen Build page stays untouched; the
     lens's record is written without the field; records already in the lake are left as they
     are.
-  - open: the standing last question (L25).
+  - his word with the hand-over after that: the walk run whole, the thirteen throwaway lenses
+    removed, the closing report written, and old data that will not be used again cleaned up.
+    Carried out as far as this computer's rules allow: the delete was refused to Claude and not
+    done another way, so the lenses stay until he removes them himself; the old data was listed
+    with a verdict on each item for his yes, and nothing was removed [ORDER-6, WAY-11].
+  - his word with the last hand-over of the day: the two new lens sources are planned, and the
+    plan shown to him before anything is built [LENS-62, LENS-63]. Claude's own in that plan,
+    waiting for his word (L71, L72): that the two are one family; that a node is one value and
+    the lens's own items are placed by their held-out answers; what such a lens refuses; every
+    name in it.
+  - open: the two questions on that plan (L71, L72), and the standing last question (L25).

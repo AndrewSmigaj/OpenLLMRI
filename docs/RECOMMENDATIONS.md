@@ -1631,3 +1631,48 @@ schema has its own delete route, which refuses one that holds reports (`/cluster
 **Kept, needed:** every other capture (the studies' scripts read them), every other lens (the
 studies' results name them; all are small), the ten lenses this plan kept, the job records
 (15 MB) and the studies' folder.
+
+## 2026-12-28 — before the plan for the two new lens sources: what they would read on the tank capture
+
+Asked of today's tools before the plan was written, so its numbers are measured. Read-only: the
+script `docs/scratchpad/lens_linear_reads.py` builds nothing; its results are
+`docs/scratchpad/lens_linear_reads_tank.json`, `.txt` and `.png`. Each read is fitted on a fold's
+training items and scored on its held-out ones, on the folds the tank lenses' validations use
+(stratified, so weaker), over all 499 items and 24 layers.
+
+| Read of the label (5 values) | Mean κ over layers | Best layer | The lens's own items read right by a fit on all of them |
+|---|---|---|---|
+| logistic regression (the ceiling's model) | 0.787 | 0.830 (L10) | 99.4% |
+| mass-mean, one axis per value, each value against the rest | 0.677 | 0.752 (L16) | 76.1% |
+| the same, the rest taken as the mean of the other values' means | 0.678 | 0.754 (L16) | 76.1% |
+| the nearest class mean | 0.667 | 0.750 (L21) | 74.7% |
+| for scale: the best lens with nodes as built (`tank-k5-pca50-kmeans`) | 0.519 | 0.632 | |
+
+- **The check held.** The logistic line equals the stored validation's ceiling at 24 of 24
+  layers, so the folds and the scoring are the lenses' own and the other lines can be set beside
+  the lenses' scores.
+- **Mass-mean with one axis per value reads the label at 0.68,** between the lenses with nodes
+  (0.45 to 0.52 as built; 0.50 to 0.55 searched, on the four kinds with five draws) and logistic
+  regression (0.79), and level with raw space read plainly by its nearest items (0.70, the
+  calculation of the same day).
+- **How the rest is taken does not matter here** (0.677 against 0.678; the set is balanced), and
+  the nearest class mean reads the same within 0.01. So the plan keeps the decided form, each
+  value against all the other items.
+- **The other designed axes are where the designed reads stand apart.** Mass-mean with one axis
+  per value reads the register (3 values) at 0.57 mean and 0.71 at its best layer, and the
+  structure (2 values) at 0.36 and 0.47. The six lenses with nodes read the register at 0.08 to
+  0.17 mean at k 5 (0.28 to 0.32 at their best layer; 0.25 to 0.31 mean with each layer's best
+  k) and the structure at 0.00 to 0.06: their groups follow the sense of the word, and an axis
+  that cuts across it is nearly invisible to them. A read told the axis finds it.
+- **A lens of this kind must place its own items by their held-out answers.** Fitted on all its
+  items, logistic regression gives 99.4% of them their own label at every layer (2,880 directions
+  for 499 items), so its nodes would be the labels and its flows five straight bands: an item's
+  answer would change 0.1 times across the 24 layers. Held out, it changes 1.4 times. Mass-mean
+  does not have the problem (76% on its own items, 1.7 changes either way), and one rule for both
+  is simpler.
+- **Time:** 1.1 seconds a logistic fit (163 seconds of processor for 24 layers of six fits,
+  87 on the clock with two workers); all the mass-mean fits together took under 7 seconds.
+
+Not looked at: which values each read confuses (the script keeps scores, not answers); other
+captures; logistic regression on the register and the structure (the axes analysis already has a
+linear probe for every axis); a different strength of regularization than the ceiling's.
