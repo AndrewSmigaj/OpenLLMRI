@@ -138,6 +138,12 @@ def _mass_mean_build(params: Dict[str, Any], ctx: JobContext) -> Dict[str, Any]:
     return build_mass_mean(params, ctx)
 
 
+def _designed_values_build(params: Dict[str, Any], ctx: JobContext) -> Dict[str, Any]:
+    from services.lenses.designed_values import build_designed_values
+
+    return build_designed_values(params, ctx)
+
+
 def _lens_details(params: Dict[str, Any], ctx: JobContext) -> Dict[str, Any]:
     from services.lenses.details import build_details
 
@@ -174,6 +180,7 @@ KINDS: Dict[str, JobKind] = {
     "lens_axes": JobKind(lane="cpu", run=_lens_axes),
     "lens_preview": JobKind(lane="preview", run=_lens_preview),
     "mass_mean_build": JobKind(lane="cpu", run=_mass_mean_build),
+    "designed_values_build": JobKind(lane="cpu", run=_designed_values_build),
     "lens_details": JobKind(lane="cpu", run=_lens_details),
     "lens_analysis": JobKind(lane="llm", run=_lens_analysis),
     "lens_question": JobKind(lane="llm", run=_lens_question),

@@ -37,8 +37,9 @@ validation's ceiling at 24 of 24 layers; mass-mean with one axis per value 0.677
 
 ## State
 
-Approved 2026-12-28. Step 0, reading and design, is done: the design is in the plan's section
-"Designed after the reading". Nothing is built. Step 1, the build and the record, is next.
+Approved 2026-12-28. Steps 0 and 1 are done: the design is in the plan's section "Designed after
+the reading", and the backend builds a lens of designed values by either method, as a job, with
+its record, its validation and its readings. Step 2, everything else that reads a lens, is next.
 One question is open for Andrew (L73, the old Build page read more closely); it touches
 nothing before step 3.
 
@@ -49,8 +50,8 @@ Nothing.
 ## Checklist
 
 - [x] 0. Reading and design: every reader of a lens read whole; the record's shape and the two new `answers` entries written into the plan; the shapes checked against real records (the app's fixture is copied in step 3 from a real lens of step 1: none exists before)
-- [ ] 1. The build and the record: one module with the two fits, the build job, its route, readings at once; the options route lists each axis's values; the methods list names the two methods
-- [ ] 2. Everything that reads a lens: `answers` gains `values` and `supervised`; each route works on such a lens or refuses in plain words
+- [x] 1. The build and the record: one module with the two fits, the build job, its route, readings at once; the record's kind and field, and what such a lens answers; the options route lists each axis's values; the methods list names the two methods
+- [ ] 2. Everything that reads a lens: each route works on such a lens or refuses in plain words (the `answers` entries came with step 1)
 - [ ] 3. The workshop: the switch's third choice, the form, the list's group, the bench, the compare chart's line
 - [ ] 4. The observatory and the old pages: flows, the 3-D view, a node's panel; Build and Layers pictured, none of their files touched
 - [ ] 5. The skill, the first lenses, the records: `/cluster` gains the operation; three lenses on the whole tank capture; the report; the pages
@@ -63,7 +64,12 @@ At the plan's end:
 
 ## Lenses this plan made
 
-None yet.
+All on the tank capture, `session_1434a9be`. Throwaway (for Andrew's own removal, with the others
+named `walk-…`):
+
+- `walk-values-mass-mean`: mass-mean on the label, 100 items (20 of each sense), built by curl at
+  step 1's live check; 1.4 MB.
+- `walk-values-logistic`: logistic regression on the label, the same 100 items; 1.4 MB.
 
 ## Entries
 
@@ -137,3 +143,106 @@ before the workshop's step, so step 1 goes on.
 **Not done in this step, and why:** the app's fixture for such a lens. No lens of the new kinds
 exists until step 1, and a fixture is copied from a real record, so it is taken in step 3 from
 the list's entry for a lens step 1 built. No code was changed and no suite was run.
+
+### 2026-12-28 14:11 PST: step 1 begins, its check decision
+
+**Step 1's check decision: unit (the two fits against hand-worked examples and against
+scikit-learn's own scores; with two values the answer equals today's two-value lens's sign; no
+item of the lens is ever placed or read by a fit that saw it, shown to fail once; the limits and
+the fold refusal, each refused in words; a build leaves a whole lens that opens; a reading of
+the lens's own capture and of other items; the options and the methods list); measurement (on
+the tank capture, with the folds its lenses use, the mass-mean line equals the calculation's
+0.677 and the logistic line equals the stored validation's ceiling at 24 of 24 layers, from a
+committed read-only script that calls the module's own functions and builds nothing).**
+
+Why these: the fits and the held-out placing are the lens; a mistake there is silent (a lens
+whose items were placed by a fit that saw them would look excellent), so the critical test is
+the one shown to fail. The measurement ties the module to numbers already on record. No
+end-to-end walk in this step: nothing on screen changes until step 3.
+
+Two things settled while reading for this step, before code:
+
+- **The kind is one, the method inside it.** The record's `kind` is `designed_values` and the
+  method (`mass_mean` or `logistic`) sits in `fitted_on` beside the axis and its values. The
+  plan's section said the kind would be the method (`mass_mean_values`, `logistic`); one kind is
+  cleaner, since every test of `kind == "mass_mean"` in the app keeps meaning the two-value lens
+  exactly, and a third method would need no new kind. The plan's lines are corrected with this
+  step's commit.
+- **The `answers` entries come with this step, not the next.** A build ends by working out the
+  lens's pipes and hubs, which opens the lens as a lens with nodes; so what such a lens answers
+  must exist as soon as one can be built. Step 2 keeps every other reader and the refusals.
+- The folds' seed and count are the ones a validation uses (the lens settings' seed, 42 by
+  default; five folds when the items name no families), so the lens's line stands beside the
+  other lenses' on the same folds. The logistic model is defined once, in `raw.py`, for the
+  ceiling and for this lens.
+
+### 2026-12-28 14:31 PST: step 1 done, the build and the record
+
+**Built.** `backend/src/services/lenses/designed_values.py` (the two fits behind one shape, a
+layer's held-out placing, its scores, the plan of a build with its refusals, the job, readings at
+once, what the methods list says); in `store.py` the kind `designed_values`, the record's
+`fitted_on`, the two new answers (`values`, `supervised`), a seed read from the record whatever
+its kind, the headline on the lens's own axis (it now names its axis); in `raw.py` the ceiling's
+model defined once (`ceiling_model`), used by the ceiling and by this lens; the job kind
+`designed_values_build`; the route `POST /api/lenses/designed-values`, which refuses at once, in
+words, what cannot be built; `GET …/readings` answers for such a lens; the options route's
+`designed_axes` (each axis's values with their counts among the items the default filters keep);
+the methods list's `designed_values`. Today's two-value lens's code is not touched.
+
+**Unit: 12 tests in `backend/tests/test_lens_designed_values.py`, all passing.** A mass-mean
+direction against a hand-worked example (the value's mean at +1, the others' at -1); with two
+values, positions and answers equal to today's two-value lens's reading and sign; logistic
+directions equal to scikit-learn's own decision scores and to the ceiling's answers, with three
+values and with two; a layer places every item by the fit on the other folds (both methods); a
+build leaves a whole lens that opens as a lens with nodes (files, record, shapes, the planted
+values found, the validation's shape, the list's entry, flows, members); a lens on a categories
+field, and on some of an axis's values; seven refusals in words, and a wrong method and a missing
+capture refused by their own codes, with nothing queued; a reading
+keeps the lens's own items held out and reads every other item, and another capture, by the whole
+fit; the options and the methods list; the other kinds answer that they have no designed values.
+
+**The critical test, shown to fail once.** With the held-out placing replaced on purpose by the
+all-items fit (one line in `fit_layer`), three tests failed: the layer test for both methods, and
+`test_no_item_of_a_lens_is_placed_or_read_by_a_fit_that_saw_it` with `assert 1.0 < 0.6` (states
+that say nothing of the label, in more dimensions than items: the all-items fit hands every item
+its own label, where held out they sit at chance). The module was restored from its copy and the
+three pass.
+
+**Measurement, on the tank capture (499 items, 24 layers, its lenses' own stratified folds),**
+from `docs/scratchpad/designed_values_check.py`, which builds nothing (results beside it,
+`designed_values_check_tank.txt` and `.json`):
+
+| Read | Mean κ | The record | Layers equal |
+|---|---|---|---|
+| mass-mean on the label (5 values) | 0.677 | the calculation's 0.677 | 24 of 24 (κ to four decimals) |
+| mass-mean on the register (3 values) | 0.572 | 0.572 | 24 of 24 |
+| mass-mean on the structure (2 values) | 0.361 | 0.361 | 24 of 24 |
+| logistic regression on the label | 0.787 | the calculation's 0.787, and the ceiling stored in `tank-k5-n15`'s validation | 24 of 24, and against the ceiling κ, accuracy, worst fold and AMI all equal at 24 of 24 |
+
+An answer moves 1.77 times across the layers (mass-mean) and 1.38 (logistic), as calculated.
+The logistic fits took 113 s of processor time, 60 s on the clock with two workers.
+
+**Live, after a full restart of the backend (task `bnu2s3y0r`, without the model):** the methods
+list and the tank capture's designed axes serve the new entries; two requests that cannot be
+built were refused with their reasons and made nothing; one lens of each method was built by
+curl through the real job queue on 100 items (3.2 s and 4.6 s; 1.4 MB each; both under the
+holder script), and each was read back: the list's entry with its answers, 120 nodes in its
+flows, its routes, and a reading of the whole capture at once (499 items, the lens's 100 held
+out, 570 KB in 0.85 s).
+
+**The suites.** Backend: 418 passed, 1 expected failure (405 before; the new file's 12 with its
+parametrized one; two older tests that list a lens's answers exactly gained the two new
+entries). Lint clean; the type check clean in a new cache folder. The MUD's static gate passed;
+its live smoke was not run (the MUD's containers are stopped). The app's suite was not run: no
+file of the app changed.
+
+**Not tested, and why:** a capture with scene families beyond the synthetic one (the tank
+capture has none); more than five values or more than 499 items (times for larger captures are
+not measured); the app with the list's new entries (`fitted_on`, the two answers, the headline's
+`axis`): they are additions the app does not read yet, and steps 3 and 4 walk it. Until step 2,
+a lens of designed values opened through the other routes shows UMAP's starting settings in a
+figure's recipe and is not yet refused by validate, tune, a new k, the axes analysis, the marks
+or the cards: that is step 2's table, and the two throwaway lenses are what it will be run on.
+
+**Found on the way:** the type check does not take a `Field` default given by position for a
+model built in code (`Field(5, …)`): the new params spell it `default=5`.

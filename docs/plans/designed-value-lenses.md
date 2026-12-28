@@ -76,7 +76,7 @@ opened from, so the code that opens a lens needs no second path:
 
 | File | Holds |
 |---|---|
-| `lens.json` | the record: `kind` is the method (`mass_mean_values` or `logistic`); a new field `fitted_on` holds the axis, its values in order, the seed and the number of folds; no reduction or grouping settings (as the two-value lens has none); `versions: ["v1"]` |
+| `lens.json` | the record: `kind` is `designed_values`; a new field `fitted_on` holds the axis, its values in order, the method (`mass_mean` or `logistic`), the seed and the number of folds; no reduction or grouping settings (as the two-value lens has none); `versions: ["v1"]` |
 | `items.parquet` | the lens's items: those with one of the values on the axis, in capture order |
 | `fit/values.npz` | the directions fitted on all the items, for reading other captures: `weight` [layers, values, 2,880] and `offset` [layers, values]; a position is `state · weight + offset` for both methods |
 | `fit/embed.npz` | the lens's own items' held-out positions [layers, items, values]: the 3-D view draws them, as it draws any lens's own space |
@@ -166,7 +166,9 @@ So a lens of designed values answers: nodes and flows yes; `places` no (no readi
 5. Saving such a lens queues no reports.
 6. Names (Claude's proposals): the module `services/lenses/designed_values.py`, the job kind
    `designed_values_build`, the route `POST /api/lenses/designed-values`, the record's field
-   `fitted_on`, the kinds `mass_mean_values` and `logistic`.
+   `fitted_on`, and one kind, `designed_values`, with the method (`mass_mean` or `logistic`)
+   inside `fitted_on` (settled at step 1: every test of the two-value lens's kind keeps its
+   meaning, and a third method would need no new kind).
 7. **The old Build page, more exactly than L72's card said** (put to Andrew as L73). The card
    named four buttons that would refuse. Read closely: five buttons do not apply to such a lens.
    Two open shared panels (axes, report), which can say so in a sentence. Three open Build's own
@@ -187,8 +189,8 @@ the run log before any code.
 | Step | What | Check decision |
 |---|---|---|
 | 0. Reading and design | Every reader of a lens read whole (14 places in the backend and 14 files in the app ask what a lens answers or test its kind, listed from a search); the record's shape and the new `answers` entry written into this plan; a fixture copied from a real record. Shown to Andrew if it changes the plan | none (reading; its output is this plan's design section, which steps 1 and 2 test) |
-| 1. The build and the record | One module (`designed_values.py`) with the two fits, the build job, its route, readings at once; the record's new field and the two kinds; the options route lists each axis's values; the methods list names the two methods and the limits | unit (the fits against hand-worked examples; with two values the answer equals today's lens's sign; no item of the lens is ever placed or read by a fit that saw it, shown to fail once; the limits and the fold refusal); measurement (on the tank capture the mass-mean line equals the calculation's and the logistic line the stored ceiling, at 24 of 24 layers) |
-| 2. Everything that reads a lens | `answers` gains `values` and `supervised`; each reader in the table above either works on such a lens or refuses in plain words; saving queues no reports | unit (one table of routes and their outcomes on a lens of each new kind; the old kinds' suites unchanged) |
+| 1. The build and the record | One module (`designed_values.py`) with the two fits, the build job, its route, readings at once; the record's new field and kind, and what such a lens answers (a build ends by opening the lens for its pipes and hubs, so the answers come with it); the options route lists each axis's values; the methods list names the two methods and the limits. **Done 2026-12-28** | unit (the fits against hand-worked examples; with two values the answer equals today's lens's sign; no item of the lens is ever placed or read by a fit that saw it, shown to fail once; the limits and the fold refusal); measurement (on the tank capture the mass-mean line equals the calculation's and the logistic line the stored ceiling, at 24 of 24 layers) |
+| 2. Everything that reads a lens | each reader in the table above either works on such a lens or refuses in plain words (the five gates ask `supervised`; a new k and the marks gain their checks); saving queues no reports | unit (one table of routes and their outcomes on a lens of each new kind; the old kinds' suites unchanged) |
 | 3. The workshop | The new-lens panel's switch gains the choice; its form (axis, values, method, token position, name); the list's group; the bench (results per layer and per value, positions of any capture, open in the observatory); the compare chart's line; the helper that words such a lens, and the three shared components' branches | unit (the form's rules, a lens's panels, the compare line); e2e (the walk's new lines at 1600×900 and 1280×800, one lens of each method built from the room on about 100 items); capture (for the owner) |
 | 4. The observatory and the old pages | Opening such a lens where lenses with nodes open: flows, the 3-D view in the space of its positions, a node's panel. Build and Layers are pictured with one, none of their files touched | e2e (the walk's lines); capture (for the owner, beside a lens with nodes) |
 | 5. The skill, the first lenses, the records | `/cluster` gains the operation, each command run as written; three lenses on the whole tank capture (mass-mean on the label and on the register, logistic regression on the label), compared with the six kinds in the workshop; the report; the pages | e2e (the skill's commands as written); measurement (times, sizes, scores) |
@@ -209,7 +211,9 @@ the run log before any code.
 ```
 backend/src/services/lenses/designed_values.py    the two fits, the build job, readings at once
 backend/tests/test_lens_designed_values.py        its tests, and the table of routes
-backend/src/services/lenses/store.py          the two kinds, `fitted_on`, the two `answers` entries, the seed's accessor, the headline on the lens's own axis
+backend/src/services/lenses/store.py          the kind, `fitted_on`, the two `answers` entries, the seed's accessor, the headline on the lens's own axis
+backend/src/services/lenses/raw.py            the ceiling's model, defined once for the ceiling and this lens
+docs/scratchpad/designed_values_check.py      the read-only check against the tank capture's recorded numbers
 backend/src/services/lenses/view.py, routes.py, network.py, atlas.py, search.py, axes.py    one line or two each (the table above)
 backend/src/api/routers/analysis.py           the cards' gate
 backend/src/services/lenses/options.py        each axis's values with their counts; the two methods

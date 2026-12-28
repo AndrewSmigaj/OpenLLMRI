@@ -36,7 +36,8 @@ from services.lenses.validate import planted_layers, self_check
 
 ROWS = planted_layers(60, 64, 1)[0]
 A_NODE_LENS = {"nodes": True, "flows": True, "places": True, "versions": {"k_max": 40, "levels": True},
-               "position": False, "seeded": True}  # a UMAP lens's; PCA grouped by Ward has no seed in it
+               "position": False, "values": None, "supervised": False,
+               "seeded": True}  # a UMAP lens's; PCA grouped by Ward has no seed in it
 
 
 def build_pca(root: Path, name: str = "pca", **params: Any) -> Dict[str, Any]:
@@ -189,7 +190,7 @@ def test_records_from_before_reductions_were_named_read_as_umap_and_ward(lake: P
         LensManifest.model_validate(written | {"kind": "pca"})
     axis = LensManifest(name="axis", kind="mass_mean", session_id=SESSION)  # its settings are unused
     assert answers(axis) == {"nodes": False, "flows": False, "places": False, "versions": None, "position": True,
-                             "seeded": False}
+                             "values": None, "supervised": True, "seeded": False}
     assert summary(read_manifest(lens(lake)), lens(lake))["answers"] == A_NODE_LENS
 
 

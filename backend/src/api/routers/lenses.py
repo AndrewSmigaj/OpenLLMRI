@@ -18,6 +18,7 @@ from pydantic import BaseModel, Discriminator, Field, RootModel, Tag
 
 from services.lenses.build import PcaBuildParams, UmapBuildParams
 from services.lenses.data import LensFilters
+from services.lenses.designed_values import DesignedValuesParams
 from services.lenses.preview import PreviewParams
 from services.lenses.reductions import reduction_of
 from services.lenses.view import LensView
@@ -520,6 +521,40 @@ def build_mass_mean_lens(request: Request, body: MassMeanRequest) -> Dict[str, A
     return {"job_id": job.id, "session_id": session, "name": body.name}
 
 
+class DesignedValuesRequest(DesignedValuesParams):
+    created_by: str = "app"
+
+
+@router.post("/lenses/designed-values", status_code=202)
+def build_designed_values_lens(request: Request, body: DesignedValuesRequest) -> Dict[str, Any]:
+    """Start building a lens of designed values in the background: one direction for each value of
+    `axis` (the label, or a categories field), fitted by `method` (GET /lenses/methods lists them).
+    A request that cannot be built (no such axis or value, too few items of a value, folds that
+    would hide a value from a fit) is refused here, in words, before any job starts."""
+    from services.jobs.scheduler import JobScheduler
+    from services.lenses.data import session_dir
+    from services.lenses.designed_values import plan_build
+    from services.lenses.store import lens_dir, valid_name
+
+    try:
+        session = session_dir(body.session_id).name
+        if not valid_name(body.name):
+            raise ValueError(f"not a lens name: {body.name!r} (lower-case letters, digits, - and _)")
+        if lens_dir(session, body.name).exists():
+            raise FileExistsError(f"Lens '{body.name}' already exists in {session}")
+        plan_build(body)
+    except (FileNotFoundError, FileExistsError, ValueError) as e:
+        raise _fail(e)
+    scheduler: JobScheduler = request.app.state.jobs
+    for job in scheduler.store.list():
+        same = job.params.get("name") == body.name and job.params.get("session_id") in (session, body.session_id)
+        if job.kind == "designed_values_build" and job.state in ("queued", "running") and same:
+            raise HTTPException(status_code=409, detail=f"Lens '{body.name}' is already being built ({job.id})")
+    params = body.model_dump(exclude={"created_by"}) | {"session_id": session}
+    job = scheduler.submit("designed_values_build", params, created_by=body.created_by)
+    return {"job_id": job.id, "session_id": session, "name": body.name}
+
+
 class ReadRequest(BaseModel):
     target: Optional[str] = None  # the capture to read; the lens's own (its other steps) by default
     key: Optional[str] = None  # the reading's name; made from the target and filters when not given
@@ -568,16 +603,23 @@ def lens_readings(session_id: str, name: str, target: Optional[str] = None, posi
                   key: Optional[str] = None, version: Optional[str] = None, rank: int = 1) -> Dict[str, Any]:
     """A lens's readings. A mass-mean lens reads any capture (`target`, its own by default) at once:
     each item's position along the contrast at every layer, class means at -1 and +1. A lens of
-    nodes serves a reading made by POST (`key`; the summary lists them): each item's node at every
-    layer at `version`, its share of the vote, how far out it sits, and its expert at `rank`."""
+    designed values reads any capture at once too: each item's position on every value's direction
+    and the value it sits highest on, the lens's own items by their held-out positions. A lens
+    that finds its own nodes serves a reading made by POST (`key`; the summary lists them): each
+    item's node at every layer at `version`, its share of the vote, how far out it sits, and its
+    expert at `rank`."""
+    from services.lenses import designed_values
     from services.lenses.massmean import readings
     from services.lenses.readout import list_readings, serve_reading
     from services.lenses.store import answers, lens_dir, read_manifest
 
     try:
         folder = lens_dir(session_id, name)
-        if answers(read_manifest(folder))["position"]:
+        can = answers(read_manifest(folder))
+        if can["position"]:
             return readings(folder, target or session_id, position)
+        if can["values"]:
+            return designed_values.readings(folder, target or session_id, position)
         if key is None:
             made = [r["key"] for r in list_readings(folder)]
             raise ValueError(f"name a reading with ?key= ({', '.join(made) if made else 'none made yet: POST one'})")

@@ -104,13 +104,20 @@ def neuron_features(train: Array, test: Array, labels: Array, seed: int,
     return pca_features(train[:, keep], test[:, keep], seed, NEURON_PCS, method)
 
 
-def ceiling(train: Array, labels: Array, test: Array, seed: int) -> Array:
-    """Logistic regression's predictions for the held-out items."""
+def ceiling_model(train: Array, labels: Array, seed: int) -> Tuple[Any, Any]:
+    """The supervised ceiling's model, fitted: a scaler that standardizes every neuron, and a
+    logistic regression on the standardized states. A lens made by logistic regression is this
+    same model (services/lenses/designed_values.py), so the two read alike."""
     from sklearn.linear_model import LogisticRegression
     from sklearn.preprocessing import StandardScaler
 
     scaler = StandardScaler().fit(train)
-    model = LogisticRegression(max_iter=2000, random_state=seed).fit(scaler.transform(train), labels)
+    return scaler, LogisticRegression(max_iter=2000, random_state=seed).fit(scaler.transform(train), labels)
+
+
+def ceiling(train: Array, labels: Array, test: Array, seed: int) -> Array:
+    """Logistic regression's predictions for the held-out items."""
+    scaler, model = ceiling_model(train, labels, seed)
     predicted: Array = model.predict(scaler.transform(test))
     return predicted
 

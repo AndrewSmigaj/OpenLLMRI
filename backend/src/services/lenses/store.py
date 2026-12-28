@@ -11,6 +11,10 @@ A lens is a folder in its capture's session: `<session>/lenses/<name>/`.
   and the model's own top-4 routing (`top4.npz`).
 - `v1/`, `v2/`, ...: one folder per choice of k, each with `version.json` and `assign.npz`.
   A saved version never changes, and is also copied into the repo under `data/lenses/`.
+
+A lens fitted on the designed values has no reduction or grouping to keep: a mass-mean lens holds
+its contrast's axes (services/lenses/massmean.py), and a lens of designed values each value's
+direction with its one version, v1 (services/lenses/designed_values.py).
 """
 
 from __future__ import annotations
@@ -152,11 +156,29 @@ class Provenance(BaseModel):
     libraries: Dict[str, str] = Field(default_factory=dict)
 
 
+class FittedOn(BaseModel):
+    """What a lens of designed values was fitted on: one designed axis (the label, or a field of
+    the items' categories), its values in the order of the lens's nodes, and how each value's
+    direction was fitted. The seed and the fold count made the folds its own items were held out
+    on (stratified folds draw with the seed; family folds do not)."""
+    axis: str
+    values: List[str]
+    method: Literal["mass_mean", "logistic"]
+    seed: int = 42
+    n_folds: int = 5
+
+
+# The kinds fitted on the designed values: validated as they are built, with no settings to search
+SUPERVISED_KINDS = ("mass_mean", "designed_values")
+
+
 class LensManifest(BaseModel):
     format_version: int = FORMAT_VERSION
     name: str
-    kind: Literal["umap", "pca", "mass_mean"] = "umap"  # the instrument: a reduction's name, or one contrast
+    # the instrument: a reduction's name, one contrast, or one direction for each value of an axis
+    kind: Literal["umap", "pca", "mass_mean", "designed_values"] = "umap"
     contrast: Optional[Dict[str, str]] = None  # mass-mean lenses: {"label_a": ..., "label_b": ...}
+    fitted_on: Optional[FittedOn] = None  # lenses of designed values: the axis, its values, the method
     session_id: str
     capture: Dict[str, Any] = Field(default_factory=dict)
     site: LensSite = Field(default_factory=LensSite)
@@ -173,16 +195,31 @@ class LensManifest(BaseModel):
 
     @property
     def has_settings(self) -> bool:
-        """A lens of nodes has its reduction's and its grouping's settings. A mass-mean lens has one
-        contrast and nothing to set: its `settings` field holds the starting values only because
-        every record has the field, and it is never read, written to disk or served."""
-        return self.kind != "mass_mean"
+        """A lens that finds its own groups has its reduction's and its grouping's settings. A lens
+        fitted on the designed values (one contrast, or one direction per value) has nothing to
+        set: its `settings` field holds the starting values only because every record has the
+        field, and it is never read, written to disk or served."""
+        return self.kind not in SUPERVISED_KINDS
+
+    @property
+    def seed(self) -> int:
+        """The seed whatever reads the lens draws with (permutations, folds): the one its own
+        folds were drawn with, else its settings'."""
+        return self.fitted_on.seed if self.fitted_on is not None else self.settings.seed
+
+    def record(self) -> Dict[str, Any]:
+        """The record as it is written and served: without settings when the lens has none."""
+        return self.model_dump(exclude=None if self.has_settings else {"settings"})
 
     @model_validator(mode="after")
     def _kind_names_the_reduction(self) -> "LensManifest":
-        """A lens of nodes is named by its reduction, which its settings name too."""
+        """A lens of nodes is named by its reduction, which its settings name too; a lens of
+        designed values says what it was fitted on, and no other kind does."""
         if self.has_settings and self.settings.reduction != self.kind:
             raise ValueError(f"a {self.kind} lens with {self.settings.reduction} settings")
+        if (self.kind == "designed_values") != (self.fitted_on is not None):
+            raise ValueError(f"a {self.kind} lens {'without' if self.fitted_on is None else 'with'} "
+                             "the designed values it was fitted on")
         return self
 
 
@@ -217,7 +254,7 @@ def read_manifest(folder: Path) -> LensManifest:
 
 
 def write_manifest(folder: Path, manifest: LensManifest) -> None:
-    """A lens's record. A mass-mean lens's is written without settings: it has none."""
+    """A lens's record. One fitted on the designed values is written without settings: it has none."""
     without = None if manifest.has_settings else {"settings"}
     _write_text_atomic(folder / "lens.json", manifest.model_dump_json(indent=2, exclude=without))
 
@@ -329,32 +366,46 @@ def answers(manifest: LensManifest) -> Dict[str, Any]:
     - `versions`: a new k is a new version with no refit, for any k up to `k_max` (the items, or
       the cuts a grouping without a tree keeps); `levels` says whether its grouping has a tree
       whose clear levels can suggest k. None: it has no k;
-    - `position`: it reads any capture as a position on one contrast, with no job;
+    - `position`: it reads any capture as a position on one contrast, with no job, and has no nodes;
+    - `values`: it reads any capture, with no job, as a position on every value of one designed
+      axis, and its nodes are those values: the axis, its values in the nodes' order, and the
+      method that fitted them. None: its nodes, if it has any, are groups it found;
+    - `supervised`: it was fitted on the designed values and validated as it was built, so there
+      is nothing to validate again, search, or check against the design (the axes analysis, the
+      marks against raw space, the cards);
     - `seeded`: another seed gives another lens (its reduction's chance, or its grouping's), so
       agreement across seeds says something. False: it is the same lens on every run.
     """
     if manifest.kind == "mass_mean":
         return {"nodes": False, "flows": False, "places": False, "versions": None, "position": True,
-                "seeded": False}
+                "values": None, "supervised": True, "seeded": False}
+    if manifest.fitted_on is not None:
+        fitted = manifest.fitted_on
+        return {"nodes": True, "flows": True, "places": False, "versions": None, "position": False,
+                "values": {"axis": fitted.axis, "values": fitted.values, "method": fitted.method},
+                "supervised": True, "seeded": False}
     name = manifest.settings.grouping
     return {"nodes": True, "flows": True, "places": True,
             "versions": {"k_max": largest_k(name, manifest.n_items), "levels": grouping(name).has_tree},
-            "position": False,
+            "position": False, "values": None, "supervised": False,
             "seeded": reduction(manifest.settings.reduction).seeded or grouping(name).seeded}
 
 
+# a legacy schema: its stored nodes and nothing more
 LEGACY_ANSWERS: Dict[str, Any] = {"nodes": True, "flows": True, "places": False, "versions": None,
-                                  "position": False, "seeded": True}  # a legacy schema: its stored nodes and nothing more
+                                  "position": False, "values": None, "supervised": False, "seeded": True}
 
 
 def summary(manifest: LensManifest, folder: Path) -> Dict[str, Any]:
     """What a lens list shows: name, kind, what it can answer, settings, items, versions and the
     current k, and what has been worked out for it (its validation headline; the versions with node
-    details). A mass-mean lens has no settings: they are served empty, with no origin."""
+    details). A lens fitted on the designed values has no settings: they are served empty, with
+    no origin; a lens of designed values says what it was fitted on."""
     current = read_version(folder, manifest.current) if manifest.current else None
     settings = manifest.settings if manifest.has_settings else None
     return {
         "name": manifest.name, "kind": manifest.kind, "legacy": False, "contrast": manifest.contrast,
+        "fitted_on": manifest.fitted_on.model_dump() if manifest.fitted_on is not None else None,
         "answers": answers(manifest),
         "session_id": manifest.session_id, "n_items": manifest.n_items,
         "settings": settings.model_dump() if settings is not None else {}, "site": manifest.site.model_dump(),
@@ -388,7 +439,8 @@ def _tuning(folder: Path) -> Optional[Dict[str, Any]]:
 
 
 def validation_headline(folder: Path, manifest: LensManifest, current: Optional[VersionRecord]) -> Optional[Dict[str, Any]]:
-    """Whether the lens is validated, and its best held-out layer on the label at its own k."""
+    """Whether the lens is validated, and its best held-out layer at its own k: on the label, or
+    on the axis a lens of designed values was fitted on (`axis` says which)."""
     import json
 
     path = folder / "validation.json"
@@ -401,9 +453,10 @@ def validation_headline(folder: Path, manifest: LensManifest, current: Optional[
             if best is None or scores["accuracy"] > best["accuracy"]:
                 best = {"layer": int(layer), **{key: scores[key] for key in ("accuracy", "kappa", "worst_fold")}}
         return {"folds": record["folds"], "best": best, "created_at": record["provenance"]["created_at"]}
+    axis = manifest.fitted_on.axis if manifest.fitted_on is not None else "label"
     for li, layer in enumerate(manifest.layers):
         k = current.k_per_layer[li] if current else None
-        scores = record["layers"].get(str(layer), {}).get(str(k), {}).get("heldout", {}).get("label")
+        scores = record["layers"].get(str(layer), {}).get(str(k), {}).get("heldout", {}).get(axis)
         if scores and (best is None or scores["kappa"] > best["kappa"]):
             best = {"layer": layer, "k": k, **scores}
-    return {"folds": record["folds"], "best": best, "created_at": record["provenance"]["created_at"]}
+    return {"folds": record["folds"], "best": best, "axis": axis, "created_at": record["provenance"]["created_at"]}

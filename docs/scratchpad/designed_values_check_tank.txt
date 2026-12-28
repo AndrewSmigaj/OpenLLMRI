@@ -1,0 +1,9 @@
+session_1434a9be: 499 items, 24 layers, folds: stratified, identical texts kept together
+
+mass_mean on 'label' (5 values): mean kappa 0.677 (the calculation: 0.677), equal at 24 of 24 layers; best 0.752 at L16; an answer moves 1.77 times (the calculation: 1.77); 1.1 s of fits
+mass_mean on 'register' (3 values): mean kappa 0.572 (the calculation: 0.572), equal at 24 of 24 layers; best 0.707 at L18; an answer moves 1.73 times (the calculation: 1.73); 0.4 s of fits
+mass_mean on 'structure' (2 values): mean kappa 0.361 (the calculation: 0.361), equal at 24 of 24 layers; best 0.472 at L21; an answer moves 1.46 times (the calculation: 1.46); 0.4 s of fits
+logistic on 'label' (5 values): mean kappa 0.787 (the calculation: 0.787), equal at 24 of 24 layers; best 0.830 at L10; an answer moves 1.38 times (the calculation: 1.38); 113.1 s of fits
+  and the ceiling stored in tank-k5-n15's validation (mean kappa 0.787): kappa, accuracy, worst fold and AMI all equal at 24 of 24 layers
+
+wall 60.0 s with 2 workers

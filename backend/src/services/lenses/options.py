@@ -17,7 +17,7 @@ import pyarrow.parquet as pq
 from core.parquet_reader import read_records
 from schemas.tokens import ProbeRecord
 from services.jobs.workers import default_workers
-from services.lenses import groupings
+from services.lenses import designed_values, groupings
 from services.lenses.build import MAX_ITEMS
 from services.lenses.data import (
     ATTENTION_WRITE,
@@ -27,9 +27,11 @@ from services.lenses.data import (
     load_items,
     session_dir,
 )
+from services.lenses.flows import axes_of_items, value_of
 from services.lenses.reductions import METRICS, Umap, UmapSettings, describe
 from services.lenses.store import HoldoutDesign, declared_holdout
 from services.lenses.versions import AUTO_METHODS
+from services.lenses.view import _item_dict
 
 AUTO_METHOD_NOTES = {
     "elbow": "the k after which the clusters' spread stops falling steeply",
@@ -51,7 +53,9 @@ def _positions(path: Path) -> List[int]:
 def capture_options(session_id: str, lake: Optional[Path] = None) -> Dict[str, Any]:
     """A capture's labels and steps (with counts), its sources and token positions, how many items
     the default filters keep, its categories fields (each with its number of values, for the
-    held-out families), and the hold-out design its set declared, if any."""
+    held-out families), its designed axes (the label and every categories field, each value with
+    its count among the items the default filters keep: what a lens of designed values can be
+    fitted on), and the hold-out design its set declared, if any."""
     folder = session_dir(session_id, lake)
     records = read_records(str(folder / "tokens.parquet"), ProbeRecord)
     steps = Counter(s for r in records if (s := r.turn_id if r.turn_id is not None else r.sentence_index) is not None)
@@ -67,6 +71,7 @@ def capture_options(session_id: str, lake: Optional[Path] = None) -> Dict[str, A
     # attention's write is worked out from both stored sources, at the read token, from layer 0 up
     if all(READ_POSITION in sources.get(name, []) for name in STORED) and layers == list(range(len(layers))):
         sources[ATTENTION_WRITE] = [READ_POSITION]
+    kept = [_item_dict(vars(r)) for r in load_items(session_id, LensFilters(), lake)]
     return {
         "session_id": folder.name,
         "n_records": len(records),
@@ -74,10 +79,12 @@ def capture_options(session_id: str, lake: Optional[Path] = None) -> Dict[str, A
         "labels": dict(sorted(Counter(r.label for r in records if r.label).items())),
         "steps": {str(k): v for k, v in sorted(steps.items())},
         "sources": sources,
-        "default_items": len(load_items(session_id, LensFilters(), lake)),
+        "default_items": len(kept),
         "max_items": MAX_ITEMS,
         "layers": layers,
         "category_fields": {key: len(found) for key, found in sorted(values.items())},
+        "designed_axes": {axis: dict(sorted(Counter(v for item in kept if (v := value_of(item, axis)) is not None).items()))
+                          for axis in axes_of_items(kept)},
         "declared_holdout": declared.model_dump() if declared else None,
     }
 
@@ -87,10 +94,12 @@ def lens_methods() -> Dict[str, Any]:
     Each reduction comes with its settings' ranges, what its space can be read for, what a search
     of it tries to start with and what a fit of it costs; each grouping with whether it has a tree
     and the largest k a lens answers with it. The top-level `defaults`, and `tuning`'s grid and
-    seconds per fit, are a UMAP lens's with Ward: the form's starting point."""
+    seconds per fit, are a UMAP lens's with Ward: the form's starting point. `designed_values` is
+    the other family, fitted on a designed axis: its methods and the limits a build keeps to."""
     return {
         "reductions": describe(),
         "groupings": groupings.describe(),
+        "designed_values": designed_values.describe(),
         "k_auto": [{"id": m, "note": AUTO_METHOD_NOTES.get(m, "")} for m in BUILD_METHODS],
         "k_auto_validated": [{"id": m, "note": AUTO_METHOD_NOTES.get(m, "")} for m in AUTO_METHODS
                              if m not in BUILD_METHODS],
