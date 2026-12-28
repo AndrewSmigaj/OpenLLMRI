@@ -101,6 +101,25 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
+### L73. The old Build page and the new lenses, read more closely [Open]
+
+Status: changed (waiting for a decision). L72 was answered on a card that said four of Build's
+buttons would not apply to a lens of the two new sources and that each would answer with the
+backend's refusal. The reading step read Build and the forms behind its buttons, and the picture
+is fuller. Five buttons do not apply. Two of them (axes, report) open panels the workshop shares,
+which can say in a sentence that such a lens has none. Two (tune, k per layer) open Build's own
+forms and end in the backend's refusal. The fifth, "rebuild with…", opens the ordinary build
+form, and a build from it would make an ordinary UMAP lens under the new name: nothing breaks,
+but it is not a refusal. Build's results panel, badges and summary line are components the
+workshop shares; they gain a branch for these lenses (as each has one for the two-value lens),
+so Build shows such a lens's own results where it would otherwise print words that are not true
+of it. No file of Build's is touched for any of this. The other way is still one line in Build's
+own file, an exception to its freeze. Nothing waits on this before the workshop's step.
+
+- ( ) Keep the answer to L72: Build's files untouched, the shared panels show such a lens's own results (recommended)
+- ( ) Leave the new lenses out of Build's list: one line in Build's file
+- ( ) Other
+
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -450,6 +469,12 @@ building [LENS-1].
   each by a fit that did not see it: placed by a fit on all of them, logistic regression hands
   99.4% of the tank items their own label at every layer, and the flows would say nothing. Such
   a lens is validated as it is built, has no k to choose, and reads any capture at once.
+  Designed in full on 2026-12-28 after the reading step (in the plan): its positions as well
+  as its nodes are held out for its own items, in the 3-D view and in a reading of its own
+  capture; a build may take some of an axis's values (2 to 20, with 10 items or more each);
+  and it gives two new answers to what a lens can answer: its values (the axis, its values and
+  the method), and that it was fitted on the design, which is what validating again, tuning,
+  the axes analysis, the marks against raw space and cards refuse, each in plain words.
 - **Lenses are used beyond the workshop** (Andrew, the same note) [LENS-61]: dashboards, analyses
   and other parts will read them. Claude's reading of it, for the second part's design: a lens of
   any kind says what it can answer (nodes per layer, flows, a space to place another capture in,
@@ -1562,10 +1587,14 @@ of lens.
   groupings step and were missed when L69 was asked. Andrew keeps them: one note for both
   forms, and Build goes away with the old views [LENS-58].
 - **Changed (approved, 2026-12-28), L72; not built yet:** once a lens of the two new sources
-  exists, Build lists it as a lens with nodes, and four of its buttons there do not apply to
-  it (tune, rebuild with, k per layer, axes): pressed, each answers with the backend's refusal
-  in words. Andrew leaves Build as it is: no file of Build's is touched, and Build goes away
-  with the old views [LENS-62, LENS-63].
+  exists, Build lists it as a lens with nodes. Andrew leaves Build as it is: no file of Build's
+  is touched, and Build goes away with the old views [LENS-62, LENS-63].
+- **Changed (waiting for a decision), L73:** what Build then shows, read more closely than
+  L72's card said. Five of its buttons do not apply to such a lens, not four: axes and report
+  open shared panels that say so; tune and k per layer end in the backend's refusal in words;
+  "rebuild with…" opens the ordinary build form, which would build an ordinary UMAP lens. The
+  results panel, the badges and the summary line are shared with the workshop and show such a
+  lens's own results [LENS-62, LENS-63].
 
 - **The layout:** the capture's lenses in a list at the left, grouped by approach, each with its
   name, version and headline badge; at the right a bench for the lens chosen in the list, its
@@ -2438,6 +2467,9 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-28:** the two new lens sources' reading and design step done; nothing built. The
+  design is in their plan. One question put to Andrew (L73): the old Build page with such a
+  lens, read more closely than L72's card said [LENS-62, LENS-63, LENS-61].
 - **2026-12-28:** Andrew's answers to L71 and L72 written in, each Claude's recommendation: the
   two new lens sources go ahead as designed, with nodes and flows and the lens's own items
   placed by their held-out answers, and the old Build page is left as it is. The backend is
@@ -2949,4 +2981,7 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
       only [LENS-62, LENS-63].
     - L72: the old Build page is left as it is; it goes away with the old views
       [LENS-62, LENS-63].
-  - open: the standing last question (L25).
+  - Claude's own, from the reading step the same day, waiting for his word (L73): the fuller
+    account of what Build shows with such a lens. Claude's own, decided as tooling: the two
+    new answers a lens gives, the record's shape and every name in it [LENS-61].
+  - open: L73, and the standing last question (L25).

@@ -132,8 +132,9 @@ mass-mean lens with one axis per value and a lens made by logistic regression, w
 to the sources that day [LENS-62, LENS-63]. Their short plan was written the same day
 ([below](plan.md#designed-values)), after a calculation on the tank capture of what each would
 read. He approved it that evening as designed (L71), with the old Build page left as it is (L72);
-building began with its reading and design step, and the backend is open for these two sources
-only.
+building began with its reading and design step, done the same day (the design is in the plan,
+and one question came of it, L73); the build and the record are next. The backend is open for
+these two sources only.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -235,8 +236,15 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-None is open but the standing last question (L25), on
-[the design page](design.md#decisions-needed).
+One is open beside the standing last question (L25), on
+[the design page](design.md#decisions-needed):
+
+- **L73, the old Build page and the new lenses, read more closely.** L72's card said four of
+  Build's buttons would refuse such a lens. Read closely, five do not apply: two open shared
+  panels that say so, two end in the backend's refusal, and "rebuild with…" opens the ordinary
+  build form. Build's results panel, badges and summary line are shared with the workshop and
+  show such a lens's own results. Claude recommends keeping the answer to L72. Nothing waits on
+  it before the workshop's step.
 
 L71 and L72 were answered on 2026-12-28, each Claude's recommendation, both about
 [the plan for the two new lens sources](plan.md#designed-values): they go ahead as designed
@@ -1173,7 +1181,10 @@ the tank capture (named `walk-…`) are lake data and stay until he says what to
 Planned on 2026-12-28 and **approved by Andrew the same day** as designed (L71), with the old
 Build page left as it is (L72). The full plan is `docs/plans/designed-value-lenses.md`; its
 run log is `docs/designed-value-lenses.md`. The backend is open for these two sources only.
-Nothing is built yet: the work is at its first step, reading and design.
+Nothing is built yet. **The reading and design step is done (2026-12-28):** every
+reader of a lens was read, and the design is written into the plan (the files a build writes,
+the validation's shape, each reader's outcome, the limits). What it changed is listed below.
+The build and the record are next.
 
 **What it is.** A mass-mean lens with one axis per value (L68) [LENS-62] and a lens made by
 logistic regression [LENS-63] are both told the design: at each layer they fit one direction for
@@ -1211,7 +1222,14 @@ design did not name, so it stands beside the other lenses, never in their place 
 - **Validated as it is built,** on the folds every other lens of the capture uses, so its line
   sits in the compare chart beside theirs.
 - **It says what it answers** [LENS-61]: nodes, flows and positions, yes; a new k, validating
-  again, tuning, the one-layer preview and the reading job, no, each refused in plain words.
+  again, tuning, the reading job, the axes analysis, the marks against raw space and cards, no,
+  each refused in plain words.
+- **What the reading step changed (2026-12-28):** a lens gives two new answers where the plan
+  sketched one (its values; that it was fitted on the design), and five checks in the backend
+  ask the second; the one-layer preview left the refusals, since it is never of a lens; a new
+  k joined them with a check its route lacked; positions as well as nodes are held out for the
+  lens's own items; a build may take some of an axis's values (2 to 20, with 10 items or more
+  each); saving such a lens queues no reports; and Build's particulars (L73).
 - **For agents** [LENS-59]: one route builds it, and the `/cluster` skill gains the operation.
 
 **Steps,** each ending with its check and a commit:
@@ -1232,7 +1250,7 @@ design did not name, so it stands beside the other lenses, never in their place 
 | The workshop's new-lens panel | a switch of two: nodes per layer, one mass-mean axis | a third choice, designed values, with its own short form | new (approved); not built yet |
 | The workshop's list | three groups | a fourth group for these lenses, so one approach is shown at a time | new (approved); not built yet |
 | The bench, the compare chart, the observatory | lenses with nodes; mass-mean axes on the bench | these lenses too: results, positions, their line, their flows | new (approved); not built yet |
-| Build (frozen) | lists every lens of the capture | lists these as lenses with nodes; four of its buttons (tune, rebuild with, k per layer, axes) do not apply and answer with the backend's refusal | changed (approved, 2026-12-28); not built yet |
+| Build (frozen) | lists every lens of the capture | lists these as lenses with nodes. Five of its buttons do not apply: axes and report open shared panels that say so; tune and k per layer end in the backend's refusal; "rebuild with…" opens the ordinary build form. Its results panel, badges and summary line show the lens's own, through components shared with the workshop | changed (approved, 2026-12-28, as L72 described it; the fuller description waits for a decision, L73); not built yet |
 
 **How sure.**
 
@@ -1241,18 +1259,19 @@ design did not name, so it stands beside the other lenses, never in their place 
 | The two sources are one family behind one module | both fit one direction per value and answer with the highest; the calculation ran both through one shape | 88% |
 | The scores are right | measured; the logistic line equals the stored ceiling at 24 of 24 layers | 95% on the tank capture. Other captures: not measured |
 | Held-out placing gives flows worth reading | measured: a fit on all items hands the labels back; held out, an answer moves 1.4 times in 24 layers | 80%. Whether the picture reads well is Andrew's look |
-| Such a lens opens wherever a lens with nodes opens, with few changes | a lens is opened from four files the build can write; flows, members, fingerprints, pipes and hubs are worked out from that (read). The 3-D view, node details and saving read more and were skimmed | 75%: the lowest. The reading step reads each whole before anything is built; a reader that proves large is refused in plain words and listed |
-| One new entry in what a lens answers covers every reader | 14 places in the backend and 14 files in the app ask, listed from a search | 80%. The table of routes proves it for the backend, the walk for the app |
+| Such a lens opens wherever a lens with nodes opens, with few changes | every reader now read whole: flows, members, fingerprints, pipes and hubs, the network, brought by attention, node details and the atlas work from the opened lens; three need a line (the seed, the 3-D view's width, the atlas's settings) | 88% (75% before the reading). The table of routes proves it |
+| Two new entries in what a lens answers cover every reader | each check in the backend and each reader in the app listed with its outcome | 88% (80% with one entry). The table of routes proves it for the backend, the walk for the app |
 | Old lenses and records are unchanged | two added kinds; the two-value lens's code is not touched; both suites | 90% |
 | The workshop's additions are small | the mass-mean panel is 59 lines on a pure rules module; the same pattern | 85% |
-| What Build would show | its file read | 85%. The walk pictures it |
+| What Build would show | its file and the forms behind its buttons read: no path throws | 85%. The walk pictures it, with each of the five buttons pressed |
 | A build is quick | mass-mean: seconds. Logistic regression: 1.1 seconds a fit, so 1.5 to 3 minutes for 500 items | 85%. Larger captures and axes with many values: not measured |
 | The design is maintainable | one module beside today's mass-mean one; the reductions' and groupings' interfaces are not bent to take a fit that needs labels. Known smell, flagged: two mass-mean code paths until the two-value lens is folded in | 85% |
 
 **What needed his word, and his answers (2026-12-28).** L71: go ahead as designed, with nodes
 and flows by held-out answers (the other choice was a smaller form, positions and the score
 only). L72: the old Build page is left as it is (the other choice was one line in Build's file
-to leave these lenses out of its list). Each is Claude's recommendation. The walk again builds
+to leave these lenses out of its list). Each is Claude's recommendation. L73, open since the
+reading step: the fuller account of what Build shows with such a lens. The walk again builds
 two small throwaway lenses named `walk-…`, which stay until he removes them by hand (L65).
 
 **Not in this plan:** cards and reports on these lenses; any search of logistic regression's
@@ -1814,6 +1833,8 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-28:** the two new lens sources' reading and design step done, the design written
+  into their plan; nothing built. One question put to Andrew (L73) [LENS-62, LENS-63].
 - **2026-12-28:** the plan for the two new lens sources approved by Andrew as designed (L71), the
   old Build page left as it is (L72); the backend opened for these two sources only, and the
   work begun at its reading and design step [LENS-62, LENS-63].
