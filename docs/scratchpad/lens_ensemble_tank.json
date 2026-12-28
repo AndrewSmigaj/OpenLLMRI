@@ -1,0 +1,1004 @@
+{
+ "session": "session_1434a9be",
+ "axis": "label",
+ "lenses": [
+  "tank-k5-n15",
+  "tank-k5-n15-spectral",
+  "tank-k5-n15-kmeans",
+  "tank-k5-pca50",
+  "tank-k5-pca50-spectral",
+  "tank-k5-pca50-kmeans"
+ ],
+ "k": {
+  "tank-k5-n15": [
+   5
+  ],
+  "tank-k5-n15-spectral": [
+   5
+  ],
+  "tank-k5-n15-kmeans": [
+   5
+  ],
+  "tank-k5-pca50": [
+   5
+  ],
+  "tank-k5-pca50-spectral": [
+   5
+  ],
+  "tank-k5-pca50-kmeans": [
+   5
+  ]
+ },
+ "folds": {
+  "kind": "stratified, identical texts kept together",
+  "n_folds": 5,
+  "weaker": true
+ },
+ "groups": {
+  "all": [
+   "tank-k5-n15",
+   "tank-k5-n15-spectral",
+   "tank-k5-n15-kmeans",
+   "tank-k5-pca50",
+   "tank-k5-pca50-spectral",
+   "tank-k5-pca50-kmeans"
+  ],
+  "the pca lenses": [
+   "tank-k5-pca50",
+   "tank-k5-pca50-spectral",
+   "tank-k5-pca50-kmeans"
+  ],
+  "the umap lenses": [
+   "tank-k5-n15",
+   "tank-k5-n15-spectral",
+   "tank-k5-n15-kmeans"
+  ]
+ },
+ "layers_matching_the_stored_validation": {
+  "tank-k5-n15": 24,
+  "tank-k5-n15-spectral": 24,
+  "tank-k5-n15-kmeans": 24,
+  "tank-k5-pca50": 24,
+  "tank-k5-pca50-spectral": 24,
+  "tank-k5-pca50-kmeans": 24
+ },
+ "layers": {
+  "0": {
+   "single": {
+    "tank-k5-n15": 0.1456,
+    "tank-k5-n15-spectral": 0.1905,
+    "tank-k5-n15-kmeans": 0.1756,
+    "tank-k5-pca50": 0.1328,
+    "tank-k5-pca50-spectral": 0.148,
+    "tank-k5-pca50-kmeans": 0.1554
+   },
+   "vote": {
+    "all": {
+     "plain": 0.183,
+     "by lens": 0.1805,
+     "by node": 0.1855,
+     "soft": 0.2483
+    },
+    "the pca lenses": {
+     "plain": 0.1404,
+     "by lens": 0.1328,
+     "by node": 0.1404,
+     "soft": 0.1931
+    },
+    "the umap lenses": {
+     "plain": 0.1605,
+     "by lens": 0.1681,
+     "by node": 0.1605,
+     "soft": 0.1856
+    }
+   },
+   "consensus_lens": 0.1806,
+   "right": {
+    "every lens": 0.1263,
+    "at least one": 0.5291,
+    "the vote (soft, all)": 0.3988,
+    "best single": 0.3527
+   },
+   "same answer": 0.6735,
+   "ceiling": 0.509
+  },
+  "1": {
+   "single": {
+    "tank-k5-n15": 0.2282,
+    "tank-k5-n15-spectral": 0.2232,
+    "tank-k5-n15-kmeans": 0.2307,
+    "tank-k5-pca50": 0.1378,
+    "tank-k5-pca50-spectral": 0.2057,
+    "tank-k5-pca50-kmeans": 0.2256
+   },
+   "vote": {
+    "all": {
+     "plain": 0.2732,
+     "by lens": 0.2607,
+     "by node": 0.2732,
+     "soft": 0.2733
+    },
+    "the pca lenses": {
+     "plain": 0.2281,
+     "by lens": 0.2156,
+     "by node": 0.2231,
+     "soft": 0.2683
+    },
+    "the umap lenses": {
+     "plain": 0.2457,
+     "by lens": 0.2457,
+     "by node": 0.2507,
+     "soft": 0.2257
+    }
+   },
+   "consensus_lens": 0.2108,
+   "right": {
+    "every lens": 0.1443,
+    "at least one": 0.5912,
+    "the vote (soft, all)": 0.4188,
+    "best single": 0.3848
+   },
+   "same answer": 0.6119,
+   "ceiling": 0.6718
+  },
+  "2": {
+   "single": {
+    "tank-k5-n15": 0.2934,
+    "tank-k5-n15-spectral": 0.2634,
+    "tank-k5-n15-kmeans": 0.3208,
+    "tank-k5-pca50": 0.2506,
+    "tank-k5-pca50-spectral": 0.2983,
+    "tank-k5-pca50-kmeans": 0.3236
+   },
+   "vote": {
+    "all": {
+     "plain": 0.3259,
+     "by lens": 0.3359,
+     "by node": 0.3209,
+     "soft": 0.341
+    },
+    "the pca lenses": {
+     "plain": 0.3159,
+     "by lens": 0.3084,
+     "by node": 0.3108,
+     "soft": 0.3259
+    },
+    "the umap lenses": {
+     "plain": 0.2934,
+     "by lens": 0.2934,
+     "by node": 0.2884,
+     "soft": 0.2984
+    }
+   },
+   "consensus_lens": 0.2959,
+   "right": {
+    "every lens": 0.2144,
+    "at least one": 0.6834,
+    "the vote (soft, all)": 0.4729,
+    "best single": 0.4589
+   },
+   "same answer": 0.6138,
+   "ceiling": 0.7244
+  },
+  "3": {
+   "single": {
+    "tank-k5-n15": 0.3612,
+    "tank-k5-n15-spectral": 0.3613,
+    "tank-k5-n15-kmeans": 0.4036,
+    "tank-k5-pca50": 0.351,
+    "tank-k5-pca50-spectral": 0.3312,
+    "tank-k5-pca50-kmeans": 0.5041
+   },
+   "vote": {
+    "all": {
+     "plain": 0.4437,
+     "by lens": 0.4463,
+     "by node": 0.4337,
+     "soft": 0.4914
+    },
+    "the pca lenses": {
+     "plain": 0.489,
+     "by lens": 0.4817,
+     "by node": 0.4614,
+     "soft": 0.4965
+    },
+    "the umap lenses": {
+     "plain": 0.3912,
+     "by lens": 0.3886,
+     "by node": 0.3911,
+     "soft": 0.4262
+    }
+   },
+   "consensus_lens": 0.3661,
+   "right": {
+    "every lens": 0.2345,
+    "at least one": 0.8377,
+    "the vote (soft, all)": 0.5932,
+    "best single": 0.6032
+   },
+   "same answer": 0.5309,
+   "ceiling": 0.7971
+  },
+  "4": {
+   "single": {
+    "tank-k5-n15": 0.4462,
+    "tank-k5-n15-spectral": 0.5164,
+    "tank-k5-n15-kmeans": 0.5039,
+    "tank-k5-pca50": 0.569,
+    "tank-k5-pca50-spectral": 0.4963,
+    "tank-k5-pca50-kmeans": 0.6116
+   },
+   "vote": {
+    "all": {
+     "plain": 0.5515,
+     "by lens": 0.564,
+     "by node": 0.5665,
+     "soft": 0.584
+    },
+    "the pca lenses": {
+     "plain": 0.5966,
+     "by lens": 0.5966,
+     "by node": 0.6041,
+     "soft": 0.6241
+    },
+    "the umap lenses": {
+     "plain": 0.5264,
+     "by lens": 0.5314,
+     "by node": 0.564,
+     "soft": 0.5665
+    }
+   },
+   "consensus_lens": 0.5815,
+   "right": {
+    "every lens": 0.4028,
+    "at least one": 0.7816,
+    "the vote (soft, all)": 0.6673,
+    "best single": 0.6894
+   },
+   "same answer": 0.7479,
+   "ceiling": 0.8021
+  },
+  "5": {
+   "single": {
+    "tank-k5-n15": 0.4863,
+    "tank-k5-n15-spectral": 0.6266,
+    "tank-k5-n15-kmeans": 0.4488,
+    "tank-k5-pca50": 0.6241,
+    "tank-k5-pca50-spectral": 0.6116,
+    "tank-k5-pca50-kmeans": 0.6292
+   },
+   "vote": {
+    "all": {
+     "plain": 0.6367,
+     "by lens": 0.6292,
+     "by node": 0.6342,
+     "soft": 0.6417
+    },
+    "the pca lenses": {
+     "plain": 0.6266,
+     "by lens": 0.6292,
+     "by node": 0.6417,
+     "soft": 0.6517
+    },
+    "the umap lenses": {
+     "plain": 0.5038,
+     "by lens": 0.5038,
+     "by node": 0.5615,
+     "soft": 0.6292
+    }
+   },
+   "consensus_lens": 0.6216,
+   "right": {
+    "every lens": 0.491,
+    "at least one": 0.7816,
+    "the vote (soft, all)": 0.7134,
+    "best single": 0.7034
+   },
+   "same answer": 0.7916,
+   "ceiling": 0.8096
+  },
+  "6": {
+   "single": {
+    "tank-k5-n15": 0.4415,
+    "tank-k5-n15-spectral": 0.5891,
+    "tank-k5-n15-kmeans": 0.4865,
+    "tank-k5-pca50": 0.584,
+    "tank-k5-pca50-spectral": 0.564,
+    "tank-k5-pca50-kmeans": 0.6041
+   },
+   "vote": {
+    "all": {
+     "plain": 0.6116,
+     "by lens": 0.5966,
+     "by node": 0.6116,
+     "soft": 0.6191
+    },
+    "the pca lenses": {
+     "plain": 0.5865,
+     "by lens": 0.5815,
+     "by node": 0.5991,
+     "soft": 0.6191
+    },
+    "the umap lenses": {
+     "plain": 0.5416,
+     "by lens": 0.5441,
+     "by node": 0.5416,
+     "soft": 0.5967
+    }
+   },
+   "consensus_lens": 0.5941,
+   "right": {
+    "every lens": 0.4228,
+    "at least one": 0.7735,
+    "the vote (soft, all)": 0.6954,
+    "best single": 0.6834
+   },
+   "same answer": 0.7535,
+   "ceiling": 0.8246
+  },
+  "7": {
+   "single": {
+    "tank-k5-n15": 0.5139,
+    "tank-k5-n15-spectral": 0.5941,
+    "tank-k5-n15-kmeans": 0.5115,
+    "tank-k5-pca50": 0.6091,
+    "tank-k5-pca50-spectral": 0.564,
+    "tank-k5-pca50-kmeans": 0.6191
+   },
+   "vote": {
+    "all": {
+     "plain": 0.6241,
+     "by lens": 0.6191,
+     "by node": 0.6342,
+     "soft": 0.6392
+    },
+    "the pca lenses": {
+     "plain": 0.6016,
+     "by lens": 0.6016,
+     "by node": 0.6141,
+     "soft": 0.6367
+    },
+    "the umap lenses": {
+     "plain": 0.5816,
+     "by lens": 0.5841,
+     "by node": 0.6016,
+     "soft": 0.5941
+    }
+   },
+   "consensus_lens": 0.6116,
+   "right": {
+    "every lens": 0.4609,
+    "at least one": 0.7675,
+    "the vote (soft, all)": 0.7114,
+    "best single": 0.6954
+   },
+   "same answer": 0.7944,
+   "ceiling": 0.8272
+  },
+  "8": {
+   "single": {
+    "tank-k5-n15": 0.539,
+    "tank-k5-n15-spectral": 0.5765,
+    "tank-k5-n15-kmeans": 0.5265,
+    "tank-k5-pca50": 0.564,
+    "tank-k5-pca50-spectral": 0.559,
+    "tank-k5-pca50-kmeans": 0.579
+   },
+   "vote": {
+    "all": {
+     "plain": 0.6041,
+     "by lens": 0.5916,
+     "by node": 0.6066,
+     "soft": 0.6091
+    },
+    "the pca lenses": {
+     "plain": 0.569,
+     "by lens": 0.569,
+     "by node": 0.579,
+     "soft": 0.5916
+    },
+    "the umap lenses": {
+     "plain": 0.5415,
+     "by lens": 0.5314,
+     "by node": 0.5841,
+     "soft": 0.5791
+    }
+   },
+   "consensus_lens": 0.5915,
+   "right": {
+    "every lens": 0.509,
+    "at least one": 0.7956,
+    "the vote (soft, all)": 0.6874,
+    "best single": 0.6633
+   },
+   "same answer": 0.7591,
+   "ceiling": 0.8196
+  },
+  "9": {
+   "single": {
+    "tank-k5-n15": 0.5239,
+    "tank-k5-n15-spectral": 0.5966,
+    "tank-k5-n15-kmeans": 0.4988,
+    "tank-k5-pca50": 0.5565,
+    "tank-k5-pca50-spectral": 0.5464,
+    "tank-k5-pca50-kmeans": 0.5339
+   },
+   "vote": {
+    "all": {
+     "plain": 0.5966,
+     "by lens": 0.5665,
+     "by node": 0.5991,
+     "soft": 0.6091
+    },
+    "the pca lenses": {
+     "plain": 0.5414,
+     "by lens": 0.5389,
+     "by node": 0.569,
+     "soft": 0.5765
+    },
+    "the umap lenses": {
+     "plain": 0.5589,
+     "by lens": 0.5614,
+     "by node": 0.584,
+     "soft": 0.6066
+    }
+   },
+   "consensus_lens": 0.584,
+   "right": {
+    "every lens": 0.4429,
+    "at least one": 0.7635,
+    "the vote (soft, all)": 0.6874,
+    "best single": 0.6774
+   },
+   "same answer": 0.7769,
+   "ceiling": 0.8221
+  },
+  "10": {
+   "single": {
+    "tank-k5-n15": 0.559,
+    "tank-k5-n15-spectral": 0.6066,
+    "tank-k5-n15-kmeans": 0.5113,
+    "tank-k5-pca50": 0.5239,
+    "tank-k5-pca50-spectral": 0.559,
+    "tank-k5-pca50-kmeans": 0.5966
+   },
+   "vote": {
+    "all": {
+     "plain": 0.6091,
+     "by lens": 0.6116,
+     "by node": 0.6141,
+     "soft": 0.6241
+    },
+    "the pca lenses": {
+     "plain": 0.5565,
+     "by lens": 0.5565,
+     "by node": 0.584,
+     "soft": 0.6041
+    },
+    "the umap lenses": {
+     "plain": 0.569,
+     "by lens": 0.5615,
+     "by node": 0.6016,
+     "soft": 0.6167
+    }
+   },
+   "consensus_lens": 0.6041,
+   "right": {
+    "every lens": 0.489,
+    "at least one": 0.7655,
+    "the vote (soft, all)": 0.6994,
+    "best single": 0.6854
+   },
+   "same answer": 0.7784,
+   "ceiling": 0.8297
+  },
+  "11": {
+   "single": {
+    "tank-k5-n15": 0.5992,
+    "tank-k5-n15-spectral": 0.6166,
+    "tank-k5-n15-kmeans": 0.569,
+    "tank-k5-pca50": 0.564,
+    "tank-k5-pca50-spectral": 0.5966,
+    "tank-k5-pca50-kmeans": 0.6317
+   },
+   "vote": {
+    "all": {
+     "plain": 0.6316,
+     "by lens": 0.6342,
+     "by node": 0.6316,
+     "soft": 0.6442
+    },
+    "the pca lenses": {
+     "plain": 0.6091,
+     "by lens": 0.6091,
+     "by node": 0.6191,
+     "soft": 0.6342
+    },
+    "the umap lenses": {
+     "plain": 0.5891,
+     "by lens": 0.5841,
+     "by node": 0.6042,
+     "soft": 0.6368
+    }
+   },
+   "consensus_lens": 0.6191,
+   "right": {
+    "every lens": 0.5411,
+    "at least one": 0.8056,
+    "the vote (soft, all)": 0.7154,
+    "best single": 0.7054
+   },
+   "same answer": 0.7961,
+   "ceiling": 0.8196
+  },
+  "12": {
+   "single": {
+    "tank-k5-n15": 0.5667,
+    "tank-k5-n15-spectral": 0.6216,
+    "tank-k5-n15-kmeans": 0.5767,
+    "tank-k5-pca50": 0.569,
+    "tank-k5-pca50-spectral": 0.5865,
+    "tank-k5-pca50-kmeans": 0.6141
+   },
+   "vote": {
+    "all": {
+     "plain": 0.6317,
+     "by lens": 0.6216,
+     "by node": 0.6316,
+     "soft": 0.6317
+    },
+    "the pca lenses": {
+     "plain": 0.6066,
+     "by lens": 0.6091,
+     "by node": 0.6116,
+     "soft": 0.6116
+    },
+    "the umap lenses": {
+     "plain": 0.5666,
+     "by lens": 0.5666,
+     "by node": 0.5892,
+     "soft": 0.6167
+    }
+   },
+   "consensus_lens": 0.6216,
+   "right": {
+    "every lens": 0.5491,
+    "at least one": 0.7735,
+    "the vote (soft, all)": 0.7054,
+    "best single": 0.6974
+   },
+   "same answer": 0.8088,
+   "ceiling": 0.8046
+  },
+  "13": {
+   "single": {
+    "tank-k5-n15": 0.6167,
+    "tank-k5-n15-spectral": 0.6141,
+    "tank-k5-n15-kmeans": 0.6168,
+    "tank-k5-pca50": 0.5539,
+    "tank-k5-pca50-spectral": 0.574,
+    "tank-k5-pca50-kmeans": 0.5966
+   },
+   "vote": {
+    "all": {
+     "plain": 0.6116,
+     "by lens": 0.6116,
+     "by node": 0.6141,
+     "soft": 0.6167
+    },
+    "the pca lenses": {
+     "plain": 0.589,
+     "by lens": 0.589,
+     "by node": 0.5991,
+     "soft": 0.6041
+    },
+    "the umap lenses": {
+     "plain": 0.6267,
+     "by lens": 0.6267,
+     "by node": 0.6267,
+     "soft": 0.6468
+    }
+   },
+   "consensus_lens": 0.6016,
+   "right": {
+    "every lens": 0.5471,
+    "at least one": 0.7836,
+    "the vote (soft, all)": 0.6934,
+    "best single": 0.6934
+   },
+   "same answer": 0.8234,
+   "ceiling": 0.8146
+  },
+  "14": {
+   "single": {
+    "tank-k5-n15": 0.5365,
+    "tank-k5-n15-spectral": 0.5966,
+    "tank-k5-n15-kmeans": 0.5465,
+    "tank-k5-pca50": 0.4938,
+    "tank-k5-pca50-spectral": 0.5364,
+    "tank-k5-pca50-kmeans": 0.5514
+   },
+   "vote": {
+    "all": {
+     "plain": 0.5966,
+     "by lens": 0.5941,
+     "by node": 0.6091,
+     "soft": 0.6067
+    },
+    "the pca lenses": {
+     "plain": 0.5514,
+     "by lens": 0.5439,
+     "by node": 0.584,
+     "soft": 0.5866
+    },
+    "the umap lenses": {
+     "plain": 0.5641,
+     "by lens": 0.5641,
+     "by node": 0.5741,
+     "soft": 0.6017
+    }
+   },
+   "consensus_lens": 0.5965,
+   "right": {
+    "every lens": 0.4529,
+    "at least one": 0.7836,
+    "the vote (soft, all)": 0.6854,
+    "best single": 0.6774
+   },
+   "same answer": 0.7395,
+   "ceiling": 0.7921
+  },
+  "15": {
+   "single": {
+    "tank-k5-n15": 0.5618,
+    "tank-k5-n15-spectral": 0.5915,
+    "tank-k5-n15-kmeans": 0.5642,
+    "tank-k5-pca50": 0.5314,
+    "tank-k5-pca50-spectral": 0.4763,
+    "tank-k5-pca50-kmeans": 0.5238
+   },
+   "vote": {
+    "all": {
+     "plain": 0.6142,
+     "by lens": 0.6017,
+     "by node": 0.6092,
+     "soft": 0.6192
+    },
+    "the pca lenses": {
+     "plain": 0.5389,
+     "by lens": 0.5288,
+     "by node": 0.5639,
+     "soft": 0.5866
+    },
+    "the umap lenses": {
+     "plain": 0.5867,
+     "by lens": 0.5842,
+     "by node": 0.5892,
+     "soft": 0.5867
+    }
+   },
+   "consensus_lens": 0.5741,
+   "right": {
+    "every lens": 0.4228,
+    "at least one": 0.8076,
+    "the vote (soft, all)": 0.6954,
+    "best single": 0.6733
+   },
+   "same answer": 0.7226,
+   "ceiling": 0.7846
+  },
+  "16": {
+   "single": {
+    "tank-k5-n15": 0.4866,
+    "tank-k5-n15-spectral": 0.5315,
+    "tank-k5-n15-kmeans": 0.4966,
+    "tank-k5-pca50": 0.4589,
+    "tank-k5-pca50-spectral": 0.4938,
+    "tank-k5-pca50-kmeans": 0.4688
+   },
+   "vote": {
+    "all": {
+     "plain": 0.5416,
+     "by lens": 0.5164,
+     "by node": 0.5541,
+     "soft": 0.5541
+    },
+    "the pca lenses": {
+     "plain": 0.4864,
+     "by lens": 0.4713,
+     "by node": 0.4889,
+     "soft": 0.579
+    },
+    "the umap lenses": {
+     "plain": 0.5016,
+     "by lens": 0.4991,
+     "by node": 0.5041,
+     "soft": 0.5341
+    }
+   },
+   "consensus_lens": 0.5215,
+   "right": {
+    "every lens": 0.3447,
+    "at least one": 0.8517,
+    "the vote (soft, all)": 0.6433,
+    "best single": 0.6253
+   },
+   "same answer": 0.6199,
+   "ceiling": 0.8021
+  },
+  "17": {
+   "single": {
+    "tank-k5-n15": 0.4816,
+    "tank-k5-n15-spectral": 0.5067,
+    "tank-k5-n15-kmeans": 0.5066,
+    "tank-k5-pca50": 0.5214,
+    "tank-k5-pca50-spectral": 0.4413,
+    "tank-k5-pca50-kmeans": 0.5113
+   },
+   "vote": {
+    "all": {
+     "plain": 0.5917,
+     "by lens": 0.5742,
+     "by node": 0.5492,
+     "soft": 0.6168
+    },
+    "the pca lenses": {
+     "plain": 0.5314,
+     "by lens": 0.5013,
+     "by node": 0.559,
+     "soft": 0.5716
+    },
+    "the umap lenses": {
+     "plain": 0.5016,
+     "by lens": 0.4991,
+     "by node": 0.5066,
+     "soft": 0.5366
+    }
+   },
+   "consensus_lens": 0.5217,
+   "right": {
+    "every lens": 0.3427,
+    "at least one": 0.8617,
+    "the vote (soft, all)": 0.6934,
+    "best single": 0.6172
+   },
+   "same answer": 0.6219,
+   "ceiling": 0.7996
+  },
+  "18": {
+   "single": {
+    "tank-k5-n15": 0.4589,
+    "tank-k5-n15-spectral": 0.4991,
+    "tank-k5-n15-kmeans": 0.499,
+    "tank-k5-pca50": 0.4638,
+    "tank-k5-pca50-spectral": 0.4188,
+    "tank-k5-pca50-kmeans": 0.5264
+   },
+   "vote": {
+    "all": {
+     "plain": 0.5566,
+     "by lens": 0.5316,
+     "by node": 0.5416,
+     "soft": 0.5867
+    },
+    "the pca lenses": {
+     "plain": 0.4964,
+     "by lens": 0.5091,
+     "by node": 0.4989,
+     "soft": 0.514
+    },
+    "the umap lenses": {
+     "plain": 0.5166,
+     "by lens": 0.4865,
+     "by node": 0.4965,
+     "soft": 0.5141
+    }
+   },
+   "consensus_lens": 0.489,
+   "right": {
+    "every lens": 0.3387,
+    "at least one": 0.8557,
+    "the vote (soft, all)": 0.6693,
+    "best single": 0.6212
+   },
+   "same answer": 0.6183,
+   "ceiling": 0.7996
+  },
+  "19": {
+   "single": {
+    "tank-k5-n15": 0.4489,
+    "tank-k5-n15-spectral": 0.4389,
+    "tank-k5-n15-kmeans": 0.4614,
+    "tank-k5-pca50": 0.5241,
+    "tank-k5-pca50-spectral": 0.4564,
+    "tank-k5-pca50-kmeans": 0.5315
+   },
+   "vote": {
+    "all": {
+     "plain": 0.5115,
+     "by lens": 0.5365,
+     "by node": 0.5039,
+     "soft": 0.5541
+    },
+    "the pca lenses": {
+     "plain": 0.5415,
+     "by lens": 0.529,
+     "by node": 0.5516,
+     "soft": 0.5315
+    },
+    "the umap lenses": {
+     "plain": 0.4789,
+     "by lens": 0.4614,
+     "by node": 0.4589,
+     "soft": 0.4764
+    }
+   },
+   "consensus_lens": 0.484,
+   "right": {
+    "every lens": 0.3567,
+    "at least one": 0.8357,
+    "the vote (soft, all)": 0.6433,
+    "best single": 0.6253
+   },
+   "same answer": 0.6529,
+   "ceiling": 0.8071
+  },
+  "20": {
+   "single": {
+    "tank-k5-n15": 0.4087,
+    "tank-k5-n15-spectral": 0.3761,
+    "tank-k5-n15-kmeans": 0.4313,
+    "tank-k5-pca50": 0.4012,
+    "tank-k5-pca50-spectral": 0.3912,
+    "tank-k5-pca50-kmeans": 0.5115
+   },
+   "vote": {
+    "all": {
+     "plain": 0.4463,
+     "by lens": 0.4488,
+     "by node": 0.4438,
+     "soft": 0.5114
+    },
+    "the pca lenses": {
+     "plain": 0.484,
+     "by lens": 0.4614,
+     "by node": 0.4914,
+     "soft": 0.5341
+    },
+    "the umap lenses": {
+     "plain": 0.4187,
+     "by lens": 0.4187,
+     "by node": 0.4237,
+     "soft": 0.4363
+    }
+   },
+   "consensus_lens": 0.4188,
+   "right": {
+    "every lens": 0.3006,
+    "at least one": 0.7916,
+    "the vote (soft, all)": 0.6092,
+    "best single": 0.6092
+   },
+   "same answer": 0.6625,
+   "ceiling": 0.7971
+  },
+  "21": {
+   "single": {
+    "tank-k5-n15": 0.386,
+    "tank-k5-n15-spectral": 0.4691,
+    "tank-k5-n15-kmeans": 0.4088,
+    "tank-k5-pca50": 0.4788,
+    "tank-k5-pca50-spectral": 0.4714,
+    "tank-k5-pca50-kmeans": 0.524
+   },
+   "vote": {
+    "all": {
+     "plain": 0.5114,
+     "by lens": 0.514,
+     "by node": 0.514,
+     "soft": 0.5416
+    },
+    "the pca lenses": {
+     "plain": 0.4964,
+     "by lens": 0.4914,
+     "by node": 0.5314,
+     "soft": 0.5215
+    },
+    "the umap lenses": {
+     "plain": 0.4338,
+     "by lens": 0.4263,
+     "by node": 0.4513,
+     "soft": 0.4639
+    }
+   },
+   "consensus_lens": 0.4365,
+   "right": {
+    "every lens": 0.3587,
+    "at least one": 0.8617,
+    "the vote (soft, all)": 0.6333,
+    "best single": 0.6192
+   },
+   "same answer": 0.6244,
+   "ceiling": 0.8046
+  },
+  "22": {
+   "single": {
+    "tank-k5-n15": 0.4186,
+    "tank-k5-n15-spectral": 0.4714,
+    "tank-k5-n15-kmeans": 0.4312,
+    "tank-k5-pca50": 0.4512,
+    "tank-k5-pca50-spectral": 0.4591,
+    "tank-k5-pca50-kmeans": 0.5315
+   },
+   "vote": {
+    "all": {
+     "plain": 0.4864,
+     "by lens": 0.4838,
+     "by node": 0.4889,
+     "soft": 0.5165
+    },
+    "the pca lenses": {
+     "plain": 0.484,
+     "by lens": 0.4865,
+     "by node": 0.4865,
+     "soft": 0.4891
+    },
+    "the umap lenses": {
+     "plain": 0.4412,
+     "by lens": 0.4387,
+     "by node": 0.4462,
+     "soft": 0.4562
+    }
+   },
+   "consensus_lens": 0.4338,
+   "right": {
+    "every lens": 0.3788,
+    "at least one": 0.8216,
+    "the vote (soft, all)": 0.6132,
+    "best single": 0.6253
+   },
+   "same answer": 0.6517,
+   "ceiling": 0.8046
+  },
+  "23": {
+   "single": {
+    "tank-k5-n15": 0.3837,
+    "tank-k5-n15-spectral": 0.4514,
+    "tank-k5-n15-kmeans": 0.4112,
+    "tank-k5-pca50": 0.5116,
+    "tank-k5-pca50-spectral": 0.4618,
+    "tank-k5-pca50-kmeans": 0.5417
+   },
+   "vote": {
+    "all": {
+     "plain": 0.5315,
+     "by lens": 0.5166,
+     "by node": 0.4964,
+     "soft": 0.5691
+    },
+    "the pca lenses": {
+     "plain": 0.5467,
+     "by lens": 0.5467,
+     "by node": 0.5592,
+     "soft": 0.5642
+    },
+    "the umap lenses": {
+     "plain": 0.4288,
+     "by lens": 0.4288,
+     "by node": 0.4288,
+     "soft": 0.4763
+    }
+   },
+   "consensus_lens": 0.4215,
+   "right": {
+    "every lens": 0.3226,
+    "at least one": 0.8497,
+    "the vote (soft, all)": 0.6553,
+    "best single": 0.6333
+   },
+   "same answer": 0.6083,
+   "ceiling": 0.8096
+  }
+ },
+ "seconds": 128.7
+}

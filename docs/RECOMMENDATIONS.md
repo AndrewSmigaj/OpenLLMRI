@@ -1392,3 +1392,55 @@ numbers). What the step showed, and what waits for a word:
   hook, with a test. The compare panel was the place it showed (every lens unticked, then one
   ticked); the Build page's compare panel had the same fault and has the same mend.
 
+## 2026-12-28 — would the lenses combined read better than one? (asked by Andrew; tested the same day)
+
+Tested on the six k-5 lenses of the tank capture, read-only, by repeating the validation's own
+held-out scoring and keeping each held-out item's node and predicted label in every lens
+(`docs/scratchpad/lens_ensemble.py`; result `lens_ensemble_tank.json`, chart
+`lens_ensemble_tank.png`, table by `lens_ensemble_report.py`). The repeat is exact: each single
+lens's κ equals its stored validation at all 24 layers. Two minutes with two workers.
+
+Two different things can be meant, and they came out differently.
+
+| Held-out κ on the label | Best layer | Mean over 24 layers | Last five layers |
+|---|---|---|---|
+| The best single lens (PCA with K-means) | 0.632 | 0.519 | 0.528 |
+| The best single lens at each layer, picked after the fact | 0.632 | 0.532 | 0.528 |
+| A plain vote of the six | 0.637 | 0.530 | 0.497 |
+| A vote weighted by lens (each lens's fit to its training items) | 0.634 | 0.524 | 0.500 |
+| A vote weighted by node (the node's purity, times how clearly the item landed in it) | 0.634 | 0.528 | 0.489 |
+| A soft vote (each node's whole spread of labels, summed over the lenses) | 0.644 | 0.552 | 0.539 |
+| A consensus lens (nodes again: items the lenses keep together) | 0.622 | 0.499 | 0.439 |
+| The ceiling (logistic regression on the residual stream) | 0.830 | 0.787 | 0.805 |
+
+- **A vote of lenses gains a little, and only when it is soft.** The soft vote is above PCA with
+  K-means on 20 of 24 layers (by 0.033 on average) and above the best single lens of each layer on
+  19 (by 0.020). In items: 64.2% right against 62.6% for the best lens of each layer, about
+  eight items of 499. A plain vote only
+  matches the best single lens, and weighting whole lenses does nothing: the lenses are too close
+  in quality for a weight per lens to matter. What helps is letting an impure node say so.
+- **A consensus lens is an average lens, not a better one.** It is above the median single lens
+  on 19 of 24 layers and above the best one on 10, and it falls with the weaker lenses in the
+  late layers. So combining does not give better nodes to look at.
+- **The lenses do disagree, so there is something to combine:** from L4 on, two lenses give a
+  held-out item the same label 72% of the time; every lens is right on 42% of items and at
+  least one on 81%, close to what the ceiling gets right (about 84%). The vote recovers 1.5 of those 15 points:
+  nothing inside the lenses says which one to trust for an item.
+- **The gap to a linear read stays.** The best single lens is 0.25 κ under the ceiling on
+  average, the soft vote 0.23. When the aim is to read a value off an item, a position
+  instrument (a mass-mean lens, a probe) is the tool; a vote of lenses does not replace it.
+- **Limits:** one capture, one axis, k 5, one seed, weaker folds; the six lenses are two spaces
+  with three groupings each (the PCA three alone reach a mean of 0.538 softly voted, the UMAP
+  three 0.513). A vote is a classifier made of lenses and has no nodes or flows. Not tried:
+  weights learned by a second model on the lenses' answers (that is a supervised probe with the
+  lenses as its features, and needs nested folds).
+
+Suggestions, none built:
+- **Use the disagreement, not the vote.** Items the lenses place differently are the ones worth a
+  look. The workshop already marks where one lens and raw space group items differently; the
+  same mark across the lenses of a capture is the natural next thing.
+- **If a combined reading is wanted on a dashboard, make it the soft vote,** and state beside it
+  how many lenses agree.
+- **Not a consensus lens:** it costs a new kind of lens and reads no better than the best single
+  one here.
+
