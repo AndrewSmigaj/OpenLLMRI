@@ -6,8 +6,12 @@ docs/plans/new-app-step-7.md (the observatory's and the lens workshop's plans, t
 docs/new-app-step-8.md (this plan's run log, started on approval)
 
 **Status:** planned on 2026-12-28, at Andrew's word that the departments be planned next and the
-plan shown to him before anything is built. **Nothing is built.** It waits for his answers to
-three questions (L75, L76, L77). The backend and the app are closed until then.
+plan shown to him before anything is built. **Approved the same day** by his answers to its
+three questions: go ahead as planned, with the one read-only route in the backend (L75); the
+"recent results" board lists the newest lenses of a department's studies, with their dates and
+held-out scores (L76); the polysemy lab opens the saved lens `tank-k5-n15` (L77). Progress is in
+the run log, `docs/new-app-step-8.md`. The text below is the plan as it was put to him; where an
+answer settles a line, the answer above stands.
 
 ## Context
 

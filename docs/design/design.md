@@ -101,61 +101,6 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L75. The departments: go ahead with the plan? [Open]
-
-Status: planned, nothing built (waiting for a decision). The plan is
-`docs/plans/new-app-step-8.md`, and in short on the plan page under "The departments: the plan".
-Each of the four departments gets one page, shaped like the studies room: who is working there
-along the top; four boards on the left (its studies, open questions, findings proposed, recent
-results); and the study chosen on the right, whose captures open in the lens workshop and whose
-lenses open in the observatory with the capture and the lens already chosen. The polysemy lab gets
-a page of its own: the observatory's view of the lab's capture, the capture locked, in place of
-the old Layers page. Discordant studies gets the same page, empty until its content has been
-talked through. The pages only read; nothing is written from them. The plan asks for the backend
-to be opened for one small read-only route, which hands the app a lab's settings so that the lab
-opens with the MUD closed too (today only the MUD reads them). A sketch of the linguistics page
-from today's studies is in the plan [ROOM-15, ROOM-21].
-
-- ( ) Go ahead as planned, with the one read-only route in the backend (recommended)
-- ( ) Go ahead, and stop after the linguistics page for my look before the other rooms
-- ( ) Go ahead in the app only (the lab's page then opens only while the MUD is running)
-- ( ) Other
-
-### L76. What a department's "recent results" board lists [Open]
-
-Status: new (waiting for a decision). The design names this board and does not say what it lists.
-What the records can date: every lens carries the time it was built and, once validated, its
-held-out scores; no line of any study's ledger carries a date (32 lines in all); of the twelve
-findings notes, nine carry a date in their title line and three carry none. Claude's proposal is
-the newest lenses built on the department's studies' captures, newest first, each with its date
-and its best held-out score, opening in the lens workshop. It is the one list the records date
-dependably, and it differs from the board beside it: "findings proposed" lists what was
-concluded, this one what was last built and measured [ROOM-15].
-
-- ( ) The newest lenses of its studies, with their dates and held-out scores (recommended)
-- ( ) Its findings notes, newest first by the date in each note's title (the three without a date last; one more read-only line in the backend)
-- ( ) Leave the board out for now, and give each ledger line a date as a later step
-- ( ) Other
-
-### L77. Which lens the polysemy lab opens [Open]
-
-Status: as in the original if the second choice is taken; changed (waiting for a decision) if
-the first. Today the lab opens the tank capture through `tank_polysemy_k6_n20`, a legacy schema
-of April 2026 (k 6 at every layer, 20 neighbours), made before lenses were validated: it has no
-validation, no node details and no written reports. The same capture has a saved lens of October,
-`tank-k5-n15` (UMAP with Ward, k 5): validated held out (κ 0.62 at its best layer, 13, on folds
-marked weaker because the set names no families), with node details and 16 checked cards. What
-becomes of the legacy schemas is decided at the retirement of the old views; whichever lens the
-lab opens, the other stays in the lens picker. Read in the observatory's view, the legacy schema
-gives the two charts and the 3-D view alone; the saved lens adds its report (marked out of date:
-one of the thirteen older cards whose cause is not yet looked into), the outlines where raw space
-groups items differently, and the attention row. Pictures of both are on the pictures page under
-"The polysemy lab: the two lenses" [ROOM-21].
-
-- ( ) The saved lens `tank-k5-n15` (recommended)
-- ( ) Keep `tank_polysemy_k6_n20`, as today
-- ( ) Other
-
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -2569,6 +2514,11 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-28:** Andrew's answers to L75, L76 and L77 written in: the departments are built by
+  their plan, the backend opened for the one read-only route that serves a lab's settings; a
+  department's "recent results" board lists the newest lenses of its studies, with their dates
+  and held-out scores; the polysemy lab opens the saved lens `tank-k5-n15`
+  [ROOM-15, ROOM-21].
 - **2026-12-28:** the new app's next step, the departments, planned and put to Andrew before
   anything is built (`docs/plans/new-app-step-8.md`), with three questions: whether to go ahead
   (L75), what a department's "recent results" board lists (L76), and which lens the polysemy lab
@@ -3139,4 +3089,12 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
   - Claude's own, from planning the departments' step, put to him as L75 to L77: the plan
     itself, what a department's "recent results" board lists, and which lens the polysemy lab
     opens [ROOM-15, ROOM-21].
-  - open: L75, L76, L77, and the standing last question (L25).
+  - his answers in the cards' forms, the same day:
+    - L75: go ahead as planned, with the one read-only route in the backend. This opens the
+      app for the departments' and the lab's pages and the shell's part, and the backend for
+      the route that serves a lab's settings, and nothing else [ROOM-15, ROOM-21].
+    - L76: a department's "recent results" board lists the newest lenses of its studies, with
+      their dates and held-out scores [ROOM-15].
+    - L77: the polysemy lab opens the saved lens `tank-k5-n15`; the legacy schema stays in
+      the lens picker until the retirement decides the legacy schemas' fate [ROOM-21].
+  - open: the standing last question (L25).

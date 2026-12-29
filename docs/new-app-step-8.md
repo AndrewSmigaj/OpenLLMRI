@@ -1,0 +1,158 @@
+# Run log: the new app, step 8 (the departments)
+
+Related: docs/plans/new-app-step-8.md (the plan), docs/architecture/plan.md "The departments: the
+plan" (the roadmap), docs/design/design.md "The app and its rooms" and "The AI scientists" (the
+design), docs/testing/reports/new-app-step-8.md (the report, written at the end)
+
+## Read this first
+
+The plan is `docs/plans/new-app-step-8.md`, approved by Andrew on 2026-12-28 by what he chose
+in the design page's three cards:
+
+- **L75:** go ahead as planned, with the one read-only route in the backend.
+- **L76:** a department's "recent results" board lists the newest lenses of its studies, with
+  their dates and held-out scores.
+- **L77:** the polysemy lab opens the saved lens `tank-k5-n15`.
+
+It builds two kinds of room page that are placeholders today: the four departments
+(`/rooms/linguistics`, `/rooms/mech_interp`, `/rooms/alignment`, `/rooms/discordant`) and the
+polysemy lab inside linguistics. A department has no page in the old app, so the design's own
+sentence is the specification [ROOM-15]; the lab's original is the Layers page opened on the
+lab's preset.
+
+**Open for this plan:** in the app, new files for the two pages and the boards;
+`pages/RoomPage.tsx`, `utils/rooms.ts`, `pages/MUDApp.tsx`, `components/shell/TopBar.tsx` and
+`utils/labPreset.ts` for the shell's part. In the backend, one read-only route that serves a
+lab's preset (`api/routers/institute.py`, `services/institute.py`, its test), and nothing else.
+The lab's preset file (`data/labs/polysemy_tank.yaml`) for the lens L77 names. The `/app`
+skill's lines.
+
+**Closed:** the Layers and Build pages (`pages/LayersWorkspace.tsx`, `pages/BuildWorkspace.tsx`)
+and the forms only Build uses; the MUD's code; hooks, settings and workflow files. Shared
+components, hooks and utils get optional additions only. No agents. The model is not loaded: the
+backend runs with `LOAD_MODEL=0 JOB_WORKERS=2`, and is restarted whole after its one change.
+
+The page only reads: nothing in this step writes a study, a ledger, a lens or a card. The walk
+presses no button that starts an analyst or saves a lens.
+
+Walks are run when the machine is quiet (`mlock status` and `uptime` first), under one hold a
+size. The app's files are not edited while a walk runs. Pictures go in
+`screens/new-app/departments/` (not tracked) and on the private pictures page.
+
+## State
+
+Approved 2026-12-28. Step 0 (the reading and the design's particulars) is done; no code is
+written yet.
+
+## In flight
+
+Step 1, the backend's read-only route for a lab's preset.
+
+## Check decisions
+
+Written before any code, from the plan's table, with the answers applied (L76 settles what
+"recent results" lists, so the backend gets no second addition).
+
+| Step | Check decision |
+|---|---|
+| 0 | `none (reading and a picture; the design is checked by Andrew's look at the picture)` |
+| 1 | `unit (the preset route returns the real file's capture, lens and view settings, answers 404 for a lab the layout does not hold, and reads nothing outside data/labs)`; the backend's whole suite |
+| 2 | `unit (each board's list for each department equals what is counted by hand from the real reply of GET /api/studies and of the lens lists, copied into the fixture; a study with no department, an unreadable study and an empty department are each handled; recent results are ordered newest first and carry each lens's date and best held-out score, with a lens that has no validation shown without a score)` |
+| 3 | `unit (the page lists the four boards, a choice opens the study's panel, the links carry the capture and the lens, the address keeps the choice)`; `capture (for the owner: each department's page at 1600 by 900 and 1280 by 800)` |
+| 4 | `unit (the pure rules: which page a walk into the lab opens, where a show opens, when the capture is locked, the preset as a view)`; `capture (for the owner: the lab's page beside Layers on the same preset, at both sizes)` |
+| 5 | `e2e (a walk at both sizes: each department's boards against the backend's studies; every link lands in the right room with the right capture, lens or study; the lab opens with its preset and its capture locked, with the MUD closed, and walked into as a guest with the MUD's containers up; no request refused; then the observatory's and the workshop's walks whole)` |
+
+No critic gate: the critic allowance is used up, and none is asked for here.
+
+Every real fault found on the way gets a test that fails without its fix; a critical new test is
+shown failing once.
+
+## Checklist
+
+- [x] 0. Reading and design: the shell's room-following, the lab's preset and the top bar's lock read whole; the pages as they stand pictured at both sizes
+- [ ] 1. The backend's read-only route for a lab's preset, with its test; the backend restarted whole
+- [ ] 2. The boards' rules as one pure module, with its test against the real replies
+- [ ] 3. The department's page, for all four; the linguistics page pictured from its first cut and put on the pictures page before the lab's page is built
+- [ ] 4. The polysemy lab's page and the shell's part; the preset names the saved lens (L77)
+- [ ] 5. The walk at both sizes, the observatory's and the workshop's walks whole, the report with the table of actions for agents, the `/app` skill's lines, the documents and the pages
+
+## Entries
+
+### 2026-12-28 21:36 PST: approved, the log started
+
+Andrew's three answers were read from the design page's forms (each the first choice) and
+written into the design (the three cards removed, the changelog and the decision log), the
+roadmap (decisions needed, the status, the steps' table, the plan's section) and the plan's
+status. The check decisions above were written before any code. Servers as before: the backend
+without the model on port 8000, the app's dev server on port 5173. The MUD's containers are
+stopped.
+
+### 2026-12-28 21:42 PST: step 0 done, the reading and the design's particulars
+
+Check decision, as written: `none`. Read whole: `utils/rooms.ts`, `utils/labPreset.ts`,
+`pages/MUDApp.tsx`, `pages/RoomPage.tsx`, `pages/Observatory.tsx`, `pages/StudiesRoom.tsx`,
+`components/shell/TopBar.tsx` and `LensPickers.tsx`, `components/studies/StudyDetails.tsx`,
+`components/institute/WorkingHere.tsx`, `utils/studies.ts`, the backend's institute router and
+service with their tests, the lab's preset file, and where the MUD reads it (read only). The
+pages as they stand are pictured at both sizes in `screens/new-app/departments/original/`
+(`.playwright-mcp/departments-before.js`).
+
+**What the reading found.**
+
+- **The scientists' cards are over 900 px tall** (linguistics 978 px at 1600 wide, 918 px at
+  1280), and the room's body is about 575 px with the terminal open. Shown whole they leave no
+  room for the boards, so the band folds, as the plan says, and starts folded.
+- **The backend's replies hold everything the boards need.** Counted from them: linguistics
+  has 4 studies, 4 unfinished, 14 proposed ledger lines, 6 captures with 16 lenses; mechanistic
+  interpretability 4, 3, 15, 7 captures with 52 lenses (36 on the tank capture, eighteen of
+  them the throwaway `walk-…` ones still waiting for Andrew's removal); alignment 3, 2, 3, 4
+  captures with 6 lenses; discordant studies none. A capture's lens list answers in 0.01 to
+  0.14 s, so a department's page asks for each of its captures' lists (4 to 7 requests).
+- **The tank capture is held by studies of mechanistic interpretability,** not of linguistics,
+  though the polysemy lab is a room of linguistics. Nothing needs it otherwise; noted.
+- **Two of the MUD's own tests name the lab's present schema.**
+  `mud/game/tests/integration/test_institute.py` reads the real preset file and expects
+  `tank_polysemy_k6_n20` in both of its `clustering_schema` fields, and `test_lab_lens.py`
+  expects the lab's `lens` line to name it. The MUD is closed in this plan, its tests with it.
+- The shell's rule that follows the character into a room with a page (`followRoom`) already
+  covers the lab once the lab's branch is taken only on Layers and Build, as planned.
+- `showPath` needs to know the lab's capture to keep a `show` in the lab, and the lab's page
+  needs the preset: both read one copy, fetched once by the shell.
+
+**The design's particulars, decided here (Claude's; each is listed in the report for his look).**
+
+1. **The first picture comes from the page itself.** One page serves all four departments, so a
+   separate drawing would be the page built twice. The linguistics page is pictured from its
+   first cut in step 3 and put on the pictures page then, before the lab's page is built. The
+   plan had the picture in this step; only its order changes.
+2. **"Working here" starts folded, its title line naming each scientist on duty** (the view's
+   label and the name), with the way to the cold storage room. Opened, it shows the cards as
+   built and the page scrolls as a whole. A department with nobody on duty says so.
+3. **The boards' column is a little wider than the studies room's list** (questions and
+   findings are sentences). Studies starts open, the other three folded with their counts.
+   Fold states are the page's own and are not kept in the address; the study chosen, the note
+   being read and the ledger line marked are (`study`, `note`, `line`).
+4. **Recent results** lists the lenses on the captures of the department's studies, newest
+   first, each with its capture, the date it was built and its validation's best held-out
+   kappa with the layer and the axis, or "not validated". Legacy schemas are left out (they
+   carry no validation). The first eight show, with a line that shows them all. Each opens in
+   the lens workshop on its capture and lens.
+5. **A study's file that cannot be read** has no department to be placed in: the boards say how
+   many there are and point to the studies room, which lists them.
+6. **The preset's route is asked by the lab's room:** `GET /api/institute/labs/<room id>`. It
+   serves the fields the MUD's `room_entered` message carries, by the same names, and `lens`:
+   the lens the lab's page opens. Only a file the layout names, inside `data/labs`, is read.
+7. **L77 with the MUD closed.** The preset file gains one field, `lens: tank-k5-n15`, which the
+   route serves and the lab's page opens. Its `clustering_schema` fields stay as they are: the
+   MUD sends them to the old Layers and Build pages, which the plan keeps as today until they
+   retire, and the MUD's two tests stay true. Without `lens` the route falls back to the
+   schema's name, so one name can serve all later. **Left for Andrew:** the MUD's own `lens`
+   line in the lab still names the April schema. Making it name the saved lens is the preset's
+   two fields and three lines in two of the MUD's test files; it needs his word, since the MUD
+   is closed here.
+8. **The observatory's body becomes a shared component** (the hints and the reading view), used
+   by the observatory's page and the lab's, so the two cannot drift.
+9. **A `show` from the lab's page** that names the lab's capture opens on the lab's page; one
+   that names another capture opens in the observatory.
+
+Nothing here changes the plan's steps, what it opens, or its questions.
