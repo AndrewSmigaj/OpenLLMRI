@@ -1,5 +1,6 @@
 // The observatory's two all-layer charts, clusters above experts, in one area that scrolls sideways
-// so their columns stay lined up (APP-11); the first layer in view is kept in the address. On the
+// so their columns stay lined up (APP-11); the first layer in view is kept in the address (how the
+// two are kept in step is useLayerWindow's). On the
 // panel's line: how many layers are in view, and the overview strip. Each chart folds to its header,
 // and the open ones share the panel's height, the cluster chart taking the larger part. The expert
 // chart's own controls (the rank, how many links and what share of the routing they draw) sit on its
@@ -28,6 +29,7 @@ import { LayerHeader } from '../layers/LayerStrip'
 import { PanelLine } from '../rooms/panels'
 import AttentionLine, { type AttentionRowView } from './AttentionLine'
 import { CHART_HEADER, GAP, LAYER_HEADER, MIN_CHART } from './flowsSizes'
+import { useLayerWindow } from './useLayerWindow'
 
 export type Chart = 'clusters' | 'experts'
 const KIND: Record<Chart, FlowKind> = { clusters: 'cluster', experts: 'expert' }
@@ -113,9 +115,6 @@ export default function FlowsPanel({ cluster, expert, attention, clusterNote, co
   const scroller = useRef<HTMLDivElement>(null)
   const box = useElementSize(scroller)
   const charts = useRef<Record<FlowKind, echarts.ECharts | null>>({ cluster: null, expert: null, attention: null })
-  const fromScroll = useRef<number | null>(null) // the layer the user's own scrolling last set
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const now = useRef({ layer: view.layer, spacing: 1 }) // as of the latest draw, for a handler that runs later
 
   const shownRoutes = cluster.routes ?? expert.routes
   const columns = shownRoutes || !lensColumns ? columnsOf(shownRoutes) : lensColumns
@@ -133,45 +132,22 @@ export default function FlowsPanel({ cluster, expert, attention, clusterNote, co
   const drawn = useMemo(() => (view.top !== null && expert.routes
     ? shareDrawn(expert.routes.links, topLinks(expert.routes.links, view.top)) : null), [expert.routes, view.top])
   const first = Math.min(view.layer, lastFirst(columns.length, steps))
-  now.current = { layer: view.layer, spacing }
+  const layers = useLayerWindow(scroller, { layer: view.layer, first, spacing, live: open > 0 && box.width > 0,
+    onLayer: layer => update({ layer }, { replace: true }) })
 
   // In a short window three open charts are taller than their panel, which then scrolls. The row is the
-  // last of them: when it opens (by a press, or with the address) the panel is brought to its foot. It
-  // comes before the next effect, whose glide to a layer a later jump would cut short
+  // last of them: when it opens (by a press, or with the address) the panel is brought to its foot. That
+  // jump cuts short a glide to the address's layer still under way (the row's data can come on a later
+  // draw than the charts'), so the layer is asked for again after it
   const rowDrawn = rowOpen && !!attention?.state
   const sized = box.height > 0
+  const { hold } = layers
   useEffect(() => {
     const element = scroller.current
-    if (element && rowDrawn && sized) element.scrollTop = element.scrollHeight - element.clientHeight
-  }, [rowDrawn, sized])
-
-  // The address's first layer brings that column into view, unless the user's scrolling set it
-  useEffect(() => {
-    const element = scroller.current
-    if (!element || !box.width) return
-    if (fromScroll.current === view.layer) {
-      fromScroll.current = null // used once: a later change to the same layer still scrolls
-      return
-    }
-    element.scrollTo({ left: first * spacing, behavior: 'smooth' })
-  }, [first, spacing, view.layer, box.width])
-
-  // Once the scrolling rests, the layer at the left edge becomes the first layer in view. Read when the
-  // timer runs, not when it was set: a glide to a layer passes through others, and a busy page can let
-  // the timer run half-way, so a position or a layer remembered from an earlier draw would be kept
-  const onScroll = () => {
-    if (!scroller.current || open === 0) return
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(() => {
-      const element = scroller.current
-      if (!element) return
-      const layer = Math.round(element.scrollLeft / now.current.spacing)
-      if (layer === now.current.layer) return
-      fromScroll.current = layer
-      update({ layer }, { replace: true })
-    }, 150)
-  }
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+    if (!element || !rowDrawn || !sized) return
+    element.scrollTop = element.scrollHeight - element.clientHeight
+    hold()
+  }, [rowDrawn, sized, hold])
 
   const header = (title: string, chart: Chart, extra?: ReactNode, note?: string) => {
     const shut = folded[chart]
@@ -251,7 +227,7 @@ export default function FlowsPanel({ cluster, expert, attention, clusterNote, co
         <Strip columns={columns} first={first} shown={steps + 1}
           onPick={column => update({ layer: Math.min(column, lastFirst(columns.length, steps)) })} />
       </PanelLine>
-      <div ref={scroller} onScroll={onScroll} className="min-h-0 flex-1 overflow-auto">
+      <div ref={scroller} {...layers.handlers} className="min-h-0 flex-1 overflow-auto">
         <div style={{ width: open ? width : undefined }}>
           {open > 0 && (
             <div className="sticky top-0 z-20">

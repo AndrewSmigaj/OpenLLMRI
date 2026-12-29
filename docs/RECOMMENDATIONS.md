@@ -1790,3 +1790,34 @@ moved the charts; a unit test that fails without the mend; the walk whole.
 **What it means for the walks.** A whole run on a loaded machine can fail a check that opens the
 room at a layer other than 0, for this reason and not for the thing the check is about. Such a
 failure is reported as it happened, with the check run again alone.
+
+## 2026-12-28 — the observatory's window of layers, mended (L74)
+
+Andrew's answer to L74 was to mend it now. Done the same day, by the plan
+`docs/plans/observatory-window-mend.md`; the report is
+`docs/testing/reports/observatory-window-mend.md`.
+
+**The cause, from a record and not from reading the code.** The entry above guessed that the room
+read the charts' position before its glide had moved. The record (the page's processor slowed
+four times, every scroll logged with what asked for it) showed more: the room's own jump down to
+the attention row cuts its sideways glide short when the row's data arrives on a later draw, and
+the room then takes the place where the charts stopped for the reader's scrolling and writes it
+into the address. Five of ten slowed rounds went wrong this way. A second way needs no load:
+both charts folded and one opened again left the charts at layer 0 under an address at layer 3.
+
+**The mend.** Whose scroll it was is now told by the reader's own input in the charts' area (a
+wheel, a press, a key), never by timing. With no hand of the reader's on the charts, the room
+brings them back to the address's layer whenever they rest away from it, and writes nothing.
+After it: thirty of thirty slowed rounds right, the fold probe right, ten new unit tests (five
+of which fail on the code before the mend), and two new checks in the room's walk that fail with
+the old panel put back.
+
+**What the walks may rely on now.** A check that opens the observatory at a layer other than 0
+no longer depends on how busy the machine is. A failure there is about the thing the check is
+about.
+
+**Suggestions (none built):**
+- one slowed round in every room's walk, for the steps that open a room at a place the address
+  names: it found in ten rounds what whole walks on a loaded machine had only hinted at;
+- keep the tracing sampler (`docs/scratchpad/observatory_window_trace.js`) for the next fault of
+  this kind: it names what asked for each scroll and each write to the address.

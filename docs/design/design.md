@@ -101,28 +101,59 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L74. The observatory's window of layers can slip on a busy machine [Open]
+### L75. The departments: go ahead with the plan? [Open]
 
-Status: a fault found, not mended (waiting for a decision). The observatory's walk found it on
-2026-12-28, at the closing of the plan for the two new lens sources, while three other sessions
-were loading the machine. When the room opens at an address that names a first layer in view
-(say layer 3), its charts glide sideways to that layer. On a slow page two things can go wrong.
-The room can read where the charts stand before the glide has moved, take that for the reader's
-own scrolling, and write layer 0 into the address. Or a later draw can put the charts back at
-layer 0 with no new glide. Sampled five times with nothing pressed, the room was left twice
-with the address and the charts on different layers (the address at 3 and the charts at 0, and
-the other way round), so the table under the charts read one layer while the charts showed
-another. On a quiet machine it does not show: the walk passed whole at the four steps before.
-The code is the charts' scroll handling of 22 December, older than the two new lens sources and
-outside their plan's list of changes, so it was left as found. The cause above is read from
-the code and fits every sample; no test proves it yet. A mend would let the room take the
-charts' position for the reader's scrolling only once its own glide has ended, and glide again
-after a draw that moved the charts. Three of the walk's checks lean on that code, so it wants a
-step of its own: a test that fails without the mend, then the walk whole. The samples are in
-`docs/scratchpad/observatory_window_race.txt` [APP-18, APP-37].
+Status: planned, nothing built (waiting for a decision). The plan is
+`docs/plans/new-app-step-8.md`, and in short on the plan page under "The departments: the plan".
+Each of the four departments gets one page, shaped like the studies room: who is working there
+along the top; four boards on the left (its studies, open questions, findings proposed, recent
+results); and the study chosen on the right, whose captures open in the lens workshop and whose
+lenses open in the observatory with the capture and the lens already chosen. The polysemy lab gets
+a page of its own: the observatory's view of the lab's capture, the capture locked, in place of
+the old Layers page. Discordant studies gets the same page, empty until its content has been
+talked through. The pages only read; nothing is written from them. The plan asks for the backend
+to be opened for one small read-only route, which hands the app a lab's settings so that the lab
+opens with the MUD closed too (today only the MUD reads them). A sketch of the linguistics page
+from today's studies is in the plan [ROOM-15, ROOM-21].
 
-- ( ) Mend it now, as a small step of its own in the app (recommended)
-- ( ) Leave it until the departments' step
+- ( ) Go ahead as planned, with the one read-only route in the backend (recommended)
+- ( ) Go ahead, and stop after the linguistics page for my look before the other rooms
+- ( ) Go ahead in the app only (the lab's page then opens only while the MUD is running)
+- ( ) Other
+
+### L76. What a department's "recent results" board lists [Open]
+
+Status: new (waiting for a decision). The design names this board and does not say what it lists.
+What the records can date: every lens carries the time it was built and, once validated, its
+held-out scores; no line of any study's ledger carries a date (32 lines in all); of the twelve
+findings notes, nine carry a date in their title line and three carry none. Claude's proposal is
+the newest lenses built on the department's studies' captures, newest first, each with its date
+and its best held-out score, opening in the lens workshop. It is the one list the records date
+dependably, and it differs from the board beside it: "findings proposed" lists what was
+concluded, this one what was last built and measured [ROOM-15].
+
+- ( ) The newest lenses of its studies, with their dates and held-out scores (recommended)
+- ( ) Its findings notes, newest first by the date in each note's title (the three without a date last; one more read-only line in the backend)
+- ( ) Leave the board out for now, and give each ledger line a date as a later step
+- ( ) Other
+
+### L77. Which lens the polysemy lab opens [Open]
+
+Status: as in the original if the second choice is taken; changed (waiting for a decision) if
+the first. Today the lab opens the tank capture through `tank_polysemy_k6_n20`, a legacy schema
+of April 2026 (k 6 at every layer, 20 neighbours), made before lenses were validated: it has no
+validation, no node details and no written reports. The same capture has a saved lens of October,
+`tank-k5-n15` (UMAP with Ward, k 5): validated held out (κ 0.62 at its best layer, 13, on folds
+marked weaker because the set names no families), with node details and 16 checked cards. What
+becomes of the legacy schemas is decided at the retirement of the old views; whichever lens the
+lab opens, the other stays in the lens picker. Read in the observatory's view, the legacy schema
+gives the two charts and the 3-D view alone; the saved lens adds its report (marked out of date:
+one of the thirteen older cards whose cause is not yet looked into), the outlines where raw space
+groups items differently, and the attention row. Pictures of both are on the pictures page under
+"The polysemy lab: the two lenses" [ROOM-21].
+
+- ( ) The saved lens `tank-k5-n15` (recommended)
+- ( ) Keep `tank_polysemy_k6_n20`, as today
 - ( ) Other
 
 ### L25. Anything else [Open]
@@ -1206,7 +1237,10 @@ proposal, Andrew's timing) [MUD-34, MUD-39]:
 
 Today's Layers view [APP-18], which Claude proposes becomes the observatory [ROOM-3]:
 - **all 24 layers in one view that scrolls sideways,** with a zoom (6, 12 or 24 layers) and an
-  overview strip; the cluster Sankey and the expert Sankey stacked and scrolling together;
+  overview strip; the cluster Sankey and the expert Sankey stacked and scrolling together. In the
+  observatory the address names the first layer in view: the reader's own scrolling sets it, and
+  at any other time the room brings the charts back to it (mended 2026-12-28, L74; before that
+  the two could part on a busy machine) [APP-37];
 - **expert weights are the model's own:** the expert's weight among the token's four, with all four
   ranks [APP-19], and a weighted view of all four ranks where a pipeline's every step can be drawn
   [APP-31];
@@ -2535,6 +2569,19 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-28:** the new app's next step, the departments, planned and put to Andrew before
+  anything is built (`docs/plans/new-app-step-8.md`), with three questions: whether to go ahead
+  (L75), what a department's "recent results" board lists (L76), and which lens the polysemy lab
+  opens (L77) [ROOM-15, ROOM-21].
+- **2026-12-28:** the observatory's window of layers mended, by the plan Andrew's answer to L74
+  opened. The cause was named from a record: the room's own jump down to the attention row cut
+  its sideways glide short, and the room then wrote the place where the charts stopped into the
+  address. The reader's own input in the charts' area now says whose scroll it was. Ten new unit
+  tests, two new checks in the room's walk; the report is
+  `docs/testing/reports/observatory-window-mend.md` [APP-18, APP-37].
+- **2026-12-28:** Andrew's answer to L74 written in: the observatory's window of layers is
+  mended now, as a small step of its own in the app. Its plan is
+  `docs/plans/observatory-window-mend.md`; nothing else in the app is opened by it [APP-18, APP-37].
 - **2026-12-28:** one question put, L74: the observatory's window of layers can slip on a busy
   machine (a fault in the charts' scroll handling of 22 December, found by the walk at the
   closing below and left as found) [APP-18, APP-37].
@@ -3085,4 +3132,11 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     put to him as L74: on a busy machine the room's window of layers can slip, leaving the
     address and the charts on different layers; older than that plan, left as found
     [APP-18, APP-37].
-  - open: L74, and the standing last question (L25).
+  - his word in chat with the hand-over after that plan's closing, the card's form left empty:
+    - L74: mend it now, as a small step of its own in the app. This opens the charts' scroll
+      handling in the observatory, its tests and the room's walk, and nothing else
+      [APP-18, APP-37].
+  - Claude's own, from planning the departments' step, put to him as L75 to L77: the plan
+    itself, what a department's "recent results" board lists, and which lens the polysemy lab
+    opens [ROOM-15, ROOM-21].
+  - open: L75, L76, L77, and the standing last question (L25).

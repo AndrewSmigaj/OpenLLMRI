@@ -1,0 +1,80 @@
+What moves the observatory's charts as the room opens at layer 3 (the framing lens, its attention row
+open), recorded 2026-12-28 19:50 PST with docs/scratchpad/observatory_window_trace.js: 1600 by
+900, nothing pressed, the page's processor slowed four times, the machine itself quiet (load average
+1 to 2). "asks scrollTo" and "sets scrollTop" are the room's own calls, with the line of
+FlowsPanel.tsx that made them (181: the glide to the address's layer; 172: the jump down to the
+attention row). "left" is the charts' sideways position (0 = layer 0, 512 = layer 3).
+
+BEFORE THE MEND: ten rounds, five right, five faulty (rounds 5, 7, 8, 9, 10).
+
+In all ten the room first asks for left=0 while it does not yet know the columns, then for left=512
+once it does. In the five right rounds the jump down to the attention row came in the same draw as
+that second glide, just before it (as the code intends). In the five faulty rounds the attention
+row's data arrived on a later draw, so the jump came 400 to 700 ms after the glide had been asked
+for, and cut it short where it stood:
+
+round 5: FAULT, the address says layer 0, the charts stand at layer 0
+   2492 ms  asks scrollTo {left: 512, smooth} from left=0                 [FlowsPanel.tsx:181]
+   2920 ms  sets scrollTop to 15, charts at left=0                         [FlowsPanel.tsx:172]
+   4190 ms  scroll event: left=0 top=7 (and one more at 4497 ms)
+   5274 ms  the address loses its layer (replaceState layer=null)          [useViewState.ts:132]
+round 7: FAULT, the address says layer 2, the charts stand at layer 2 (left=354)
+   1842 ms  asks scrollTo {left: 512, smooth} from left=0                 [FlowsPanel.tsx:181]
+   2298 ms  sets scrollTop to 6                                            [FlowsPanel.tsx:172]
+   2635 ms  scroll event: left=354 top=0 (and one more at 2813 ms)
+   3942 ms  the address is rewritten to layer=2                            [useViewState.ts:132]
+round 8: FAULT, the address says layer 3, the charts stand at layer 1 (left=238)
+   (the page took 17 s to draw; the sampling ended before the address was rewritten)
+  17773 ms  asks scrollTo {left: 512, smooth} from left=0                 [FlowsPanel.tsx:181]
+  18328 ms  sets scrollTop to 6                                            [FlowsPanel.tsx:172]
+  18784 ms  scroll event: left=238 top=0 (and one more at 19004 ms)
+round 9: FAULT, the address says layer 2, the charts stand at layer 2 (left=415)
+   2530 ms  asks scrollTo {left: 512, smooth} from left=0                 [FlowsPanel.tsx:181]
+   3209 ms  sets scrollTop to 15                                           [FlowsPanel.tsx:172]
+   4435 ms  scroll event: left=415 top=7 (and one more at 4767 ms)
+   5390 ms  the address is rewritten to layer=2                            [useViewState.ts:132]
+round 10: FAULT, the address says layer 0, the charts stand at layer 0
+   2466 ms  asks scrollTo {left: 512, smooth} from left=0                 [FlowsPanel.tsx:181]
+   3021 ms  sets scrollTop to 6, charts at left=0                          [FlowsPanel.tsx:172]
+   3472 ms  scroll event: left=0 top=0 (and one more at 3740 ms)
+   4923 ms  the address loses its layer (replaceState layer=null)          [useViewState.ts:132]
+
+No input of a reader's (wheel, press, key, touch) was recorded in any round, and the scroller was the
+same element throughout.
+
+So, named: (1) the room's own jump down to the attention row cuts its sideways glide short when the
+row's data arrives on a later draw than the charts'; (2) the room then reads where the charts
+stopped, takes it for the reader's scrolling, and writes that layer into the address.
+
+Not reproduced here: the one sampled round of 18:00 in which the charts went from layer 3 back to
+layer 0 seconds after resting, the address still at 3 (observatory_window_race.txt, round 1).
+
+A SECOND WAY, WITH NO LOAD (docs/scratchpad/observatory_window_fold_probe.js, the same lens without
+its attention row, opened at layer 3):
+   opened:               address layer=3  left=512  content 4220 wide in 1148
+   both charts folded:   address layer=3  left=0    content 1148 wide in 1148 (nothing to scroll)
+   experts opened again: address layer=3  left=0    content 4220 wide in 1148
+The charts' area has nothing to scroll while both are folded, so its position falls to 0; when a
+chart opens again nothing asks for the address's layer, and the address and the charts are left on
+different layers. This has the same shape as the round not reproduced above.
+
+AFTER THE MEND (the same day, 20:00 to 20:10 PST; frontend/src/components/observatory/useLayerWindow.ts):
+thirty slowed rounds in three runs of ten, all thirty right: the address at layer 3, the charts at
+layer 3, the address rewritten 0 times. The last twenty rounds also say what each went through. In
+every one the glide was asked for twice: once when the address's layer was known, and again after the
+jump down to the attention row, which now asks for the layer once more when the charts are not there
+yet. In four of the twenty the jump came on a later draw than the glide (the case that was faulty
+before the mend: rounds 9 of the second run, and 1, 4 and 5 of the third); all four ended right.
+
+The fold probe after the mend:
+   opened:               address layer=3  left=512
+   both charts folded:   address layer=3  left=0    (nothing to scroll)
+   experts opened again: address layer=3  left=512
+
+The walk's two new checks (docs/testing/walks/observatory.js), run alone at 1600 by 900 with the
+machine loaded by other sessions (load average 5): both pass with the mend. With the panel as it
+was before the mend put back for one run, both fail:
+   opened at a layer with the attention row open ... the same on a page slowed four times
+     FAILED: the charts rest on layer 0, not 3; the address says 0
+   the reader's own scrolling of the charts ... both charts folded and one opened again ...
+     FAILED: the charts rest on layer 0, not 7; the address says 0

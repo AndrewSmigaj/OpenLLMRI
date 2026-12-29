@@ -148,6 +148,20 @@ and the register at 0.57, where the six kinds of lens with nodes read 0.45 to 0.
 again until the next plan opens it. Left of it: the throwaway lenses, which Andrew removes with
 his own line.
 
+**Done (2026-12-28): the observatory's window of layers, a mend.** The walk at that closing
+found that on a busy machine the observatory could be left with the address and the charts on
+different layers (L74). Andrew's answer the same day: mend it now, as a small step of its own in
+the app. The plan is `docs/plans/observatory-window-mend.md`, its run log
+`docs/observatory-window-mend.md` and its report
+`docs/testing/reports/observatory-window-mend.md`. A record on a slowed page named the cause:
+the room's own jump down to the attention row cut its sideways glide short, and the room then
+wrote the place where the charts stopped into the address (5 of 10 slowed rounds). The reader's
+own input in the charts' area now says whose scroll it was. After the mend: 30 of 30 slowed
+rounds right; ten new unit tests, five of which fail on the code before it (637 in all); two
+new checks in the room's walk, which fail with the old panel put back; the walk whole at both
+sizes, 56 of 56 checks each. The app is closed again. **Next: the departments, planned and
+waiting for Andrew's answers** ([the plan](plan.md#step-8)) [APP-18, APP-37].
+
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
 for the clusters to be marked in it, with their descriptions on hover. That was built as a try
@@ -248,15 +262,17 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-One is open beside the standing last question (L25), on
-[the design page](design.md#decisions-needed):
+Three questions are open on [the design page](design.md#decisions-needed), all about
+[the departments' plan](plan.md#step-8), beside the standing last question (L25):
 
-- **L74, the observatory's window of layers can slip on a busy machine** (put on 2026-12-28).
-  The walk found it at the closing of the two new lens sources, with three other sessions
-  loading the machine: the room can be left with the address and the charts on different
-  layers. It is in the charts' scroll handling of 22 December, outside that plan's list, and
-  was left as found. Claude's recommendation: mend it now, as a small step of its own in the
-  app, with a test that fails without the mend.
+- **L75:** go ahead with the departments' plan, the backend opened for one read-only route?
+- **L76:** what a department's "recent results" board lists.
+- **L77:** which lens the polysemy lab opens.
+
+L74 (the observatory's window of layers can slip on a busy machine) was answered on 2026-12-28:
+it is mended now, as a small step of its own in the app, by the plan
+`docs/plans/observatory-window-mend.md`. The plan for the departments, the new app's next
+step, follows it and is shown to Andrew before anything is built.
 
 L73 (the old Build page and the new lenses, read more closely) was answered on 2026-12-28: the
 answer to L72 is kept, and none of Build's files is touched.
@@ -584,7 +600,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 5 | The studies room | every study from `GET /api/studies`, with its question, sets, captures, lenses, findings, ledger, status, showcase and department [STUDY-3, STUDY-4, ROOM-17]. **Done 2026-10-29:** list plus details, notes read in the room (`GET /api/studies/<id>/notes`, only the notes a study names), the showcase figure, `study <name>` in the jump box, a board of every study in the MUD's studies room, and study files for the three studies that had none (Andrew's answers to four questions) |
 | 6 | The observatory | everything in Layers, laid out with folding panels and the details panel; attention's write as a lens source with its Sankey as the attention row, and brought by attention on the expert node cards (approved 2026-12-21, L35.1 and L35.2) [ROOM-3, LENS-55, LENS-56, APP-37]. **Built 2026-12-20** (below) and kept as built 2026-12-21; the network of latent space shown in it since 2026-12-21 [ROOM-35]; the attention row and the share brought by attention built on 2026-12-22 by a plan of their own (L50) [ORDER-21, ROOM-37] |
 | 7 | The lens workshop | everything in Build [ROOM-4]; the new kinds of lens with it [LENS-58, LENS-59]. **Approved 2026-12-27; the room and the layers at a glance built and walked the same day** ([below](plan.md#step-7)); the new kinds of lens designed that night and built by 2026-12-28, with their first lenses on the whole tank capture; the plan closed that day with the walk run whole and its report (`docs/testing/reports/new-app-step-7-new-kinds.md`), the throwaway lenses' removal waiting for Andrew's own hand; next, as a small step of its own, a mass-mean lens with one axis per value [LENS-62] and a lens made by logistic regression [LENS-63]: [planned on 2026-12-28](plan.md#designed-values), approved the same day (L71, L72), built and closed that day with three first lenses on the tank capture and its report (`docs/testing/reports/designed-value-lenses.md`) |
-| 8 | The departments | the four department rooms, each opening the shared rooms with its own studies loaded and showing its boards; the polysemy lab stays its own room inside linguistics, with its view [ROOM-15, ROOM-17, ROOM-21] |
+| 8 | The departments | the four department rooms, each opening the shared rooms with its own studies loaded and showing its boards; the polysemy lab stays its own room inside linguistics, with its view [ROOM-15, ROOM-17, ROOM-21]. **Planned 2026-12-28, nothing built: it waits for Andrew's answers to L75, L76 and L77** ([the plan](plan.md#step-8)) |
 | 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24] |
 | 10 | The library | the papers and articles we write [ROOM-5] |
 | 11 | The descriptions | passes with Andrew over every room's description and every character's, in the MUD and in the app [ROOM-19] |
@@ -1344,6 +1360,108 @@ Suggestions recorded with the plan, waiting for his word: a route that deletes a
 folding the two-value lens into this family; grouping items in the space of the designed
 directions; the nearest class mean as a third method.
 
+### The departments: the plan {#step-8}
+
+Planned on 2026-12-28 and put to Andrew before anything is built. **Nothing is built; it waits
+for his answers to L75, L76 and L77** on [the design page](design.md#decisions-needed). The full
+plan is `docs/plans/new-app-step-8.md`.
+
+**What the step builds.** Two kinds of room page that are placeholders today: the four
+departments, and the polysemy lab inside linguistics [ROOM-15, ROOM-21]. A department has no
+page in the old app, so the design's own sentence is the specification: it opens the shared
+rooms with its own studies loaded, and has its boards (its studies, open questions, findings
+proposed, recent results), its own simulation room and its AI scientists. The lab is the old
+app's one lab; today it opens the old Layers page.
+
+**What stands today.** A department's page shows its scientists on duty and a placeholder. The
+backend serves eleven studies with their departments (linguistics four, mechanistic
+interpretability four, alignment three, discordant studies none); their ledgers hold 32 lines,
+all still proposed. The lab, walked into in the MUD, opens Layers on the tank capture with the
+capture locked; with the MUD closed the app cannot load the lab's view, because only the MUD
+reads the lab's settings file.
+
+**A department's page, proposed** (new, waiting for a decision). It has the shape of the studies
+room: a list on the left, what is chosen on the right. A sketch of linguistics from today's
+studies:
+
+```
+┌─ LINGUISTICS ────────────────────────────────────────────────────────────────────────────────┐
+│ Working here   [ card ]  [ card ]  [ card ]                 the others wait in cold storage ▸ │
+├────────────────────────────────┬─────────────────────────────────────────────────────────────┤
+│ ▾ Studies (4)                  │ Where a single word is read            active · 2026-10-09  │
+│     How the model organ… active│ Question: Read at its last token, a word that splits …      │
+│     Animals, kin…        active│                                                             │
+│   ▸ Where a single word… active│ Sets        animals_kinship_v1 · objects_harm_v1            │
+│     Single words         active│ Captures    session_6e485e10  [open in the lens workshop]   │
+│ ▾ Open questions (4)           │             … three more                                    │
+│     Does reading every word …  │ Lenses      animals-k8-n15    [read in the observatory]     │
+│ ▾ Findings proposed (14)       │             … seven more                                    │
+│     It doesn't. At the end …   │ Findings    docs/research/read_site.md  [Read]              │
+│     Much less of it. Animals' …│ Ledger      2 lines, both proposed                          │
+│ ▾ Recent results (L76)         │                                                             │
+│ Doors: Polysemy lab ·          │                                    [open in the studies room]│
+│   Linguistics simulation room  │                                                             │
+└────────────────────────────────┴─────────────────────────────────────────────────────────────┘
+```
+
+- **Working here:** as built: the scientists on duty with their cards, and the way to the cold
+  storage room.
+- **Studies:** the department's studies, each with its status.
+- **Open questions:** the question of each of its studies that is not finished.
+- **Findings proposed:** every line of its studies' ledgers still proposed, said as its finding.
+- **Recent results:** not settled by the records (L76). Claude's proposal: the newest lenses
+  built on its studies' captures, with their dates and held-out scores.
+- **The study chosen** opens beside the boards, in the panel the studies room uses. Its captures
+  open in the lens workshop and its lenses in the observatory, the capture and the lens already
+  chosen: this is how a department opens the shared rooms with its own studies loaded.
+- **Doors** to its own rooms (its simulation room; in linguistics the polysemy lab), and to the
+  studies room on the study chosen.
+- **Discordant studies** gets the same page, each part saying it is empty; its content waits
+  for the conversation Andrew asked for.
+- The page only reads. The address keeps the study chosen, so a link reopens it.
+
+**The polysemy lab's page.** As in the original: its capture and lens with their colour axis
+and gradient, the capture locked, the lens free to change. Changed, as the rooms were approved
+(2026-10-20): the view is the observatory's own, on the lab's page, in place of Layers. New,
+waiting for a decision: the lab opens with the MUD closed too, by one small read-only route in
+the backend that serves the lab's settings (L75). Which lens it opens is L77. A reader standing
+on Layers or Build who walks into the lab still gets its view on that page, until those pages
+retire. The lab's page itself asks for the settings and applies them, so walking in from a
+room page needs nothing of its own; the page always shows the lab's capture, and keeps a link's
+lens and view when they belong to it.
+
+**The steps, each with its check:**
+
+| Step | Its check |
+|---|---|
+| Reading, and the linguistics page as a first picture | Andrew's look at the picture |
+| The backend's read-only route for a lab's settings | unit tests on the real file; the backend's whole suite |
+| The boards' rules (which studies, questions, findings and results a department lists) | unit tests against counts made by hand from the backend's real reply |
+| The department's page, for all four | unit tests; pictures at 1600 by 900 and 1280 by 800 |
+| The lab's page, and walking into the lab from a room page | unit tests on the rules; pictures of the lab beside Layers on the same settings |
+| The walk and the records | a walk of its own at both sizes, with the MUD closed and with it up as a guest; the observatory's and the lens workshop's walks whole; the report |
+
+**It opens:** the app (new files for the two pages; the shell's room-following, top bar and lab
+settings); the backend for the one read-only route; the `/app` skill's lines. **Closed:** Layers
+and Build, the MUD's code, hooks and settings. No agents; the model is not loaded.
+
+**How sure:**
+
+| What | How sure | It rests on |
+|---|---|---|
+| The boards can be built from what the backend serves | 90% | the studies route's reply, read for this plan |
+| The reading of "open questions" and "findings proposed" | 70% | the design's words for the ledger; the first picture settles it |
+| What "recent results" lists | 55% | only lenses are dated dependably; L76 |
+| The lab's page reuses the observatory's view whole | 85% | that view was built to be reused, and reads the address |
+| The lab opens with the MUD closed, given the route | 85% | the layout already names each lab's settings file |
+| Walking into the lab opens its page and changes nothing else | 85% | read in the shell: the lab has a page, so on a room page it can follow the rule every room follows; its own branch stays only for Layers and Build |
+| The old pages keep working | 85% | none of their files is touched |
+| The page's shape is one Andrew keeps | 60% | it follows the studies room and the rooms' rule; L75 and the first picture |
+| The design stays small | 80% | one page for four rooms, driven by the layout and the studies |
+
+**Not in this plan:** the simulation rooms, the library, the room descriptions, the AI
+scientists' minds and rotation, discordant studies' own content, any change to the MUD's boards.
+
 ### Then {#then}
 
 Each is planned in detail here when it is reached [DOC-9].
@@ -1897,6 +2015,16 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-28:** the departments, the new app's next step, planned and put to Andrew before
+  anything is built ([the plan](plan.md#step-8), `docs/plans/new-app-step-8.md`); three
+  questions on the design page, L75 to L77 [ROOM-15, ROOM-21].
+- **2026-12-28:** the observatory's window of layers mended (L74): the cause named from a record
+  on a slowed page, a hook that tells the reader's scrolling from the room's own by the reader's
+  input, ten new unit tests, two new checks in the room's walk, the walk whole at both sizes
+  (`docs/testing/reports/observatory-window-mend.md`) [APP-18, APP-37].
+- **2026-12-28:** L74 answered by Andrew: the observatory's window of layers is mended now, as
+  a small step of its own in the app (`docs/plans/observatory-window-mend.md`)
+  [APP-18, APP-37].
 - **2026-12-28:** one question put, L74: the observatory's window of layers can slip on a busy
   machine; found by the walk at the closing below, older than that plan, left as found
   [APP-18, APP-37].

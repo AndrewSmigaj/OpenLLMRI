@@ -72,6 +72,23 @@ async (page) => {
     await page.waitForTimeout(700)
   }
   const shot = (size, name) => page.screenshot({ path: `${SHOTS}/${name}-${size.name}.png` })
+  // The layer the charts stand at: their sideways position, in columns (the layer header's first two names give a column's width)
+  const chartsArea = () => page.locator('[data-panel][id="charts"] .overflow-auto')
+  const standsAt = () => chartsArea().evaluate(scroller => {
+    const [a, b] = scroller.querySelectorAll('.sticky span')
+    return a && b ? Math.round(scroller.scrollLeft / (b.offsetLeft - a.offsetLeft)) : null
+  })
+  // The charts at rest on a layer: found there twice, most of a second apart
+  const restsAt = async (layer, ms = 8000) => {
+    let last = null
+    await until(async () => {
+      const before = last
+      last = await standsAt()
+      if (before === layer && last === layer) return true
+      await page.waitForTimeout(700)
+      return false
+    }, () => `the charts rest on layer ${last}, not ${layer}; the address says ${param('layer') ?? 0}`, ms)
+  }
   const radio = name => page.getByRole('radio', { name, exact: true })
   const tab = name => page.getByRole('tab', { name, exact: true })
   const tables = () => page.locator('[data-panel][id="lower"]')
@@ -1208,6 +1225,49 @@ async (page) => {
       await address('attn', null)
       await seen(region('Clusters against experts').getByText('every item', { exact: true }), 'folded, the table is not clusters against experts')
       expect((await tables().getByRole('group', { name: 'The two views crossed' }).count()) === 0, 'with the row folded the table still offers the other pairs')
+    })
+
+    // The window of layers (APP-18): the charts stand at the layer the address names, and only the reader's
+    // own scrolling changes that layer. On a slow page the room's jump down to the attention row used to cut
+    // its glide short, and the room then wrote the place the charts had stopped at into the address (mended
+    // 2026-12-28; docs/scratchpad/observatory_window_trace.txt). The page's processor is slowed here through
+    // the browser's own tools, so the check does not wait for a busy machine
+    await check(size, 'opened at a layer with the attention row open, the charts come to rest on that layer and the address keeps it; the same on a page slowed four times', async () => {
+      await open(`${FRAMING}&attn=${FRAMING_ROW}&tab=experts&layer=3`, 3)
+      await restsAt(3)
+      expect(param('layer') === '3', `the address's layer became ${param('layer') ?? 0}`)
+      const slow = await page.context().newCDPSession(page)
+      try {
+        await slow.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+        for (let round = 1; round <= 4; round++) {
+          await page.goto(`${APP}/rooms/observatory?${FRAMING}&attn=${FRAMING_ROW}&tab=experts&layer=3`)
+          await drawn(3, 80000) // a slowed page's first draw gets four times what `open` gives it
+          await restsAt(3, 32000)
+          expect(param('layer') === '3', `slowed, round ${round}: the address's layer became ${param('layer') ?? 0}`)
+        }
+      } finally {
+        await slow.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+        await slow.detach()
+      }
+    })
+
+    await check(size, "the reader's own scrolling of the charts sets the address's layer and is left where it rests; both charts folded and one opened again, the charts are back on that layer", async () => {
+      await open(`${FRAMING}&tab=experts&layer=3`)
+      await restsAt(3)
+      const box = await chartsArea().boundingBox()
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      await page.mouse.wheel(700, 0) // sideways, a few columns
+      await until(() => param('layer') !== '3', "the reader's scrolling did not reach the address")
+      const layer = Number(param('layer'))
+      expect(layer > 3, `scrolled to the right, the address says layer ${layer}`)
+      await restsAt(layer) // left where the reader's scrolling rested: the room does not move the charts after it
+      // folded, the charts' area has nothing to scroll and stands at its start; a chart opened again is on the address's layer
+      await page.getByRole('button', { name: 'Fold Clusters' }).click()
+      await page.getByRole('button', { name: 'Fold Experts' }).click()
+      await until(() => chartsArea().evaluate(scroller => scroller.scrollLeft === 0), "with both charts folded their area still stands scrolled")
+      await page.getByRole('button', { name: 'Open Experts' }).click()
+      await restsAt(layer)
+      expect(param('layer') === String(layer), `after folding and opening, the address's layer became ${param('layer') ?? 0}`)
     })
 
     // Brought by attention (LENS-56): counted here from the lens's own record, by the rule the card states
