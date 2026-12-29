@@ -980,6 +980,18 @@ rooms [ROOM-1, MUD-13].
 | alignment | objects and the harm axis; the suicide letter; friend/foe, with the people-assessment set (friend/foe broadened to more ways of judging people) planned after it |
 | discordant studies | the Ideas workspace and its idea-tracking engine [APP-8]. Claude assumes the department takes the role a department of discordant research had in the institute's first vision (now archived): bringing discord into the research on purpose, by inverting assumptions and setting frames against each other |
 
+**The departments' pages and the polysemy lab's page are built** (2026-12-28, walked on
+2026-12-29; the report is `docs/testing/reports/new-app-step-8.md`). A department's page shows
+who is working there on one line that opens to their cards, its four boards as lists that fold,
+the doors to its own rooms, and beside them the study chosen, whose captures open in the lens
+workshop and whose lenses open in the observatory, already chosen [ROOM-15, ROOM-12]. Its recent
+results are the newest lenses on its studies' captures, each with its date and best held-out
+score (Andrew's answer to L76). The polysemy lab's page reads the lab's capture through the saved
+lens `tank-k5-n15` (his answer to L77) in the observatory's view, with the capture locked; it
+needs the backend only, not the MUD, and the lab's `lens` commands in the MUD open their lens
+there (his answer to L78) [ROOM-21, ROOM-14, APP-21]. A department's simulation room comes with
+the simulation rooms' step, and its scientists' minds with slice 11 [ROOM-18].
+
 **Built in stages** [ROOM-18]:
 1. with the new app's rooms: the layout file, the map, and every room in the MUD with its
    description, exits and boards;
@@ -2514,6 +2526,9 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-29:** the departments' pages and the polysemy lab's page written in as built and
+  walked ([the rooms](design.md#rooms)); the report lists seventeen particulars decided while
+  building, each waiting for Andrew's look [ROOM-15, ROOM-21, ROOM-14].
 - **2026-12-29:** Andrew's answer to L78 written in (given in chat with the hand-over, the card's
   form left empty: Claude's recommendation): the MUD is opened for the lab's own `lens`
   commands and their test, and nothing else in it. A lens with nodes is shown without a page

@@ -9,8 +9,10 @@ docs/new-app-step-8.md (this plan's run log, started on approval)
 plan shown to him before anything is built. **Approved the same day** by his answers to its
 three questions: go ahead as planned, with the one read-only route in the backend (L75); the
 "recent results" board lists the newest lenses of a department's studies, with their dates and
-held-out scores (L76); the polysemy lab opens the saved lens `tank-k5-n15` (L77). Progress is in
-the run log, `docs/new-app-step-8.md`. The text below is the plan as it was put to him; where an
+held-out scores (L76); the polysemy lab opens the saved lens `tank-k5-n15` (L77). **Closed on
+2026-12-29:** built, walked and reported (`docs/testing/reports/new-app-step-8.md`), with the
+MUD's lab commands mended at his answer to L78. Progress is in the run log,
+`docs/new-app-step-8.md`. The text below is the plan as it was put to him; where an
 answer settles a line, the answer above stands.
 
 ## Context

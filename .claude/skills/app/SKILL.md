@@ -105,6 +105,53 @@ or the backend's refusal):
 ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s "http://localhost:8000/api/commands?limit=10" | $PY -m json.tool
 ```
 
+### OP-5: A department's boards, without its page
+
+A department's page (`/rooms/DEPARTMENT`: `linguistics`, `mech_interp`, `alignment`, `discordant`)
+only reads. Its boards are views of `GET /api/studies`: its studies, the questions of those not
+finished, and the lines of their ledgers still proposed. Replace `DEPARTMENT`:
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/studies | $PY -c "
+import json, sys
+own = [s for s in json.load(sys.stdin) if 'error' not in s and s['department'] == 'DEPARTMENT']
+print('studies:', [(s['id'], s['status']) for s in own])
+print('open questions:', [s['id'] for s in own if s['status'] != 'finished'])
+print('findings proposed:', [(s['id'], line, e['idea'].strip()[:60]) for s in own for line, e in enumerate(s['ledger']) if e['status'] == 'proposed'])
+print('captures:', sorted({c for s in own for c in s['captures']}))"
+```
+
+Its fourth board, recent results, is the lenses on those captures, newest first, legacy schemas
+left out: each capture's lens list (`/cluster` OP-L3) gives a lens's `created_at` and its
+validation's best held-out score (`validation.best`). Who is working in the room is the roster's
+`where` (each person's room):
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/institute/roster | $PY -c "
+import json, sys
+print(sorted(who for who, room in json.load(sys.stdin)['where'].items() if room == 'DEPARTMENT'))"
+```
+
+The page's address keeps what is open: `/rooms/DEPARTMENT?study=STUDY_ID`, with `&line=N` for a
+ledger line marked (counted from 0) or `&note=PATH` for one of the study's notes. A study's
+capture opens in the lens workshop and its lens in the observatory (OP-1 with `workspace`).
+
+### OP-6: A lab's preset, and its page
+
+A lab is a room that reads one capture. Its page (`/rooms/polysemy_lab`) opens the lab's own
+lens on it, in the observatory's view, with the capture locked; it needs the backend only, not
+the MUD. The preset, as the page reads it:
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/institute/labs/polysemy_lab | $PY -m json.tool
+```
+
+`session_id` is the capture, `lens` the lens the page opens, `viz_preset` its colour axis,
+gradient and window, `lens_defaults` what the lab's `lens build` starts from. A room that is no
+lab answers 404. An app standing on the lab's page keeps a `show` of the lab's capture that
+names no `workspace` (OP-1), so another lens of that capture is shown there with:
+`{"verb": "show", "by": "claude-code", "view": {"session": "session_1434a9be", "lens": "LENS"}}`.
+
 ## Rules
 
 - **Commands steer every open app**, a researcher's included: say what you're about to show

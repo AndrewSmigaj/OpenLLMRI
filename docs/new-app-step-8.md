@@ -48,22 +48,16 @@ size. The app's files are not edited while a walk runs. Pictures go in
 
 ## State
 
-Approved 2026-12-28. Steps 0 to 4 are done: the reading and the design's particulars; the
-backend's read-only route for a lab's preset (`GET /api/institute/labs/<room id>`), served by
-the running backend; the boards' rules as a pure module with its tests; the department's page
-for all four departments; and the polysemy lab's page with the shell's part, pictured beside
-Layers at both sizes with the MUD closed. The backend is closed again. Every room of the two
-kinds this plan builds has its page. L78 is answered (2026-12-29): the lab's own `lens`
-commands in the MUD may be changed, and are mended before the walk.
+**Closed on 2026-12-29.** Approved 2026-12-28; steps 0 to 5 and the mend L78's answer opened are
+done, committed and pushed. Every room of the two kinds this plan builds has its page; the walk
+`docs/testing/walks/departments.js` passes whole at both sizes with the MUD up, and its lab
+lines with the MUD closed; the report is `docs/testing/reports/new-app-step-8.md`. The backend and the MUD are
+closed again. Seventeen particulars of Claude's wait for Andrew's look (the report lists them).
 
 ## In flight
 
-The mend L78's answer opened is done. Step 5, the walk and the records: `docs/testing/walks/departments.js` at both sizes (the boards
-against the backend's studies, every link, the lab with the MUD closed and walked into as a
-guest with the containers up), then the observatory's and the workshop's walks whole, the report
-`docs/testing/reports/new-app-step-8.md`, the `/app` skill's lines, the documents and the pages.
-In the documents: the design's built state for the departments and the lab, and the wording of
-the requirement that still names the April schema as what the lab opens (MUD-11).
+Nothing. Next in the roadmap is the new app's step 9, the simulation rooms, on a plan of its
+own shown to Andrew first.
 
 ## Check decisions
 
@@ -93,7 +87,7 @@ shown failing once.
 - [x] 3. The department's page, for all four; the linguistics page pictured from its first cut and put on the pictures page before the lab's page is built
 - [x] 4. The polysemy lab's page and the shell's part; the preset names the saved lens (L77)
 - [x] The mend L78's answer opens: the lab's `lens` commands in the MUD open on the lab's page and name the saved lens
-- [ ] 5. The walk at both sizes, the observatory's and the workshop's walks whole, the report with the table of actions for agents, the `/app` skill's lines, the documents and the pages
+- [x] 5. The walk at both sizes, the observatory's and the workshop's walks whole, the report with the table of actions for agents, the `/app` skill's lines, the documents and the pages
 
 ## Entries
 
@@ -428,3 +422,64 @@ where a `show` opens.
 lens on the tank capture; its show is the same call as `lens show`'s, held by the unit test);
 the MUD's whole integration suite and its scripted-bot smoke (the change touches one command,
 whose tests and the institute's were run).
+
+### 2026-12-29 08:54 PST: step 5 done, the walk and the records; the plan closed
+
+Check decision, as written: `e2e` at both sizes (the boards against the backend's studies, every
+link, the lab with the MUD closed and walked into as a guest with the containers up, no request
+refused), then the observatory's and the workshop's walks whole.
+
+**The walk** (`docs/testing/walks/departments.js`; sized copies in `.playwright-mcp/`). It
+counts what each board must list from the backend's own replies (the studies, each capture's
+lens list, the roster, the layout, the lab's preset) and compares the page with that, so it
+stays true when a lens or a study is added. It reads the dock's line to know whether the MUD is
+up, and names the state in each of the lab's lines. As a guest it lists and shows only; its one
+`lens build` is the refusal a visitor gets.
+
+- With the MUD up: 37 of 37 lines at 1600 by 900 and at 1280 by 800; no request refused, no
+  page error.
+- With the MUD closed (the containers removed with `make -C mud down`, volumes kept): the lab's
+  five lines pass at each size, and the guest's lines are reported as not run.
+- Shown failing once: with the rule that leaves finished studies out of the open questions
+  switched off in `utils/boards.ts`, mechanistic interpretability's two board lines failed (the
+  page said 4, the backend 3); the rule was put back and `frontend/` is unchanged.
+- 46 pictures in `screens/new-app/departments/walk/`; three are on the pictures page (the lab
+  walked into as a guest, `lens show` typed in the lab, and Layers when the lab is walked into
+  from it).
+
+**Two faults of the walk's own script, mended in the script** (neither is the app's): the top
+bar's capture picker was looked for by a label that also matches another element in the lens
+workshop, so it is now found by its label's first word; and the guest's first line was typed
+before the MUD's welcome stood (the terminal connects twice on a fresh page), so the walk now
+waits for the banner's closing rule with the prompt under it, seen three times running.
+
+**The older walks, whole, on a quiet machine.** The observatory's: 56 of 56 lines at each size,
+nothing refused, no page error. The workshop's: 50 lines at 1600 by 900 and 52 at 1280 by 800,
+with one line a size not walked (a visitor's controls and a command from the MUD: the MUD was
+stopped again by then) and the six refused requests the walk means to see. On the first 1280
+pass one line failed ("the 3-D view of a PCA lens does not say what its distances mean"): the
+browser's log shows five of the app's own files refused with `net::ERR_NETWORK_CHANGED` as the
+page loaded, so the page never came up. The load was between 1 and 2. Alone the line passed
+three times of three, and the second whole pass at that size passed. The cause was the
+machine's network changing mid-load, not the app and not the walk.
+
+**The plan's closing checks:** the app's types and lint clean, 669 unit tests passing, the
+build made; the backend's lint and types clean (101 files), 428 tests passing and 1 expected
+failure; the MUD's static gate passing. The MUD's live smoke was not run: its containers are
+stopped, as they were found.
+
+**Records.** The report `docs/testing/reports/new-app-step-8.md` (the table of actions for
+agents, seventeen particulars for Andrew's look, what was not tested). The `/app` skill gained
+OP-5 (a department's boards without its page) and OP-6 (a lab's preset and its page), each
+command run as written against the running backend. The design says what is built for the
+departments and the lab; the requirement on a lab's locked capture is marked partly built
+(ROOM-14: the lock is built, the split between visitors and researchers in every room is not
+this step's). The roadmap, the plan's status, `docs/RECOMMENDATIONS.md` and the three pages.
+
+**Not tested, and why:** in the report's section of that name. In short: `lens build` from the
+lab live; a researcher logged in to the lab; the preset asked again after a failure; the jump
+box's `lens show` from the lab; the lens lists refreshing while a department's page is open;
+an unreadable study file live; the MUD's whole suite and smoke; and no critic looked at the
+pages (the allowance is used up, none was asked for).
+
+**No agents were used in this plan:** every step was small enough to do directly.

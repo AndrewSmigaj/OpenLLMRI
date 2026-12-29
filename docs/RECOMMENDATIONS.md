@@ -1821,3 +1821,49 @@ about.
   names: it found in ten rounds what whole walks on a loaded machine had only hinted at;
 - keep the tracing sampler (`docs/scratchpad/observatory_window_trace.js`) for the next fault of
   this kind: it names what asked for each scroll and each write to the address.
+
+## 2026-12-29 — the departments and the polysemy lab, built and walked
+
+The new app's step 8 is closed; the report is `docs/testing/reports/new-app-step-8.md`, the walk
+`docs/testing/walks/departments.js`.
+
+**What the walk may rely on now.**
+- **A board is checked against the backend, not against the app's rules.** The walk counts what
+  each board must list from `GET /api/studies`, the lens lists and the roster, and compares the
+  page with it. A fixture goes stale when a lens is added; this does not.
+- **A line typed into the app's terminal waits for the MUD's welcome to stand.** On a fresh page
+  the terminal connects, drops and connects again within a second, and a line typed in between
+  is lost. The walk waits for the banner's closing rule with the prompt under it, seen three
+  times running.
+- **The terminal shows only its last rows.** A check of what the MUD answered reads from the
+  last line typed onward; a long answer (`lens list`) is checked by what is still on the screen.
+- **The top bar's pickers are found by their label's first word.** A search by the label
+  "Capture" also matches another element in the lens workshop.
+- **A failed line may be a page that never loaded.** On the workshop's first 1280 pass one line
+  failed because the browser lost five of the app's own files (`net::ERR_NETWORK_CHANGED`: the
+  machine's network changed mid-load). The walks drop "Failed to load resource" lines from their
+  result, so the cause shows only in the browser's log (`.playwright-mcp/console-*.log`): look
+  there for `net::ERR_` before reading a failure as the app's. Alone, the line passed three
+  times of three.
+
+**Suggestions (none built; each waits for a decision):**
+- the jump box's `lens show` from the lab's page keeps the lens in the lab, for the lab's capture
+  (today it opens the observatory, as from any room);
+- a scientist's card beside the boards when one is chosen on the title line, so the boards stay
+  in view;
+- the lab's preset file names its lens twice until the old views retire (`lens` for the lab's
+  page, `clustering_schema` for Layers and Build); one name at the retirement;
+- a board's dates are days in universal time; show the reader's own day;
+- a skill operation for reading a study and its notes (`GET /api/studies/<id>`, `…/notes`): the
+  `/app` skill now covers the boards and the lab's preset, not a single study;
+- the terminal's double connection on a fresh page looked into (older than this plan; harmless
+  to a person, who types later than a script does);
+- the walks name a network failure of the app's own files (`net::ERR_…` on the dev server's
+  address) in their result, apart from the refusals they mean to see;
+- the MUD's department boards listing the same four kinds as the app's, once the AI scientists
+  read them;
+- a date on each ledger line, so findings can be listed newest first.
+
+**For Andrew's removal, as before:** the eighteen throwaway `walk-…` lenses on the tank capture.
+They are five of the eight lenses that show first on mechanistic interpretability's recent
+results.

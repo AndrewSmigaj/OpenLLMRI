@@ -4600,7 +4600,7 @@ requirements:
   text: >-
     In every room, visitors read and researchers act; a lab room locks its capture.
   status: proposed
-  built: no
+  built: partly
   dates: [2026-10-11]
   source: Claude
   from: []

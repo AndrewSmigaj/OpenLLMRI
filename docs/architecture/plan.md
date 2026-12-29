@@ -161,15 +161,20 @@ rounds right; ten new unit tests, five of which fail on the code before it (637 
 new checks in the room's walk, which fail with the old panel put back; the walk whole at both
 sizes, 56 of 56 checks each [APP-18, APP-37].
 
-**In hand: the departments,** approved by Andrew's answers to L75, L76 and L77 the same day and
-built by [their plan](plan.md#step-8); the run log is `docs/new-app-step-8.md`
-[ROOM-15, ROOM-21]. Built so far (2026-12-28): the backend's read-only route for a lab's preset,
+**The departments are built and walked,** approved by Andrew's answers to L75, L76 and L77 the
+same day and built by [their plan](plan.md#step-8); the run log is `docs/new-app-step-8.md`
+and the report `docs/testing/reports/new-app-step-8.md` [ROOM-15, ROOM-21]. Built on
+2026-12-28: the backend's read-only route for a lab's preset,
 the boards' rules, the department's page for all four departments (who is working there, the
 four boards, the study chosen beside them), and the polysemy lab's page (the lab's capture read
 in the observatory's view through the saved lens, the capture locked, with the MUD closed too).
-The walk and the report come next. L78 is answered (2026-12-29, Claude's recommendation): the
-MUD is opened for the lab's own `lens` commands, which are mended before the walk so that they
-open a lens on the lab's page and name the saved lens.
+L78 was answered on 2026-12-29 (Claude's recommendation): the MUD was opened for the lab's own
+`lens` commands, which now open a lens on the lab's page and name the saved lens. The walk
+followed the same day (`docs/testing/walks/departments.js`): 37 of 37 lines at each of two
+window sizes with the MUD up and a guest walking into the lab, the lab's lines again with the
+MUD closed, and each board compared with the backend's own replies. Seventeen particulars
+decided while building are listed in the report for Andrew's look. Next is step 9, the
+simulation rooms.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -612,7 +617,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 5 | The studies room | every study from `GET /api/studies`, with its question, sets, captures, lenses, findings, ledger, status, showcase and department [STUDY-3, STUDY-4, ROOM-17]. **Done 2026-10-29:** list plus details, notes read in the room (`GET /api/studies/<id>/notes`, only the notes a study names), the showcase figure, `study <name>` in the jump box, a board of every study in the MUD's studies room, and study files for the three studies that had none (Andrew's answers to four questions) |
 | 6 | The observatory | everything in Layers, laid out with folding panels and the details panel; attention's write as a lens source with its Sankey as the attention row, and brought by attention on the expert node cards (approved 2026-12-21, L35.1 and L35.2) [ROOM-3, LENS-55, LENS-56, APP-37]. **Built 2026-12-20** (below) and kept as built 2026-12-21; the network of latent space shown in it since 2026-12-21 [ROOM-35]; the attention row and the share brought by attention built on 2026-12-22 by a plan of their own (L50) [ORDER-21, ROOM-37] |
 | 7 | The lens workshop | everything in Build [ROOM-4]; the new kinds of lens with it [LENS-58, LENS-59]. **Approved 2026-12-27; the room and the layers at a glance built and walked the same day** ([below](plan.md#step-7)); the new kinds of lens designed that night and built by 2026-12-28, with their first lenses on the whole tank capture; the plan closed that day with the walk run whole and its report (`docs/testing/reports/new-app-step-7-new-kinds.md`), the throwaway lenses' removal waiting for Andrew's own hand; next, as a small step of its own, a mass-mean lens with one axis per value [LENS-62] and a lens made by logistic regression [LENS-63]: [planned on 2026-12-28](plan.md#designed-values), approved the same day (L71, L72), built and closed that day with three first lenses on the tank capture and its report (`docs/testing/reports/designed-value-lenses.md`) |
-| 8 | The departments | the four department rooms, each opening the shared rooms with its own studies loaded and showing its boards; the polysemy lab stays its own room inside linguistics, with its view [ROOM-15, ROOM-17, ROOM-21]. **Approved 2026-12-28 (L75 to L77), being built: the department's page for all four and the polysemy lab's page are done, the walk and the report are next; the MUD's lab commands are mended first (L78, answered 2026-12-29)** ([the plan](plan.md#step-8), run log `docs/new-app-step-8.md`) |
+| 8 | The departments | the four department rooms, each opening the shared rooms with its own studies loaded and showing its boards; the polysemy lab stays its own room inside linguistics, with its view [ROOM-15, ROOM-17, ROOM-21]. **Built 2026-12-28 (L75 to L77) and walked 2026-12-29, the MUD's lab commands mended first (L78): the department's page for all four and the polysemy lab's page** ([the plan](plan.md#step-8), run log `docs/new-app-step-8.md`, report `docs/testing/reports/new-app-step-8.md`) |
 | 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24] |
 | 10 | The library | the papers and articles we write [ROOM-5] |
 | 11 | The descriptions | passes with Andrew over every room's description and every character's, in the MUD and in the app [ROOM-19] |
@@ -1378,7 +1383,9 @@ Planned on 2026-12-28 and put to Andrew before anything was built. **Approved th
 his answers to L75, L76 and L77:** go ahead as planned, with the one read-only route in the
 backend; "recent results" lists the newest lenses of a department's studies; the polysemy lab
 opens the saved lens `tank-k5-n15`. The full plan is `docs/plans/new-app-step-8.md` and its run
-log `docs/new-app-step-8.md`.
+log `docs/new-app-step-8.md`. **Closed on 2026-12-29:** built, the MUD's lab commands mended at
+his answer to L78, walked at both sizes, and reported in
+`docs/testing/reports/new-app-step-8.md`.
 
 **What the step builds.** Two kinds of room page that are placeholders today: the four
 departments, and the polysemy lab inside linguistics [ROOM-15, ROOM-21]. A department has no
@@ -2030,6 +2037,11 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-29:** the departments' step closed: the MUD's lab commands mended at Andrew's answer
+  to L78, the walk `docs/testing/walks/departments.js` passing whole at both sizes with the MUD
+  up and its lab lines with the MUD closed, the observatory's and the lens workshop's walks passing whole after
+  the shell's changes, and the report `docs/testing/reports/new-app-step-8.md` with seventeen
+  particulars for his look [ROOM-15, ROOM-21, MUD-11].
 - **2026-12-28:** the departments' plan approved by Andrew's answers to L75, L76 and L77 (go
   ahead with the one read-only route in the backend; "recent results" lists the newest lenses;
   the polysemy lab opens the saved lens `tank-k5-n15`); building begins with the run log
