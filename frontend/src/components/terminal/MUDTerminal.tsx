@@ -5,10 +5,14 @@ import '@xterm/xterm/css/xterm.css'
 import { useEvennia, type ConnectionStatus, type SendOOB } from '../../hooks/useEvennia'
 import { evenniaToAnsi } from '../../utils/evenniaAnsi'
 
+/** Types a line into the terminal as the person at its box would: echoed, then sent to the MUD */
+export type TypeLine = (line: string) => void
+
 interface MUDTerminalProps {
   onOOB?: (cmdname: string, args: unknown[], kwargs: Record<string, unknown>) => void
   onStatus?: (status: ConnectionStatus) => void
   sendRef?: RefObject<SendOOB | null> // filled with the connection's sender, for the app's own messages
+  typeRef?: RefObject<TypeLine | null> // filled with the terminal's own way of typing a line, for a page's button
 }
 
 const STATUS_COLORS: Record<ConnectionStatus, string> = {
@@ -18,7 +22,7 @@ const STATUS_COLORS: Record<ConnectionStatus, string> = {
   disconnected: '\x1b[31m',  // red
 }
 
-export default function MUDTerminal({ onOOB, onStatus, sendRef }: MUDTerminalProps) {
+export default function MUDTerminal({ onOOB, onStatus, sendRef, typeRef }: MUDTerminalProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const terminalRef = useRef<Terminal | null>(null)
   const fitAddonRef = useRef<FitAddon | null>(null)
@@ -48,6 +52,15 @@ export default function MUDTerminal({ onOOB, onStatus, sendRef }: MUDTerminalPro
   useEffect(() => {
     if (sendRef) sendRef.current = sendOOB
   }, [sendRef, sendOOB])
+
+  // A line typed: shown in the terminal, then sent. The box below and a page's button both come here.
+  const typeLine = useCallback((line: string) => {
+    if (line.trim()) writeToTerminal(`\x1b[1;37m> ${line}\x1b[0m`)
+    sendCommand(line)
+  }, [writeToTerminal, sendCommand])
+  useEffect(() => {
+    if (typeRef) typeRef.current = typeLine
+  }, [typeRef, typeLine])
 
   // Show status changes in terminal
   useEffect(() => {
@@ -107,10 +120,7 @@ export default function MUDTerminal({ onOOB, onStatus, sendRef }: MUDTerminalPro
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          if (inputValue.trim()) {
-            writeToTerminal(`\x1b[1;37m> ${inputValue}\x1b[0m`)
-          }
-          sendCommand(inputValue)
+          typeLine(inputValue)
           setInputValue('')
         }}
         className="flex border-t border-gray-700"

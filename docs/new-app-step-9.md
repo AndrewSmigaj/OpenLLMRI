@@ -49,13 +49,17 @@ the browser's log for `net::ERR_` before it is read as the app's. Pictures go in
 
 ## State
 
-**Approved 2026-12-29; building.** The reading and the backend's read-only routes are done; the page
-itself is not built yet.
+**Approved 2026-12-29; building.** The reading, the backend's read-only routes, the page's rules, the
+page for all seven rooms with the shell's part, and the two buttons are done, and the room's own walk
+passes at both sizes with the MUD up. Left: the walk's lines with the MUD closed, the three older
+walks whole, and the records.
 
 ## In flight
 
-Step 2, the page's rules (`utils/simulation.ts` with its test against the routes' real replies,
-copied into `frontend/src/test/simulationReplies.ts`), then step 3, the page.
+Step 5: the departments', the observatory's and the workshop's walks whole (the MUD up), then the
+room's walk with the MUD's containers stopped; then the report
+(`docs/testing/reports/new-app-step-9.md`), the `/agent` and `/app` skills' lines, the design's built
+state, the roadmap, the recommendations, the three pages and the closing checks.
 
 ## Check decisions
 
@@ -80,9 +84,9 @@ shown failing once.
 
 - [x] 0. Reading and design: the terminal's connection, the dock and the shell's room-following read whole; what the MUD sends when a scenario is entered and left; the placeholder and the MUD's own lists pictured at both sizes
 - [x] 1. The backend's read-only routes, the library's three and the runs' two, with their tests; the backend restarted whole
-- [ ] 2. The page's rules as one pure module, with its test against the routes' real replies
-- [ ] 3. The page for all seven rooms and the shell's part (the terminal opens on entry); a public room's page pictured from its first cut and put on the pictures page
-- [ ] 4. The two buttons that type a scenario's play lines (L81)
+- [x] 2. The page's rules as one pure module, with its test against the routes' real replies
+- [x] 3. The page for all seven rooms and the shell's part (the terminal opens on entry); a public room's page pictured from its first cut (the pictures page is updated with the records, in step 5)
+- [x] 4. The two buttons that type a scenario's play lines (L81)
 - [ ] 5. The walk at both sizes, the departments', the observatory's and the workshop's walks whole, the report with the table of actions for agents, the `/agent` and `/app` skills' lines, the documents and the pages
 
 ## Entries
@@ -167,3 +171,80 @@ parked folder left out); four runs, the April one with 498 results over 249 scen
 right, 9 wrong, 14 unfinished, 24 out of ticks, its set taken from the set's own record of who
 used it; a sentence capture's id and a name with `..` in it answer 404. The set's reply is 71 KB
 in 0.09 s; the April run's is 605 KB.
+
+### 2026-12-29 12:56 PST: steps 2, 3 and 4 done: the rules, the page, the shell's part, the buttons
+
+Check decisions, as written: step 2 `unit (each rule against fixtures copied from the routes' real
+replies ...)`; step 3 `unit (the page lists the library and the runs, a choice opens its sheet, the
+links carry the capture and the lens, the address keeps the choice, entering opens the terminal and
+leaving does not fold it)` and `capture (for the owner ...)`; step 4 `unit (a press sends exactly
+the line shown, once; a greyed button sends nothing and says why)` and, live as a guest, the MUD's
+own refusal read in the terminal.
+
+**What was built.**
+
+- **The rules** (`frontend/src/utils/simulation.ts`, pure): the shelf with a department's own
+  first and marked, the field a set's list narrows by (the label its manifest says it studies),
+  narrowing by a value and by typed words, a run's counts in words, the lines that play a choice,
+  when a button may type one and why not, and what the address chooses. Types in
+  `types/simulation.ts`; the routes' real replies, copied by a script on 2026-12-29, in
+  `test/simulationReplies.ts`.
+- **The page** (`pages/SimulationRoom.tsx`, in the shape of a department's page): on the left what
+  the room says of playing here and the shelf (`components/simulation/Shelf.tsx`: the library,
+  with the chosen staged set opening to its scenarios, and the agent's runs); beside it the sheet
+  of what is chosen (`SetSheetPanel`, `ScenarioSheetPanel`, `RunSheetPanel`). The address keeps
+  `set`, `scenario` and `run`; a scenario opened from a run's result keeps the run, and its sheet
+  leads back. The replies come through `hooks/useScenarioLibrary.ts` and `hooks/useAgentRuns.ts`,
+  the client's five new reads in `api/client.ts`.
+- **The shell's part:** the shell's context gains whether the MUD is connected, a way to open the
+  terminal and a way to type a line into it (`components/shell/shellContext.ts`,
+  `pages/MUDApp.tsx`); a simulation room opens the terminal on entry, once for each room entered,
+  and nothing folds it on leaving. `pages/RoomPage.tsx` opens the page for a room that opens
+  `simulation`; the placeholder's line for it is gone from `utils/rooms.ts`.
+- **The buttons (L81):** the terminal has one function for a typed line, used by its own box and
+  by a page (`components/terminal/MUDTerminal.tsx`, handed through `TerminalDock.tsx`), so a
+  button's line is echoed and sent exactly as a line typed by hand. A scenario's sheet has "Play
+  it" and "Have the agent play it"; they are live for a researcher whose character stands in the
+  page's room with the MUD connected, and greyed with the reason otherwise. A set's sheet and a
+  world's have no button.
+
+**Particulars of Claude's, for the report** (beside the plan's four): a small shared hook
+`hooks/useReply.ts`, which the plan's list of files did not name; the page has no list of doors;
+the public rooms' placeholder line names the library's worlds, not a set by name; a set's
+`purpose` is headed "What it is for"; a room's description keeps its file's line breaks; a set
+chosen again closes; a run's lenses leave out legacy schemas, and a lens without nodes opens in
+the workshop; a run's lenses are asked for only when the backend holds the run; the lists are
+read again when the event stream connects again; the sheets say they are still looking until the
+studies have come; a run's results are all drawn at once (498 rows for April's).
+
+**Faults found on the way, each with a test.**
+
+- A result's scenario opened with the wrong set: its key (`<set>/<file>`) was read as a set's
+  reference (`<set>@<version>`). The page's test failed on the address it produced; the rule
+  `setOfKey` and its test were added.
+- An older test of the department's page read a line before the studies had come, and failed
+  about once in five runs under load (the first whole run of the suite here, then one of five
+  alone). It now waits for the line; eight of eight after. One line of `pages/Department.test.tsx`,
+  outside the plan's list of files: a test's own race, mended and said here.
+- The two older tests that expected a simulation room's placeholder now use the library, a room
+  still to build (`pages/rooms.test.tsx`, `utils/rooms.test.ts`).
+
+**Checks.** `utils/simulation.test.ts` 20 tests, `pages/SimulationRoom.test.tsx` 17,
+`components/terminal/MUDTerminal.test.tsx` 2. The greyed-buttons test was shown failing once with
+the buttons always live (four failures), then passing. Types and lint clean. The whole suite and
+the build are run before the commit (their counts in the next entry).
+
+**The room's own walk** (`docs/testing/walks/simulation.js`, the MUD up): 24 lines a size, all ok at
+1600 by 900 and at 1280 by 800, with the three refused requests the walk asks for on purpose (an
+unknown set, scenario and run). Three walk lines failed on the way, all the walk reading the page
+before the studies had come; the walk now waits on the page's own state there, and the page says
+it is still looking in place of saying nobody used a thing. Counted by the walk from the backend's
+replies and found on the page: every room's shelf in order with its marks (alignment's and
+mechanistic interpretability's own first; linguistics and discordant studies say they have none);
+the set's 250 scenarios; narrowing by label and by word; two scenarios' sheets against their
+files; the world's one line; all four runs' counts, sets, studies, links and result rows; a result's
+analysis text, its scenario's sheet and the way back; the capture's link landing in the workshop,
+a lens's in the observatory and a study's in the studies room. As a guest: walking in, the MUD's
+own `scenarios` against the page, the greyed buttons with their reason, and the MUD's refusal of
+`play` typed by hand. Pictures in `screens/new-app/simulation/walk/` (22), looked at.
+

@@ -75,6 +75,7 @@ const SHELL = {
   room: null, events: { jobs: {}, lensRevision: 0, open: true },
   institute: { report: { layout: LAYOUT, problems: [], error: null }, failed: '' },
   roster: { report: ROSTER, failed: '' }, labs: { presets: {}, failed: {} }, foldTerminal: () => {},
+  mudStatus: 'disconnected', openTerminal: () => {}, typeLine: () => {},
 } as ShellContext
 // The same with the polysemy lab's real preset loaded
 const WITH_LAB: ShellContext = { ...SHELL, labs: { presets: { polysemy_lab: LAB_REPLY }, failed: {} } }
@@ -103,16 +104,16 @@ const where = () => screen.getByTestId('where').textContent
 
 describe('room pages', () => {
   it("frames a room that isn't built yet with its header, and says what builds it", () => {
-    // the lounge's place given to a simulation room of the department: the one kind of room here still to build
+    // the lounge's place given to a library of the department: a kind of room still to build
     const rooms = LAYOUT.rooms.map(r => (r.id === 'lounge'
-      ? room('ling_sim', 'Simulation room', r.area, { opens: 'simulation', department: 'ling' }) : r))
-    renderAt('/rooms/ling_sim?session=s1&lens=tank',
+      ? room('ling_library', 'Library', r.area, { opens: 'library', department: 'ling' }) : r))
+    renderAt('/rooms/ling_library?session=s1&lens=tank',
       { ...SHELL, institute: { report: { layout: { ...LAYOUT, rooms }, problems: [], error: null }, failed: '' } })
-    expect(screen.getByRole('heading', { level: 1, name: 'Simulation room' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Library' })).toBeTruthy()
     expect(screen.getByText('Linguistics', { selector: 'span' })).toBeTruthy() // its department
-    expect(screen.getByText('What the simulation room is for.')).toBeTruthy()
+    expect(screen.getByText('What the library is for.')).toBeTruthy()
     expect(screen.getByText('Placeholder')).toBeTruthy()
-    expect(screen.getByText("This room isn't built yet: it comes with step 9 of the new app.")).toBeTruthy()
+    expect(screen.getByText("This room isn't built yet: it comes with step 10 of the new app.")).toBeTruthy()
   })
 
   it("answers for a room in the MUD only and for an id the layout doesn't hold", () => {

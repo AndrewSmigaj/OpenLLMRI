@@ -2,8 +2,9 @@
 // hall has its map and the greeter; the observatory reads a lens across its layers; the lens workshop
 // makes and judges a capture's lenses; the studies room has every study; the cold storage room has the
 // cards of everyone waiting there; a department has its scientists on duty, its boards and the study
-// chosen; a lab reads its own capture through its lens; the other rooms are placeholders until the
-// new app's step that builds each.
+// chosen; a lab reads its own capture through its lens; a simulation room has the scenario library and
+// the agent's runs beside the terminal; the other rooms are placeholders until the new app's step that
+// builds each.
 // A room in the MUD only, or an id the layout doesn't hold, gets a short answer.
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useShell } from '../components/shell/shellContext'
@@ -18,6 +19,7 @@ import { HALL_PATH, findRoom, hasPage, viewSearch } from '../utils/rooms'
 import EntranceHall from './EntranceHall'
 import Lab from './Lab'
 import Observatory from './Observatory'
+import SimulationRoom from './SimulationRoom'
 import Workshop from './Workshop'
 
 // The rooms whose panels need all of the window's height: their frame keeps only the accent band
@@ -61,6 +63,7 @@ export default function RoomPage() {
         : room.opens === 'studies' ? <StudiesRoom layout={layout} />
         : room.opens === 'cold_storage' ? <ColdStorage layout={layout} roomId={room.id} report={roster.report} failed={roster.failed} />
         : room.opens === 'department' ? <Department layout={layout} room={room} roster={roster.report} />
+        : room.opens === 'simulation' ? <SimulationRoom layout={layout} room={room} roster={roster.report} />
         : <><WorkingHere layout={layout} roomId={room.id} report={roster.report} /><RoomPlaceholder room={room} /></>}
     </RoomFrame>
   )

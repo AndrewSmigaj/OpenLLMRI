@@ -155,7 +155,7 @@ describe("a department's page", () => {
     renderAt('/rooms/linguistics?study=lens_core')
     await boardsOf()
     const chosen = screen.getByRole('region', { name: 'The study chosen' })
-    expect(within(chosen).getByText(/"The lens core" is not a study of this department/)).toBeTruthy()
+    expect(await within(chosen).findByText(/"The lens core" is not a study of this department/)).toBeTruthy() // once the studies have come
     expect(within(chosen).getByRole('link', { name: 'the studies room' }).getAttribute('href')).toBe('/rooms/studies_room?study=lens_core')
   })
 

@@ -8,6 +8,7 @@
 // included, and choosing a room page moves the character there (utils/rooms.ts: followRoom, goFor).
 // On Layers and Build, until they retire, walking into a lab loads the preset the MUD sends where
 // the viewer is, with the terminal folded (utils/labPreset.ts: presetHere).
+// A page can fold the terminal's dock, open it, and type a line into it (a simulation room's buttons).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
@@ -25,6 +26,7 @@ import { presetHere, presetPage, presetView } from '../utils/labPreset'
 import { followRoom, goFor, roomLocation, showPath, showView } from '../utils/rooms'
 import TopBar from '../components/shell/TopBar'
 import TerminalDock from '../components/shell/TerminalDock'
+import type { TypeLine } from '../components/terminal/MUDTerminal'
 import type { Arrival, ShellContext } from '../components/shell/shellContext'
 
 const DOCK_LINE = 28 // pixels: the folded dock's one line
@@ -34,6 +36,7 @@ export default function MUDApp() {
   const [room, setRoom] = useState<RoomContext | null>(null)
   const roomRef = useRef<RoomContext | null>(null) // the same, read by the handlers below
   const sendRef = useRef<SendOOB | null>(null) // the MUD connection's sender
+  const typeRef = useRef<TypeLine | null>(null) // the terminal's own way of typing a line
   const { pathname } = useLocation()
   const [mudStatus, setMudStatus] = useState<ConnectionStatus>('disconnected')
   const [folded, setFolded] = useState(false)
@@ -110,7 +113,13 @@ export default function MUDApp() {
   }, [navigate, dock, show, enter, goTo, layout])
 
   const foldTerminal = useCallback(() => dock.current?.collapse(), [dock])
-  const context: ShellContext = { room, events, institute, roster, labs, foldTerminal }
+  const openTerminal = useCallback(() => { if (dock.current?.isCollapsed()) dock.current.expand() }, [dock])
+  // A page's line: the dock opens so the line and the MUD's answer show, and the terminal types it
+  const typeLine = useCallback((line: string) => {
+    openTerminal()
+    typeRef.current?.(line)
+  }, [openTerminal])
+  const context: ShellContext = { room, mudStatus, events, institute, roster, labs, foldTerminal, openTerminal, typeLine }
   return (
     <div className="h-screen flex flex-col bg-gray-100">
       <TopBar view={view} update={update} room={room} mudStatus={mudStatus} events={events} layout={layout} />
@@ -122,7 +131,7 @@ export default function MUDApp() {
         <Panel id="dock" panelRef={dock} collapsible collapsedSize={DOCK_LINE} minSize={120} defaultSize="25"
           onResize={() => setFolded(dock.current?.isCollapsed() ?? false)}>
           <TerminalDock folded={folded} onToggle={toggleDock} status={mudStatus} room={room}
-            onOOB={handleOOB} onStatus={setMudStatus} sendRef={sendRef} />
+            onOOB={handleOOB} onStatus={setMudStatus} sendRef={sendRef} typeRef={typeRef} />
         </Panel>
       </Group>
     </div>

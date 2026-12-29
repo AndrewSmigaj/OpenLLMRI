@@ -3,7 +3,7 @@
 import type { RefObject } from 'react'
 import type { ConnectionStatus, SendOOB } from '../../hooks/useEvennia'
 import type { RoomContext } from '../../types/evennia'
-import MUDTerminal from '../terminal/MUDTerminal'
+import MUDTerminal, { type TypeLine } from '../terminal/MUDTerminal'
 import PanelErrorBoundary from '../common/PanelErrorBoundary'
 
 interface TerminalDockProps {
@@ -14,9 +14,10 @@ interface TerminalDockProps {
   onOOB: (cmdname: string, args: unknown[], kwargs: Record<string, unknown>) => void
   onStatus: (status: ConnectionStatus) => void
   sendRef: RefObject<SendOOB | null>
+  typeRef: RefObject<TypeLine | null>
 }
 
-export default function TerminalDock({ folded, onToggle, status, room, onOOB, onStatus, sendRef }: TerminalDockProps) {
+export default function TerminalDock({ folded, onToggle, status, room, onOOB, onStatus, sendRef, typeRef }: TerminalDockProps) {
   return (
     <div className="h-full flex flex-col bg-gray-900">
       <button onClick={onToggle}
@@ -29,7 +30,7 @@ export default function TerminalDock({ folded, onToggle, status, room, onOOB, on
       </button>
       <div className="flex-1 min-h-0">
         <PanelErrorBoundary name="MUD terminal">
-          <MUDTerminal onOOB={onOOB} onStatus={onStatus} sendRef={sendRef} />
+          <MUDTerminal onOOB={onOOB} onStatus={onStatus} sendRef={sendRef} typeRef={typeRef} />
         </PanelErrorBoundary>
       </div>
     </div>

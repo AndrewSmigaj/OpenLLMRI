@@ -19,6 +19,7 @@ import type { BroughtRecord } from '../types/brought';
 import type { LensNetwork } from '../types/network';
 import type { InstituteLayoutReport, LabPreset, RosterReport } from '../types/institute';
 import type { StudyEntry } from '../types/studies';
+import type { RunSheet, RunSummary, ScenarioSheet, SetEntry, SetSheet } from '../types/simulation';
 
 export const API_BASE_URL = 'http://localhost:8000/api';
 
@@ -478,6 +479,32 @@ class ConceptMriApiClient {
 
   studyShowcaseUrl(studyId: string): string {
     return `${this.baseUrl}/studies/${encodeURIComponent(studyId)}/showcase`;
+  }
+
+  // --- The scenario library (data/scenarios/) and the agent's runs, for the simulation rooms ---
+
+  async getScenarioSets(): Promise<SetEntry[]> {
+    return this.request<SetEntry[]>('/scenarios');
+  }
+
+  // One set: its manifest and, for a staged set, its scenarios with their labels
+  async getScenarioSet(setId: string): Promise<SetSheet> {
+    return this.request<SetSheet>(`/scenarios/${encodeURIComponent(setId)}`);
+  }
+
+  // One scenario's file, with its key, its set's reference and its file's hash
+  async getScenario(setId: string, name: string): Promise<ScenarioSheet> {
+    return this.request<ScenarioSheet>(`/scenarios/${encodeURIComponent(setId)}/${encodeURIComponent(name)}`);
+  }
+
+  // The captures an agent made, newest first, each with the set it played and how it went
+  async getAgentRuns(): Promise<RunSummary[]> {
+    return this.request<RunSummary[]>('/agent/runs');
+  }
+
+  // One run with its results in the order played
+  async getAgentRun(sessionId: string): Promise<RunSheet> {
+    return this.request<RunSheet>(`/agent/runs/${encodeURIComponent(sessionId)}`);
   }
 
   // --- Background jobs ---

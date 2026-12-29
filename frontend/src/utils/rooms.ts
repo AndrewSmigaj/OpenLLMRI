@@ -36,7 +36,6 @@ export interface NotBuilt {
 }
 
 export const NOT_BUILT: Partial<Record<AppRoom, NotBuilt>> = {
-  simulation: { when: 'step 9 of the new app' },
   library: { when: 'step 10 of the new app' },
   meeting: { when: "the AI scientists' meetings (slice 11)" },
 }
