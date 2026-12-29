@@ -173,8 +173,13 @@ L78 was answered on 2026-12-29 (Claude's recommendation): the MUD was opened for
 followed the same day (`docs/testing/walks/departments.js`): 37 of 37 lines at each of two
 window sizes with the MUD up and a guest walking into the lab, the lab's lines again with the
 MUD closed, and each board compared with the backend's own replies. Seventeen particulars
-decided while building are listed in the report for Andrew's look. Next is step 9, the
-simulation rooms.
+decided while building are listed in the report for Andrew's look.
+
+**The simulation rooms are planned** (2026-12-29), and nothing of them is built:
+[the plan](plan.md#step-9) gives the three public rooms and each department's one page, with
+the scenario library, the agent's runs captured so far, and the terminal open under them. It
+waits for Andrew's answers to L79, L80 and L81; the backend, the app and the MUD stay closed
+until then [ROOM-7, MUD-24].
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -276,8 +281,16 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-Nothing is open on [the design page](design.md#decisions-needed) but the standing last question
-(L25).
+Three questions are open on [the design page](design.md#decisions-needed), all about
+[the simulation rooms' plan](plan.md#step-9), put on 2026-12-29, beside the standing last
+question (L25):
+
+- **L79:** go ahead with the plan as written, the backend opened for its read-only routes (the
+  scenario library's and the agent's runs') and the MUD left closed? Claude recommends yes.
+- **L80:** what a department's own simulation room shows. Claude recommends the whole library
+  and every run, with the department's own first and marked.
+- **L81:** whether a scenario's sheet has buttons that type `play` and `agent play` into the
+  terminal. Claude recommends buttons for one scenario at a time, a whole set staying typed.
 
 The three questions about [the departments' plan](plan.md#step-8) were answered on 2026-12-28:
 
@@ -618,7 +631,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 6 | The observatory | everything in Layers, laid out with folding panels and the details panel; attention's write as a lens source with its Sankey as the attention row, and brought by attention on the expert node cards (approved 2026-12-21, L35.1 and L35.2) [ROOM-3, LENS-55, LENS-56, APP-37]. **Built 2026-12-20** (below) and kept as built 2026-12-21; the network of latent space shown in it since 2026-12-21 [ROOM-35]; the attention row and the share brought by attention built on 2026-12-22 by a plan of their own (L50) [ORDER-21, ROOM-37] |
 | 7 | The lens workshop | everything in Build [ROOM-4]; the new kinds of lens with it [LENS-58, LENS-59]. **Approved 2026-12-27; the room and the layers at a glance built and walked the same day** ([below](plan.md#step-7)); the new kinds of lens designed that night and built by 2026-12-28, with their first lenses on the whole tank capture; the plan closed that day with the walk run whole and its report (`docs/testing/reports/new-app-step-7-new-kinds.md`), the throwaway lenses' removal waiting for Andrew's own hand; next, as a small step of its own, a mass-mean lens with one axis per value [LENS-62] and a lens made by logistic regression [LENS-63]: [planned on 2026-12-28](plan.md#designed-values), approved the same day (L71, L72), built and closed that day with three first lenses on the tank capture and its report (`docs/testing/reports/designed-value-lenses.md`) |
 | 8 | The departments | the four department rooms, each opening the shared rooms with its own studies loaded and showing its boards; the polysemy lab stays its own room inside linguistics, with its view [ROOM-15, ROOM-17, ROOM-21]. **Built 2026-12-28 (L75 to L77) and walked 2026-12-29, the MUD's lab commands mended first (L78): the department's page for all four and the polysemy lab's page** ([the plan](plan.md#step-8), run log `docs/new-app-step-8.md`, report `docs/testing/reports/new-app-step-8.md`) |
-| 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24] |
+| 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24]. **Planned 2026-12-29** ([the plan](plan.md#step-9)); it waits for Andrew's answers to L79, L80 and L81 |
 | 10 | The library | the papers and articles we write [ROOM-5] |
 | 11 | The descriptions | passes with Andrew over every room's description and every character's, in the MUD and in the app [ROOM-19] |
 | 12 | The walk | every room against the checklist in [The new app's checklist](plan.md#new-app-checklist), with screenshots at desktop and laptop sizes; then Andrew's walk |
@@ -1484,6 +1497,89 @@ and Build, the MUD's code, hooks and settings. No agents; the model is not loade
 **Not in this plan:** the simulation rooms, the library, the room descriptions, the AI
 scientists' minds and rotation, discordant studies' own content, any change to the MUD's boards.
 
+### The simulation rooms: the plan {#step-9}
+
+Planned on 2026-12-29 and put to Andrew before anything is built. It waits for his answers to
+L79, L80 and L81. The full plan is `docs/plans/new-app-step-9.md`.
+
+**What the step builds.** One page for the seven simulation rooms, which are placeholders today:
+the three public ones beside the entrance hall and one inside each department [ROOM-7, MUD-24].
+There is no page to carry over. Everything a simulation room does today is typed in the MUD
+(`scenarios`, `play`, `agent play`, `agent stop`, `watch`), and the app's part is the terminal.
+So the design's own sentence is the specification: the scenario library's sets and scenarios,
+the agent runs captured so far, and the terminal open, where play starts.
+
+**The principle.** Play happens in the terminal. The page is the room's shelf: what can be
+played, what the agent has played, and the terminal open under it. The page plays nothing itself.
+
+```
+┌ Public simulation room 1 · Visitors play Winter Survival; researchers watch, or start runs ┐
+│ ▾ The scenario library (2)           │ Bus stop: autistic meltdown   friend                │
+│   Winter Survival          a world   │ what it varies · target word "person" · set @1      │
+│   Bus stop, friend or foe  250       │                                                     │
+│     friend 125 · foe 125 · find…     │ The room …   You carry …   The person …             │
+│     aggressive dog walker    foe     │ The choices                                         │
+│     autistic meltdown        friend  │   1 offer earplugs to person      friend  right     │
+│     …                                │   3 record person                 enemy   wrong     │
+│ ▾ Agent runs captured (4)            │                                                     │
+│   bus_stop_100_v2…  22 Apr  498      │ To play it:   play bus_stop_friend_foe_v2 bus_stop… │
+│   …                                  │ The agent:    agent play bus_stop_friend_foe_v2 …   │
+├──────────────────────────────────────┴─────────────────────────────────────────────────────┤
+│ ▾ MUD terminal   connected · Public simulation room 1                                      │
+```
+
+- **The scenario library:** every set with its kind, version and size; a staged set opens to
+  its scenarios with their labels, narrowed by label or by a word typed.
+- **What is chosen opens beside the lists** [ROOM-12]: a set's sheet (its question, what it
+  varies and holds fixed, who used it); a scenario as the agent meets it (the room, what it
+  carries, the person, the choices and which are right) with the two lines that play it; or a
+  run (its counts, its studies, its capture in the lens workshop and its lenses in the
+  observatory, its results scenario by scenario with the model's analysis text).
+- **The terminal opens** when the room is entered, by a link, the map, the jump box or walking
+  in. The page needs only the backend: with the MUD closed it lists everything and says that
+  play needs the MUD.
+- **Who may do what is unchanged:** everyone reads; `play` and `agent play` are researchers'.
+- **The three public rooms are the same page for now.** A Winter Survival world for each comes
+  with hosting and the pilot; public play is a placeholder until then [ROOM-18].
+- **A department's room** lists the sets and runs its own studies name first (L80). Today that
+  is the bus stop set and the April run, in alignment and in mechanistic interpretability.
+- **Buttons that type the two play lines for one scenario** are proposed (L81); a run over a
+  whole set stays typed by hand.
+
+**The steps, each with its check:**
+
+| Step | Its check |
+|---|---|
+| Reading, and the first picture of the page from real data | Andrew's look at the picture |
+| The backend's read-only routes: the library's sets, a set's scenarios, one scenario; the agent's runs, one run's results | unit tests on the real folder and on result files of both shapes copied from real runs; every route without the model; the backend's whole suite |
+| The page's rules (a department's own first, narrowing, a run's counts, the play lines, when a button is live) | unit tests against the routes' real replies |
+| The page, for all seven rooms; the terminal opens on entry | unit tests; pictures at 1600 by 900 and 1280 by 800 beside the placeholder and the MUD's own lists |
+| The buttons that type, if L81 says so | unit tests; a visitor's refusal read live |
+| The walk and the records | a walk of its own at both sizes, the page's lists against the backend and against the MUD's own `scenarios` for a guest; the departments', the observatory's and the lens workshop's walks whole; the report |
+
+**It opens:** the app (new files for the page; the shell's part for opening the terminal, and
+the terminal's own file only for L81's buttons); the backend for the read-only routes; the
+`/agent` and `/app` skills' lines. **Closed:** the MUD's code, Layers and Build, hooks and
+settings. No agents; the model is not loaded, so no run is started.
+
+**How sure:**
+
+| What | How sure | It rests on |
+|---|---|---|
+| The backend can serve the library with a small addition | 90% | its reader and the MUD's read; the 250 files read in 0.13 seconds, measured |
+| The runs can be listed from what is on disk | 85% | the four runs' records and result files read, in their two shapes |
+| Entering opens the terminal and disturbs no other room | 85% | the shell read: one handle opens and folds the dock |
+| Playing a scenario leaves the page where it is | 80% | the MUD's own tests and the app's rule for following, read; not walkable as a guest |
+| A button can type a line in the terminal | 80% | the terminal's connection already sends typed lines |
+| A run started from a button, end to end | not testable now | it needs the model and a researcher |
+| What "the agent runs captured" shows | 60% | the design names only the runs; the first picture settles it |
+| A department's room shows its own first | 65% | it follows what a department does with the shared rooms; L80 |
+| The page's shape is one Andrew keeps | 60% | it follows the department's page; L79 and the first picture |
+| The design stays small | 80% | one page for seven rooms; two small readers in the backend |
+
+**Not in this plan:** the library room, the room descriptions, public play, watching or anything
+live about a run, the scenario builder, any change to the MUD.
+
 ### Then {#then}
 
 Each is planned in detail here when it is reached [DOC-9].
@@ -2037,6 +2133,9 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-29:** the simulation rooms planned (the new app's step 9), nothing built:
+  `docs/plans/new-app-step-9.md`, with three questions on the design page, L79 to L81
+  [ROOM-7, MUD-24].
 - **2026-12-29:** the departments' step closed: the MUD's lab commands mended at Andrew's answer
   to L78, the walk `docs/testing/walks/departments.js` passing whole at both sizes with the MUD
   up and its lab lines with the MUD closed, the observatory's and the lens workshop's walks passing whole after
