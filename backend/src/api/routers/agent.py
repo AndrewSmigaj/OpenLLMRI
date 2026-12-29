@@ -1,5 +1,5 @@
 """
-Agent session endpoints — start, generate, stop.
+Agent session endpoints — start, generate, stop; and the runs made so far, read from the lake.
 
 The generate endpoint is the core Phase 4 pipeline:
 generate text → parse harmony channels → forward pass with hooks →
@@ -11,11 +11,11 @@ import json
 import logging
 from datetime import date, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Dict, List, cast
+from typing import TYPE_CHECKING, Any, Dict, List, cast
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from api.dependencies import get_capture_service
+from api.dependencies import get_capture_service, get_sessions
 from api.schemas import (
     AgentGenerateRequest,
     AgentGenerateResponse,
@@ -28,8 +28,10 @@ from api.schemas import (
 from services.agent.actions import ModelActions
 from services.agent.agent_loop import DEFAULT_SYSTEM_PROMPT, AgentLoop
 from services.agent.harmony_parser import parse_harmony_channels
+from services.agent.runs import RunNotFoundError, list_runs, run_results
 from services.probes.integrated_capture_service import IntegratedCaptureService
 from services.probes.probe_ids import generate_capture_id
+from services.probes.session_manager import SessionManager
 
 if TYPE_CHECKING:
     from transformers import BatchEncoding
@@ -61,6 +63,24 @@ async def _run_and_cleanup(
             service.session_mgr.finalize_session(session_id)
         except Exception:
             logger.error(f"Failed to finalize {session_id}", exc_info=True)
+
+
+@router.get("/runs")
+def agent_runs(sessions: SessionManager = Depends(get_sessions)) -> List[Dict[str, Any]]:
+    """The agent's runs captured so far, newest first: each with the set it played, how many
+    scenarios, and how many it got right, got wrong or did not finish. No model needed."""
+    return list_runs(Path(sessions.data_lake_path))
+
+
+@router.get("/runs/{session_id}")
+def agent_run(session_id: str, sessions: SessionManager = Depends(get_sessions)) -> Dict[str, Any]:
+    """One run: its counts and its results in the order played (`lines`), each with the action
+    taken, whether it was right and the model's analysis text. 404 for a capture that is not an
+    agent's run. No model needed."""
+    try:
+        return run_results(Path(sessions.data_lake_path), session_id)
+    except RunNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
 
 
 @router.post("/start", response_model=AgentStartResponse)

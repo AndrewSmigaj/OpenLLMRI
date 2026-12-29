@@ -101,59 +101,6 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L79. The simulation rooms: go ahead with the plan? [Open]
-
-Status: planned, nothing built (waiting for a decision). The plan is
-`docs/plans/new-app-step-9.md`, and in short on the plan page under "The simulation rooms: the
-plan". There is no page to carry over: today each of the seven simulation rooms is a placeholder
-in the app, and everything a simulation room does is typed in the MUD. The plan gives all seven
-one page, shaped like a department's. On the left are the scenario library (its sets, and a
-staged set's scenarios with their labels) and the agent's runs captured so far. Beside them is
-whatever is chosen: a set's sheet, a scenario as the agent meets it, or a run with its results.
-Under it is the MUD terminal, which opens when the room is entered. The page only reads; play
-still starts in the terminal. The plan asks for the backend to be opened for read-only routes:
-the library's sets, one set's scenarios and one scenario; the agent's runs and one run's
-results. The MUD is not opened. No run is started in this plan, since the model is not loaded.
-A sketch of the page is in the plan [ROOM-7, MUD-24].
-
-- ( ) Go ahead as planned, with the read-only routes in the backend (recommended)
-- ( ) Go ahead, and stop after the first public room's page for my look before the rest
-- ( ) Go ahead with the library and the terminal only, and leave the agent's runs for later
-- ( ) Other
-
-### L80. What a department's own simulation room shows [Open]
-
-Status: new (waiting for a decision). The design gives each department a simulation room of its
-own and does not say how it differs from a public one. Today two departments have something of
-their own to show: alignment's friend or foe study and the mechanistic interpretability
-department's attention study both name the bus stop set and the April run. Linguistics and
-discordant studies name no scenario set. Claude's proposal is the same page as a public room,
-with the department's own first: the sets and runs its studies name, each marked with the study,
-and the rest of the library under them. A department with none says so in one line
-[ROOM-15, ROOM-7].
-
-- ( ) The whole library and every run, the department's own first and marked (recommended)
-- ( ) Only the sets and runs its own studies name
-- ( ) The same page as a public room, nothing marked
-- ( ) Other
-
-### L81. Buttons that type `play` and `agent play` for you [Open]
-
-Status: new (waiting for a decision). As in the original, play starts from a line typed in the
-MUD's terminal, and the page will show, for a scenario chosen, the two lines that play it.
-Claude's proposal adds two buttons beside them, "Play it" and "Have the agent play it", which
-put that line into the terminal as if typed, where it shows. They are live for a researcher
-whose character stands in the room, with the MUD connected, and greyed otherwise, with the
-reason. A run over a whole set or subset stays typed by hand, because it holds the graphics card
-for hours. What can be checked now: that a press sends exactly the line shown, and a visitor's
-refusal, read live. A real run started from a button cannot be tried until the model is next
-loaded [ROOM-7, ROOM-12].
-
-- ( ) Buttons for one scenario at a time; a whole set stays typed (recommended)
-- ( ) No buttons: the lines are shown, to type or copy
-- ( ) Buttons for a whole set or subset too
-- ( ) Other
-
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -2579,6 +2526,12 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-29:** Andrew's answers to L79, L80 and L81 written in (given in chat, the cards'
+  forms left empty: Claude's recommendation for each): the simulation rooms are built by
+  their plan, the backend opened for the read-only routes that serve the scenario library and
+  the agent's runs; a department's own simulation room shows the whole library and every run,
+  its own first and marked; a scenario's sheet has buttons that type its two play lines, a
+  whole set staying typed by hand [ROOM-7, MUD-24, ROOM-15, ROOM-12].
 - **2026-12-29:** three questions put to Andrew from planning the simulation rooms (L79 to
   L81): the plan itself, what a department's own simulation room shows, and whether a
   scenario's sheet has buttons that type `play` and `agent play` [ROOM-7, MUD-24].
@@ -3189,4 +3142,15 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
   - Claude's own, from planning the simulation rooms' step, put to him as L79 to L81: the
     plan itself, what a department's own simulation room shows, and buttons that type the
     two play lines into the terminal [ROOM-7, MUD-24].
-  - open: L79, L80, L81 and the standing last question (L25).
+  - his word in chat the same day, the cards' forms left empty: Claude's recommendation for
+    each. He named L78 beside L80 and L81; L78 was answered and built already and the three
+    open cards were L79 to L81, so Claude took L79 to be the one meant:
+    - L79: go ahead as planned. This opens the app for the simulation room's page and the
+      shell's part, and the backend for the read-only routes (the scenario library's three
+      and the agent's runs' two), and nothing else; the MUD stays closed [ROOM-7, MUD-24].
+    - L80: a department's own simulation room shows the whole library and every run, with
+      the sets and runs its own studies name first and marked [ROOM-15, ROOM-7].
+    - L81: a scenario's sheet has two buttons that type `play` and `agent play` for that one
+      scenario into the terminal; a run over a whole set or subset stays typed by hand
+      [ROOM-7, ROOM-12].
+  - open: the standing last question (L25).

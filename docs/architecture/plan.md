@@ -175,11 +175,12 @@ window sizes with the MUD up and a guest walking into the lab, the lab's lines a
 MUD closed, and each board compared with the backend's own replies. Seventeen particulars
 decided while building are listed in the report for Andrew's look.
 
-**The simulation rooms are planned** (2026-12-29), and nothing of them is built:
+**The simulation rooms are approved and being built** (2026-12-29):
 [the plan](plan.md#step-9) gives the three public rooms and each department's one page, with
-the scenario library, the agent's runs captured so far, and the terminal open under them. It
-waits for Andrew's answers to L79, L80 and L81; the backend, the app and the MUD stay closed
-until then [ROOM-7, MUD-24].
+the scenario library, the agent's runs captured so far, and the terminal open under them.
+Andrew answered L79, L80 and L81 the day they were put, each with Claude's recommendation.
+The app is open for the room's page and the shell's part, and the backend for the read-only
+routes; the MUD stays closed. The run log is `docs/new-app-step-9.md` [ROOM-7, MUD-24].
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -281,16 +282,18 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-Three questions are open on [the design page](design.md#decisions-needed), all about
-[the simulation rooms' plan](plan.md#step-9), put on 2026-12-29, beside the standing last
-question (L25):
+Nothing is open on [the design page](design.md#decisions-needed) but the standing last
+question (L25).
+
+The three questions about [the simulation rooms' plan](plan.md#step-9) were answered on
+2026-12-29, in chat, each with Claude's recommendation:
 
 - **L79:** go ahead with the plan as written, the backend opened for its read-only routes (the
-  scenario library's and the agent's runs') and the MUD left closed? Claude recommends yes.
-- **L80:** what a department's own simulation room shows. Claude recommends the whole library
-  and every run, with the department's own first and marked.
-- **L81:** whether a scenario's sheet has buttons that type `play` and `agent play` into the
-  terminal. Claude recommends buttons for one scenario at a time, a whole set staying typed.
+  scenario library's and the agent's runs') and the MUD left closed.
+- **L80:** a department's own simulation room shows the whole library and every run, with the
+  department's own first and marked.
+- **L81:** a scenario's sheet has buttons that type `play` and `agent play` for that one
+  scenario; a run over a whole set stays typed by hand.
 
 The three questions about [the departments' plan](plan.md#step-8) were answered on 2026-12-28:
 
@@ -631,7 +634,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 6 | The observatory | everything in Layers, laid out with folding panels and the details panel; attention's write as a lens source with its Sankey as the attention row, and brought by attention on the expert node cards (approved 2026-12-21, L35.1 and L35.2) [ROOM-3, LENS-55, LENS-56, APP-37]. **Built 2026-12-20** (below) and kept as built 2026-12-21; the network of latent space shown in it since 2026-12-21 [ROOM-35]; the attention row and the share brought by attention built on 2026-12-22 by a plan of their own (L50) [ORDER-21, ROOM-37] |
 | 7 | The lens workshop | everything in Build [ROOM-4]; the new kinds of lens with it [LENS-58, LENS-59]. **Approved 2026-12-27; the room and the layers at a glance built and walked the same day** ([below](plan.md#step-7)); the new kinds of lens designed that night and built by 2026-12-28, with their first lenses on the whole tank capture; the plan closed that day with the walk run whole and its report (`docs/testing/reports/new-app-step-7-new-kinds.md`), the throwaway lenses' removal waiting for Andrew's own hand; next, as a small step of its own, a mass-mean lens with one axis per value [LENS-62] and a lens made by logistic regression [LENS-63]: [planned on 2026-12-28](plan.md#designed-values), approved the same day (L71, L72), built and closed that day with three first lenses on the tank capture and its report (`docs/testing/reports/designed-value-lenses.md`) |
 | 8 | The departments | the four department rooms, each opening the shared rooms with its own studies loaded and showing its boards; the polysemy lab stays its own room inside linguistics, with its view [ROOM-15, ROOM-17, ROOM-21]. **Built 2026-12-28 (L75 to L77) and walked 2026-12-29, the MUD's lab commands mended first (L78): the department's page for all four and the polysemy lab's page** ([the plan](plan.md#step-8), run log `docs/new-app-step-8.md`, report `docs/testing/reports/new-app-step-8.md`) |
-| 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24]. **Planned 2026-12-29** ([the plan](plan.md#step-9)); it waits for Andrew's answers to L79, L80 and L81 |
+| 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24]. **Planned and approved 2026-12-29** ([the plan](plan.md#step-9)); being built |
 | 10 | The library | the papers and articles we write [ROOM-5] |
 | 11 | The descriptions | passes with Andrew over every room's description and every character's, in the MUD and in the app [ROOM-19] |
 | 12 | The walk | every room against the checklist in [The new app's checklist](plan.md#new-app-checklist), with screenshots at desktop and laptop sizes; then Andrew's walk |
@@ -1499,8 +1502,9 @@ scientists' minds and rotation, discordant studies' own content, any change to t
 
 ### The simulation rooms: the plan {#step-9}
 
-Planned on 2026-12-29 and put to Andrew before anything is built. It waits for his answers to
-L79, L80 and L81. The full plan is `docs/plans/new-app-step-9.md`.
+Planned on 2026-12-29 and put to Andrew before anything was built; approved the same day by
+his answers to L79, L80 and L81 (Claude's recommendation for each). The full plan is
+`docs/plans/new-app-step-9.md`, and its run log `docs/new-app-step-9.md`.
 
 **What the step builds.** One page for the seven simulation rooms, which are placeholders today:
 the three public ones beside the entrance hall and one inside each department [ROOM-7, MUD-24].
@@ -2133,6 +2137,10 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-29:** the simulation rooms' plan approved by Andrew's answers to L79, L80 and L81
+  (Claude's recommendation for each: built as planned with the backend's read-only routes; a
+  department's own first and marked; buttons that type the two play lines for one scenario).
+  Building begins [ROOM-7, MUD-24].
 - **2026-12-29:** the simulation rooms planned (the new app's step 9), nothing built:
   `docs/plans/new-app-step-9.md`, with three questions on the design page, L79 to L81
   [ROOM-7, MUD-24].

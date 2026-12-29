@@ -43,6 +43,7 @@ from api.routers import (
     lenses,
     probes,
     prompts,
+    scenarios,
     studies,
 )
 from services.jobs.scheduler import JobScheduler
@@ -97,6 +98,7 @@ app.include_router(commands.router, prefix="/api")
 app.include_router(atlas.router, prefix="/api")
 app.include_router(studies.router, prefix="/api")
 app.include_router(institute.router, prefix="/api")
+app.include_router(scenarios.router, prefix="/api")
 
 @app.get("/")
 async def root() -> Dict[str, str]:

@@ -7,8 +7,11 @@ docs/plans/new-app-step-8.md (the departments' plan, this plan's model), docs/ne
 (this plan's run log, started on approval)
 
 **Status:** planned on 2026-12-29, at Andrew's word that the simulation rooms be planned next and
-the plan shown to him before anything is built. Nothing is built. It waits for his answers to
-three questions (L79, L80, L81). The backend, the app and the MUD stay closed until he approves.
+the plan shown to him before anything is built. **Approved the same day** by his answers to its
+three questions, given in chat, Claude's recommendation for each: go ahead as planned with the
+backend's read-only routes (L79); a department's own room shows the whole library and every
+run, its own first and marked (L80); buttons that type the two play lines for one scenario, a
+whole set staying typed (L81). The MUD stays closed. The run log is `docs/new-app-step-9.md`.
 
 ## Context
 
