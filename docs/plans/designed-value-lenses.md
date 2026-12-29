@@ -199,12 +199,12 @@ the run log before any code.
 
 | Where | The original | The proposal | Status |
 |---|---|---|---|
-| The workshop's new-lens panel | a switch of two: nodes per layer, one mass-mean axis | a third choice, designed values, with its own short form | new (approved); not built yet |
-| The workshop's list | three groups: lenses with nodes, mass-mean axes, legacy schemas | a fourth group for these lenses, so one approach is shown at a time | new (approved); not built yet |
-| The bench | a lens with nodes or a mass-mean axis | for these lenses: results, positions, open in the observatory | new (approved); not built yet |
-| The compare chart | lines of lenses with nodes | their line beside them, on their own axis only | new (approved); not built yet |
-| The observatory | lenses with nodes | opens these too | new (approved); not built yet |
-| Build (frozen) | lists every lens of the capture | lists these as lenses with nodes. Five of its buttons do not apply: axes and report open shared panels that say so; tune and k per layer end in the backend's refusal; "rebuild with…" opens the ordinary build form. Its results panel, badges and summary line show the lens's own, through the shared components | changed (approved, 2026-12-28, as L72 described it; the fuller description waits for a decision, L73); not built yet |
+| The workshop's new-lens panel | a switch of two: nodes per layer, one mass-mean axis | a third choice, designed values, with its own short form | new (approved); built 2026-12-28 |
+| The workshop's list | three groups: lenses with nodes, mass-mean axes, legacy schemas | a fourth group for these lenses, so one approach is shown at a time | new (approved); built 2026-12-28 |
+| The bench | a lens with nodes or a mass-mean axis | for these lenses: results, positions, open in the observatory | new (approved); built 2026-12-28 |
+| The compare chart | lines of lenses with nodes | their line beside them, on their own axis only | new (approved); built 2026-12-28 |
+| The observatory | lenses with nodes | opens these too | new (approved); built 2026-12-28 |
+| Build (frozen) | lists every lens of the capture | lists these as lenses with nodes. Five of its buttons do not apply: axes and report open shared panels that say so; tune and k per layer end in the backend's refusal; "rebuild with…" opens the ordinary build form. Its results panel, badges and summary line show the lens's own, through the shared components | changed (approved, 2026-12-28: L72, and this fuller description by L73); pictured 2026-12-28, as described |
 
 ## Where the new files go
 
@@ -267,9 +267,9 @@ the browser or by curl run under the holder script. The model is never loaded; n
    refuse), or leave them out of its list (one line in Build's file, an exception to its freeze).
    Claude recommended leaving it: Build goes with the old views. **Answered 2026-12-28: left as
    it is.**
-3. **L73, the same page, after the reading (open; it blocks nothing before the workshop's
-   step):** what Build would show is fuller than L72's card said (item 7 above). Claude
-   recommends the same answer, with the shared panels saying what does not apply.
+3. **L73, the same page, after the reading:** what Build would show is fuller than L72's card
+   said (item 7 above). Claude recommended the same answer, with the shared panels saying what
+   does not apply. **Answered 2026-12-28: the answer to L72 is kept.**
 
 The walk again builds small throwaway lenses named `walk-…` (two here). They are lake data, no
 route deletes a lens, and they stay until Andrew removes them by hand, as he chose for the others

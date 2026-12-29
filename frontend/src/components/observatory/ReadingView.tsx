@@ -15,12 +15,13 @@ import { useReadingLists } from '../../hooks/useReadingLists'
 import { useReadingSpace } from '../../hooks/useReadingSpace'
 import { useReadingSummaries } from '../../hooks/useReadingSummaries'
 import type { ExportFormat } from '../../utils/exportFigure'
-import { reductionForm, reductionOf } from '../../utils/lensKinds'
+import { lensNearness } from '../../utils/lensKinds'
 import { exportFlows, exportTrajectories, type FlowKind } from '../../utils/readingExport'
 import { chainNodes, pipelineChips } from '../../utils/network'
 import { chartsFolded, foldPatch, shownFolds, type ReadingPanel } from '../../utils/readingFolds'
 import { nameOf } from '../../utils/readingNames'
 import { parseSelection } from '../../utils/selection'
+import { valuesChartNote } from '../../utils/valueNodes'
 import type { TrajectoryExport } from '../charts/TrajectorySpace'
 import { FoldStack, STRIP, SideStrip } from '../rooms/panels'
 import DetailsSide, { SIDE } from './DetailsSide'
@@ -96,6 +97,9 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
     data.context.reload()
     update({ attn: lens })
   }
+  // Said beside the cluster chart's title: what its nodes are, when they are not groups the lens found in the token's state
+  const clusterNote = [attention.onWrite ? 'of what attention writes: this lens is built on attention\'s write' : undefined,
+    valuesChartNote(attention.viewed?.answers.values)].filter(Boolean).join('; ') || undefined
   const flowsOut = (kind: FlowKind, format: ExportFormat, chart: echarts.ECharts | null) => {
     const state = kind === 'cluster' ? data.cluster : kind === 'expert' ? data.expert : attention.state
     if (state) exportFlows(view, axes, kind, state, format, chart, data.cluster.flows?.recipe)
@@ -113,7 +117,7 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
   )
   const flows = (
     <FlowsPanel cluster={data.cluster} expert={data.expert} attention={row} columns={data.columns} view={view} update={update} colours={colours}
-      clusterNote={attention.onWrite ? 'of what attention writes: this lens is built on attention\'s write' : undefined}
+      clusterNote={clusterNote}
       outlined={data.outlined} lit={light.lit} ghosts={light.ghosts} pipelines={pipelines} describe={describe} visitor={visitor}
       folded={{ clusters: folded('clusters'), experts: folded('experts') }} onFold={(chart, on) => fold(chart)(on)}
       filled={filled('charts')} onFill={fill('charts')} onExport={flowsOut} onBuilt={rowBuilt} />
@@ -125,7 +129,7 @@ export default function ReadingView({ view, update, visitor }: ReadingViewProps)
       onPickNode={sel => update({ sel: view.sel === sel ? '' : sel })} onExport={spaceOut}
       folded={!folds.d3 && !filled('d3')} onFold={filled('d3') ? undefined : fold('d3')}
       filled={filled('d3')} onFill={fill('d3')}
-      nearness={attention.viewed && !attention.viewed.legacy ? reductionForm(reductionOf(attention.viewed.settings)).nearness : undefined} />
+      nearness={attention.viewed && !attention.viewed.legacy ? lensNearness(attention.viewed) : undefined} />
   )
   const tables = (
     <TablesPanel view={view} update={update} data={data} light={light} lists={lists} visitor={visitor} onReport={showReport}

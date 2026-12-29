@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { LensFlows, LensSummary } from '../types/lens'
-import { asAttentionFlows, asClusterSelection, attentionBuild, attentionLensName, attentionPath, isAttentionSelection,
+import { asAttentionFlows, asClusterSelection, attentionBuild, attentionBuildRefusal, attentionLensName, attentionPath, isAttentionSelection,
   pairedAttentionLenses, sameItems, toAttentionId, toClusterId } from './attentionRow'
 import { flowsToRoutes } from './flowsToRoutes'
 import { clusterPath, expertPath, linkKey, litFlows, litItems } from './lighting'
+import { VALUES_LENS } from '../test/designedValues'
 import { answering } from '../test/lenses'
 
 const FILTERS = { labels: null, steps: null, last_occurrence_only: true, max_items: null }
@@ -230,5 +231,19 @@ describe('the build the row offers', () => {
     expect(attentionBuild(lens('axis', { kind: 'mass_mean' }), 'app')).toBeNull()
     expect(attentionBuild(onWrite('framing-attention'), 'app')).toBeNull()
     expect(attentionBuild(lens('draft', { k_per_layer: null }), 'app')).toBeNull()
+  })
+
+  // A lens of designed values chooses its items by its values, not by its filters, and has no
+  // reduction or grouping: a build copied from it would be an ordinary UMAP lens on every item of
+  // the capture, under a line saying it holds this lens's items
+  it('offers nothing for a lens of designed values, and says why', () => {
+    expect(VALUES_LENS.k_per_layer).toHaveLength(24) // it has a k per layer, so that rule alone would let the build through
+    expect(attentionBuild(VALUES_LENS, 'app')).toBeNull()
+    expect(attentionBuildRefusal(VALUES_LENS)).toMatch(/lens of designed values.*chooses its items by its values/)
+  })
+
+  it('says why it offers nothing, and nothing when it offers a build', () => {
+    expect(attentionBuildRefusal(lens('framing'))).toBeNull()
+    expect(attentionBuildRefusal(lens('draft', { k_per_layer: null }))).toBe('This lens has no k per layer to copy')
   })
 })

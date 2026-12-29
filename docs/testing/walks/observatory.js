@@ -6,8 +6,10 @@
 // reads three lenses that are in this lake: a saved lens with its validation and node details, a lens
 // on an agent's ticks with a reading of another tick, and a legacy schema; and, for the attention row,
 // the framing capture's lens with its lens on attention's write; and, for what attention brought to an
-// expert, the tank lens's own record. It changes nothing in the lake: it starts no job and writes no
-// report. Its `show` commands reach every open app, so close
+// expert, the tank lens's own record; and, for a lens of designed values (docs/plans/
+// designed-value-lenses.md, step 4), the two the workshop's walk leaves on the tank capture: a mass-mean
+// lens on the label's five values and a logistic one on two of them. It changes nothing in the lake: it
+// starts no job and writes no report. Its `show` commands reach every open app, so close
 // other windows of the app first. It returns one line per check: ok, or what went wrong.
 async (page) => {
   const APP = 'http://localhost:5173'
@@ -17,6 +19,11 @@ async (page) => {
   const TICKS = 'session=session_b629b6c5&lens=friend-foe-t1'
   const FRAMING = 'session=session_673360a5&lens=framing-k4-auto-levels'
   const FRAMING_ROW = 'framing-k4-auto-levels-attention' // the framing capture's lens on attention's write
+  const API = 'http://localhost:8000'
+  const TANK_SESSION = 'session_1434a9be'
+  // lenses of designed values on the tank capture: on the label's five values (499 items), and on two of them (199)
+  const VALUES = { whole: 'walk-designed-mass-mean', two: 'walk-designed-logistic-two', row: 'tank-k5-n15-attention' }
+  const valuesLens = name => `session=${TANK_SESSION}&lens=${name}`
   const SIZES = [{ name: '1600', width: 1600, height: 900 }, { name: '1280', width: 1280, height: 800 }]
   const results = []
   const errors = []
@@ -1254,6 +1261,146 @@ async (page) => {
       await seen(tables().getByText(new RegExp(`(^|of )${shown[1]}$`)), `the list does not hold the card's ${shown[1]} items`)
       await open(`${LEGACY}&sel=L2E5`)
       expect((await block.count()) === 0, 'a legacy schema has a count of what attention brought')
+    })
+
+    // A lens of designed values (LENS-62, LENS-63): its nodes are its values, each item answered by the
+    // fit that did not see it. It opens where a lens with nodes opens, worded for what it is, and is
+    // asked for nothing it cannot answer (no reports, no marks against raw space)
+    const refusedSince = from => [...new Set(failed.slice(from))].filter(request => request.includes('/walk-designed-'))
+    const fittedOn = async name => (await (await page.request.get(`${API}/api/sessions/${TANK_SESSION}/lenses`)).json())
+      .find(lens => lens.name === name && !lens.legacy)
+    const flowsOf = async name => (await page.request.get(`${API}/api/sessions/${TANK_SESSION}/lenses/${name}/flows`)).json()
+
+    await check(size, `a lens of designed values opens as a lens with nodes does: in its own group in the picker, its charts drawn, a note saying what a node is, the 3-D view's own note, no report offered and nothing refused`, async () => {
+      const listed = await fittedOn(VALUES.whole)
+      expect(listed && listed.answers.values, `${VALUES.whole} is not in the lake: the workshop's walk builds it`)
+      const from = failed.length
+      await open(valuesLens(VALUES.whole))
+      const lens = page.getByRole('combobox', { name: 'Lens' })
+      await until(async () => (await lens.inputValue()) === `lens:${VALUES.whole}`, 'the lens picker does not show the lens')
+      const grouped = await lens.locator('optgroup[label="Lenses of designed values"] option').allTextContents()
+      expect(grouped.includes(VALUES.whole) && grouped.includes(VALUES.two), `the picker's group of designed values holds ${grouped.join(', ')}`)
+      const plain = await lens.locator('optgroup[label="Lenses"] option').allTextContents()
+      expect(!plain.includes(VALUES.whole) && plain.includes('tank-k5-n15'), 'the lens is listed among the lenses that found their own groups')
+      const { axis, values } = listed.answers.values
+      await seen(page.getByRole('note').filter({ hasText: `each node is one value of ${axis}: the items answered with it, held out` }),
+        'nothing beside the cluster chart says what a node is')
+      await seen(side().getByText(`${values.length} nodes/layer, one for each value of ${axis}`), 'the details do not say what the lens is')
+      await seen(side().locator('[data-no-reports]', { hasText: /^No reports on this lens: .* fitted on\s+them\./ }), 'nothing says why the lens has no report')
+      expect((await page.getByRole('button', { name: /Write report|Write again/ }).count()) === 0, 'a report is offered on a lens that has none')
+      await seen(space().getByText("Each point is an item's positions on the values' directions, seen along their three main directions. Gaps between layers are not measures."),
+        "the 3-D view does not say what its points are")
+      expect((await space().getByText(/UMAP keeps|neighbourhoods/).count()) === 0, "the 3-D view says UMAP's sentence of a lens with no UMAP")
+      // the output tab's link to the lens's report, and the two networks' links, are for lenses that have reports
+      await tab('Output').click()
+      await seen(tables().getByText(/generated output/), 'the output table is not shown')
+      expect((await tables().getByText(/Report on this lens/).count()) === 0, 'the output tab links to a report the lens does not have')
+      await tab('Pipes and hubs').click()
+      await seen(tables().getByText(/^Cluster pipelines/), "the network of latent space is not listed for the lens", 1, 15000)
+      expect((await page.getByText(/Report on the (network of latent space|expert network)/).count()) === 0, 'a network report is offered or linked')
+      await tab('Members').click()
+      await page.waitForTimeout(3000) // anything the room asks for late
+      const refused = refusedSince(from)
+      expect(refused.length === 0, `the backend refused ${refused.join(', ')}`)
+      await shot(size, 'values-lens')
+      // the same room on a lens that found its own groups, for the two pictures side by side
+      await open(TANK)
+      await seen(side().getByText('Report on this lens'), 'a lens with nodes lost its report')
+      await page.waitForTimeout(1500)
+      await shot(size, 'values-beside-nodes')
+    })
+
+    await check(size, 'a node of such a lens says which value it stands for, on its card and on its hover; its members are listed and its details offered, with no report; a route says the answers at its two ends', async () => {
+      const [listed, flows] = [await fittedOn(VALUES.whole), await flowsOf(VALUES.whole)]
+      const values = listed.answers.values.values
+      const node = flows.nodes.find(n => n.id === 'L12C2')
+      const from = failed.length
+      await open(`${valuesLens(VALUES.whole)}&layer=10&sel=L12C2`)
+      await seen(side().getByText(`The items this lens answers ${values[2]} at layer 12.`, { exact: false }), "the node's card does not say which value it stands for")
+      await seen(side().getByText('the fit that did not see it', { exact: false }), "the card does not say the node's items are held out")
+      await seen(side().getByText('Node details'), "the node's details are not offered")
+      expect((await side().getByText(/^Report on|part ways/).count()) === 0, 'a report is offered on the node')
+      await seen(tables().getByText(`Members of L12C2`), "the node's members are not listed")
+      await until(async () => new RegExp(`of ${node.count}\\b`).test(await tables().innerText()), () => `the list does not hold the node's ${node.count} items`)
+      await shot(size, 'values-node')
+      // a mark in the 3-D view: its hover names the node by its value first, then says what it holds
+      await still(space())
+      await page.waitForTimeout(1500)
+      const box = await space().locator('canvas').last().boundingBox()
+      let mark = null
+      for (let y = box.y + 8; y < box.y + box.height - 4 && !mark; y += 12) {
+        for (let x = box.x + 8; x < box.x + box.width - 4 && !mark; x += 12) {
+          const tip = await tipAt(x, y)
+          if (tip && /Click to select the node/.test(tip)) mark = { x, y, tip }
+        }
+      }
+      expect(mark, "no node's mark was met in the 3-D view")
+      const id = markId(mark.tip)
+      const value = values[Number(/C(\d+)$/.exec(id)[1])]
+      const lines = mark.tip.split('\n').map(line => line.trim()).filter(Boolean)
+      expect(lines[0] === `items answered ${value}, held out`, `${id}'s hover begins "${lines[0]}", not with its value (${value})`)
+      expect(lines.some(line => new RegExp(`^${id} · \\d+ items? \\(\\d+% of the lens\\)`).test(line)), `${id}'s hover does not say its size`)
+      expect(lines.some(line => line.startsWith('label: ')), `${id}'s hover does not say what it holds`)
+      await settleOn(id, mark.x, mark.y, 12, { x: box.x + 4, y: box.y + 4 })
+      await shot(size, 'values-node-hover')
+      await page.mouse.move(box.x + 4, box.y + 4)
+      // a route between two nodes
+      const link = flows.links.filter(l => l.source === 'L12C2').sort((a, b) => b.count - a.count)[0]
+      const to = values[Number(/C(\d+)$/.exec(link.target)[1])]
+      await open(`${valuesLens(VALUES.whole)}&layer=10&sel=L12C2>${link.target}`)
+      await seen(side().getByText(`The items this lens answers ${values[2]} at layer 12 and ${to} at layer 13.`), "the route's card does not say the answers at its two ends")
+      await seen(tables().getByText(`Members of L12C2 → ${link.target}`), "the route's members are not listed")
+      const refused = refusedSince(from)
+      expect(refused.length === 0, `the backend refused ${refused.join(', ')}`)
+    })
+
+    await check(size, 'such a lens narrows to one value as any lens does: the charts, the 3-D view and the lists hold its items alone', async () => {
+      const flows = await flowsOf(VALUES.whole)
+      const held = Object.values(flows.assignments).length
+      const from = failed.length
+      const counted = page.waitForResponse(r => new RegExp(`/${VALUES.whole}/flows\\?`).test(r.url()) && /[?&]keep=/.test(r.url()), { timeout: 20000 })
+      await open(`${valuesLens(VALUES.whole)}&layer=10&keep=label:scuba`)
+      const kept = await (await counted).json()
+      const control = page.getByRole('button', { name: 'Items: the items the view holds' })
+      const said = /Items: (\d+) of (\d+) · label: scuba/.exec(await control.textContent())
+      expect(said && Number(said[2]) === held, `the control says "${await control.textContent()}" of a lens of ${held} items`)
+      expect(Object.keys(kept.assignments).length === Number(said[1]), `the narrowed flows hold ${Object.keys(kept.assignments).length} items, the control says ${said[1]}`)
+      // every kept item is a scuba item, wherever the lens put it
+      const atLayer = kept.nodes.filter(n => n.layer === 12)
+      expect(atLayer.every(n => Object.keys(n.counts.label).filter(v => n.counts.label[v] > 0).every(v => v === 'scuba')), 'a node of the narrowed chart holds another value')
+      expect(atLayer.reduce((sum, n) => sum + n.count, 0) === Number(said[1]), "the narrowed layer's nodes do not add up to the kept items")
+      await shot(size, 'values-narrowed')
+      const refused = refusedSince(from)
+      expect(refused.length === 0, `the backend refused ${refused.join(', ')}`)
+    })
+
+    await check(size, "the attention row under such a lens: the lens on attention's write that holds its items opens as a third chart; with no such lens, no build is offered from a lens of designed values, with the reason", async () => {
+      const from = failed.length
+      await open(valuesLens(VALUES.whole))
+      await seen(rowLine().locator('[data-attention-lens]', { hasText: VALUES.row }), "the row does not name the lens on attention's write that holds these items")
+      await rowLine().getByRole('button', { name: 'Open Attention' }).click()
+      await address('attn', VALUES.row)
+      await drawn(3, 30000)
+      await page.waitForTimeout(1200)
+      await shot(size, 'values-attention-row')
+      await rowLine().getByRole('button', { name: 'Fold Attention' }).click()
+      await until(() => param('attn') === null, 'the row did not fold')
+      // a lens on two of the label's values: no lens on attention's write holds its 199 items
+      await open(valuesLens(VALUES.two))
+      await seen(rowLine().getByText("no lens on attention's write holds these items"), 'the row does not say that no lens pairs')
+      const offer = rowLine().getByRole('button', { name: 'Build one' })
+      expect(await offer.isDisabled(), 'a build is offered from a lens of designed values: it would be a UMAP lens on every item of the capture')
+      expect(/lens of designed values.*chooses its items by its values/.test(await offer.getAttribute('title')), `the offer's reason reads: ${await offer.getAttribute('title')}`)
+      // two values are drawn as they are: the note does not speak of three main directions
+      await seen(space().getByText("Each point is an item's positions on the values' directions. Gaps between layers are not measures."),
+        'the 3-D view of a lens of two values does not say what its points are')
+      await seen(space().getByText(/the lens's own space as it is \(three dimensions or fewer\)/), "the 3-D view's line speaks of three main directions of a lens of two values")
+      const two = await fittedOn(VALUES.two)
+      await seen(side().getByText(`${two.answers.values.values.length} nodes/layer, one for each value of ${two.answers.values.axis}`), 'the details do not say what the lens is')
+      await page.waitForTimeout(2500)
+      await shot(size, 'values-two')
+      const refused = refusedSince(from)
+      expect(refused.length === 0, `the backend refused ${refused.join(', ')}`)
     })
 
     await check(size, 'the hints when no capture or no lens is chosen', async () => {

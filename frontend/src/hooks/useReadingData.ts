@@ -9,7 +9,9 @@
 // sentences are filtered here, item by item. The axes, the layers and the legend's
 // categories stay the whole lens's. With them, the attention row (APP-37): the capture's lenses on
 // attention's write that hold this lens's items, and, while the row is open, the flows, node details
-// and reports of the one it shows.
+// and reports of the one it shows. What a lens says it cannot answer is not asked for (LENS-61): a
+// lens fitted on the designed values has no reports and no marks against raw space, so neither is
+// requested, and `reported` tells the room to offer no report on it.
 import { useCallback, useMemo, useState } from 'react'
 import type { DynamicAxis, ProbeExample } from '../types/api'
 import { asAttentionFlows, pairedAttentionLenses } from '../utils/attentionRow'
@@ -118,11 +120,12 @@ export function useReadingData(view: ViewState, update: UpdateView) {
   }, [rowName, itemsError, waiting, kept, rowState, view.session])
   const rowDetails = useLensDetails(view.session, rowName, false,
     !!rowLens && !!rowLens.current && !!rowLens.details?.includes(rowLens.current))
-  const rowCards = useCardList(view.session, rowName, !!rowLens)
+  const rowReported = !!rowLens && !rowLens.answers.supervised
+  const rowCards = useCardList(view.session, rowName, rowReported)
   const attention = {
     viewed, // the lens in view, unless it is a legacy schema
     onWrite: !!viewed && onAttentionWrite(viewed), // the lens in view is itself on attention's write: no row
-    pairs, lens: rowLens, state: rowFlows, details: rowDetails, cards: rowCards,
+    pairs, lens: rowLens, state: rowFlows, details: rowDetails, cards: rowCards, reported: rowReported,
   }
   const routes = cluster.routes
   const trajectory = useMemo(() => (kept && points.data ? { ...points, data: narrowTrajectory(points.data, kept.has) } : points), [kept, points])
@@ -130,7 +133,8 @@ export function useReadingData(view: ViewState, update: UpdateView) {
     [kept, stepReading.reading])
   const assignments = whole?.probe_assignments
   const keptMarks = useMemo(() => (kept && assignments ? { kept: kept.ids, assignments } : null), [kept, assignments])
-  const outlined = useLensMarks(view.session, view.lens, view.legacy, listing && !!listing.validation, keptMarks)
+  const outlined = useLensMarks(view.session, view.lens, view.legacy,
+    listing && !!listing.validation && !listing.answers.supervised, keptMarks)
   const setKeep = useCallback((next: Keep, also?: Partial<ViewState>) => update({ keep: formatKeep(next), ...also }), [update])
   const axisIds = useMemo(() => Object.keys(axes.axisValues), [axes.axisValues])
   const narrowing = useMemo(() => ({
@@ -144,7 +148,10 @@ export function useReadingData(view: ViewState, update: UpdateView) {
   const pipes = useLensRoutes(view.session, view.lens, view.legacy, version)
   // The network of latent space: cluster pipelines, hubs and meetings (DESIGN.md C7, E8)
   const network = useLensNetwork(view.session, view.lens, view.legacy, version)
-  const cards = useCardList(view.session, view.lens, !view.legacy)
+  // Reports are written on a lens that found its own groups: known once the lens is listed, so a
+  // lens fitted on the designed values is never asked for cards the backend would refuse
+  const reported = !view.legacy && !!listing && !listing.answers.supervised
+  const cards = useCardList(view.session, view.lens, reported)
   // What attention brought to each expert (LENS-56), counted for the items shown, with the brought
   // items' values on the colour axis
   const broughtRecord = useBrought(view.session, view.lens, view.legacy)
@@ -177,7 +184,7 @@ export function useReadingData(view: ViewState, update: UpdateView) {
 
   return {
     cluster, expert, attention, routes, axes, context, listing, outlined, nodeDetails, stepReading, reading, trajectory, narrowing,
-    pipes, network, cards, brought, sentences, listed, layers, columns, answers, steps, first, layersInView, allSteps,
+    pipes, network, cards, reported, brought, sentences, listed, layers, columns, answers, steps, first, layersInView, allSteps,
     stepLabel: stepLabelOf(sentences), byOutputCategory: grouping.length === 0,
   }
 }

@@ -43,13 +43,19 @@ record, its validation and its readings; and every route that reads a lens eithe
 a lens or refuses it with the reason. The backend's part is finished. Step 3 is done too: the
 lens workshop has the third approach and its form, the list's own group, a bench with such a
 lens's results and readings, and its line in the compare chart; the walk passes whole at both
-sizes. Step 4, the observatory and the old pages, is next.
-One question is open for Andrew (L73, the old Build page read more closely; not answered when
-read again at step 3's end); it is read once more before step 4's pictures of Build.
+sizes (commit `1b0a75b`, pushed). Step 4 is done as well: such a lens opens in the observatory
+as a lens with nodes does, worded for what it is and asked for nothing the backend refuses, and
+the old Build and Layers pages are pictured with one, none of their files touched; both walks
+pass whole at both sizes. Step 5 is next: the `/cluster` skill's operation, the first three
+lenses on the whole tank capture, the report and the pages.
+L73 (the old Build page read more closely) is answered: Andrew keeps his answer to L72, so
+none of Build's files is touched and its shared panels show such a lens's own results. Nothing
+is open for him but the standing last question (L25).
 
 ## In flight
 
-Nothing is half done. Step 4 begins with its check decision, written here before any code.
+Nothing. Step 5 has not begun; its check decision goes into an entry here before any of it is
+written.
 
 ## Checklist
 
@@ -57,7 +63,7 @@ Nothing is half done. Step 4 begins with its check decision, written here before
 - [x] 1. The build and the record: one module with the two fits, the build job, its route, readings at once; the record's kind and field, and what such a lens answers; the options route lists each axis's values; the methods list names the two methods
 - [x] 2. Everything that reads a lens: each route works on such a lens or refuses in plain words (the `answers` entries came with step 1)
 - [x] 3. The workshop: the switch's third choice, the form, the list's group, the bench, the compare chart's line
-- [ ] 4. The observatory and the old pages: flows, the 3-D view, a node's panel; Build and Layers pictured, none of their files touched
+- [x] 4. The observatory and the old pages: flows, the 3-D view, a node's panel; Build and Layers pictured, none of their files touched
 - [ ] 5. The skill, the first lenses, the records: `/cluster` gains the operation; three lenses on the whole tank capture; the report; the pages
 
 At the plan's end:
@@ -441,3 +447,184 @@ or settings file):
 **Suggestions (none built).** A cap on items in the form, by class, as the form for nodes has,
 so a quick try on a large capture stays quick. The layers at a glance for a lens of designed
 values (its bench has one section). Both wait for Andrew's word.
+
+### 2026-12-28 16:05 PST: L73 answered; step 4 begins, its check decision
+
+**L73 is answered.** The card's form on the design page was still empty when read once more;
+Andrew gave his answer in chat with the hand-over after step 3: Claude's recommendation stands.
+His answer to L72 is kept with the fuller account before him, so none of Build's own files is
+touched, the panels it shares with the workshop show such a lens's own results, and Build goes
+away with the old views. Written into the design document, the roadmap and the plan.
+
+**What the reading for this step found** (the observatory's files read whole, and what the
+backend serves for the two walk lenses):
+
+- The observatory asks for such a lens's cards and marks (each refused, 400) and offers "Write
+  report" on it, on a node and on its two networks; the tables link to those reports.
+- Its 3-D note is UMAP's sentence: the view reads the reduction from settings such a lens does
+  not have.
+- A node is drawn and carded as `L7C2` with nothing saying it stands for the lens's third value.
+- **A fault, not a wording:** for a lens with no lens on attention's write, the attention row
+  offers "Build one". For a lens of designed values that build would be an ordinary UMAP lens
+  on every item of the capture, because such a lens chooses its items by its values and not by
+  its filters; the row says it copies settings such a lens does not have. Seen in the code, not
+  yet in the browser.
+- The frozen Layers page asks for the same cards and marks; it cannot be told otherwise without
+  touching its file, so there the two refusals stay (they are caught, and nothing shows).
+- Build's "report" button hands the shared panel only the lens's name, so the panel cannot ask
+  the lens; it can show the backend's own refusal where it now offers "Write report".
+
+**Step 4's check decision: unit (the observatory asks for no cards and no marks of a lens fitted
+on the designed values, and offers no report on it or links to one; what it says in their
+place; a node's and a route's value in the hover summary and in the card; the 3-D note and the
+cluster chart's note from the one helper; the attention row offers no build from such a lens
+and says why, shown to fail once without its fix, since the fault would start a wrong job; the
+lens picker's group; the shared axes panel's sentence and the shared report panel showing a
+refusal, each with every other lens's behaviour unchanged); e2e (the observatory's walk
+`docs/testing/walks/observatory.js` gains a part for such a lens at 1600×900 and 1280×800: its
+charts, a node selected, the 3-D note, narrowing to one value, the attention row with and
+without a pair, and no request refused; the workshop's walk gains the old pages: Build with
+such a lens and each of its five buttons pressed, never Build's own build button, and Layers
+opened from it; both walks whole at both sizes afterwards, since hooks every lens goes through
+change); capture (for the owner: the observatory with such a lens beside a lens with nodes at
+the same size, and Build and Layers with one, in `screens/new-app/`).**
+
+No critic gate: the allowance is used up, and none is asked for. The walk reads the two
+throwaway lenses step 3 made; step 5 points its lines at the first kept lenses. Nothing in
+`pages/BuildWorkspace.tsx`, `pages/LayersWorkspace.tsx` or the forms only Build uses is
+changed; no backend file is expected to change.
+
+### 2026-12-28 16:45 PST: step 4 done, the observatory and the old pages
+
+**What was built,** in the app only (no backend file, no file of Build's or of Layers', no hook
+or settings file):
+
+- **Nothing is asked that the backend refuses.** The observatory asks for a lens's cards and
+  for its marks against raw space only when the lens found its own groups (`reported` in
+  `hooks/useReadingData.ts`, from the lens's own `answers.supervised`). For a lens of designed
+  values it asks for neither, offers no "Write report" on the lens, on a node, on a route or on
+  the two networks, and the tables link to none (`useReadingLists`, `TablesPanel`). The same
+  holds for the attention row's own lens.
+- **What it says in their place:** one line in Details while nothing is selected: "No reports on
+  this lens: reports describe what a lens found without the labels, and this one was fitted on
+  them. Its scores are its results, in the lens workshop." (`NO_REPORTS` in the new
+  `utils/valueNodes.ts`).
+- **What a node is.** Beside the cluster chart's title: "each node is one value of label: the
+  items answered with it, held out". A node's hover begins "items answered scuba, held out",
+  then its size and what it holds as for any node. Its card says "The items this lens answers
+  scuba at layer 12. Each item is answered by the fit that did not see it, so the node holds
+  what the lens gets right and what it takes for scuba." A route's card says the answers at its
+  two ends (`nodeValue`, `valueName`, `valueCardLine`, `valuesChartNote`).
+- **The 3-D view's two lines.** The note under the scene comes from the lens, not from UMAP's
+  settings (`lensNearness`): "Each point is an item's positions on the values' directions, seen
+  along their three main directions" for more than three values, and without the last clause
+  for three or fewer, which are drawn as they are. The line in the panel's header read "three
+  main directions (100–100% of the variance)" for any space of three dimensions or fewer; it
+  now reads "the lens's own space as it is (three dimensions or fewer)". That second wording
+  also changes for a lens with nodes whose layers in view were all reduced to 3-D.
+- **The attention row** (the fault the reading found, now seen in the browser and mended): with
+  no lens on attention's write, the row offered "Build one" from a lens of designed values, and
+  the build would have been an ordinary UMAP lens on every item of the capture. `attentionBuild`
+  now offers nothing from such a lens, and the button is off with its reason: such a lens has
+  no settings or grouping to copy, and it chooses its items by its values, not by filters.
+- **The top bar's lens list** has a group "Lenses of designed values", after the mass-mean axes
+  and before the legacy schemas, from the same rule the workshop's list uses (`approachOf`).
+- **The two panels Build shares with the workshop.** The axes panel says "No axes analysis for
+  this lens: the analysis asks how much of the design a lens finds without the labels, and this
+  lens was fitted on them." and asks the backend nothing (`LensAxes`). The report panel shows
+  the backend's own reason where it offered "Write report": "None: 'walk-designed-mass-mean' is
+  a lens of designed values: cards are for lenses whose nodes were found without the labels."
+  (`useCardList` now carries a refusal; `AnalysisReport`, `LensReport`). Build's k advisor uses
+  the same panel and says the same.
+
+Files changed: `hooks/useReadingData.ts`, `useReadingLists.ts`, `useReadingSummaries.ts`,
+`useReadingSpace.ts`, `useCard.ts`; `components/observatory/ReadingView.tsx`, `DetailsSide.tsx`,
+`TablesPanel.tsx`, `AttentionLine.tsx`; `components/lenses/LensAxes.tsx`, `LensReport.tsx`;
+`components/analysis/AnalysisReport.tsx`; `components/shell/LensPickers.tsx`;
+`utils/attentionRow.ts`, `utils/lensKinds.ts`; new: `utils/valueNodes.ts`. Shared components
+got optional additions only; every other lens goes through them as before.
+
+**Checks.**
+
+- **Unit:** 29 new tests, 627 in all, passing: the attention row's rule (2), the value a node
+  stands for and the sentences made from it (11), what the observatory asks for and offers (4,
+  new file `hooks/useReadingData.test.tsx`), the details panel (3), the room with such a lens
+  (3), the shared axes and report panels (5, new file `components/lenses/supervised.test.tsx`,
+  its refusal copied from the running backend's reply), the 3-D note for three values or fewer
+  (1), and two more lines in the test of the 3-D header. **Two were shown to fail once:** the
+  attention row's (1 failed of 22: the offer named `walk-values-logistic-attention`, a UMAP
+  build) and the rule for what is asked (2 failed of 4 with the rule taken out).
+- Types, lint and the app's build: clean.
+- **The observatory's walk** gained four checks a size for such a lens: it opens in its own
+  group with its notes and no report, and nothing is refused; a node's card, its hover in the
+  3-D view, its members and a route; narrowing to one value; the attention row with a pair
+  (`tank-k5-n15-attention`, opened as a third chart) and without one (the build off, with its
+  reason, on the two-value lens, whose 3-D lines are the ones for three values or fewer).
+  Whole: 54 checks a size where there were 50, the hall's map at three sizes and the comparison with
+  Layers: every line ok at 1600×900 and at 1280×800, no request refused, no console error.
+- **The workshop's walk** gained three checks a size for the old pages, and its check of the
+  way to the observatory now fails if the observatory is refused anything for the lens. Whole:
+  100 checks where there were 94 (49 at 1600×900, 51 at 1280×800), every line ok. Its refused
+  requests are the two it has always listed (an axes analysis not run, and the failure the walk
+  injects itself) and four from the old pages on `walk-designed-mass-mean`: Build's report
+  asking for cards, the tune and the cut the walk presses to see them refused, and Layers'
+  marks. None comes from the observatory or the workshop.
+- **Pictures** (for Andrew), in `screens/new-app/observatory/new/`: `values-lens`,
+  `values-beside-nodes` (the tank lens with nodes, same size, for the pair), `values-node`,
+  `values-node-hover`, `values-narrowed`, `values-attention-row`, `values-two`, each at 1600
+  and 1280; in `screens/new-app/workshop/new/`: `workshop-<size>-values-build-card`,
+  `-validation`, `-axes`, `-report`, `-tune`, `-k`, `-rebuild` and `-values-layers`. Looked at
+  before this entry was written.
+
+**How the old pages stand with such a lens** (pictured; their files are not touched, L72 and
+L73):
+
+- **Build** lists it with its summary line and its two badges, and offers no Validate. Its
+  validation button opens the shared results. Axes and report say the sentences above. Its own
+  tune form opens with an estimate for a search ("9 settings × 24 layers…"), and pressing Tune
+  ends in the backend's words: "a direction for each value, with no settings to tune". Its k
+  table shows 5 at every layer; a changed k and "Cut a new version" end in: "its nodes are its
+  values, so there is no other k to cut it at". No job started and no version was cut (counted
+  before and after). "Save v1" sits beside the cut and was not pressed.
+- **"rebuild with…" in Build** fills Build's own form as for a lens that found its groups:
+  "Rebuild walk-designed-mass-mean with other settings", 15 neighbours, 6 dimensions, k 5, the
+  name `walk-designed-mass-mean-r1`. Its Build button would make an ordinary UMAP lens on all
+  499 items under that name: the attention row's fault again, in Build's own file. It was
+  never pressed, and it stays as it is by L73 until Build goes.
+- **Layers** draws the flows and the 3-D view, asks for the cards and the marks (two refusals,
+  caught, nothing shows) and offers "Write report", which the backend would refuse. Not pressed.
+
+**Not tested, and why.**
+
+- A hover over a bar of the cluster chart for such a lens: the walk reads the hover of a mark
+  in the 3-D view, and both hovers are made by the one summary. The summary's wiring
+  (`useReadingSummaries`) has no unit test of its own; the walk's hover check is its check.
+- "Work out" for node details, "Save", "Write report" in Layers and Build's Build button: none
+  pressed. The first is a job the backend's own tests cover for such a lens; a save or a
+  report belongs to Andrew; the last would make a wrong lens.
+- The step control and readings of another step through such a lens: the tank capture has no
+  steps, and such a lens places nothing (`answers.places` is false), so the room offers no
+  reading. Not seen in a browser on a capture with steps.
+- The backend's suite: no backend file changed in this step. It runs with the plan's closing
+  checks.
+- `/verify`'s live smoke: the MUD's containers are stopped; its static gate ran before the
+  commit.
+
+**Claude's own particulars** (beyond the plan's table): the wording of every line above; the
+value as a hover's first line; the line in Details shown only while nothing is selected; the
+chart's note joined to the attention-write note by a semicolon when both apply; the reason on
+the row's button, as the "no k per layer" case has; the group's place in the top bar's list;
+Build's report panel showing the backend's own refusal (it is handed only a name, so it asks
+once and is refused once); the 3-D header's wording for three dimensions or fewer; the room
+asking for cards once the lens is listed, so a lens with nodes shows its report box a moment
+later than before.
+
+**Seen and left, older than this plan:** with nothing selected, the Members table counts the
+capture's sentences (499) on a lens built on part of them (199 here, 100 for `walk-bench`); at
+1280 the 3-D header's line is cut after two letters.
+
+**Suggestions,** none built: the attention row offering a build from a lens of designed values,
+with the usual settings on that lens's own items; the cluster chart's bars named by their
+values in place of `C0` to `C4`; a 3-D view that keeps the values' own axes (a lens of two
+values draws as a line, both coordinates carrying the same number); the Members count on a
+lens built on part of a capture.

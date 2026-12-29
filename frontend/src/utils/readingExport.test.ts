@@ -89,5 +89,9 @@ describe("the observatory's names and exports", () => {
     expect(frameNoteOf(data, [0, 1, 2])).toContain('(94–98% of the variance)')
     expect(frameNoteOf({ ...data, fit: 'separate' } as LensTrajectory, [0])).toContain("the schema's own 3-D fit")
     expect(frameNoteOf(null, [0, 1])).toContain("the lens's own space")
+    // three dimensions or fewer are drawn as they are: no "three main directions (100–100% of the variance)"
+    const whole = { fit: 'lens', layers: [0, 1, 2], share: [1, 1, 0.9] } as unknown as LensTrajectory
+    expect(frameNoteOf(whole, [0, 1])).toBe("the lens's own space as it is (three dimensions or fewer); each layer lined up with the one before")
+    expect(frameNoteOf(whole, [0, 1, 2])).toContain('three main directions (90–100% of the variance)')
   })
 })

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { METHODS, answering } from '../test/lenses'
 import { VALUES_LENS, VALUES_LENS_MASS_MEAN } from '../test/designedValues'
 import {
-  VALUES_NEARNESS, fieldAccepts, fieldChoices, fieldRange, groupingMethod, groupingName, groupingOf, kindWords, lensKind, lensNearness,
+  FEW_VALUES_NEARNESS, VALUES_NEARNESS, fieldAccepts, fieldChoices, fieldRange, groupingMethod, groupingName, groupingOf, kindWords, lensKind, lensNearness,
   ownSettings, reductionForm, reductionMethod, reductionOf, valueMethodName, type ChoiceField, type NumberField,
 } from './lensKinds'
 
@@ -142,5 +142,14 @@ describe("a lens's kind, asked of the lens", () => {
     expect(lensNearness(nodes({ n_neighbors: 15, dimensions: 6 }))).toBe(reductionForm('umap').nearness)
     expect(lensNearness(nodes({ reduction: 'pca', components: 50 }))).toBe(reductionForm('pca').nearness)
     expect(new Set([VALUES_NEARNESS, reductionForm('umap').nearness, reductionForm('pca').nearness]).size).toBe(3)
+  })
+
+  it('does not speak of three main directions when a lens of designed values has three values or fewer: they are drawn as they are', () => {
+    const fitted = VALUES_LENS.answers.values! // five values; the same lens on some of them
+    const on = (values: string[]) => ({ ...VALUES_LENS, answers: { ...VALUES_LENS.answers, values: { ...fitted, values } } })
+    expect(lensNearness(on(['aquarium', 'scuba']))).toBe(FEW_VALUES_NEARNESS)
+    expect(lensNearness(on(['aquarium', 'scuba', 'septic']))).toBe(FEW_VALUES_NEARNESS)
+    expect(lensNearness(on(['aquarium', 'clothing', 'scuba', 'septic']))).toBe(VALUES_NEARNESS)
+    expect(FEW_VALUES_NEARNESS).not.toMatch(/three main/)
   })
 })

@@ -6,7 +6,8 @@
 // the pipes and hubs are open. A node or a route of the attention row (APP-37) is carded from the
 // row's lens: its report and its node details are that lens's, and a link opens it as the lens in
 // view. An expert's card says how many of its items their own attention brought there (LENS-56).
-// Last, a legacy schema's reports.
+// Last, a legacy schema's reports. A lens fitted on the designed values has no reports: where the
+// lens's own would be, a line says so, and a node's or a route's card says which values it stands for.
 import type { ReadingData } from '../../hooks/useReadingData'
 import type { ReadingLight } from '../../hooks/useReadingLight'
 import type { ReadingLists } from '../../hooks/useReadingLists'
@@ -14,6 +15,7 @@ import type { UpdateView, ViewState } from '../../hooks/useViewState'
 import { nameOf, reportTitle } from '../../utils/readingNames'
 import { parseSelection } from '../../utils/selection'
 import { descriptionKey } from '../../utils/selectionCard'
+import { NO_REPORTS, valueCardLine } from '../../utils/valueNodes'
 import AnalysisReport from '../analysis/AnalysisReport'
 import ContextSensitiveCard from '../analysis/ContextSensitiveCard'
 import SchemaSummary from '../analysis/SchemaSummary'
@@ -45,6 +47,8 @@ export default function DetailsSide({ view, update, data, light, lists, visitor,
   const selectionName = nameOf(lists.selection)
   const key = card ? descriptionKey(card) : ''
   const expert = !view.legacy && pickedNode?.kind === 'expert' ? pickedNode : null
+  // what a node or a route of a lens of designed values stands for (a selection in the row is the row's lens's)
+  const stands = row ? undefined : valueCardLine(data.listing?.answers.values, lists.selection)
   // each report is marked with its card, so a link elsewhere in the room can bring the one it names into view;
   // `of` is the lens the report is on (the lens in view, or the attention row's)
   const reportOn = (id: string, label: string, of = { lens: view.lens, cards }) => (
@@ -93,10 +97,11 @@ export default function DetailsSide({ view, update, data, light, lists, visitor,
           <FoldingPanel key={view.sel ? 'summary-folded' : 'summary-open'} title="This lens" defaultOpen={!view.sel}><SchemaSummary schema={context.summary} /></FoldingPanel>
         )}
         {!card && reports}
+        {!card && data.listing?.answers.supervised && <p className="text-[11px] text-ink-muted" role="note" data-no-reports>{NO_REPORTS}</p>}
         {card ? (
           <PanelErrorBoundary key={key} name="Details card">
             <ContextSensitiveCard cardType={card.type} selectedData={card.data} valuesByAxis={axes.axisValues}
-              gradient={axes.gradient} elementDescription={context.descriptions[key]} clusterAssignments={lists.clusterPath}
+              gradient={axes.gradient} elementDescription={context.descriptions[key] ?? stands} clusterAssignments={lists.clusterPath}
               legacyHint={view.legacy} onClose={() => update({ sel: '' })}>
               {reports}
               {inRow}

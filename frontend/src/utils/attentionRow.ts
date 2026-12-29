@@ -66,10 +66,22 @@ export const attentionLensName = (viewed: string) => `${viewed.slice(0, NAME_MAX
 // The build the row offers when no lens pairs: the lens in view's items (its filters and read
 // position), its hold-out design, seed, its own reduction with its lens-wide settings, its grouping
 // and k per layer, on attention's write. A lens tuned layer by layer gives its lens-wide settings:
-// its layers' own were chosen for the state, not for what attention writes.
+// its layers' own were chosen for the state, not for what attention writes. Nothing is offered from
+// a lens of designed values: it has no reduction or grouping to copy, and its items are chosen by
+// its values, so its filters alone would take every item of the capture.
+// Why the row offers no build from the lens in view, for the lenses it is shown for; null when it offers one
+export function attentionBuildRefusal(viewed: LensSummary): string | null {
+  if (viewed.answers.values) {
+    return 'A lens of designed values has no settings or grouping to copy, and it chooses its items by its values, not by filters: '
+      + 'the row offers no build from it'
+  }
+  return viewed.k_per_layer?.length ? null : 'This lens has no k per layer to copy'
+}
+
 export function attentionBuild(viewed: LensSummary, createdBy: string): LensBuildBody | null {
   const { settings } = viewed
-  if (viewed.legacy || !viewed.answers.nodes || onAttentionWrite(viewed) || !viewed.k_per_layer?.length) return null
+  const k = viewed.k_per_layer
+  if (viewed.legacy || !viewed.answers.nodes || onAttentionWrite(viewed) || attentionBuildRefusal(viewed) || !k?.length) return null
   const reduction = reductionOf(settings)
   return {
     session_id: viewed.session_id,
@@ -78,7 +90,7 @@ export function attentionBuild(viewed: LensSummary, createdBy: string): LensBuil
     grouping: groupingOf(settings),
     ...(typeof settings.grouping_neighbors === 'number' ? { grouping_neighbors: settings.grouping_neighbors } : {}),
     ...(viewed.holdout ? { holdout: viewed.holdout } : {}),
-    k_per_layer: viewed.k_per_layer,
+    k_per_layer: k,
     source: ATTENTION_WRITE,
     token_position: viewed.site?.token_position ?? 1,
     filters: {

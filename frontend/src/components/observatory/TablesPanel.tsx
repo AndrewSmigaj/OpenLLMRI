@@ -119,7 +119,7 @@ export default function TablesPanel({ view, update, data, light, lists, visitor,
     ),
     output: () => (
       <div className="space-y-1">
-        {openReport(view.legacy ? null : 'lens', true)}
+        {openReport(data.reported ? 'lens' : null, true)}
         <WindowAnalysis routeData={data.routes} labelValues={labelValues} gradient={axes.gradient}
           windowLabel={`Layer ${layers[layers.length - 1] ?? ''} → generated output`} />
       </div>
@@ -135,14 +135,14 @@ export default function TablesPanel({ view, update, data, light, lists, visitor,
         {shownNetwork === 'clusters' ? (
           <NetworkPanel state={data.network} axis={axes.input.axis} axisValues={axes.axisValues} gradient={axes.gradient}
             selected={view.sel} onSelect={select}
-            report={view.legacy ? undefined : openReport('network', !lists.reportIds.includes('network'))} />
+            report={data.reported ? openReport('network', !lists.reportIds.includes('network')) : undefined} />
         ) : (
           <RoutesPanel state={data.pipes} axis={axes.input.axis} axisValues={axes.axisValues} gradient={axes.gradient}
             selected={view.sel} onPipeline={id => update({ sel: view.sel === `pipe:${id}` ? '' : `pipe:${id}` })}
             onHub={(layer, expert) => update({ rank: 0, sel: `L${layer}E${expert}` })}
             onWorkOut={() => void routesJob.start(() => apiClient.workOutRoutes(view.session, view.lens))}
             working={routesJob.running || routesJob.starting} disabled={visitor || view.legacy}
-            report={view.legacy ? undefined : openReport('routes', !lists.reportIds.includes('routes'))} />
+            report={data.reported ? openReport('routes', !lists.reportIds.includes('routes')) : undefined} />
         )}
       </div>
     ),

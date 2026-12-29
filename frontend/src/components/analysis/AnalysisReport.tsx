@@ -1,5 +1,7 @@
 // The analysis panel's report on one thing (DESIGN.md E8): its LLM-written card and how it was
-// checked, a button that writes it (or writes it again) in the background, and questions.
+// checked, a button that writes it (or writes it again) in the background, and questions. For a lens
+// the backend writes no cards on, the reason it gave stands where the report would be, with nothing
+// to press.
 import { apiClient } from '../../api/client'
 import { useCard } from '../../hooks/useCard'
 import { useJobRunner } from '../../hooks/useJobRunner'
@@ -15,14 +17,23 @@ interface AnalysisReportProps {
   listed: boolean | undefined // whether the card exists (undefined while the lens's list loads)
   onWritten: () => void // re-reads the lens's card list
   disabled: boolean // visitors read only
+  refused?: string | null // why the backend writes no cards on this lens, in its words
 }
 
-export default function AnalysisReport({ session, lens, cardId, label, listed, onWritten, disabled }: AnalysisReportProps) {
+export default function AnalysisReport({ session, lens, cardId, label, listed, onWritten, disabled, refused }: AnalysisReportProps) {
   const { card, missing, error, reload } = useCard(session, lens, cardId, listed)
   const writer = useJobRunner(() => { onWritten(); reload() })
   // the lens report is two drafts and a reconciliation; any card may need one retry
   const budget = cardId === 'lens' ? 8 : 3
   const write = () => void writer.start(() => apiClient.startAnalysis(session, lens, [cardId], budget))
+  if (refused) {
+    return (
+      <div id="analysis-report" className="border border-violet-200 bg-violet-50/40 rounded p-2 space-y-1.5 text-[11px] text-gray-800">
+        <span className="text-xs font-semibold text-violet-900">{label}</span>
+        <p className="text-gray-600" role="note" data-report-refused>None: {refused}.</p>
+      </div>
+    )
+  }
   return (
     <div id="analysis-report" className="border border-violet-200 bg-violet-50/40 rounded p-2 space-y-1.5 text-[11px] text-gray-800">
       <div className="flex items-center gap-1.5 flex-wrap">

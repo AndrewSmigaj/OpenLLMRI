@@ -6,7 +6,9 @@
 // dimensionality and how many independent directions the attributes' partial axes span, against
 // permuted design rows; a heatmap of every attribute's score for one technique; and at one layer,
 // the angles between the partial axes beside the design's own correlations, and the spectrum with
-// each attribute's best-matching component. Generic: the attributes come from the lens.
+// each attribute's best-matching component. Generic: the attributes come from the lens. A lens fitted
+// on the designed values has no such analysis (the backend refuses it one): the panel says so, and
+// asks for nothing.
 import { useEffect, useMemo, useState } from 'react'
 import type * as echarts from 'echarts'
 import { apiClient, ApiError } from '../../api/client'
@@ -63,7 +65,24 @@ function AxesChart({ option, height, file, recipe }: ChartProps) {
   )
 }
 
-export default function LensAxes({ session, lens, disabled }: { session: string; lens: LensSummary; disabled: boolean }) {
+interface LensAxesProps {
+  session: string
+  lens: LensSummary
+  disabled: boolean
+}
+
+// Why a lens fitted on the designed values has no axes analysis, where its charts would be
+export const NO_AXES = 'No axes analysis for this lens: the analysis asks how much of the design a lens finds without the labels, '
+  + 'and this lens was fitted on them.'
+
+// Asked of the lens (LENS-61): only a lens that found its own groups is analysed
+export default function LensAxes(props: LensAxesProps) {
+  return props.lens.answers.supervised
+    ? <p className="pt-2 border-t border-gray-100 text-xs text-gray-600" role="note" data-no-axes>{NO_AXES}</p>
+    : <NodesAxes {...props} />
+}
+
+function NodesAxes({ session, lens, disabled }: LensAxesProps) {
   const { events } = useShell()
   const [axes, setAxes] = useState<Axes | null>(null)
   const [missing, setMissing] = useState(false)

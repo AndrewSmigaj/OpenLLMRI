@@ -4,7 +4,8 @@
 // and a cluster node's worked-out details. Output nodes and the weighted view of all four ranks keep
 // the chart's own lines. A bar or a band of the attention row (APP-37) is summed up from the row's
 // lens: its flows, its reports' headlines and its nodes' details. An expert bar says last how many of
-// its items their own attention brought there (LENS-56).
+// its items their own attention brought there (LENS-56). A node or a route of a lens of designed
+// values, which has no reports to name it, is named by the values its items were answered with.
 import { useCallback, useMemo } from 'react'
 import { isOutputNode } from '../constants/outputNodes'
 import type { RouteAnalysisResponse } from '../types/api'
@@ -14,6 +15,7 @@ import { cardIdFor } from '../utils/cardId'
 import { linkKey } from '../utils/lighting'
 import { nodeSummary, routeSummary } from '../utils/nodeSummary'
 import { parseNodeId, parseSelection } from '../utils/selection'
+import { valueName } from '../utils/valueNodes'
 import type { ReadingData } from './useReadingData'
 import type { ViewState } from './useViewState'
 
@@ -43,6 +45,8 @@ export function useReadingSummaries(view: ViewState, data: ReadingData): Describ
   const rank = view.rank
   const of = data.narrowing.kept ? 'the items shown' : undefined // a narrowed view's shares are of what it holds
   const brought = data.brought.count
+  const fitted = data.listing?.answers.values
+  const rowFitted = data.attention.lens?.answers.values
 
   return useCallback((kind, id) => {
     const first = kind === 'node' ? id : id.split('>')[0]
@@ -51,7 +55,8 @@ export function useReadingSummaries(view: ViewState, data: ReadingData): Describ
     if (!at || (at.kind === 'expert' && rank === 0)) return undefined
     const chart = inRow ? index.row : index[at.kind]
     const card = cardIdFor(parseSelection(inRow ? asClusterSelection(id) : id), rank)
-    const written = card ? (inRow ? rowHeadlines : headlines)?.get(card) : undefined
+    const written = (card ? (inRow ? rowHeadlines : headlines)?.get(card) : undefined)
+      || (inRow ? valueName(rowFitted, kind, asClusterSelection(id)) : valueName(fitted, kind, id))
     if (kind === 'node') {
       const record = chart.nodes.get(id)
       if (!record) return undefined
@@ -73,5 +78,5 @@ export function useReadingSummaries(view: ViewState, data: ReadingData): Describ
       source: link.source, target: link.target, count: link.value, sourceCount: source.token_count, targetCount: target.token_count,
       axis, counts: countsOf(link), description: written || (inRow ? undefined : descriptions[`route-${link.route_signature}`]),
     })
-  }, [index, details, rowDetails, descriptions, headlines, rowHeadlines, axis, rank, of, brought])
+  }, [index, details, rowDetails, descriptions, headlines, rowHeadlines, axis, rank, of, brought, fitted, rowFitted])
 }

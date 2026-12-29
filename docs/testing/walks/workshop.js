@@ -16,7 +16,10 @@
 // analysis, and a lens on PCA with Ward, validated. Last come the lenses of designed values
 // (docs/plans/designed-value-lenses.md, step 3): the third approach in the new-lens panel, and from
 // its form a mass-mean lens on every item of the tank capture and a logistic one on two chosen
-// values, their results, a reading, the comparison and the way to the observatory. The jobs' parts
+// values, their results, a reading, the comparison and the way to the observatory; then the old
+// Build and Layers pages with such a lens (step 4: none of their own files is touched, so this is how
+// they stand until they go): each button of Build's card pressed, a search and a new k ending in the
+// backend's refusal, and never Build's own Build button. The jobs' parts
 // leave eight small lenses in the lake (MADE, KINDS and VALUES below; no route deletes a lens), once:
 // a later run finds them and reads them without starting the job again. It never presses Save, a
 // report's Write button or the analysts' test, each of which starts analysts.
@@ -1498,11 +1501,102 @@ async (page) => {
       await show({ workspace: 'workshop', session: TANK, lens: VALUES.whole, open: 'results' })
       await until(() => param('lens') === VALUES.whole && param('open') === 'results', () => `after the second command the address is ${page.url().split('/rooms/')[1]}`)
       await seen(lensBox(VALUES.whole).getByRole('button', { name: 'Open in the observatory' }), 'the lens the command named is not on the bench', 1, 15000)
+      const from = failed.length
       await lensBox(VALUES.whole).getByRole('button', { name: 'Open in the observatory' }).click()
       await until(() => path() === '/rooms/observatory' && param('lens') === VALUES.whole && param('session') === TANK, () => `the button led to ${page.url()}`)
       await seen(page.locator('[data-panel][id="charts"] canvas'), 'the observatory did not draw the lens', 2, 30000)
       await page.waitForTimeout(2500)
+      // the observatory asks such a lens for nothing it cannot answer (no cards, no marks against raw space)
+      const refused = [...new Set(failed.slice(from))].filter(request => request.includes(`/${VALUES.whole}/`))
+      expect(refused.length === 0, `the observatory was refused ${refused.join(', ')}`)
       await shot(size, 'values-observatory')
+    })
+
+    // The old pages (L72, L73): Build's and Layers' own files are not touched, so this part says how
+    // they stand with such a lens. The panels they share with the workshop say their own words
+    const buildCard = name => page.locator('div.bg-white.border.border-gray-200.rounded.p-2').filter({ has: page.getByText(name, { exact: true }) }).first()
+    const foldDock = async () => {
+      const dock = page.locator('[data-panel][id="dock"]')
+      if ((await dock.boundingBox()).height > 60) await page.getByRole('button', { name: /MUD terminal/ }).click()
+      await until(async () => (await dock.boundingBox()).height < 60, 'the terminal did not fold')
+    }
+    const openBuild = async () => {
+      await page.goto(`${APP}/build?session=${TANK}`)
+      await page.getByText('Lenses on this capture').waitFor({ timeout: 20000 })
+      await foldDock()
+      await seen(buildCard(VALUES.whole), `Build does not list ${VALUES.whole}`, 1, 20000)
+      await buildCard(VALUES.whole).scrollIntoViewIfNeeded()
+      return buildCard(VALUES.whole)
+    }
+    const jobsNow = async () => (await api('/api/jobs')).length
+
+    await check(size, `the old Build page lists ${VALUES.whole} with what it is; its validation, axes and report buttons open the shared panels: the answers held out, why there is no axes analysis, and the backend's reason for no report`, async () => {
+      expect(await lensNamed(VALUES.whole), `${VALUES.whole} is not built`)
+      const card = await openBuild()
+      const said = await text(card)
+      expect(/5 nodes\/layer, one for each value of label/.test(said) && /fitted on the design/.test(said), `the card says: ${said.slice(0, 160)}`)
+      expect((await card.getByRole('button', { name: /^Validate/ }).count()) === 0, 'Build offers to validate a lens that is validated as it is built')
+      await shotOf(card, size, 'values-build-card', 1)
+      const section = async (button, shown, note, part) => {
+        await card.getByRole('button', { name: button }).first().click()
+        await seen(shown(), note, 1, 15000)
+        await page.waitForTimeout(800)
+        await shotOf(card, size, part, 1)
+        await card.getByRole('button', { name: button }).first().click()
+        await gone(shown(), `${part}: the panel did not fold`)
+      }
+      await section(/^validation/, () => card.getByText(/^mass-mean on label: 5 values\./), 'the validation panel does not show the lens as fitted', 'values-build-validation')
+      const before = failed.length
+      await section(/^axes/, () => card.locator('[data-no-axes]', { hasText: 'No axes analysis for this lens' }), 'the axes panel does not say why there is none', 'values-build-axes')
+      expect(!failed.slice(before).some(request => /\/axes$/.test(request)), 'the axes panel asked the backend for an analysis it refuses')
+      await section(`Report on ${VALUES.whole}`, () => card.locator('[data-report-refused]', { hasText: /^None: .* is a lens of designed values: cards are for lenses whose nodes were found without the labels\.$/ }),
+        "the report panel does not show the backend's reason", 'values-build-report')
+      expect((await card.getByRole('button', { name: /Write report|Write again/ }).count()) === 0, 'a report is offered on a lens that has none')
+    })
+
+    await check(size, `Build's own tune and k forms on ${VALUES.whole}: a search and a new k end in the backend's refusal, in words, and nothing is started or cut; rebuild with… fills the ordinary form (never built here)`, async () => {
+      const card = await openBuild()
+      const [jobs, versions] = [await jobsNow(), (await lensNamed(VALUES.whole)).versions.length]
+      await card.getByRole('button', { name: /^tune/ }).click()
+      await seen(card.getByText('Tune this lens'), "Build's tune form did not open")
+      await card.getByRole('button', { name: 'Tune', exact: true }).click()
+      await seen(card.getByText(/is a lens of designed values: a direction for each value, with no settings to tune/), "the search's refusal is not shown in words", 1, 15000)
+      await shotOf(card, size, 'values-build-tune', 1)
+      await card.getByRole('button', { name: /^tune/ }).click()
+      await card.getByRole('button', { name: /^k per layer/ }).click()
+      const cut = card.getByRole('button', { name: 'Cut a new version with these k' })
+      await seen(cut, "Build's k table did not open", 1, 15000)
+      expect(await cut.isDisabled(), 'a cut is offered before any k is changed')
+      const first = card.locator('input[type="number"]').first()
+      await first.fill('4')
+      await until(() => cut.isEnabled(), 'changing a k does not offer the cut')
+      await cut.click()
+      await seen(card.getByText(/is a lens of designed values: its nodes are its values, so there is no other k to cut it at/), "the cut's refusal is not shown in words", 1, 15000)
+      await seen(card.locator('[data-report-refused]'), "the k advisor does not show the backend's reason")
+      await shotOf(card, size, 'values-build-k', 1)
+      await card.getByRole('button', { name: /^k per layer/ }).click()
+      expect((await jobsNow()) === jobs, 'a job was started from a refused request')
+      expect((await lensNamed(VALUES.whole)).versions.length === versions, 'the lens has a new version')
+      // rebuild with…: Build's own form, filled as for a lens that found its own groups. Its Build button
+      // would make a UMAP lens on every item of the capture under this lens's name: it is never pressed
+      await card.getByRole('button', { name: 'rebuild with…' }).click()
+      await seen(page.getByText(`Rebuild ${VALUES.whole} with other settings`).or(page.getByText('with other settings')), "Build's form did not take the lens")
+      await page.evaluate(() => document.querySelector('.overflow-y-auto')?.scrollTo(0, 0))
+      await page.waitForTimeout(600)
+      await shot(size, 'values-build-rebuild')
+      await page.getByRole('button', { name: 'a new lens instead' }).click()
+      expect((await jobsNow()) === jobs, 'a job was started')
+    })
+
+    await check(size, `Open in Layers takes ${VALUES.whole} to the old Layers page, which draws its flows between its five values`, async () => {
+      const card = await openBuild()
+      await card.getByRole('button', { name: 'Open in Layers' }).click()
+      await until(() => path() === '/layers' && param('lens') === VALUES.whole && param('session') === TANK, () => `the button led to ${page.url()}`)
+      await seen(page.locator('canvas'), 'Layers did not draw the lens', 2, 30000)
+      await seen(page.getByText('5 nodes/layer, one for each value of label'), 'Layers does not say what the lens is', 1, 15000)
+      await foldDock()
+      await page.waitForTimeout(2500)
+      await shot(size, 'values-layers')
     })
   }
 

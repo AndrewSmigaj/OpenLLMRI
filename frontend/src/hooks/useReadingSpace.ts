@@ -26,6 +26,10 @@ export function frameNoteOf(data: LensTrajectory | null, layersInView: number[])
     return "the schema's own 3-D fit, separate from the space it clusters in; each layer lined up with the one before"
   }
   const shares = data ? layersInView.map(l => data.layers.indexOf(l)).filter(i => i >= 0).map(i => data.share[i]) : []
+  // a space of three dimensions or fewer (a 3-D reduction, a lens of two or three designed values) is drawn as it is
+  if (shares.length && shares.every(share => share === 1)) {
+    return "the lens's own space as it is (three dimensions or fewer); each layer lined up with the one before"
+  }
   const range = shares.length ? `${Math.round(100 * Math.min(...shares))}–${Math.round(100 * Math.max(...shares))}% of the variance` : ''
   return `the lens's own space on its three main directions (${range}); each layer lined up with the one before`
 }

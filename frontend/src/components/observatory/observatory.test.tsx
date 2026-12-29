@@ -16,7 +16,9 @@ import type { AttentionRowView } from './AttentionLine'
 import FlowsPanel from './FlowsPanel'
 import NarrowControl from './NarrowControl'
 import ViewBar from './ViewBar'
+import { VALUES_LENS } from '../../test/designedValues'
 import { answering } from '../../test/lenses'
+import { valuesChartNote } from '../../utils/valueNodes'
 
 // jsdom has no canvas: the charts themselves are checked in the browser
 vi.mock('../charts/AllLayerSankeyView', () => ({ default: ({ top }: { top?: number | null }) => <p>a chart{top === undefined ? '' : `, links ${top ?? 'all'}`}</p> }))
@@ -195,6 +197,29 @@ describe('the attention row', () => {
     const offer = screen.getByRole('button', { name: 'Build one' })
     expect(offer.hasAttribute('disabled')).toBe(true)
     expect(offer.getAttribute('title')).toMatch(/^Visitors look/)
+  })
+
+  // Copied from such a lens, the build would be an ordinary UMAP lens on every item of the capture
+  it('offers no build from a lens of designed values, and says why on the button', async () => {
+    runner.start.mockClear()
+    renderFlows({}, { attention: rowOf({ viewed: VALUES_LENS, pairs: [] }) })
+    expect(screen.getByText("no lens on attention's write holds these items")).toBeTruthy()
+    const offer = screen.getByRole('button', { name: 'Build one' })
+    expect(offer.hasAttribute('disabled')).toBe(true)
+    expect(offer.getAttribute('title')).toMatch(/lens of designed values.*chooses its items by its values/)
+    await userEvent.click(offer)
+    expect(runner.start).not.toHaveBeenCalled()
+  })
+
+  it('shows a lens of designed values the lens on attention\'s write that holds its items, as any lens with nodes', () => {
+    renderFlows({}, { attention: rowOf({ viewed: VALUES_LENS }) })
+    expect(document.querySelector('[data-attention-lens]')?.textContent).toBe('framing-attention')
+    expect(screen.queryByRole('button', { name: 'Build one' })).toBeNull()
+  })
+
+  it("says beside the cluster chart's title what a node of a lens of designed values is", () => {
+    renderFlows({}, { attention: rowOf({ viewed: VALUES_LENS }), clusterNote: valuesChartNote(VALUES_LENS.answers.values) })
+    expect(screen.getByRole('note').textContent).toBe('each node is one value of label: the items answered with it, held out')
   })
 
   it('says that a step read through the lens is not placed in the row', () => {

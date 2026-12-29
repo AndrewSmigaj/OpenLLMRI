@@ -9,11 +9,16 @@ import type { ReadingLight } from '../../hooks/useReadingLight'
 import type { ReadingLists } from '../../hooks/useReadingLists'
 import { DEFAULT_VIEW } from '../../hooks/useViewState'
 import { parseSelection } from '../../utils/selection'
+import { VALUES_LENS } from '../../test/designedValues'
 import DetailsSide from './DetailsSide'
 
 // Each part is tested where it lives; here only their order matters
 vi.mock('../analysis/AnalysisReport', () => ({ default: ({ label, lens, cardId }: { label: string; lens: string; cardId: string }) => <p data-lens={lens} data-card={cardId}>{label}</p> }))
-vi.mock('../analysis/ContextSensitiveCard', () => ({ default: ({ children }: { children: ReactNode }) => <div><p>the figures</p>{children}<p>the examples</p></div> }))
+vi.mock('../analysis/ContextSensitiveCard', () => ({
+  default: ({ children, elementDescription }: { children: ReactNode; elementDescription?: string }) => (
+    <div><p>the figures</p>{elementDescription && <p data-description>{elementDescription}</p>}{children}<p>the examples</p></div>
+  ),
+}))
 vi.mock('../analysis/SchemaSummary', () => ({ default: () => <p>the lens</p> }))
 vi.mock('../layers/NodeDetails', () => ({ default: () => <p>the node's details</p> }))
 vi.mock('../layers/LegacyReports', () => ({ default: () => null }))
@@ -72,6 +77,40 @@ describe("the observatory's details", () => {
     expect(screen.getByText(/is read in/).textContent).toContain('tank-attention')
     await userEvent.click(screen.getByRole('button', { name: 'Open that lens' }))
     expect(update).toHaveBeenLastCalledWith({ lens: 'tank-attention', legacy: false, sel: 'L12C2', attn: '' })
+  })
+
+  // A lens of designed values (the real list entry of one fitted on the tank capture's label): the room's
+  // data lists no report for it, so here is what the panel says in their place
+  const fitted = { listing: VALUES_LENS, reported: false } as unknown as Partial<ReadingData>
+
+  it('says where the report would be that a lens fitted on the designed values has none, and offers none to write', () => {
+    renderSide({ reportIds: [] }, '', fitted)
+    expect(document.querySelector('[data-no-reports]')?.textContent).toMatch(/^No reports on this lens: .*fitted on them/)
+    expect(screen.queryByText('Report on this lens')).toBeNull()
+    const line = document.querySelector('[data-no-reports]') as HTMLElement
+    expect(line.compareDocumentPosition(screen.getByText('Click a node or a flow for its details')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it("says on a node's card of such a lens which value it stands for, and on a route's the answers at its two ends", () => {
+    const node = { card: { type: 'cluster', data: { clusterId: 2, layer: 7 } }, pickedNode: { kind: 'cluster', layer: 7, index: 2 },
+      reportIds: [], selection: parseSelection('L7C2') } as unknown as Partial<ReadingLists>
+    renderSide(node, 'L7C2', fitted)
+    expect(document.querySelector('[data-description]')?.textContent).toContain('answers **scuba** at layer 7')
+    expect(document.querySelector('[data-no-reports]')).toBeNull() // said once, with nothing selected
+    expect(before('the figures', "the node's details")).toBe(true) // its details are worked out as any node's
+    document.body.innerHTML = ''
+    renderSide({ card: { type: 'route', data: {} }, pickedNode: null, reportIds: [], selection: parseSelection('L7C2>L8C0') } as unknown as Partial<ReadingLists>,
+      'L7C2>L8C0', fitted)
+    expect(document.querySelector('[data-description]')?.textContent).toBe('The items this lens answers **scuba** at layer 7 and **aquarium** at layer 8.')
+  })
+
+  it('keeps every other lens as it was: no such line, and no value on a card', () => {
+    renderSide({ card: { type: 'cluster', data: { clusterId: 2, layer: 12 } }, pickedNode: { kind: 'cluster', layer: 12, index: 2 },
+      reportIds: ['L12C2'], selection: parseSelection('L12C2') } as unknown as Partial<ReadingLists>, 'L12C2')
+    expect(document.querySelector('[data-description]')).toBeNull()
+    document.body.innerHTML = ''
+    renderSide({})
+    expect(document.querySelector('[data-no-reports]')).toBeNull()
   })
 
   // an expert's card: what the room's data gives it of what attention brought (LENS-56)

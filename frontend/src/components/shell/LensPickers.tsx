@@ -1,10 +1,12 @@
 // The capture and lens pickers, on the pages that read a lens (the observatory, and Layers and Build
-// until they retire). Visitors only look; a lab room locks its capture.
+// until they retire). Visitors only look; a lab room locks its capture. The lenses are grouped by
+// approach, as the lens workshop's list groups them (LENS-60).
 import { useEffect, useState } from 'react'
 import { apiClient } from '../../api/client'
 import type { SessionListItem } from '../../types/api'
 import type { LensSummary } from '../../types/lens'
 import { DEFAULT_VIEW, type UpdateView, type ViewState } from '../../hooks/useViewState'
+import { approachOf, type Approach } from '../../utils/workshopPanels'
 
 interface LensPickersProps {
   view: ViewState
@@ -48,9 +50,11 @@ export default function LensPickers({ view, update, visitor, locked, lensRevisio
     update({ lens: rest.join(':'), legacy: kind === 'legacy', sel: '' })
   }
   const session = sessions.find(s => s.session_id === view.session)
-  const made = lenses.filter(l => !l.legacy && l.answers.nodes) // mass-mean lenses have no clusters to show
-  const axes = massMean ? lenses.filter(l => !l.legacy && l.answers.position) : []
-  const legacy = lenses.filter(l => l.legacy)
+  const of = (approach: Approach) => lenses.filter(l => approachOf(l) === approach)
+  const made = of('nodes')
+  const axes = massMean ? of('axis') : [] // mass-mean axes have no clusters to show
+  const fitted = of('values') // their nodes are their values: read across layers as any lens with nodes
+  const legacy = of('legacy')
 
   return (
     <>
@@ -81,6 +85,9 @@ export default function LensPickers({ view, update, visitor, locked, lensRevisio
           </optgroup>}
           {axes.length > 0 && <optgroup label="Mass-mean axes">
             {axes.map(l => <option key={l.name} value={lensKey(false, l.name)}>{l.name}</option>)}
+          </optgroup>}
+          {fitted.length > 0 && <optgroup label="Lenses of designed values">
+            {fitted.map(l => <option key={l.name} value={lensKey(false, l.name)}>{l.name}</option>)}
           </optgroup>}
           {legacy.length > 0 && <optgroup label="Legacy schemas">
             {legacy.map(l => <option key={l.name} value={lensKey(true, l.name)}>{l.name}</option>)}

@@ -142,11 +142,17 @@ export const valueMethodName = (id: string): string => VALUE_METHODS[id] ?? id.r
 export const lensKind = (lens: Pick<LensSummary, 'answers' | 'settings'>): string =>
   (lens.answers.values ? valueMethodName(lens.answers.values.method) : kindWords(lens.settings))
 
-// What the 3-D view of a lens's own space can and cannot be read for
-export const VALUES_NEARNESS = "Each point is an item's positions on the values' directions, seen along their three main directions. "
-  + 'Gaps between layers are not measures.'
-export const lensNearness = (lens: Pick<LensSummary, 'answers' | 'settings'>): string =>
-  (lens.answers.values ? VALUES_NEARNESS : reductionForm(reductionOf(lens.settings)).nearness)
+// What the 3-D view of a lens's own space can and cannot be read for. A lens of designed values has
+// a direction for each value: up to three are drawn as they are, more along their three main
+// directions (backend/src/services/lenses/frame.py)
+const GAPS = 'Gaps between layers are not measures.'
+export const VALUES_NEARNESS = `Each point is an item's positions on the values' directions, seen along their three main directions. ${GAPS}`
+export const FEW_VALUES_NEARNESS = `Each point is an item's positions on the values' directions. ${GAPS}`
+export const lensNearness = (lens: Pick<LensSummary, 'answers' | 'settings'>): string => {
+  const fitted = lens.answers.values
+  if (!fitted) return reductionForm(reductionOf(lens.settings)).nearness
+  return fitted.values.length > 3 ? VALUES_NEARNESS : FEW_VALUES_NEARNESS
+}
 
 // What the backend's list says of one reduction, and of one grouping
 export function reductionMethod(methods: LensMethods, id: string): ReductionMethod {

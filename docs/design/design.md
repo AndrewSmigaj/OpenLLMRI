@@ -101,25 +101,6 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L73. The old Build page and the new lenses, read more closely [Open]
-
-Status: changed (waiting for a decision). L72 was answered on a card that said four of Build's
-buttons would not apply to a lens of the two new sources and that each would answer with the
-backend's refusal. The reading step read Build and the forms behind its buttons, and the picture
-is fuller. Five buttons do not apply. Two of them (axes, report) open panels the workshop shares,
-which can say in a sentence that such a lens has none. Two (tune, k per layer) open Build's own
-forms and end in the backend's refusal. The fifth, "rebuild with…", opens the ordinary build
-form, and a build from it would make an ordinary UMAP lens under the new name: nothing breaks,
-but it is not a refusal. Build's results panel, badges and summary line are components the
-workshop shares; they gain a branch for these lenses (as each has one for the two-value lens),
-so Build shows such a lens's own results where it would otherwise print words that are not true
-of it. No file of Build's is touched for any of this. The other way is still one line in Build's
-own file, an exception to its freeze. Nothing waits on this before the workshop's step.
-
-- ( ) Keep the answer to L72: Build's files untouched, the shared panels show such a lens's own results (recommended)
-- ( ) Leave the new lenses out of Build's list: one line in Build's file
-- ( ) Other
-
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -447,7 +428,7 @@ building [LENS-1].
   the workshop keeps every approach to hand and shows one at a time, picked and switched, never
   all of them at once.
 - **A mass-mean lens with one axis per value** (decided 2026-12-27, L68; planned 2026-12-28
-  and approved the same day, L71; built in the backend and in the lens workshop on 2026-12-28; the observatory is next) [LENS-62]: on a set with more than two values, one axis per value, each value
+  and approved the same day, L71; built on 2026-12-28 in the backend, the lens workshop and the observatory) [LENS-62]: on a set with more than two values, one axis per value, each value
   against the rest, built in one go. An item is read as its position on every axis, and the value
   whose axis it sits highest on is the lens's answer, which gives the held-out score the other
   approaches have, so mass-mean can sit in the compare chart beside them. It is a small step of
@@ -456,13 +437,13 @@ building [LENS-1].
   plan: held out, it would read the label at 0.68 κ (mean over the layers), and the register at
   0.57, where the lenses with nodes read 0.08 to 0.17.
 - **A lens made by logistic regression** (decided 2026-12-28 that it joins the sources; planned
-  and approved the same day, L71; built in the backend and in the lens workshop on 2026-12-28; the observatory is next) [LENS-63]: a linear read fitted at each layer on the designed values
+  and approved the same day, L71; built on 2026-12-28 in the backend, the lens workshop and the observatory) [LENS-63]: a linear read fitted at each layer on the designed values
   of one axis. Today it is only the ceiling line in a validation (0.79 κ on the tank capture,
   where the best lens of nodes reads 0.52). It finds the values the design names and nothing
   else: a group the design did not name shows only in a lens that is not told the labels, so it
   stands beside those lenses, not in their place.
 - **The two as one family** (new (approved), 2026-12-28, L71: Claude's design in their plan,
-  which Andrew approved as designed; built in the backend and in the lens workshop on 2026-12-28; the observatory is next) [LENS-62, LENS-63]: both fit one direction for each value of one designed axis and differ only
+  which Andrew approved as designed; built on 2026-12-28 in the backend, the lens workshop and the observatory) [LENS-62, LENS-63]: both fit one direction for each value of one designed axis and differ only
   in how. An item is read as its position on every direction, and as the value it sits highest
   on, which gives nodes (one for each value, the same at every layer), flows and the held-out
   score the other approaches have. The lens's own items are placed by their held-out answers,
@@ -1541,6 +1522,38 @@ against the software and show him the result. He looked at the result and kept a
 | experts coloured by how far a class is over its usual share, with the trunk hidden | an idea | the table of clusters against experts answers it with numbers first |
 | trust on the 3-D view's marks: the outline graded by disagreement, far-out items hatched, raw-space agreement | an idea | the cluster chart already marks disagreement [APP-27], and the screen says when a reading sits far out |
 
+**A lens of designed values in the room** [LENS-62, LENS-63, LENS-61]: **new (approved,
+2026-12-28, L71)**, built and walked that day. Such a lens opens where a lens with nodes opens,
+and the room asks it only for what it can answer:
+
+- the top bar's lens list has a group of its own for these lenses, as the workshop's list has;
+- the cluster chart draws its flows between its values, with a line beside the chart's title
+  saying what a node is: one value of the axis, the items answered with it, held out;
+- a node's hover begins with the value it stands for, and its card says so in a sentence: the
+  items the lens answers with that value at that layer, each answered by the fit that did not
+  see it, so the node holds what the lens gets right and what it takes for that value. A route's
+  card says the answers at its two ends;
+- no report is offered on the lens, on a node or on its two networks, and no link leads to
+  one: reports describe what a lens found without the labels. One line in Details says so and
+  points to the lens's scores in the workshop. The room asks the backend for no cards and no
+  marks against raw space, both of which the backend refuses such a lens;
+- the 3-D view says what its points are: an item's positions on the values' directions, seen
+  along their three main directions when the lens has more than three values, and as they are
+  when it has three or fewer;
+- the attention row shows the lens on attention's write that holds the same items, as for any
+  lens. With no such lens it offers no build from a lens of designed values and says why: such
+  a lens has no settings or grouping to copy, and it chooses its items by its values;
+- narrowing to chosen values, node details, members, the output table, the expert chart and
+  the fingerprints work as for any lens.
+
+The particulars are Claude's: the wording of each line, the value as a hover's first line, the
+line in Details shown only while nothing is selected, the reason on the row's button. The old
+Layers page, whose file is not touched (L72, L73), still asks for the cards and the marks and
+still offers a report there; the backend refuses each. Three suggestions wait for Andrew's
+word: the row offering a build with the usual settings on such a lens's own items, the chart's
+bars named by their values, and a 3-D view that keeps the values' own axes (a lens of two
+values draws as a line).
+
 Still to come here:
 - clicking a node lists the runs that pass through it, and when [APP-20];
 - more visual channels: lines shaped by sine waves, patterned Sankey nodes [APP-22];
@@ -1612,12 +1625,13 @@ of lens.
   the badge that says the lens was fitted on the design, the table's layer choice, the
   reading's choice of direction, the sentence under the compare chart. Two suggestions wait
   for Andrew's word: a cap on items in the form, and the layers at a glance for such a lens.
-- **Changed (waiting for a decision), L73:** what Build then shows, read more closely than
+- **Changed (approved, 2026-12-28), L73:** what Build then shows, read more closely than
   L72's card said. Five of its buttons do not apply to such a lens, not four: axes and report
   open shared panels that say so; tune and k per layer end in the backend's refusal in words;
   "rebuild with…" opens the ordinary build form, which would build an ordinary UMAP lens. The
   results panel, the badges and the summary line are shared with the workshop and show such a
-  lens's own results [LENS-62, LENS-63].
+  lens's own results. Andrew keeps his answer to L72 with this fuller account before him: no
+  file of Build's is touched, and Build goes away with the old views [LENS-62, LENS-63].
 
 - **The layout:** the capture's lenses in a list at the left, grouped by approach, each with its
   name, version and headline badge; at the right a bench for the lens chosen in the list, its
@@ -2490,6 +2504,13 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-28:** a lens of designed values opened in the observatory, built and walked at both
+  sizes: its own group in the lens list, what a node is, no reports or marks asked of it, the
+  3-D view's line, and no build offered from it in the attention row; the old Build and Layers
+  pages pictured with one, none of their files touched [LENS-62, LENS-63, LENS-61].
+- **2026-12-28:** Andrew's answer to L73 written in, Claude's recommendation: the answer to
+  L72 is kept, so the old Build page is left as it is with a lens of designed values, none of
+  its files touched [LENS-62, LENS-63].
 - **2026-12-28:** lenses of designed values built into the lens workshop and walked at both
   sizes: the third approach and its form, the list's group, the bench's results and readings,
   the compare chart's line [LENS-62, LENS-63, LENS-60].
@@ -3012,7 +3033,12 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
       only [LENS-62, LENS-63].
     - L72: the old Build page is left as it is; it goes away with the old views
       [LENS-62, LENS-63].
-  - Claude's own, from the reading step the same day, waiting for his word (L73): the fuller
-    account of what Build shows with such a lens. Claude's own, decided as tooling: the two
-    new answers a lens gives, the record's shape and every name in it [LENS-61].
-  - open: L73, and the standing last question (L25).
+  - Claude's own, from the reading step the same day, put to him as L73: the fuller account of
+    what Build shows with such a lens. Claude's own, decided as tooling: the two new answers a
+    lens gives, the record's shape and every name in it [LENS-61].
+  - his word in chat with the hand-over after the workshop's step, the card's form left empty:
+    - L73: Claude's recommendation stands. The answer to L72 is kept with the fuller account
+      before him: Build's own files stay untouched, the panels it shares with the workshop
+      show such a lens's own results, and Build goes away with the old views
+      [LENS-62, LENS-63].
+  - open: the standing last question (L25).

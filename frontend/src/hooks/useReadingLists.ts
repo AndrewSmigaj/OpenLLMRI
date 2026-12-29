@@ -1,7 +1,8 @@
 // The observatory's lists and its card: the parsed selection, the members the tables list for it (a
 // node's or a link's from the backend, in a narrowed view its kept members; a pipeline's and a read
 // step's from the capture's sentences), the item picked from a list, the card the details panel
-// shows, and which reports belong to it.
+// shows, and which reports belong to it (none for a lens that has no reports: a legacy schema, and a
+// lens fitted on the designed values).
 // A selection in the attention row (L3A2, L3A2>L4A0; APP-37) is a node or a route of the row's lens:
 // its members, its card, its node details and its report are read from that lens, where it is L3C2.
 import { useMemo, useState } from 'react'
@@ -82,15 +83,15 @@ export function useReadingLists(view: ViewState, update: UpdateView, data: Readi
   // whose items part ways, on the split point
   const flows = data.cluster.flows
   const selectionCard = cardIdFor(selection, view.rank)
-  const reportIds = view.legacy ? [] : !selection && view.tab === 'routes' ? ['network', 'routes'] : selectionCard ? [selectionCard] : []
-  const splitId = !view.legacy && selection?.kind === 'node' && flows ? splitCardFor(selection.id, flows.nodes, flows.links) : null
+  const reportIds = !data.reported ? [] : !selection && view.tab === 'routes' ? ['network', 'routes'] : selectionCard ? [selectionCard] : []
+  const splitId = data.reported && selection?.kind === 'node' && flows ? splitCardFor(selection.id, flows.nodes, flows.links) : null
   // The row's selection in its own lens: the lens, the node (for its details) and the report on it
   const rowSelection = inRow && rowLens ? parseSelection(asClusterSelection(view.sel)) : null
   const rowCard = rowSelection ? cardIdFor(rowSelection, view.rank) : null
   const row = rowSelection && rowLens ? {
     lens: rowLens, sel: asClusterSelection(view.sel),
     node: rowSelection.kind === 'node' ? parseNodeId(rowSelection.id) : null,
-    reportIds: rowCard ? [rowCard] : [],
+    reportIds: rowCard && data.attention.reported ? [rowCard] : [],
   } : null
 
   return {

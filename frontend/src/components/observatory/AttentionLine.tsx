@@ -2,13 +2,14 @@
 // that holds the same items as the lens in view, folded until opened. With several such lenses the
 // line lists them, the newest first; with none it says so and offers to build one, with the lens in
 // view's items, hold-out design, seed, lens-wide settings, grouping and k per layer, and shows the build
-// as it goes. Visitors look: the offer is off for them.
+// as it goes. Visitors look: the offer is off for them. A lens the row cannot copy (a lens of
+// designed values, a lens with no k per layer) keeps the button off, with the reason.
 import type { ReactNode } from 'react'
 import { apiClient } from '../../api/client'
 import { useJobRunner } from '../../hooks/useJobRunner'
 import type { LensFlowsState } from '../../hooks/useLensFlows'
 import type { LensSummary } from '../../types/lens'
-import { attentionBuild } from '../../utils/attentionRow'
+import { attentionBuild, attentionBuildRefusal } from '../../utils/attentionRow'
 import { Button } from '../controls'
 
 export const ATTENTION = 'Attention' // the row, as its fold names it
@@ -79,7 +80,7 @@ export default function AttentionLine({ row, height, width, visitor, onShow, onB
             <Button disabled={visitor || !build} onClick={() => { if (build) void runner.start(() => apiClient.buildLens(build)) }}
               title={visitor ? 'Visitors look: building a lens is for researchers'
                 : build ? `Builds ${build.name} on attention's write: this lens's items, hold-out design, seed, lens-wide settings, grouping and k per layer. About a minute`
-                  : 'This lens has no k per layer to copy'}>
+                  : attentionBuildRefusal(viewed) ?? 'Nothing to build from this lens'}>
               Build one
             </Button>
           )}
