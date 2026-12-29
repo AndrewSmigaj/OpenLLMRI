@@ -49,17 +49,16 @@ the browser's log for `net::ERR_` before it is read as the app's. Pictures go in
 
 ## State
 
-**Approved 2026-12-29; building.** The reading, the backend's read-only routes, the page's rules, the
-page for all seven rooms with the shell's part, and the two buttons are done, and the room's own walk
-passes at both sizes with the MUD up. Left: the walk's lines with the MUD closed, the three older
-walks whole, and the records.
+**Closed 2026-12-29.** Built, walked and reported: the backend's read-only routes, the page for the
+seven rooms with the shell's part, the two buttons, the room's walk at both sizes with the MUD up and
+closed, the three older walks whole, the report (`docs/testing/reports/new-app-step-9.md`), the
+skills' lines, the documents and the three pages. Eighteen particulars of Claude's wait for Andrew's
+look, in the report. The app, the backend and the MUD are closed again until the next plan opens them.
 
 ## In flight
 
-Step 5: the departments', the observatory's and the workshop's walks whole (the MUD up), then the
-room's walk with the MUD's containers stopped; then the report
-(`docs/testing/reports/new-app-step-9.md`), the `/agent` and `/app` skills' lines, the design's built
-state, the roadmap, the recommendations, the three pages and the closing checks.
+Nothing. Next in the roadmap is the library (the new app's step 10), planned and shown to Andrew
+before anything is built.
 
 ## Check decisions
 
@@ -87,7 +86,7 @@ shown failing once.
 - [x] 2. The page's rules as one pure module, with its test against the routes' real replies
 - [x] 3. The page for all seven rooms and the shell's part (the terminal opens on entry); a public room's page pictured from its first cut (the pictures page is updated with the records, in step 5)
 - [x] 4. The two buttons that type a scenario's play lines (L81)
-- [ ] 5. The walk at both sizes, the departments', the observatory's and the workshop's walks whole, the report with the table of actions for agents, the `/agent` and `/app` skills' lines, the documents and the pages
+- [x] 5. The walk at both sizes, the departments', the observatory's and the workshop's walks whole, the report with the table of actions for agents, the `/agent` and `/app` skills' lines, the documents and the pages
 
 ## Entries
 
@@ -247,4 +246,75 @@ analysis text, its scenario's sheet and the way back; the capture's link landing
 a lens's in the observatory and a study's in the studies room. As a guest: walking in, the MUD's
 own `scenarios` against the page, the greyed buttons with their reason, and the MUD's refusal of
 `play` typed by hand. Pictures in `screens/new-app/simulation/walk/` (22), looked at.
+
+### 2026-12-29 13:56 PST: step 5 done, the plan closed
+
+Check decision, as written: `e2e (a walk at both sizes: all seven rooms open; the library's sets and
+a set's scenarios equal the backend's replies, and equal what the MUD's scenarios command prints for
+a guest; a scenario's and a run's sheet against their files; every link lands in the right room with
+the right capture, lens or study; the terminal opens on entry by link and by walking in; the page
+with the MUD closed; no request refused; then the departments', the observatory's and the workshop's
+walks whole)`.
+
+**A correction to the entry before this one.** It said the walk's pictures had been looked at. At
+that time six had been. The walk's pictures now number 28; fifteen were looked at (the fourteen on
+the pictures page and one more), and the other size of each was not. One of them, the world's
+sheet, had been taken before its "who used it" line settled: the walk now waits there and the
+picture was taken again.
+
+**The walks.**
+
+- **The simulation rooms' own** (`docs/testing/walks/simulation.js`): 24 of 24 lines at each size
+  with the MUD up, as in the entry before; with the MUD's containers stopped, the seven rooms and
+  the greyed buttons, 8 of 8 at each size, the rest reported as not run. No page error; refused
+  only the three requests the walk asks for on purpose.
+- **The departments'** (the MUD up): 37 of 37 at each size, nothing refused.
+- **The observatory's:** 56 of 56 at 1600 by 900. At 1280 by 800 the whole pass was run twice, 55
+  of 56 each time, a different line failing each time ("opened at a layer with the attention row
+  open…", then "the selection's own marks are ringed in the 3-D view"). Each time the browser's
+  log shows that line's own requests refused with `net::ERR_NETWORK_CHANGED`: the machine's
+  network changed while the page loaded (four such moments in about eighty minutes of walking).
+  Each line passed in the other whole pass and three times of three alone. A third whole pass was
+  not run.
+- **The lens workshop's:** 50 lines at 1600 by 900 and 52 at 1280 by 800, one line a size not
+  walked as before, the six refused requests it means to see, no new lens left. **A mistake of
+  mine on the way:** the walks run one size at a time from copies, and I first made the workshop's
+  copies by cutting its list of sizes to one, which makes the laptop size run the desktop size's
+  set of job checks (the walk runs some at the first size and the rest at the second). That pass
+  came back all ok with 50 lines; the count gave it away. The copies are now made with the walk's
+  own switch for one size (`ONLY_SIZE`), and the laptop size was run again: the 52 above. Only the
+  workshop's walk divides its checks by size; the other three walks' copies were right.
+
+**The records.**
+
+- The report `docs/testing/reports/new-app-step-9.md`: what changed, the check decisions as carried
+  out, what ran, the table of the room's actions beside the route or command an agent uses, what
+  was found, eighteen particulars of Claude's, what was not tested and why.
+- The `/agent` skill gained OP-3B (the runs and one run's results, by route) and OP-5B (the
+  library's sets, a set's sheet, a scenario's file); its OP-5 asks the route in place of importing
+  the backend's reader; its description names the new reads. The `/app` skill gained OP-7 (a
+  simulation room's shelf and its addresses). Each of the six commands was run as written against
+  the running backend, with real names in place of the placeholders.
+- The design (`docs/design/design.md`): the simulation rooms' page written in as built, and the
+  changelog; ROOM-7 marked partly built in the requirements. The roadmap
+  (`docs/architecture/plan.md`): the status, the steps' table, the plan's section, the changelog.
+  The plan's own status. `docs/RECOMMENDATIONS.md`: what the work showed and nine suggestions.
+- The pages: "New app pictures" (a first section on the simulation rooms, sixteen pictures with
+  the originals), "OpenLLMRI Design" and "OpenLLMRI Plan" (rebuilt; nothing open but L25).
+- The documents' check: the marks line healthy; it fails only on the 25 older quote lines, as
+  before. The near-quote scan over every new line: clean.
+
+**The plan's closing checks.** The app: types and lint clean, 708 unit tests in 64 files, the build
+made (before the page's commit, the last change to any app code; types and lint again at the
+close). The backend: lint clean, types clean (103 files), 446 passed and 1 expected failure. The
+MUD: the static gate passed before the page's commit and again at the close; the telnet port answered with the MUD's
+banner while the containers were up; the scripted-bot smoke was not run. The MUD's containers were
+stopped after the walks, as they were found, volumes untouched. The backend (without the model) and
+the app's dev server are left running.
+
+**Not tested, and why:** a researcher's `play` and `agent play` pressed live from the page (live
+checks never use an admin's login, a guest may not play, and the model stays unloaded); a run
+while it is going on (none was started); the rows of the MUD's list of a set that had scrolled
+away; a set whose manifest cannot be read, a named subset on the page and a run over two sets,
+live (none exists; unit tests cover the first two's rules). No critic looked at the page.
 

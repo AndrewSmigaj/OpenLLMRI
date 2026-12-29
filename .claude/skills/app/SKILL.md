@@ -152,6 +152,33 @@ lab answers 404. An app standing on the lab's page keeps a `show` of the lab's c
 names no `workspace` (OP-1), so another lens of that capture is shown there with:
 `{"verb": "show", "by": "claude-code", "view": {"session": "session_1434a9be", "lens": "LENS"}}`.
 
+### OP-7: A simulation room's shelf, without its page
+
+A simulation room's page (`/rooms/ROOM`: `public_sim_1` to `public_sim_3`, `linguistics_sim`,
+`mech_interp_sim`, `alignment_sim`, `discordant_sim`) only reads; play happens in the MUD's
+terminal, which the page opens on entry. Its shelf is the scenario library and the agent's runs
+captured so far: `/agent` OP-5 and OP-5B (the sets, a set's sheet, a scenario's file) and OP-3B
+(the runs, a run's results). A department's room lists first, marked, what its own studies name:
+a set among a study's `sets`, a run among a study's `captures`. Replace `DEPARTMENT`:
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/studies | $PY -c "
+import json, sys
+own = [s for s in json.load(sys.stdin) if 'error' not in s and s['department'] == 'DEPARTMENT']
+print('sets its studies name:', sorted({x for s in own for x in s['sets']}))
+print('captures its studies hold:', sorted({c for s in own for c in s['captures']}))"
+```
+
+A study's `sets` names sentence sets too; the ones the library holds are scenario sets.
+
+The page's address keeps what is open: `/rooms/ROOM?set=SET_ID` (a set's sheet), with
+`&scenario=SCENARIO` (a scenario's), or `/rooms/ROOM?run=SESSION_ID` (a run's; with `set` and
+`scenario` beside it, the scenario opened from that run's result). A run's capture opens in the
+lens workshop and its lenses in the observatory (OP-1 with `workspace`). A scenario's sheet shows
+the two lines that play it, `play SET_ID SCENARIO` and `agent play SET_ID SCENARIO`; its two
+buttons type them into the terminal for a researcher whose character stands in that room, and the
+MUD decides. An agent starts a run with `/agent` OP-1, not through the page.
+
 ## Rules
 
 - **Commands steer every open app**, a researcher's included: say what you're about to show

@@ -298,6 +298,10 @@ async (page) => {
       expect(text.includes(`play ${world.id}`) && !text.includes('agent play'), "the world's lines are not right")
       expect((await article(world.title).getByRole('button', { name: /play/i }).count()) === 0, 'a world has a play button')
       expect((await scenarios().count()) === 0, 'a world lists scenarios')
+      // who used it comes once the studies and the runs have; a world nobody used says so
+      await until(async () => (await part(world.title, 'Who used it').getByText(/^Looking for/).count()) === 0, 'who used the world did not come', 20000)
+      const used = studies.some(s => s.sets.includes(world.id)) || runs.some(r => r.sets.some(s => s.ref.split('@')[0] === world.id)) || world.used_by.length > 0
+      if (!used) await seen(part(world.title, 'Who used it').getByText('No study and no run yet.', { exact: true }), 'a world nobody used does not say so')
       await shot(size, 'world')
     })
 

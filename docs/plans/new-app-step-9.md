@@ -12,6 +12,7 @@ three questions, given in chat, Claude's recommendation for each: go ahead as pl
 backend's read-only routes (L79); a department's own room shows the whole library and every
 run, its own first and marked (L80); buttons that type the two play lines for one scenario, a
 whole set staying typed (L81). The MUD stays closed. The run log is `docs/new-app-step-9.md`.
+**Built and walked the same day;** the report is `docs/testing/reports/new-app-step-9.md`.
 
 ## Context
 

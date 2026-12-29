@@ -4527,7 +4527,7 @@ requirements:
     play: the scenario library's sets and scenarios, the agent runs captured so far, and the MUD
     terminal open, where `play` and `agent play` start things. Watch arrives here with slice 4.
   status: proposed
-  built: no
+  built: partly
   dates: [2026-10-11, 2026-10-18]
   source: Claude
   from: []

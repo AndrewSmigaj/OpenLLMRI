@@ -1867,3 +1867,41 @@ The new app's step 8 is closed; the report is `docs/testing/reports/new-app-step
 **For Andrew's removal, as before:** the eighteen throwaway `walk-…` lenses on the tank capture.
 They are five of the eight lenses that show first on mechanistic interpretability's recent
 results.
+
+## 2026-12-29 — the simulation rooms, built and walked
+
+The report is `docs/testing/reports/new-app-step-9.md`; the run log is `docs/new-app-step-9.md`.
+
+**What the work showed:**
+- **A page that joins two replies can speak too early.** The set's sheet said for a moment that
+  no study and no run had used it, and a run's sheet that no study held its capture, while the
+  studies were still on their way. Unit tests with instant replies did not show it; the walk
+  did. A panel that says "none" from a list now waits until that list has come, and says it is
+  still looking until then. The department's page had the same race in one of its tests.
+- **A scenario has two names that look alike:** its set's reference (`<set>@<version>`) and its
+  own key (`<set>/<file>`). Reading one as the other sent a result's link to a set that does not
+  exist. Each now has its own rule and test.
+- **The April run's lines say more than right or wrong.** 14 of its 498 lines took no choice,
+  and 24 ran out of ticks, 10 of which were still judged right. A count of "right" alone hides
+  both.
+- **The backend can serve the library and the runs without the model** in a few milliseconds
+  (the set's 250 scenarios in 0.09 s), so an agent no longer needs to import the backend's
+  reader to list a set's keys.
+
+**Suggestions (none built; each waits for a decision):**
+- a field in the list of captures saying which are agent runs, so the top bar's capture picker
+  can mark them;
+- the MUD's reader and the backend's reader of the scenario library made one module both use
+  (they are two today, in two containers, kept alike by hand);
+- a run in progress shown on the room's page, with a button to watch it, when the slice on
+  agents in scenarios is planned;
+- a button that enters a world, once public play exists;
+- the public rooms' line in the layout file ("Visitors play Winter Survival…") reworded until
+  public play is built, or kept with the placeholder line under it as now;
+- a run's results drawn a page at a time if a run much larger than April's is captured (498
+  rows are drawn at once today);
+- a scenario set's sheet reachable from a study's panel, for the studies that name one;
+- one rule for the terminal when a room is opened by a link: the simulation rooms open it, the
+  observatory and the lab fold it, so its state follows the room entered last;
+- the three smoke runs of October removed with the other old data, so the runs' list holds
+  runs worth reading.

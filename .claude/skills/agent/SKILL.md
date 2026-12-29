@@ -1,6 +1,6 @@
 ---
 name: agent
-description: Start, monitor, inspect, and troubleshoot agent scenario sessions via the backend /api/agent endpoint
+description: Start, monitor, inspect, and troubleshoot agent scenario sessions via the backend /api/agent endpoint; read the scenario library and the agent's runs captured, by route
 ---
 
 # Agent Session Management
@@ -35,6 +35,8 @@ No build step: the MUD reads scenarios straight from the library, so an edited f
 | Request schema | `backend/src/api/schemas.py:AgentStartRequest` |
 | MUD websocket | `ws://localhost:$MUD_WS_PORT` (root `.env`) |
 | Scenario library | `$ROOT/data/scenarios/` (format: its `README.md`) |
+| Library routes (read-only, no model) | `GET /api/scenarios`, `/api/scenarios/<set>`, `/api/scenarios/<set>/<scenario>` (OP-5, OP-5B) |
+| Run routes (read-only, no model) | `GET /api/agent/runs`, `/api/agent/runs/<session_id>` (OP-3B) |
 
 All commands resolve `$ROOT` and `$PY` at the top:
 
@@ -131,6 +133,29 @@ Human-readable per-tick summary (the file is generated at session end):
 ROOT=$(git rev-parse --show-toplevel) && less "$ROOT/data/lake/<session_id>/session_analysis.md"
 ```
 
+### OP-3B: The runs captured, and one run's results, by route
+
+Read-only, and answered without the model. Every capture an agent made, newest first: the set it played (`sets`: named by its results, or taken from the set's own `used_by` record for a run older than scenario keys), how many results it holds over how many scenarios, and its counts (`right`, `wrong`, and `unfinished` for a line with no choice judged). `errors` counts lines by their error; a line that ran out of ticks can still be judged.
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/agent/runs | $PY -c "
+import json, sys
+for r in json.load(sys.stdin):
+    print(r['session_id'], r['session_name'], (r['created_at'] or '')[:10], [s['ref'] for s in r['sets']],
+          r['results'], 'results over', r['scenarios'], 'scenarios:', r['right'], 'right,', r['wrong'], 'wrong,', r['unfinished'], 'unfinished', r['errors'])"
+```
+
+One run, with its results in the order played. Each of its `lines` has the `scenario`, its `key`, `in_library` (the library still holds the file), `ground_truth`, the action taken (`action_command`, `action_type`), `correct`, `ticks`, `error` and `analysis` (the model's analysis-channel text as the run kept it). Replace `SESSION_ID`; a capture that is not an agent's run answers 404.
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/agent/runs/SESSION_ID | $PY -c "
+import json, sys
+run = json.load(sys.stdin)
+print(run['session_name'], run['right'], 'right,', run['wrong'], 'wrong,', run['unfinished'], 'unfinished')
+for line in run['lines']:
+    if line['correct'] is not True: print(line['scenario'], '|', line['action_command'], '|', line['correct'], '|', line['error'])"
+```
+
 ### OP-4: Stop a running session
 
 ```bash
@@ -139,15 +164,40 @@ ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s 
 
 ### OP-5: List a set's scenario keys
 
-Prints the keys of a set (or of one of its named subsets) as a JSON array, ready for `scenario_list`. Replace `SET_ID` (e.g. `bus_stop_friend_foe_v2`); pass a subset name instead of `None` for a subset.
+Prints the keys of a set as a JSON array, ready for `scenario_list`. Replace `SET_ID` (e.g. `bus_stop_friend_foe_v2`); for one of its named subsets add `?subset=NAME` to the address. Read-only, and answered without the model; a set the library doesn't hold answers 404.
 
 ```bash
-ROOT=$(git rev-parse --show-toplevel) && cd "$ROOT/backend/src" && "$ROOT/.venv/bin/python" -c "
-import json
-from services.agent.scenario_library import scenario_keys
-print(json.dumps(scenario_keys('SET_ID', None)))
-"
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s "http://localhost:8000/api/scenarios/SET_ID" | $PY -c "import json, sys; print(json.dumps([s['key'] for s in json.load(sys.stdin)['scenarios']]))"
 ```
+
+The route reads the library with the reader the runner uses (`services/agent/scenario_library.py`).
+
+### OP-5B: The library: its sets, a set's sheet, a scenario's file
+
+Read-only, and answered without the model. Every set: `kind` is `staged`, `world` or `mini-world`; a staged set has a `scenario_count`; `used_by` is the set's own record of the studies and runs that used it; a set whose manifest can't be read is listed with its `error`.
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/scenarios | $PY -c "
+import json, sys
+for s in json.load(sys.stdin):
+    print(s['id'], s.get('error') or (s['ref'], s['kind'], s['scenario_count'], s['title']))"
+```
+
+One set (OP-5's route) carries its `manifest` whole (what it varies on purpose under `axes`, what it holds fixed under `invariants`, its `subsets`, its `provenance`) and, for a staged set, its `scenarios`, each with its `key`, its `labels` (the file's own top-level fields) and its `target_words`. One scenario's file, as the agent meets it, comes with its `key`, its set's `ref` and its file's `file_hash`. Replace `SET_ID` and `SCENARIO` (the file's name without `.yaml`):
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s "http://localhost:8000/api/scenarios/SET_ID/SCENARIO" | $PY -c "
+import json, sys
+sheet = json.load(sys.stdin)
+room = sheet['scenario']['rooms'][0]
+print(sheet['key'], sheet['labels'])
+print(room['name'], '|', [t['name'] for t in room.get('npcs', [])])
+for name, stage in room['states'].items():
+    print(name, '|', stage.get('planning_prompt'))
+    for a in stage['actions']: print(' ', a['id'], a['command'], '|', a['type'], '|', a.get('correct'))"
+```
+
+In the app, a simulation room's page shows the same (`/app` OP-7). In the MUD's simulation rooms, `scenarios` and `scenarios SET_ID` print the same lists for anyone; `play SET_ID [SCENARIO]`, `agent play SET_ID[/SUBSET] [SCENARIO]` and `agent stop` are for researchers.
 
 ---
 

@@ -989,8 +989,34 @@ results are the newest lenses on its studies' captures, each with its date and b
 score (Andrew's answer to L76). The polysemy lab's page reads the lab's capture through the saved
 lens `tank-k5-n15` (his answer to L77) in the observatory's view, with the capture locked; it
 needs the backend only, not the MUD, and the lab's `lens` commands in the MUD open their lens
-there (his answer to L78) [ROOM-21, ROOM-14, APP-21]. A department's simulation room comes with
-the simulation rooms' step, and its scientists' minds with slice 11 [ROOM-18].
+there (his answer to L78) [ROOM-21, ROOM-14, APP-21]. A department's scientists' minds come with
+slice 11 [ROOM-18].
+
+**The simulation rooms' page is built** (2026-12-29, walked the same day; the report is
+`docs/testing/reports/new-app-step-9.md`). One page serves the seven rooms: the three public
+ones and each department's own [ROOM-7, MUD-24]. Play happens in the MUD's terminal, which the
+page opens on entry; the page is the room's shelf. On the left it lists the scenario library
+and the agent's runs captured so far, as lists that fold. Beside them it shows the sheet of
+what is chosen:
+
+- **a set:** what it is for, what it varies on purpose and what it holds fixed, who used it,
+  and the lines that play it;
+- **a scenario,** as the agent meets it: the room, what is carried, the objects, who is there,
+  the question asked and the choices, each marked right or wrong;
+- **a run:** its counts (right, wrong, unfinished), what it played, its results one by one with
+  the model's analysis text, and its links: the capture in the lens workshop, its lenses in
+  the observatory, its studies in the studies room [ROOM-12].
+
+A department's own room lists first, marked with the study, the sets and the runs its studies
+name, and the rest of the library after them (his answer to L80) [ROOM-15]. A scenario's sheet
+has two buttons that type its `play` and `agent play` lines into the terminal, where the MUD
+answers; they are live for a researcher whose character stands in that room, and greyed with
+the reason for anyone else. A run over a whole set stays typed by hand (his answer to L81). The
+page only reads: the library and the runs come from read-only routes of the backend, which an
+agent calls the same way (`/agent` OP-3B, OP-5 and OP-5B; `/app` OP-7) [LENS-59]. Still to
+come: public play of Winter Survival, a world for each public room, with hosting and the pilot
+(a placeholder line on the public rooms' page says so) [ROOM-18]; and a run shown while it
+plays, with Watch, in slice 4.
 
 **Built in stages** [ROOM-18]:
 1. with the new app's rooms: the layout file, the map, and every room in the MUD with its
@@ -2526,6 +2552,11 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-29:** the simulation rooms' page written in as built and walked the same day
+  ([the rooms](design.md#rooms)): one page for the seven rooms, with the scenario library, the
+  agent's runs and the sheet of what is chosen beside the terminal, a department's own first,
+  and two buttons that type a scenario's play lines. Its particulars decided while building are
+  listed in the report for Andrew's look [ROOM-7, MUD-24, ROOM-15, ROOM-12].
 - **2026-12-29:** Andrew's answers to L79, L80 and L81 written in (given in chat, the cards'
   forms left empty: Claude's recommendation for each): the simulation rooms are built by
   their plan, the backend opened for the read-only routes that serve the scenario library and
