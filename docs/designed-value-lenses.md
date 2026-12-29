@@ -46,16 +46,19 @@ lens's results and readings, and its line in the compare chart; the walk passes 
 sizes (commit `1b0a75b`, pushed). Step 4 is done as well: such a lens opens in the observatory
 as a lens with nodes does, worded for what it is and asked for nothing the backend refuses, and
 the old Build and Layers pages are pictured with one, none of their files touched; both walks
-pass whole at both sizes. Step 5 is next: the `/cluster` skill's operation, the first three
-lenses on the whole tank capture, the report and the pages.
+pass whole at both sizes (commit `4bbb75a`, pushed). Step 5 is done, and with it the plan: the
+`/cluster` skill has the operation, three first lenses stand on the whole tank capture, the
+report is written and the closing checks have run (the last entry below). **The plan is
+closed, and the backend is closed again.**
 L73 (the old Build page read more closely) is answered: Andrew keeps his answer to L72, so
-none of Build's files is touched and its shared panels show such a lens's own results. Nothing
-is open for him but the standing last question (L25).
+none of Build's files is touched and its shared panels show such a lens's own results. One
+question is open for him beside the standing last one (L25): **L74**, a fault the closing's walk
+found in the observatory's window of layers, older than this plan and left as found. Left of
+the plan itself: the throwaway lenses, which he removes with his own line (in the report).
 
 ## In flight
 
-Nothing. Step 5 has not begun; its check decision goes into an entry here before any of it is
-written.
+Nothing. The plan is closed.
 
 ## Checklist
 
@@ -64,18 +67,29 @@ written.
 - [x] 2. Everything that reads a lens: each route works on such a lens or refuses in plain words (the `answers` entries came with step 1)
 - [x] 3. The workshop: the switch's third choice, the form, the list's group, the bench, the compare chart's line
 - [x] 4. The observatory and the old pages: flows, the 3-D view, a node's panel; Build and Layers pictured, none of their files touched
-- [ ] 5. The skill, the first lenses, the records: `/cluster` gains the operation; three lenses on the whole tank capture; the report; the pages
+- [x] 5. The skill, the first lenses, the records: `/cluster` gains the operation; three lenses on the whole tank capture; the report; the pages
 
 At the plan's end:
 
-- [ ] The plan tier: the app's and the backend's whole suites, lint and types, the walk whole at both sizes
-- [ ] The report, `docs/testing/reports/designed-value-lenses.md`, saying what was not tested and why
-- [ ] The throwaway lenses listed for Andrew's own removal
+- [x] The plan tier: the app's and the backend's whole suites, lint and types, the walk whole at both sizes (both walks; the last entry has the results)
+- [x] The report, `docs/testing/reports/designed-value-lenses.md`, saying what was not tested and why
+- [x] The throwaway lenses listed for Andrew's own removal (five of this plan, in the report with the one line for all eighteen; not removed)
 
 ## Lenses this plan made
 
-All on the tank capture, `session_1434a9be`. Throwaway (for Andrew's own removal, with the others
-named `walk-…`):
+All on the tank capture, `session_1434a9be`.
+
+**Kept, three** (step 5; built with the `/cluster` skill's OP-L13, each command as written;
+all 499 items; none saved, no cards; the names are Claude's proposals). Both walks read them:
+
+- `tank-label-mass-mean`: mass-mean on the label's five values; mean κ 0.677, best 0.752 at
+  L16; 1.9 MB.
+- `tank-register-mass-mean`: mass-mean on the register's three values; mean κ 0.572, best 0.707
+  at L18; 1.3 MB.
+- `tank-label-logistic`: logistic regression on the label's five values; mean κ 0.787, best
+  0.830 at L10; 1.9 MB.
+
+**Throwaway** (for Andrew's own removal, with the others named `walk-…`):
 
 - `walk-values-mass-mean`: mass-mean on the label, 100 items (20 of each sense), built by curl at
   step 1's live check; 1.4 MB.
@@ -84,6 +98,12 @@ named `walk-…`):
   workshop's form by step 3's walk (23 s); 1.9 MB. The walk reads it on every later run.
 - `walk-designed-logistic-two`: logistic regression on two of the label's values (aquarium,
   scuba), their 199 items, built from the form by the same walk (10 s); 0.7 MB.
+- `walk-kinds-values`: mass-mean on the label, 100 items, built by the skill's worked example
+  run as written at step 5; 1.4 MB.
+
+The workshop's walk builds `walk-designed-mass-mean` and `walk-designed-logistic-two` from the
+form whenever they are missing, so they come back with its next run after a removal. The
+observatory's walk reads only kept lenses since step 5.
 
 ## Entries
 
@@ -628,3 +648,132 @@ with the usual settings on that lens's own items; the cluster chart's bars named
 values in place of `C0` to `C4`; a 3-D view that keeps the values' own axes (a lens of two
 values draws as a line, both coordinates carrying the same number); the Members count on a
 lens built on part of a capture.
+
+### 2026-12-28 17:18 PST: step 5 begins, its check decision
+
+The last step: the `/cluster` skill's operation, the first three lenses on the whole tank capture,
+the walks' lines moved onto kept lenses, the report, the records and the pages. No code of the
+backend or of the app is expected to change; if something has to, it is said here first.
+
+**What the reading for this step found** (the skill's file, the route and its parameters, both
+walks' lines for these lenses):
+
+- The skill names three approaches and its worked example builds one of each; its table of what
+  a lens answers has six of the eight entries (`values` and `supervised` are missing), and its
+  list of `kind` has three of the four. The room's table of panels has no line for the form of
+  designed values.
+- The observatory's walk reads the two throwaway lenses the workshop's walk builds
+  (`walk-designed-mass-mean`, `walk-designed-logistic-two`), so it fails on a lake where the
+  workshop's walk has not run. Three of its four checks need only a lens on the label's five
+  values; the fourth also needs a lens of three values or fewer (for the 3-D view's wording) and
+  a lens whose items no lens on attention's write holds (for the row's refusal to build).
+- Of the three first lenses, the one on the register has three values, so it serves the first of
+  those two needs. None serves the second: all three hold the capture's 499 items, which the
+  lens on attention's write holds too. That case stays with the lens the workshop's walk builds
+  itself, and moves into that walk.
+
+**Step 5's check decision: e2e (every command of the skill's new operation, and every changed
+command of its worked example and of its list's reading, run as written against the running
+backend, with only the capture's id, the names and the values put in; each reply read; both
+walks whole at 1600×900 and 1280×800 once the observatory's reads kept lenses only and the
+workshop's has the no-pair case and the comparison of the three first lenses with the six
+kinds); measurement (for each of the three lenses: its build's time from the job's record, its
+size on disk, its held-out κ at every layer against step 1's read-only check, which gave 0.677
+for mass-mean on the label, 0.572 on the register and 0.787 for logistic regression on the
+label, each to be equal at 24 of 24 layers; the comparison beside the six kinds quotes each
+number with its footing); capture (for the owner: the workshop's comparison with the three
+first lenses beside the six kinds, on the label and on the register, and the pictures page
+refreshed with this plan's pictures). No unit test: nothing that runs in the product changes.**
+
+The names are Claude's proposals: `tank-label-mass-mean`, `tank-register-mass-mean`,
+`tank-label-logistic`. They are built through the skill's own commands, as jobs under the
+holder script; none is saved (a saved version is the repo's record of a lens chosen for the
+demonstration, which is Andrew's choice and still open). No critic gate: the allowance is used
+up, and none is asked for. Then the plan's closing checks: the app's whole suite, types, lint
+and build; the backend's lint, type check and whole suite; the two cross-checks on the tank
+capture; the pages' check and the near-quote scan.
+
+### 2026-12-28 17:33 PST: one change to the app after all, its check decision
+
+The first picture of the comparison (the three kept lenses beside the six kinds) showed what no
+test had: with nine lenses ticked the chart's palette of eight colours comes round, so on the
+register the lens fitted on the register and the first lens with nodes are drawn in the same red.
+The colours coming round is older than this plan and stays (a suggestion below). What belongs to
+this plan is that a line fitted on the values looks like any line found without them: only the
+legend's words tell them apart.
+
+**The change:** in the shared compare chart (`components/lenses/LensCompare.tsx`, an addition for
+these lenses only), a lens of designed values' line is drawn with diamonds, and the chart's key
+says so. Every other line is as it was, in the workshop and in Build.
+
+**Its check decision: unit (the line of a lens of designed values carries the mark and a lens
+with nodes' line does not; the key's sentence); e2e (the walk's two comparison checks again, and
+the picture).** Claude's own particular, under ROOM-38.
+
+### 2026-12-28 18:31 PST: step 5 done, and the plan closed
+
+**What was done.**
+
+- **The skill.** `/cluster` has OP-L13, a lens of designed values: what there is to fit on, the
+  build, what it found, any capture's positions, what such a lens is not asked, how to read it
+  beside the others. Its list of what a lens answers has the two new entries, its table of the
+  room's panels has the form, and its worked example builds a lens of designed values beside
+  the other three. Every new or changed command was sent as written against the running
+  backend. Three things of mine were found wrong that way and corrected: the reason given for
+  the marks' refusal; the time for logistic regression ("about a minute", measured at 20
+  seconds); and the worked example's listing, which would have stopped with an error on any
+  capture that holds a lens of designed values.
+- **The first lenses.** `tank-label-mass-mean`, `tank-register-mass-mean` and
+  `tank-label-logistic`, built with the skill's command on all 499 items, as jobs under the
+  holder script (29 s, 8 s and 20 s on the clock; the fits 2.2 s, 2.2 s and 14.3 s). Mean
+  held-out κ 0.677, 0.572 and 0.787, each equal to the calculation at 24 of 24 layers; five
+  draws of the folds move each by 0.02 at most. On the same folds the six kinds of lens with
+  nodes read the label at 0.454 to 0.519 and the register at 0.076 to 0.169
+  (`docs/scratchpad/designed_values_first_lenses.py`, which builds nothing, and its results).
+- **The walks.** The observatory's reads the three kept lenses and no throwaway one: the label's
+  mass-mean lens for its first three checks and the attention row, the register's for a lens of
+  three values (pictured coloured on the register), the logistic one opened the same way. The
+  one case no kept lens serves, a lens whose items no lens on attention's write holds, moved to
+  the workshop's walk, on the two-value lens that walk builds. The workshop's walk gained one
+  check, the three first lenses beside the six kinds in the compare chart, on the label and on
+  the register: 59 checks in the file, 102 over the two sizes.
+- **One change to the app,** by the entry of 17:33: a line fitted on the values has diamonds
+  for its points in the compare chart, and the key says so. Its test was shown to fail first
+  (1 failed of 10), then passed.
+- **The records:** the report; two entries in `docs/RECOMMENDATIONS.md`; the design and roadmap
+  documents; the plan's status; `CLAUDE.md`'s line for `/cluster`.
+
+**The closing checks, and what each showed.**
+
+- The app: type check clean, lint clean, 627 tests in 58 files pass, the build passes.
+- The backend: ruff clean, mypy clean from a fresh cache (101 files), 422 passed and 1 expected
+  failure (173 s).
+- The observatory's walk whole: 54 checks at 1600 by 900 and 54 at 1280 by 800, all passing,
+  nothing refused. The workshop's whole: 50 and 52, all passing.
+- The two cross-checks on the tank capture: held, on the three kept lenses.
+- The pages' check and the five-word scan: only the known older lines.
+
+**What the closing found.** The observatory's first whole run at 1600 by 900 failed two checks
+that this plan did not change, while three other sessions' heavy jobs loaded the machine. Both
+passed alone, and the whole run passed at both sizes once the machine was quiet.
+
+- The jump box's `lens show` gave the address four seconds, and the box first asks for the
+  capture's lenses. The check now waits for the box's own "Looking…" to go (the walk changed,
+  not the app).
+- The table under the fingerprints read layer 0 where the room was opened at layer 3. That one
+  is a fault in the app: on a slow page the room's window of layers can slip, and the room can
+  be left with the address and the charts on different layers (two rounds of five, sampled
+  with nothing pressed: `docs/scratchpad/observatory_window_race.js` and `.txt`). It is in the
+  charts' scroll handling of 22 December, older than this plan and outside its list, so it was
+  left as found and put to Andrew as L74, with the recommendation to mend it as a small step of
+  its own. `docs/RECOMMENDATIONS.md` has the cause as far as it was read.
+
+**Not tested, and why:** in the report.
+
+**Claude's own in this step:** the three lenses' names; none saved; where OP-L13 sits and how
+it is worded; the worked example's fourth lens; the observatory's walk reading kept lenses only;
+the diamonds and the key's sentence; `CLAUDE.md`'s one line being the row for `/cluster`; the
+wait in the jump box's check.
+
+**Left for Andrew:** L74; the eighteen throwaway lenses (the line is in the report); the
+suggestions in the report and in `docs/RECOMMENDATIONS.md`.

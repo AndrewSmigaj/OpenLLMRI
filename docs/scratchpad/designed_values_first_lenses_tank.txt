@@ -1,0 +1,16 @@
+tank-label-mass-mean: mass_mean on 'label' (5 values), 499 items, stratified, identical texts kept together; mean kappa 0.677 (the check before any build: 0.677), equal at 24 of 24 layers; best 0.752 at L16 (accuracy 0.802); fits 2.2 s; 1.9 MB
+tank-register-mass-mean: mass_mean on 'register' (3 values), 499 items, stratified, identical texts kept together; mean kappa 0.572 (the check before any build: 0.572), equal at 24 of 24 layers; best 0.707 at L18 (accuracy 0.810); fits 2.2 s; 1.3 MB
+tank-label-logistic: logistic on 'label' (5 values), 499 items, stratified, identical texts kept together; mean kappa 0.787 (the check before any build: 0.787), equal at 24 of 24 layers; best 0.830 at L10 (accuracy 0.864); fits 14.3 s; 1.9 MB
+
+tank-k5-n15: umap, ward, k [5], 499 items, stratified, identical texts kept together; mean kappa label 0.454, register 0.159, structure 0.058; its stored ceiling equals the logistic lens on all four scores at 24 of 24 layers
+tank-k5-n15-spectral: umap, spectral, k [5], 499 items, stratified, identical texts kept together; mean kappa label 0.497, register 0.082, structure 0.049; its stored ceiling equals the logistic lens on all four scores at 24 of 24 layers
+tank-k5-n15-kmeans: umap, kmeans, k [5], 499 items, stratified, identical texts kept together; mean kappa label 0.464, register 0.169, structure 0.062; its stored ceiling equals the logistic lens on all four scores at 24 of 24 layers
+tank-k5-pca50: pca, ward, k [5], 499 items, stratified, identical texts kept together; mean kappa label 0.476, register 0.087, structure 0.010; its stored ceiling equals the logistic lens on all four scores at 24 of 24 layers
+tank-k5-pca50-spectral: pca, spectral, k [5], 499 items, stratified, identical texts kept together; mean kappa label 0.469, register 0.076, structure 0.011; its stored ceiling equals the logistic lens on all four scores at 24 of 24 layers
+tank-k5-pca50-kmeans: pca, kmeans, k [5], 499 items, stratified, identical texts kept together; mean kappa label 0.519, register 0.080, structure -0.002; its stored ceiling equals the logistic lens on all four scores at 24 of 24 layers
+
+tank-label-mass-mean: mean kappa over the layers on 5 draws of the folds: 0.677, 0.679, 0.682, 0.676, 0.679; mean 0.679, 0.676 to 0.682 (draw 1 is the built lens)
+tank-register-mass-mean: mean kappa over the layers on 5 draws of the folds: 0.572, 0.559, 0.581, 0.570, 0.576; mean 0.572, 0.559 to 0.581 (draw 1 is the built lens)
+tank-label-logistic: mean kappa over the layers on 5 draws of the folds: 0.787, 0.788, 0.788, 0.779, 0.787; mean 0.786, 0.779 to 0.788 (draw 1 is the built lens)
+
+wall 672.2 s

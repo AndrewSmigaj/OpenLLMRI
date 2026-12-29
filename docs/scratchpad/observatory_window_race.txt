@@ -1,0 +1,43 @@
+The observatory's window of layers on a busy machine, sampled 2026-12-28 18:00 PST
+(docs/scratchpad/observatory_window_race.js; 1600 by 900; nothing pressed; three other sessions' heavy
+jobs running, load average 5 to 12). Address opened: the framing lens with its attention row, layer=3.
+"layer" is the address's own; "left" is the charts' sideways scroll (0 = layer 0, 512 = layer 3).
+
+round 1
+   0.2 s  layer=3     charts 0  no scroller yet
+   1.5 s  layer=3     charts 0  left=0    (content 1148 wide: nothing to scroll)
+   3.4 s  layer=3     charts 0  left=0    (content 4220 wide)
+   3.6 s  layer=3     charts 1  left=0
+   3.8 s  layer=none  charts 1  left=0    <- the address loses its layer before the glide has moved
+   3.9 s  layer=none  charts 1  left=388  (the glide)
+   4.1 s  layer=none  charts 1  left=512
+   4.3 s  layer=3     charts 1  left=512  <- put back when the glide rests
+   6.4 s  layer=3     charts 2  left=512
+   7.1 s  layer=3     charts 2  left=0    <- the charts are back at layer 0; the address still says 3
+   8.6 s  layer=3     charts 3  left=0    (unchanged to 12 s: address at 3, charts at 0)
+
+round 2
+   2.4 s  layer=3     charts 1  left=0
+   2.7 s  layer=3     charts 2  left=307  (the glide)
+   3.5 s  layer=3     charts 2  left=512
+   5.0 s  layer=3     charts 3  left=512  (as it should be)
+
+round 3
+   3.4 s  layer=3     charts 0  left=0
+   4.9 s  layer=none  charts 2  left=0    <- the address loses its layer
+   6.2 s  layer=none  charts 3  left=512  (unchanged to 12 s: address at 0, charts at 3)
+
+round 4
+   2.6 s  layer=3     charts 0  left=0
+  15.1 s  layer=3     charts 2  left=0    (the page took 15 s to draw; the sampling ended here)
+
+round 5
+   9.2 s  layer=3     charts 2  left=0
+  11.3 s  layer=3     charts 2  left=512
+  12.6 s  layer=3     charts 3  left=512  (as it should be)
+
+An earlier run of the same day, reading the table under the fingerprints and pressing its
+"Attention's nodes against experts" button once (four rounds): the table opened at L3 in all four,
+and in two of them moved by itself within a second of the attention row's data arriving, once to L1
+(rows A0: 200, A1: 200) and once to L0 (rows A2: 171, A0: 134, A1: 95), the address losing its layer.
+The table's own label and its rows agreed every time: it is the window that moves, not the table.

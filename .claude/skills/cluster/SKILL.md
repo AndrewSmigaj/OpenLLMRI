@@ -1,6 +1,6 @@
 ---
 name: cluster
-description: Build lenses (background jobs; UMAP or PCA, grouped by Ward, spectral or k-means; k per layer, a new k without a refit, validation, tuning, node details, mass-mean axes, save), compare approaches on one capture, and look after legacy clustering schemas
+description: Build lenses (background jobs; UMAP or PCA, grouped by Ward, spectral or k-means; k per layer, a new k without a refit, validation, tuning, node details, mass-mean axes, lenses of designed values by mass-mean or logistic regression, save), compare approaches on one capture, and look after legacy clustering schemas
 ---
 
 # Lenses
@@ -14,11 +14,14 @@ atlas entries (`nodes.json`) into `data/lenses/<session>/<name>/` in the repo, a
 reports (`/analyze`).
 
 **Three approaches, each kept to hand.** A lens with nodes says which items sit together at each
-layer; its kind is its reduction and its grouping (OP-L1, "Another kind of lens"). A mass-mean
-lens says where each item sits along one designed contrast (OP-L5). Which of them suits a set is
-found by trying: the worked example near the end builds one of each on the same items and
-compares them. Every operation here takes a lens with nodes of any kind unless it says otherwise,
-and a lens's entry in OP-L3's list says what it answers (`answers`).
+layer, found without the labels; its kind is its reduction and its grouping (OP-L1, "Another kind
+of lens"). A mass-mean lens says where each item sits along one designed contrast (OP-L5). A lens
+of designed values is told one designed axis and fits a direction for each of its values, by
+mass-mean or by logistic regression: its nodes are those values, and each item is answered by a
+fit that did not see it (OP-L13). Which of them suits a set is found by trying: the worked example
+near the end builds one of each on the same items and compares them. Every operation here takes a
+lens with nodes of any kind unless it says otherwise, and a lens's entry in OP-L3's list says what
+it answers (`answers`).
 
 **Legacy schemas** (`data/lake/<session>/clusterings/<name>/`), built before lenses, stay
 readable: in the app, and through the lens API with `?legacy=true`. They are no longer built; the
@@ -193,18 +196,21 @@ curl -s -X POST http://localhost:8000/api/sessions/SID/lenses/NAME/save \
 A legacy schema opens through the same endpoints with `?legacy=true`. Saving freezes a
 version and copies its records into `data/lenses/<session>/<name>/` in the repo.
 
-**What the list says of each lens.** `kind` (`umap`, `pca` or `mass_mean`), `settings` (with its
-`reduction`, that reduction's settings, its `grouping` and, for spectral, `grouping_neighbors`;
-empty for a mass-mean lens, which has a `contrast` and nothing to set),
+**What the list says of each lens.** `kind` (`umap`, `pca`, `mass_mean` or `designed_values`),
+`settings` (with its `reduction`, that reduction's settings, its `grouping` and, for spectral,
+`grouping_neighbors`; empty for a mass-mean lens, which has a `contrast` and nothing to set, and
+for a lens of designed values, which has `fitted_on`: its axis, values and method),
 `k_per_layer`, `validation.best` (its best layer's held-out scores) and `answers`, which is what
 to ask in place of testing a lens's kind:
 
 | `answers` | True or filled when |
 |---|---|
 | `nodes`, `flows` | it groups its items at every layer: every lens but a mass-mean axis |
-| `places` | another capture can be read through it, item by item (OP-L8) |
-| `versions` | a new k is a new version with no refit: `k_max` is the largest k it takes (its item count with a tree, else 20), and `levels` whether its grouping's tree can suggest k. Null for a mass-mean axis |
+| `places` | another capture can be read through it, item by item (OP-L8): a lens that found its own nodes |
+| `versions` | a new k is a new version with no refit: `k_max` is the largest k it takes (its item count with a tree, else 20), and `levels` whether its grouping's tree can suggest k. Null for a mass-mean axis and for a lens of designed values (its nodes are its values) |
 | `position` | it reads any capture as a position on one contrast: a mass-mean axis |
+| `values` | its nodes are the values of one designed axis: `axis`, `values` (node `C0` is the first, at every layer) and `method`. Null for every other lens |
+| `supervised` | it was fitted on the designed values: a mass-mean axis and a lens of designed values. Such a lens has no cards, no marks against raw space and no axes analysis, which ask what a lens finds without the labels |
 | `seeded` | another seed could give another lens (UMAP, spectral, k-means), so agreement across seeds says something |
 
 **A new k for a lens without a tree** (spectral or k-means) is cut from the groups it kept, for
@@ -535,7 +541,8 @@ table. Build has the same until it retires.
 The room at `/rooms/lens_workshop` (`/app` OP-1 opens it on a capture and a lens, with chosen
 panels open) is these operations with forms and charts; it does nothing a route here doesn't. On
 the left, the capture's lenses by approach (lenses with nodes, each with its kind beside its name;
-mass-mean axes; legacy schemas: OP-L3's list); on the right, the bench for the chosen lens. Its
+mass-mean axes; lenses of designed values, each with its method; legacy schemas: OP-L3's list); on
+the right, the bench for the chosen lens. Its
 panels, by their names in `/app`'s `open` field:
 
 | Panel | What it does | Operation |
@@ -543,14 +550,15 @@ panels, by their names in `/app`'s `open` field:
 | `build` | a new lens with nodes per layer: Basic (a reduction with its settings, a grouping with k), Advanced, the table per layer; "Rebuild with…" fills it from a lens | OP-L1 |
 | `preview` | one layer before the build, beside the form, with its own switches to try another reduction or grouping on it | OP-L11 |
 | `massmean` | a new lens of one mass-mean axis | OP-L5 |
-| `compare` | held-out scores per layer for the capture's lenses on one chart (AMI, κ or accuracy, on any axis), with a tuned lens's test line and its source's on the same items; it warns when the lenses were held out differently or hold other items | OP-L4's results, lens by lens |
+| `values` | a new lens of designed values: an axis of the capture, its values with their items (a chip each, switched off to leave one out), the method, a name that follows them | OP-L13 |
+| `compare` | held-out scores per layer for the capture's lenses on one chart (AMI, κ or accuracy, on any axis), with a tuned lens's test line and its source's on the same items; a lens of designed values has a line on the axis it was fitted on only, named "fitted on the values"; it warns when the lenses were held out differently or hold other items | OP-L4's results, lens by lens |
 | `layers` | the layers at a glance: a small flat plot of each layer, a point in its node's colour or its own on the colour axis (`/app`'s `color`); on a validated lens, the layer's held-out κ under each plot; a click on a point opens the observatory at its node | the lens's points and flows, and its scores, read below; the click is `/app` OP-1 |
 | `validation` | the held-out scores, the comparison with raw space, Validate | OP-L4 |
 | `versions` | k per layer: the k profile to click, a row of suggestions, cut a version, save one | OP-L3 (a save queues reports) |
 | `tune`, `tuning` | the search's form over the lens's own reduction, with its count and estimate; the search behind a tuned lens | OP-L7 |
 | `axes` | the axes analysis | OP-L10 |
 | `report` | the lens's cards | `/analyze` |
-| `results` | a mass-mean lens's scores and its readings: each class's median and middle half along the axis per layer, for its own capture or any other | OP-L5, OP-L6 |
+| `results` | a mass-mean lens's scores and its readings: each class's median and middle half along the axis per layer, for its own capture or any other. For a lens of designed values: its held-out scores per layer, its answers value by value at a layer, and any capture read on one value's direction | OP-L5, OP-L6, OP-L13 |
 
 **The points the layers at a glance and the 3-D view draw.** Every item at every layer in the
 lens's own space, on its three main directions, each layer turned to line up with the one before:
@@ -577,8 +585,9 @@ ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s 
 A tuned lens's own validation reuses items that chose its settings: quote its search's test scores
 (OP-L7), as the workshop's line under the plots says.
 
-A lens with nodes opens in the observatory from the bench (`/app` OP-1 with `workspace:
-"observatory"`). Build (`/build`) holds the same forms until it retires.
+A lens with nodes, or of designed values, opens in the observatory from the bench (`/app` OP-1
+with `workspace: "observatory"`). Build (`/build`) holds the same forms until it retires, but for
+the form of designed values, which only the workshop has.
 
 ### OP-L12: The network of latent space (no job; worked out when asked)
 
@@ -601,15 +610,126 @@ In the app: the observatory's Pipes and hubs tab lists the cluster pipelines, hu
 beside the experts'; a cluster pipeline lights its chain and its members (`sel: "pipe:CP1"`,
 `/app`). Its card is `network` (`/analyze`).
 
+### OP-L13: A lens of designed values (a direction for each value of one axis; a job)
+
+The lens is told the design. From the items' values on one designed axis (the label, or a field of
+their categories) it fits, at every layer, one direction for each value; an item's position on a
+direction is how far it sits toward that value, and the lens answers with the value the item sits
+highest on. A node is one value (`C0` the first, the same nodes at every layer), so the lens has
+flows and opens wherever a lens with nodes opens. Two methods fit the directions:
+
+- `mass_mean`: each value's items against all the other items, the two-value lens's contrast
+  (OP-L5) once per value: the value's mean sits at +1, the others' at -1.
+- `logistic`: logistic regression on the standardized states, the model behind a validation's
+  ceiling (OP-L4); a position is its score for the value.
+
+On 499 items, 24 layers and two job workers a build's job took 8 to 29 seconds for mass-mean (its
+fits 2) and 20 for logistic regression on five values (its fits 14); a lens is 1 to 2 MB.
+
+**No item is answered by a fit that saw it.** The items are split into the folds the capture's
+other lenses are validated on (OP-L4's rules, the same seed), and each item's positions, its node
+and its place in the 3-D view come from the fit on the other folds. So the lens is validated as it
+is built, and its flows show what a held-out linear read of each layer gives, not the design
+handed back. The directions fitted on all the items are kept for reading everything else.
+
+**1. What there is to fit on:** each designed axis with its values and their items (among the
+items the default filters keep), and the two methods with the limits (2 to 20 values, 10 items a
+value or more, 4,095 items at most).
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/captures/SID/lens-options | $PY -c "import json, sys; [print(axis, values) for axis, values in json.load(sys.stdin)['designed_axes'].items()]"
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/lenses/methods | $PY -c "import json, sys; print(json.dumps(json.load(sys.stdin)['designed_values'], indent=1))"
+```
+
+**2. Build it.** Replace `SID`, `NAME`, `AXIS` (`label`, or a categories field) and `METHOD`
+(`mass_mean` or `logistic`). The reply carries the `job_id` (OP-L2 follows it).
+
+```bash
+curl -s -X POST http://localhost:8000/api/lenses/designed-values -H "Content-Type: application/json" \
+  -d '{"session_id":"SID","name":"NAME","axis":"AXIS","method":"METHOD","created_by":"claude-code"}'
+```
+
+Other fields: `values` (a list: some of the axis's values; the lens then holds those values' items
+alone, and they are how such a lens chooses its items), `token_position` (1), `filters` (OP-L1's:
+`max_items` subsamples a large capture by class), `family_field` and `whole_families` (OP-L4's),
+`n_folds` (5, used when the items name no families) and `seed` (42, the capture's other lenses'
+folds: change it and the scores no longer sit on their footing).
+
+A request that cannot be built is refused at once (400), in words, and nothing is queued: an axis
+or a value the items do not have, fewer than 10 items of a value, more than 20 values, folds that
+would hide a value from a fit. One value alone, for example (`VALUE` one of the axis's):
+
+```bash
+curl -s -X POST http://localhost:8000/api/lenses/designed-values -H "Content-Type: application/json" \
+  -d '{"session_id":"SID","name":"NAME","axis":"AXIS","method":"METHOD","values":["VALUE"],"created_by":"claude-code"}'
+```
+
+answers "1 value of 'label'; a lens of designed values takes 2 to 20 (name the ones to take in
+`values`)".
+
+**3. What it found.** Its entry in the list (what it was fitted on, and its best layer), then the
+held-out κ of every layer on its own axis:
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/sessions/SID/lenses | $PY -c "
+import json, sys
+l = next(l for l in json.load(sys.stdin) if l['name'] == 'NAME' and not l['legacy'])
+print(l['kind'], l['fitted_on'], l['n_items'], 'items'); print(l['validation']['folds']['kind']); print('best:', l['validation']['best'])"
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/sessions/SID/lenses/NAME/validation | $PY -c "
+import json, sys
+v = json.load(sys.stdin); axis, k = v['fitted_on']['axis'], str(len(v['fitted_on']['values']))
+row = [v['layers'][layer][k]['heldout'][axis]['kappa'] for layer in sorted(v['layers'], key=int)]
+print(axis, ' '.join('%.2f' % x for x in row)); print('mean over the layers: %.3f' % (sum(row) / len(row)))"
+```
+
+Each layer of the validation also holds `confusion` (a row per true value, a column per answer,
+in the order of `fitted_on.values`) and `agreement` (the answers' AMI with every designed axis).
+The entry is in the shape a lens with nodes has at one k, the number of values, so OP-L3's
+`flows` (with `keep`), `expert-flows`, `fingerprint` and `members`, OP-L9, OP-L12, the points
+under "In the app" and OP-L6 read it as they read any lens with nodes.
+
+**4. Any capture's positions, at once** (no job): each item's position on every value's direction
+at every layer, and the value it sits highest on. The lens's own items are read by the fits that
+did not see them (`held_out` true); every other item, and another capture at the lens's site, by
+the fit on all of them.
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s "http://localhost:8000/api/sessions/SID/lenses/NAME/readings?target=OTHER_SID" | $PY -c "
+import json, sys
+r = json.load(sys.stdin); print(r['values'], len(r['items']), 'items,', sum(i['held_out'] for i in r['items']), 'held out')
+print('item 0 at the last layer:', [round(x, 2) for x in r['positions'][0][-1]], '->', r['values'][r['answers'][0][-1]])"
+```
+
+`positions` is `[item][layer][value]` and `answers` `[item][layer]` (an index into `values`).
+
+**What such a lens is not asked,** each refused (400) with its reason: a new k (OP-L3: its nodes
+are its values), Validate (OP-L4: it is validated when it is built), a search (OP-L7: no settings
+to tune), a reading by POST (OP-L8: GET its readings), the axes analysis (OP-L10: it asks what a
+lens finds without the labels), the marks (OP-L4: the lens reads raw space itself, so there is no
+raw grouping to mark it against), and every card (`/analyze`: cards are for lenses whose nodes
+were found without the labels). Saving it (OP-L3) copies its records and queues no reports.
+
+**Reading it beside the others.** Its κ is for a lens that was given the labels: what a linear
+read of the layer gives, every answer held out. A lens with nodes found its groups without them.
+On the same items and folds the two lines compare as numbers, and the gap says how much the nodes
+give up by pressing a layer into k groups, not which lens is better. The logistic line is the
+ceiling a validation records on those folds (equal at every layer on the tank capture, where the
+mass-mean line sits 0.11 under it and the six kinds of lens with nodes, as built, 0.27 to 0.33
+under). It also reads an axis the nodes do not follow: there the register reads 0.57 by
+mass-mean, and 0.08 to 0.17 from the nodes.
+
+In the app: the workshop's `values` form and such a lens's `results` panel (below), and the
+observatory, where a node's card and hover name its value.
+
 ### Worked example: three approaches on one capture
 
 Which approach suits a set is found by trying. This builds a small lens of each on one capture,
-validates them and puts their held-out scores side by side: a PCA lens with k-means groups, a UMAP
-lens with spectral groups, and a mass-mean axis. About two and a half minutes with two job
-workers, on 100 items; leave `"filters"` out for the whole capture (about six minutes on 499
-items). Replace `SID`; `NAME`, a short
-stem (the lenses are `NAME-pca-kmeans`, `NAME-spectral` and `NAME-axis`); and `A` and `B`, two of
-the capture's labels.
+validates them and puts their held-out scores side by side: two lenses with nodes (PCA with
+k-means groups, UMAP with spectral groups), a mass-mean axis, and a lens of designed values on the
+label. About two and a half minutes with two job workers, on 100 items; leave `"filters"` out for
+the whole capture (about six minutes on 499 items). Replace `SID`; `NAME`, a short stem (the
+lenses are `NAME-pca-kmeans`, `NAME-spectral`, `NAME-axis` and `NAME-values`); and `A` and `B`,
+two of the capture's labels.
 
 **1. What there is to choose from:** the capture's labels (for `A` and `B`) and its other axes.
 The reductions and groupings are in OP-L1's list.
@@ -618,8 +738,10 @@ The reductions and groupings are in OP-L1's list.
 ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/captures/SID/lens-options | $PY -c "import json, sys; o = json.load(sys.stdin); print(o['labels']); print(o['category_fields'])"
 ```
 
-**2. Build the three.** Each reply carries its `job_id` (OP-L2 follows it); they run one after
-another. The axis is built on all the items of its two labels, and validated as it is built.
+**2. Build the four.** Each reply carries its `job_id` (OP-L2 follows it); they run one after
+another. The axis is built on all the items of its two labels, and validated as it is built. The
+lens of designed values (OP-L13) takes the same 100 items as the two with nodes, and is validated
+as it is built too, on the folds their validations use.
 
 ```bash
 curl -s -X POST http://localhost:8000/api/lenses -H "Content-Type: application/json" \
@@ -628,6 +750,8 @@ curl -s -X POST http://localhost:8000/api/lenses -H "Content-Type: application/j
   -d '{"session_id":"SID","name":"NAME-spectral","grouping":"spectral","grouping_neighbors":15,"k":5,"filters":{"max_items":100},"created_by":"claude-code"}'
 curl -s -X POST http://localhost:8000/api/lenses/mass-mean -H "Content-Type: application/json" \
   -d '{"session_id":"SID","name":"NAME-axis","label_a":"A","label_b":"B","token_position":1,"created_by":"claude-code"}'
+curl -s -X POST http://localhost:8000/api/lenses/designed-values -H "Content-Type: application/json" \
+  -d '{"session_id":"SID","name":"NAME-values","axis":"label","method":"mass_mean","filters":{"max_items":100},"created_by":"claude-code"}'
 ```
 
 **3. Validate the two with nodes** (OP-L4), once their builds are done:
@@ -649,12 +773,14 @@ for l in json.load(sys.stdin):
     if l['legacy']:
         continue
     s, best = l['settings'], (l['validation'] or {}).get('best') or {}
-    kind = 'mass-mean, %s to %s' % (l['contrast']['label_a'], l['contrast']['label_b']) if l['answers']['position'] else '%s, %s' % (s['reduction'], s['grouping'])
-    print('%-28s %-30s %4d items | best L%s: kappa %s, accuracy %s' % (l['name'], kind, l['n_items'], best.get('layer'), best.get('kappa'), best.get('accuracy')))"
+    told = l['answers']['values']
+    kind = 'mass-mean, %s to %s' % (l['contrast']['label_a'], l['contrast']['label_b']) if l['answers']['position'] else '%s on %s, %d values' % (told['method'], told['axis'], len(told['values'])) if told else '%s, %s' % (s['reduction'], s['grouping'])
+    print('%-28s %-32s %4d items | best L%s: kappa %s, accuracy %s' % (l['name'], kind, l['n_items'], best.get('layer'), best.get('kappa'), best.get('accuracy')))"
 ```
 
-**5. Layer by layer,** for the validated lenses with nodes: the held-out κ of each layer's nodes
-at the lens's own k, on the first axis its validation scored.
+**5. Layer by layer,** for the validated lenses with nodes and the lenses of designed values: the
+held-out κ of each layer's nodes at the lens's own k, on the first axis its validation scored (for
+a lens of designed values, the one axis it was fitted on).
 
 ```bash
 ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && $PY -c "
@@ -667,7 +793,7 @@ for l in get(''):
     v = get('/' + l['name'] + '/validation')
     axis = list(v['axes'])[0]
     row = [((v['layers'][layer].get(str(k)) or {}).get('heldout') or {}).get(axis, {}).get('kappa') for layer, k in zip(sorted(v['layers'], key=int), l['k_per_layer'])]
-    print('%-28s %4d items, %s' % (l['name'], l['n_items'], v['folds']['kind']))
+    print('%-28s %4d items, %s%s' % (l['name'], l['n_items'], v['folds']['kind'], ', fitted on the values' if l['answers']['supervised'] else ''))
     print('   ', axis, ' '.join('  -- ' if x is None else '%5.2f' % x for x in row))"
 ```
 
@@ -681,6 +807,10 @@ for l in get(''):
   is scored over every value of the axis. The two numbers are not ranked against each other. To
   put a lens with nodes nearer the axis's footing, build it on those two labels alone
   (`"filters":{"labels":["A","B"]}`, k 2).
+- **A lens of designed values was given the labels:** its row is what a linear read of each layer
+  gives on its own axis, every answer held out, where a lens with nodes found its groups without
+  them. On the same items and folds the gap between the two says how much the nodes give up, not
+  which lens is better (OP-L13, "Reading it beside the others").
 - **A step 5 cell reads `--`** when the lens's k at that layer is outside the 2 to 10 a
   validation scores.
 - **One layer on another approach, before a build:** OP-L11's preview takes a reduction and a
@@ -688,7 +818,8 @@ for l in get(''):
 
 Then, on whichever lens the comparison favours: its own k per layer (OP-L3), a search of its
 reduction's settings (OP-L7), the axes analysis (OP-L10), node details (OP-L6), a reading of
-another capture through it (OP-L8) and, for the axis, each item's position on it (OP-L5).
+another capture through it (OP-L8); for the axis, each item's position on it (OP-L5); for the lens
+of designed values, any capture's positions on each value's direction (OP-L13).
 
 ### Reports
 

@@ -6,8 +6,12 @@ closed; this plan's model), docs/RECOMMENDATIONS.md (the calculation of 2026-12-
 on), docs/designed-value-lenses.md (this plan's run log, started on approval)
 
 **Status:** planned on 2026-12-28 and **approved by Andrew the same day** as designed (L71), with
-the old Build page left as it is (L72). The backend is open for these two sources only. The run
-log, `docs/designed-value-lenses.md`, says where the work stands.
+the old Build page left as it is (L72). **Built and closed the same day:** all six steps are
+done, and the report is `docs/testing/reports/designed-value-lenses.md`. The backend is closed
+again. The run log, `docs/designed-value-lenses.md`, has each step's own entry. One change went
+beyond this plan's lists, at the last step, and is Claude's own: in the workshop's compare
+chart, the line of a lens of designed values has diamonds for its points (the run log's entry of
+17:33 gives its check decision).
 
 ## Context
 

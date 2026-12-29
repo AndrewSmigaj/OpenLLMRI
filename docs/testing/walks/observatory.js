@@ -22,7 +22,10 @@ async (page) => {
   const API = 'http://localhost:8000'
   const TANK_SESSION = 'session_1434a9be'
   // lenses of designed values on the tank capture: on the label's five values (499 items), and on two of them (199)
-  const VALUES = { whole: 'walk-designed-mass-mean', two: 'walk-designed-logistic-two', row: 'tank-k5-n15-attention' }
+  // the capture's kept lenses of designed values (`/cluster` OP-L13 builds them): mass-mean on the label's
+  // five values, mass-mean on the register's three, logistic regression on the label; and the lens on
+  // attention's write that holds the same items
+  const VALUES = { whole: 'tank-label-mass-mean', few: 'tank-register-mass-mean', logistic: 'tank-label-logistic', row: 'tank-k5-n15-attention' }
   const valuesLens = name => `session=${TANK_SESSION}&lens=${name}`
   const SIZES = [{ name: '1600', width: 1600, height: 900 }, { name: '1280', width: 1280, height: 800 }]
   const results = []
@@ -997,6 +1000,10 @@ async (page) => {
       const jump = page.getByRole('combobox', { name: 'Jump to a room' })
       await jump.fill('lens show tank-k5-n15-tuned')
       await jump.press('Enter')
+      // the box asks for the capture's lenses first, and says so while it waits: on a busy machine that list
+      // can take longer than the address is given to change
+      await until(async () => (await page.getByRole('status').filter({ hasText: 'Looking…' }).count()) === 0,
+        'the jump box is still looking for the lens', 20000)
       await address('lens', 'tank-k5-n15-tuned')
       expect(path() === '/rooms/observatory', `the jump box opened ${path()}`)
       await drawn()
@@ -1266,20 +1273,21 @@ async (page) => {
     // A lens of designed values (LENS-62, LENS-63): its nodes are its values, each item answered by the
     // fit that did not see it. It opens where a lens with nodes opens, worded for what it is, and is
     // asked for nothing it cannot answer (no reports, no marks against raw space)
-    const refusedSince = from => [...new Set(failed.slice(from))].filter(request => request.includes('/walk-designed-'))
+    const refusedSince = from => [...new Set(failed.slice(from))]
+      .filter(request => [VALUES.whole, VALUES.few, VALUES.logistic].some(name => request.includes(`/${name}/`)))
     const fittedOn = async name => (await (await page.request.get(`${API}/api/sessions/${TANK_SESSION}/lenses`)).json())
       .find(lens => lens.name === name && !lens.legacy)
     const flowsOf = async name => (await page.request.get(`${API}/api/sessions/${TANK_SESSION}/lenses/${name}/flows`)).json()
 
     await check(size, `a lens of designed values opens as a lens with nodes does: in its own group in the picker, its charts drawn, a note saying what a node is, the 3-D view's own note, no report offered and nothing refused`, async () => {
       const listed = await fittedOn(VALUES.whole)
-      expect(listed && listed.answers.values, `${VALUES.whole} is not in the lake: the workshop's walk builds it`)
+      expect(listed && listed.answers.values, `${VALUES.whole} is not in the lake: the \`/cluster\` skill's OP-L13 builds it`)
       const from = failed.length
       await open(valuesLens(VALUES.whole))
       const lens = page.getByRole('combobox', { name: 'Lens' })
       await until(async () => (await lens.inputValue()) === `lens:${VALUES.whole}`, 'the lens picker does not show the lens')
       const grouped = await lens.locator('optgroup[label="Lenses of designed values"] option').allTextContents()
-      expect(grouped.includes(VALUES.whole) && grouped.includes(VALUES.two), `the picker's group of designed values holds ${grouped.join(', ')}`)
+      expect([VALUES.whole, VALUES.few, VALUES.logistic].every(name => grouped.includes(name)), `the picker's group of designed values holds ${grouped.join(', ')}`)
       const plain = await lens.locator('optgroup[label="Lenses"] option').allTextContents()
       expect(!plain.includes(VALUES.whole) && plain.includes('tank-k5-n15'), 'the lens is listed among the lenses that found their own groups')
       const { axis, values } = listed.answers.values
@@ -1374,7 +1382,7 @@ async (page) => {
       expect(refused.length === 0, `the backend refused ${refused.join(', ')}`)
     })
 
-    await check(size, "the attention row under such a lens: the lens on attention's write that holds its items opens as a third chart; with no such lens, no build is offered from a lens of designed values, with the reason", async () => {
+    await check(size, "the attention row under such a lens: the lens on attention's write that holds its items opens as a third chart; a lens of three values is drawn in its own space as it is; the lens made by logistic regression opens the same way", async () => {
       const from = failed.length
       await open(valuesLens(VALUES.whole))
       await seen(rowLine().locator('[data-attention-lens]', { hasText: VALUES.row }), "the row does not name the lens on attention's write that holds these items")
@@ -1385,20 +1393,29 @@ async (page) => {
       await shot(size, 'values-attention-row')
       await rowLine().getByRole('button', { name: 'Fold Attention' }).click()
       await until(() => param('attn') === null, 'the row did not fold')
-      // a lens on two of the label's values: no lens on attention's write holds its 199 items
-      await open(valuesLens(VALUES.two))
-      await seen(rowLine().getByText("no lens on attention's write holds these items"), 'the row does not say that no lens pairs')
-      const offer = rowLine().getByRole('button', { name: 'Build one' })
-      expect(await offer.isDisabled(), 'a build is offered from a lens of designed values: it would be a UMAP lens on every item of the capture')
-      expect(/lens of designed values.*chooses its items by its values/.test(await offer.getAttribute('title')), `the offer's reason reads: ${await offer.getAttribute('title')}`)
-      // two values are drawn as they are: the note does not speak of three main directions
+      // three values are drawn as they are: the note does not speak of three main directions (the no-pair
+      // case, on a lens of some of an axis's values, is in the workshop's walk, which builds such a lens)
+      const few = await fittedOn(VALUES.few)
+      expect(few && few.answers.values.values.length <= 3, `${VALUES.few} is not a lens of three values or fewer`)
+      await open(`${valuesLens(VALUES.few)}&color=${few.answers.values.axis}`) // coloured on its own axis, so a node's purity shows
       await seen(space().getByText("Each point is an item's positions on the values' directions. Gaps between layers are not measures."),
-        'the 3-D view of a lens of two values does not say what its points are')
-      await seen(space().getByText(/the lens's own space as it is \(three dimensions or fewer\)/), "the 3-D view's line speaks of three main directions of a lens of two values")
-      const two = await fittedOn(VALUES.two)
-      await seen(side().getByText(`${two.answers.values.values.length} nodes/layer, one for each value of ${two.answers.values.axis}`), 'the details do not say what the lens is')
+        'the 3-D view of a lens of three values does not say what its points are')
+      await seen(space().getByText(/the lens's own space as it is \(three dimensions or fewer\)/), "the 3-D view's line speaks of three main directions of a lens of three values")
+      await seen(side().getByText(`${few.answers.values.values.length} nodes/layer, one for each value of ${few.answers.values.axis}`), 'the details do not say what the lens is')
+      await seen(page.getByRole('note').filter({ hasText: `each node is one value of ${few.answers.values.axis}: the items answered with it, held out` }),
+        'nothing beside the cluster chart says what a node is')
       await page.waitForTimeout(2500)
-      await shot(size, 'values-two')
+      await shot(size, 'values-three')
+      // the lens made by logistic regression: the same room, the same words, nothing refused
+      const logistic = await fittedOn(VALUES.logistic)
+      expect(logistic && logistic.answers.values.method === 'logistic', `${VALUES.logistic} is not a lens made by logistic regression`)
+      await open(valuesLens(VALUES.logistic))
+      await seen(side().getByText(`${logistic.answers.values.values.length} nodes/layer, one for each value of ${logistic.answers.values.axis}`), 'the details do not say what the lens is')
+      await seen(side().locator('[data-no-reports]', { hasText: /^No reports on this lens: .* fitted on\s+them\./ }), 'nothing says why the lens has no report')
+      await seen(space().getByText("Each point is an item's positions on the values' directions, seen along their three main directions. Gaps between layers are not measures."),
+        "the 3-D view does not say what its points are")
+      await page.waitForTimeout(2500)
+      await shot(size, 'values-logistic')
       const refused = refusedSince(from)
       expect(refused.length === 0, `the backend refused ${refused.join(', ')}`)
     })

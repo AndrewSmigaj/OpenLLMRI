@@ -1676,3 +1676,117 @@ training items and scored on its held-out ones, on the folds the tank lenses' va
 Not looked at: which values each read confuses (the script keeps scores, not answers); other
 captures; logistic regression on the register and the structure (the axes analysis already has a
 linear probe for every axis); a different strength of regularization than the ceiling's.
+
+## 2026-12-28 — the first lenses of designed values, on the whole tank capture
+
+The last step of `docs/plans/designed-value-lenses.md`. Three lenses were built with the
+`/cluster` skill's new operation (OP-L13), each command sent as written: `tank-label-mass-mean`,
+`tank-register-mass-mean` and `tank-label-logistic` (the names are Claude's proposals). None is
+saved; such a lens has no cards. `docs/scratchpad/designed_values_first_lenses.py` reads them
+beside the capture's six kinds of lens with nodes as built and builds nothing; its results are
+`designed_values_first_lenses_tank.txt` and `.json`. Everything is on one footing: the same 499
+items, the same five stratified folds (the weaker kind: the capture names no scene families),
+mean held-out κ over the 24 layers.
+
+| Lens | Fitted on | Mean κ | Best layer | Over five draws of the folds | Fits | On disk |
+|---|---|---|---|---|---|---|
+| `tank-label-logistic` | the label's 5 values, logistic regression | 0.787 | 0.830 (L10) | 0.786 (0.779 to 0.788) | 14.3 s | 1.9 MB |
+| `tank-label-mass-mean` | the label's 5 values, mass-mean | 0.677 | 0.752 (L16) | 0.679 (0.676 to 0.682) | 2.2 s | 1.9 MB |
+| `tank-register-mass-mean` | the register's 3 values, mass-mean | 0.572 | 0.707 (L18) | 0.572 (0.559 to 0.581) | 2.2 s | 1.3 MB |
+
+| Lens with nodes, as built (k 5) | On the label | On the register |
+|---|---|---|
+| `tank-k5-pca50-kmeans` (PCA, K-means) | 0.519 | 0.080 |
+| `tank-k5-n15-spectral` (UMAP, spectral) | 0.497 | 0.082 |
+| `tank-k5-pca50` (PCA, Ward) | 0.476 | 0.087 |
+| `tank-k5-pca50-spectral` (PCA, spectral) | 0.469 | 0.076 |
+| `tank-k5-n15-kmeans` (UMAP, K-means) | 0.464 | 0.169 |
+| `tank-k5-n15` (UMAP, Ward) | 0.454 | 0.159 |
+
+- **The built lenses give the numbers calculated before the plan,** at 24 of 24 layers each (κ to
+  four decimals), and the logistic lens equals the ceiling stored in each of the six lenses'
+  validations on all four scores at 24 of 24 layers. So the nine are held out on the same folds,
+  and the workshop's compare chart has nothing to warn of when it draws them together.
+- **Another draw of the folds moves these means by 0.02 at most** (five draws each, all 499 items
+  held out once in each draw). The lenses with nodes have one draw of these folds only, so their
+  spread on this footing is not known.
+- **On the label,** logistic regression reads 0.27 to 0.33 above the six kinds as built and
+  mass-mean 0.16 to 0.22 above them. The searched lenses (0.50 to 0.55, five-draw means on 100
+  test items a draw) are on another footing and are not ranked against these numbers; they sit
+  in the same gap.
+- **On the register the lenses with nodes say little (0.08 to 0.17) and a lens told the axis
+  reads it at 0.57,** rising with depth to 0.71 at L18. The nodes follow the sense of the word;
+  the register cuts across it.
+- **Times as jobs,** on a machine other sessions were using (not a measurement of speed): 29 s
+  for the first lens (the capture read cold), 8 s for the second, 20 s for logistic regression.
+  The plan allowed 1.5 to 3 minutes for logistic regression on 500 items; the job's fits took 14
+  seconds.
+
+What a lens of designed values is not: a finding. It reads the values the design names, so a
+group the design did not name (the mixed node of the entries above) shows only in a lens that is
+not told the labels. The gap between the two kinds of line says how much a layer's nodes give up
+by pressing it into k groups.
+
+Seen while taking the pictures, and left:
+- **The compare chart's eight colours come round at the ninth lens.** With the nine lenses
+  ticked, the lens on the register and the first lens with nodes were both red. A lens of
+  designed values' line now has diamonds for its points (the one change made), so the two are
+  told apart; two lenses with nodes eight apart in the list still share a colour.
+
+Suggestions, none built:
+- **A second mark for the ninth lens onward in the compare chart** (a triangle, say), so a colour
+  never stands for two lenses.
+- **`CLAUDE.md`'s opening paragraph still names two instruments.** The plan allowed one line
+  there, which went to the skills' table. Whether a lens of designed values is a third
+  instrument or the second one widened is the design's to say.
+- **A lens of designed values on every designed axis of a demonstration capture,** built with
+  the capture's first lens: each takes seconds, and the workshop's comparison then shows at once
+  which axes the nodes follow and which they miss.
+- **Logistic regression on the register and the structure** was not built (the plan's three
+  lenses are the label by both methods and the register by mass-mean); the axes analysis's
+  linear probe already scores every axis.
+
+## 2026-12-28 — the observatory's window of layers can slip on a busy machine (found by the walk; left as found; L74)
+
+At the closing of the plan for the two new lens sources the observatory's walk, run whole at
+1600 by 900 while three other sessions' heavy jobs loaded the machine (load average 5 to 12),
+failed two of its 54 checks. Both passed when run alone a minute later. Neither is a check that
+plan changed.
+
+- **The jump box's `lens show <name>`** waited four seconds for the address to change. The box
+  asks the backend for the capture's lenses first, and that list is sometimes slow (an open item
+  since the lens workshop's walk; the tank capture now has 41 lenses and schemas). The check now
+  waits for the box's own "Looking…" to go, then for the address. A change to the walk only.
+- **The table under the fingerprints, with the attention row open,** read attention's nodes at
+  layer 0 where the room had been opened at layer 3. The table was right for the layer it
+  showed; the window of layers in view had moved by itself. This one is a fault in the app.
+
+**What was measured.** `docs/scratchpad/observatory_window_race.js` opens the room at an address
+that names layer 3 and samples, pressing nothing, the address's layer and the charts' sideways
+scroll position for 12 seconds, five times (`observatory_window_race.txt`). In two rounds of
+five the address lost its layer before the charts' glide had moved. In the first of them the
+layer came back when the glide rested, and three seconds later, after another chart had drawn,
+the charts went back to layer 0 with the address still at 3. In the second the layer never came
+back while the charts rested at layer 3. So two rounds of five ended with the address and the
+charts on different layers. Two rounds were as they should be, and in one the page took 15
+seconds to draw and the sampling ended first.
+
+**The cause, as far as read** (`frontend/src/components/observatory/FlowsPanel.tsx`, last changed
+with the attention row on 22 December; no test proves this yet). The room glides the charts to
+the address's layer, and 150 ms after any scroll event it reads the layer at the charts' left
+edge and writes it into the address as the reader's own scrolling. On a slow page that reading
+can come before the glide has moved, so layer 0 is written, and the room then does not glide
+again because it takes layer 0 for the reader's choice. Separately, a draw that changes the
+charts' width can put the scroll position back at 0, and nothing glides again because neither
+the layer nor the spacing changed. A scroll up or down (the room brings the attention row into
+sight by one) sets off the same reading.
+
+**Why it was left.** The file is outside the plan's list of changes and older than the plan, and
+three of the walk's checks lean on this code. It is put to Andrew as L74, with the
+recommendation to mend it as a small step of its own: the room takes the charts' position for
+the reader's scrolling only once its own glide has ended, and glides again after a draw that
+moved the charts; a unit test that fails without the mend; the walk whole.
+
+**What it means for the walks.** A whole run on a loaded machine can fail a check that opens the
+room at a layer other than 0, for this reason and not for the thing the check is about. Such a
+failure is reported as it happened, with the check run again alone.

@@ -16,7 +16,10 @@
 // analysis, and a lens on PCA with Ward, validated. Last come the lenses of designed values
 // (docs/plans/designed-value-lenses.md, step 3): the third approach in the new-lens panel, and from
 // its form a mass-mean lens on every item of the tank capture and a logistic one on two chosen
-// values, their results, a reading, the comparison and the way to the observatory; then the old
+// values, their results, a reading, the comparison and the way to the observatory (where the lens on
+// two values, whose items no lens on attention's write holds, is offered no build from the attention
+// row); the capture's three kept lenses of designed values compared with its six kinds of lens with
+// nodes (step 5: `/cluster` OP-L13 built them; the walk reads them and builds none); then the old
 // Build and Layers pages with such a lens (step 4: none of their own files is touched, so this is how
 // they stand until they go): each button of Build's card pressed, a search and a new k ending in the
 // backend's refusal, and never Build's own Build button. The jobs' parts
@@ -1304,6 +1307,9 @@ async (page) => {
   // built from the room's form on the tank capture, once: one on every item (the label's five senses,
   // mass-mean), one on two chosen senses (logistic regression).
   const VALUES = { whole: 'walk-designed-mass-mean', two: 'walk-designed-logistic-two' }
+  // the capture's kept lenses of designed values, and its six kinds of lens with nodes as built
+  const FIRST = { label: ['tank-label-mass-mean', 'tank-label-logistic'], register: 'tank-register-mass-mean' }
+  const KINDS_BUILT = ['tank-k5-n15', 'tank-k5-n15-spectral', 'tank-k5-n15-kmeans', 'tank-k5-pca50', 'tank-k5-pca50-spectral', 'tank-k5-pca50-kmeans']
   const SENSES = ['aquarium', 'clothing', 'scuba', 'septic', 'vehicle'] // the tank capture's label, in the order of a lens's nodes
   const valuesForm = () => page.getByRole('group', { name: 'Build a lens of designed values' })
   const chip = (form, value) => form.getByRole('button', { name: new RegExp(`^${value} \\(\\d+\\)$`) })
@@ -1492,7 +1498,57 @@ async (page) => {
       expect(!Object.keys(other.rows[0]).some(key => key.startsWith(VALUES.whole)), 'the lens has a line on an axis it was not fitted on')
     })
 
-    await check(size, `a \`show\` command opens the form for designed values, and such a lens with its results; Open in the observatory takes ${VALUES.whole} there, where its flows between its five values are drawn`, async () => {
+    // The capture's first kept lenses of designed values (`/cluster` OP-L13 built them: the walk reads
+    // them and builds none) beside its six kinds of lens with nodes as built: the same 499 items, the
+    // same folds, so the chart has nothing to warn of
+    await check(size, `compare: the first lenses of designed values (${FIRST.label.join(', ')}) beside the six kinds of lens with nodes, by κ on the label: eight lines on one footing and no warning; on the register ${FIRST.register} has its line and the other two are said to have none`, async () => {
+      for (const name of [...KINDS_BUILT, ...FIRST.label, FIRST.register]) expect(await lensNamed(name), `${name} is not in the lake`)
+      await room(query(TANK, FIRST.label[0], 'compare'))
+      const body = panel('Compare lenses')
+      const box = name => body.locator('label').filter({ has: page.getByText(name, { exact: true }) }).getByRole('checkbox')
+      await seen(box(FIRST.register), 'the comparison does not offer the lens on the register', 1, 15000)
+      while (await body.getByRole('checkbox', { checked: true }).count()) await body.getByRole('checkbox', { checked: true }).first().uncheck()
+      for (const name of [...KINDS_BUILT, ...FIRST.label]) await box(name).check()
+      await body.getByRole('combobox', { name: 'Measure', exact: true }).selectOption('kappa')
+      await charts('Compare lenses', 1)
+      const kappaOf = async name => {
+        const validation = await validationOf(name)
+        const { axis, values } = validation.fitted_on
+        return Array.from({ length: 24 }, (_, layer) => validation.layers[String(layer)][String(values.length)].heldout[axis].kappa)
+      }
+      let drawn = null
+      await until(async () => {
+        drawn = JSON.parse((await exported(body.getByRole('button', { name: 'Export ▾' }), 'JSON data')).text)
+        return [...KINDS_BUILT, ...FIRST.label.map(name => `${name} (fitted on the values)`)].every(column => column in drawn.rows[0])
+      }, () => `the chart's lines are ${Object.keys(drawn.rows[0]).join(', ')}`, 20000)
+      expect(drawn.recipe.measure === 'kappa' && drawn.recipe.axis === 'label', `the export says ${drawn.recipe.measure} on ${drawn.recipe.axis}`)
+      for (const name of FIRST.label) {
+        const real = await kappaOf(name)
+        expect(drawn.rows.length === 24 && drawn.rows.every((row, layer) => row[`${name} (fitted on the values)`] === real[layer]),
+          `${name}'s line begins ${drawn.rows.slice(0, 3).map(row => row[`${name} (fitted on the values)`])}, and its validation's κ ${real.slice(0, 3)}`)
+      }
+      expect(KINDS_BUILT.every(name => drawn.rows.every(row => typeof row[name] === 'number')), 'a lens with nodes has a layer without a score')
+      expect(drawn.recipe.warnings.length === 0, `the chart warns: ${drawn.recipe.warnings.join('; ')}`)
+      expect(new Set(drawn.recipe.lenses.map(lens => JSON.stringify(lens.folds))).size === 1, 'the lenses were not held out on the same folds')
+      await shotOf(body, size, 'values-first-label', 1)
+      // on the register: the lens fitted on it, beside what the nodes of the six kinds say of it
+      await box(FIRST.register).check()
+      await body.getByRole('combobox', { name: 'Axis', exact: true }).selectOption('register')
+      await seen(body.getByText(`scored on the axis it was fitted on only, so not shown on register: ${FIRST.label.map(name => `${name} (label)`).join(', ')}`),
+        'the chart does not say why the two lenses fitted on the label have no line on the register', 1, 15000)
+      let other = null
+      await until(async () => {
+        other = JSON.parse((await exported(body.getByRole('button', { name: 'Export ▾' }), 'JSON data')).text)
+        return other.recipe.axis === 'register' && `${FIRST.register} (fitted on the values)` in other.rows[0]
+      }, () => `on the register the chart's lines are ${Object.keys(other.rows[0]).join(', ')}`, 20000)
+      const real = await kappaOf(FIRST.register)
+      expect(other.rows.every((row, layer) => row[`${FIRST.register} (fitted on the values)`] === real[layer]), `${FIRST.register}'s line is not its validation's κ`)
+      expect(!Object.keys(other.rows[0]).some(key => FIRST.label.some(name => key.startsWith(name))), 'a lens fitted on the label has a line on the register')
+      expect(KINDS_BUILT.every(name => other.rows.every(row => typeof row[name] === 'number')), 'a lens with nodes has no score on the register')
+      await shotOf(body, size, 'values-first-register', 1)
+    })
+
+    await check(size, `a \`show\` command opens the form for designed values, and such a lens with its results; Open in the observatory takes ${VALUES.whole} there, where its flows between its five values are drawn; ${VALUES.two}, whose items no lens on attention's write holds, is offered no build from the attention row, and its two values are drawn as they are`, async () => {
       expect(await lensNamed(VALUES.whole), `${VALUES.whole} is not built`)
       await room(query(TANK, VALIDATED))
       await show({ workspace: 'workshop', session: TANK, lens: VALIDATED, open: ['values'] })
@@ -1510,6 +1566,27 @@ async (page) => {
       const refused = [...new Set(failed.slice(from))].filter(request => request.includes(`/${VALUES.whole}/`))
       expect(refused.length === 0, `the observatory was refused ${refused.join(', ')}`)
       await shot(size, 'values-observatory')
+      // a lens on two of the label's values: no lens on attention's write holds its 199 items. The row's
+      // build would copy settings such a lens does not have, onto every item of the capture (a UMAP lens
+      // of 499): it is not offered, and the button says why
+      expect(await lensNamed(VALUES.two), `${VALUES.two} is not built`)
+      const before = failed.length
+      await page.goto(`${APP}/rooms/observatory?session=${TANK}&lens=${VALUES.two}`)
+      await seen(page.locator('[data-panel][id="charts"] canvas'), 'the observatory did not draw the lens of two values', 2, 30000)
+      const row = page.locator('[data-attention-line]')
+      await seen(row.getByText("no lens on attention's write holds these items"), 'the row does not say that no lens pairs', 1, 15000)
+      const offer = row.getByRole('button', { name: 'Build one' })
+      expect(await offer.isDisabled(), 'a build is offered from a lens of designed values: it would be a UMAP lens on every item of the capture')
+      expect(/lens of designed values.*chooses its items by its values/.test(await offer.getAttribute('title')), `the offer's reason reads: ${await offer.getAttribute('title')}`)
+      // two values are drawn as they are: the 3-D view does not speak of three main directions
+      const space = page.locator('[data-panel][id="d3"]')
+      await seen(space.getByText("Each point is an item's positions on the values' directions. Gaps between layers are not measures."),
+        'the 3-D view of a lens of two values does not say what its points are', 1, 15000)
+      await seen(space.getByText(/the lens's own space as it is \(three dimensions or fewer\)/), "the 3-D view's line speaks of three main directions of a lens of two values")
+      await page.waitForTimeout(2500)
+      const refusedTwo = [...new Set(failed.slice(before))].filter(request => request.includes(`/${VALUES.two}/`))
+      expect(refusedTwo.length === 0, `the observatory was refused ${refusedTwo.join(', ')}`)
+      await shot(size, 'values-observatory-two')
     })
 
     // The old pages (L72, L73): Build's and Layers' own files are not touched, so this part says how

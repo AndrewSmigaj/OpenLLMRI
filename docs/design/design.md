@@ -101,6 +101,30 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
+### L74. The observatory's window of layers can slip on a busy machine [Open]
+
+Status: a fault found, not mended (waiting for a decision). The observatory's walk found it on
+2026-12-28, at the closing of the plan for the two new lens sources, while three other sessions
+were loading the machine. When the room opens at an address that names a first layer in view
+(say layer 3), its charts glide sideways to that layer. On a slow page two things can go wrong.
+The room can read where the charts stand before the glide has moved, take that for the reader's
+own scrolling, and write layer 0 into the address. Or a later draw can put the charts back at
+layer 0 with no new glide. Sampled five times with nothing pressed, the room was left twice
+with the address and the charts on different layers (the address at 3 and the charts at 0, and
+the other way round), so the table under the charts read one layer while the charts showed
+another. On a quiet machine it does not show: the walk passed whole at the four steps before.
+The code is the charts' scroll handling of 22 December, older than the two new lens sources and
+outside their plan's list of changes, so it was left as found. The cause above is read from
+the code and fits every sample; no test proves it yet. A mend would let the room take the
+charts' position for the reader's scrolling only once its own glide has ended, and glide again
+after a draw that moved the charts. Three of the walk's checks lean on that code, so it wants a
+step of its own: a test that fails without the mend, then the walk whole. The samples are in
+`docs/scratchpad/observatory_window_race.txt` [APP-18, APP-37].
+
+- ( ) Mend it now, as a small step of its own in the app (recommended)
+- ( ) Leave it until the departments' step
+- ( ) Other
+
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -435,13 +459,16 @@ building [LENS-1].
   its own after the new kinds of lens, with its own short plan (Claude's recommendation, chosen
   by Andrew). Today's two-value lens stays as it is. Calculated on the tank capture before its
   plan: held out, it would read the label at 0.68 κ (mean over the layers), and the register at
-  0.57, where the lenses with nodes read 0.08 to 0.17.
+  0.57, where the lenses with nodes read 0.08 to 0.17. Its first lenses were built on the whole
+  tank capture on 2026-12-28 (`tank-label-mass-mean`, `tank-register-mass-mean`) and read both
+  at those numbers, at every layer.
 - **A lens made by logistic regression** (decided 2026-12-28 that it joins the sources; planned
   and approved the same day, L71; built on 2026-12-28 in the backend, the lens workshop and the observatory) [LENS-63]: a linear read fitted at each layer on the designed values
   of one axis. Today it is only the ceiling line in a validation (0.79 κ on the tank capture,
   where the best lens of nodes reads 0.52). It finds the values the design names and nothing
   else: a group the design did not name shows only in a lens that is not told the labels, so it
-  stands beside those lenses, not in their place.
+  stands beside those lenses, not in their place. Its first lens was built on the whole tank
+  capture on 2026-12-28 (`tank-label-logistic`): 0.79, equal to that ceiling at every layer.
 - **The two as one family** (new (approved), 2026-12-28, L71: Claude's design in their plan,
   which Andrew approved as designed; built on 2026-12-28 in the backend, the lens workshop and the observatory) [LENS-62, LENS-63]: both fit one direction for each value of one designed axis and differ only
   in how. An item is read as its position on every direction, and as the value it sits highest
@@ -1619,8 +1646,12 @@ of lens.
   answers at a chosen layer, and a reading of any capture on one value's direction, the lens's
   own items read by the fits that did not see them. Nothing is offered to validate, rebuild or
   tune. The compare chart draws such a lens on the axis it was fitted on only, names its line
-  and says what it is. The walk grew to 94 checks over the two sizes, with a mass-mean lens on
-  the label's five values and a logistic one on two of them built from the form. The
+  and says what it is; the line's points are diamonds, so a line fitted on the values is told
+  from the lines found without them whatever its colour (Claude's own, added with the first
+  lenses, when nine lenses on one chart brought a colour round). The walk grew to 94 checks
+  over the two sizes, with a mass-mean lens on the label's five values and a logistic one on
+  two of them built from the form, and to 102 with the plan's last step, where it compares the
+  capture's three first lenses of designed values with its six kinds of lens with nodes. The
   particulars beyond the plan's table are Claude's: the values as chips, the name's pattern,
   the badge that says the lens was fitted on the design, the table's layer choice, the
   reading's choice of direction, the sentence under the compare chart. Two suggestions wait
@@ -2504,6 +2535,15 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-28:** one question put, L74: the observatory's window of layers can slip on a busy
+  machine (a fault in the charts' scroll handling of 22 December, found by the walk at the
+  closing below and left as found) [APP-18, APP-37].
+- **2026-12-28:** the plan for the two new lens sources closed. The `/cluster` skill has an
+  operation for a lens of designed values, each of its commands run as written; three first
+  lenses stand on the whole tank capture (the label by mass-mean and by logistic regression, the
+  register by mass-mean) and give the numbers calculated before the plan at every layer; the
+  compare chart marks such a lens's line with diamonds; the observatory's walk reads the kept
+  lenses [LENS-62, LENS-63, LENS-59].
 - **2026-12-28:** a lens of designed values opened in the observatory, built and walked at both
   sizes: its own group in the lens list, what a node is, no reports or marks asked of it, the
   3-D view's line, and no build offered from it in the attention row; the old Build and Layers
@@ -3041,4 +3081,8 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
       before him: Build's own files stay untouched, the panels it shares with the workshop
       show such a lens's own results, and Build goes away with the old views
       [LENS-62, LENS-63].
-  - open: the standing last question (L25).
+  - Claude's own, found by the observatory's walk at the closing of the two new lens sources and
+    put to him as L74: on a busy machine the room's window of layers can slip, leaving the
+    address and the charts on different layers; older than that plan, left as found
+    [APP-18, APP-37].
+  - open: L74, and the standing last question (L25).

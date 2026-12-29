@@ -152,5 +152,9 @@ describe('the components shared with lenses with nodes', () => {
     const drawn = titled('Held-out AMI on label')!
     expect(drawn.series!.map(s => s.name)).toEqual(['tank-k5', 'walk-values-logistic (fitted on the values)'])
     expect(drawn.series![1].data).toEqual([0.0819, 0.6516, 0.6165, 0.5918, 0.5369])
+    // a line fitted on the values is marked apart from a line found without them, whatever its colour
+    const marks = drawn.series!.map(s => (s as { symbol?: string }).symbol)
+    expect(marks).toEqual([undefined, 'diamond'])
+    expect(screen.getByText(/its points are diamonds\./)).toBeTruthy()
   })
 })

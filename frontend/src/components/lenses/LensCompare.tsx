@@ -55,9 +55,12 @@ export default function LensCompare({ session, lenses }: { session: string; lens
     if (!found.lines.length) return null
     const label = MEASURES.find(m => m.id === measure)?.label ?? measure
     const colour = (lens: string) => paletteColor(Math.max(0, picked.indexOf(lens)))
+    // a line fitted on the values is marked apart from the lines found without them, whatever its colour
+    const told = new Set(chosen.filter(c => c.lens.answers.values).map(c => c.lens.name))
     const series: echarts.LineSeriesOption[] = [
       ...found.lines.map(line => ({
         name: line.name, type: 'line' as const, data: line.values, connectNulls: false,
+        ...(told.has(line.lens) ? { symbol: 'diamond', symbolSize: 8 } : {}),
         itemStyle: { color: colour(line.lens) },
         lineStyle: { color: colour(line.lens), width: line.kind === 'test' ? 2.5 : 1.5,
           type: line.kind === 'held out' ? 'solid' as const : line.kind === 'test' ? 'dashed' as const : 'dotted' as const },
@@ -78,7 +81,7 @@ export default function LensCompare({ session, lenses }: { session: string; lens
       series,
       animation: false,
     }
-  }, [found, measure, axis, picked])
+  }, [found, measure, axis, picked, chosen])
   const box = useEChart(option)
 
   if (!umap.length) return <p className="text-xs text-gray-500">No lenses with nodes on this capture yet.</p>
@@ -130,7 +133,8 @@ export default function LensCompare({ session, lenses }: { session: string; lens
         Solid: held out on the lens's own folds, at its version's k. A tuned lens adds its score on the test portion
         its search never saw (dashed) and its source lens's on the same items (dotted): those are the honest ones.
         {fitted && ' A lens of designed values was fitted on the values it is scored on (each item placed by a fit that did not see it): '
-          + 'its line is what a read of the residual stream reaches with the values in hand, beside what the other lenses find without them.'}
+          + 'its line is what a read of the residual stream reaches with the values in hand, beside what the other lenses find without them; '
+          + 'its points are diamonds.'}
       </p>
     </div>
   )
