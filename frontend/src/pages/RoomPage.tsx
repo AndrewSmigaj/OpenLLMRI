@@ -1,7 +1,8 @@
 // A room's page, /rooms/<room id> (ROOM-1, ROOM-9): the room's frame around its body. The entrance
 // hall has its map and the greeter; the observatory reads a lens across its layers; the lens workshop
-// makes and judges a capture's lenses; the studies room has every study; the cold storage room has the cards of everyone waiting there; a department shows
-// its scientists on duty; the other rooms are placeholders until the new app's step that builds each.
+// makes and judges a capture's lenses; the studies room has every study; the cold storage room has the
+// cards of everyone waiting there; a department has its scientists on duty, its boards and the study
+// chosen; the other rooms are placeholders until the new app's step that builds each.
 // A room in the MUD only, or an id the layout doesn't hold, gets a short answer.
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useShell } from '../components/shell/shellContext'
@@ -9,6 +10,7 @@ import RoomFrame from '../components/rooms/RoomFrame'
 import RoomPlaceholder from '../components/rooms/RoomPlaceholder'
 import WorkingHere from '../components/institute/WorkingHere'
 import ColdStorage from './ColdStorage'
+import Department from './Department'
 import StudiesRoom from './StudiesRoom'
 import { HALL_PATH, findRoom, hasPage, viewSearch } from '../utils/rooms'
 import EntranceHall from './EntranceHall'
@@ -51,6 +53,7 @@ export default function RoomPage() {
         : room.opens === 'entrance' ? <EntranceHall layout={layout} problems={report.problems} roomId={room.id} roster={roster.report} />
         : room.opens === 'studies' ? <StudiesRoom layout={layout} />
         : room.opens === 'cold_storage' ? <ColdStorage layout={layout} roomId={room.id} report={roster.report} failed={roster.failed} />
+        : room.opens === 'department' ? <Department layout={layout} room={room} roster={roster.report} />
         : <><WorkingHere layout={layout} roomId={room.id} report={roster.report} /><RoomPlaceholder room={room} /></>}
     </RoomFrame>
   )

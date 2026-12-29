@@ -44,7 +44,7 @@ describe('room pages', () => {
     const kinds: AppRoom[] = ['entrance', 'simulation', 'department', 'lab', 'observatory', 'workshop', 'library', 'studies',
       'meeting', 'cold_storage']
     for (const kind of kinds) expect(APP_ROOM_NAMES[kind]).toBeTruthy()
-    const built: AppRoom[] = ['entrance', 'cold_storage', 'studies', 'observatory', 'workshop'] // steps 2, 4, 5, 6 and 7
+    const built: AppRoom[] = ['entrance', 'cold_storage', 'studies', 'observatory', 'workshop', 'department'] // steps 2, 4, 5, 6, 7 and 8
     for (const kind of built) expect(NOT_BUILT[kind]).toBeUndefined()
     for (const kind of kinds.filter(k => !built.includes(k))) expect(NOT_BUILT[kind]?.when).toBeTruthy()
   })

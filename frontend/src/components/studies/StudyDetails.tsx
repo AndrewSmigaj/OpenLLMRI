@@ -1,8 +1,9 @@
-// A study opened in the studies room (STUDY-3, STUDY-4, ROOM-8): its question and status, its
-// showcase, its sets, captures and lenses (a capture opens in the lens workshop, a lens in the
-// observatory), its findings and its ledger, each note readable here; and the references
-// that don't resolve. Its design changes in its file until the builder edits designs.
-import type { ReactNode } from 'react'
+// A study opened in the studies room or in its department's room (STUDY-3, STUDY-4, ROOM-8,
+// ROOM-15): its question and status, its showcase, its sets, captures and lenses (a capture opens in
+// the lens workshop, a lens in the observatory), its findings and its ledger, each note readable
+// here; and the references that don't resolve. A department's board can mark one ledger line. Its
+// design changes in its file until the builder edits designs.
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { apiClient } from '../../api/client'
 import type { InstituteLayout } from '../../types/institute'
@@ -38,10 +39,13 @@ interface StudyDetailsProps {
   study: Study
   layout: InstituteLayout
   read: (path: string) => void // open one of the study's notes
+  marked?: number | null // a ledger line to mark and bring into view (chosen on a department's board)
 }
 
-export default function StudyDetails({ study, layout, read }: StudyDetailsProps) {
+export default function StudyDetails({ study, layout, read, marked = null }: StudyDetailsProps) {
   const department = layout.departments.find(d => d.id === study.department)
+  const markedLine = useRef<HTMLLIElement | null>(null)
+  useEffect(() => { markedLine.current?.scrollIntoView?.({ block: 'nearest' }) }, [study.id, marked])
   return (
     <article className="space-y-4 text-sm text-ink" aria-label={study.title}>
       <header className="space-y-1">
@@ -110,7 +114,8 @@ export default function StudyDetails({ study, layout, read }: StudyDetailsProps)
         {study.ledger.length === 0 && <p className="text-ink-muted">No lines yet.</p>}
         <ol className="space-y-2">
           {study.ledger.map((line, i) => (
-            <li key={i} className="space-y-1 rounded-control border border-line bg-panel p-2">
+            <li key={i} ref={marked === i ? markedLine : undefined} aria-current={marked === i ? 'true' : undefined}
+              className={`space-y-1 rounded-control border bg-panel p-2 ${marked === i ? 'border-accent ring-1 ring-accent' : 'border-line'}`}>
               <p className="flex flex-wrap items-center gap-2"><span className="font-semibold">{line.idea}</span><StatusChip status={line.status} /></p>
               <p><span className="text-ink-faint">Experiment:</span> {line.experiment}</p>
               <p><span className="text-ink-faint">Finding:</span> {line.finding}</p>

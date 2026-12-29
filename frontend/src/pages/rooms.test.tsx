@@ -127,6 +127,7 @@ describe('the observatory', () => {
     expect(foldTerminal).toHaveBeenCalledTimes(1)
     renderAt('/rooms/observatory', { ...SHELL, foldTerminal }, { walked: true }).unmount()
     expect(foldTerminal).toHaveBeenCalledTimes(1)
+    vi.spyOn(apiClient, 'getStudies').mockResolvedValue([])
     renderAt('/rooms/ling', { ...SHELL, foldTerminal }) // another room leaves the terminal as it is
     expect(foldTerminal).toHaveBeenCalledTimes(1)
   })
@@ -257,15 +258,18 @@ describe('the jump box', () => {
 })
 
 describe("the institute's people", () => {
-  it('shows a department its scientists on duty, with their cards, and where the rest wait', () => {
+  it('shows a department its scientists on duty, with their cards, and where the rest wait', async () => {
+    vi.spyOn(apiClient, 'getStudies').mockResolvedValue([])
     renderAt('/rooms/ling')
     const working = screen.getByRole('region', { name: 'Working here' })
+    await userEvent.click(within(working).getByRole('button', { name: 'Working here (2)' })) // folded on arriving (Department.test.tsx)
     expect(within(working).getByRole('article', { name: 'Bruno Ferrante' })).toBeTruthy()
     expect(within(working).getByRole('article', { name: 'Amaka Eze' })).toBeTruthy()
     expect(within(working).queryByRole('article', { name: 'Henrik Solberg' })).toBeNull()
     expect(within(working).getByText('Amaka Eze (construction grammar)')).toBeTruthy() // disagrees with, by name
     expect(within(working).getByRole('link', { name: /wait in the cold storage room/ }).getAttribute('href')).toBe('/rooms/cold')
-    expect(screen.getByText('Placeholder')).toBeTruthy() // the rest of the department comes with its own step
+    expect(await screen.findByRole('navigation', { name: "The department's boards" })).toBeTruthy()
+    vi.restoreAllMocks()
   })
 
   it('keeps everyone else in the cold storage room, by department and then the guests, with a search', async () => {

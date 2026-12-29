@@ -41,14 +41,18 @@ size. The app's files are not edited while a walk runs. Pictures go in
 
 ## State
 
-Approved 2026-12-28. Steps 0 to 2 are done: the reading and the design's particulars; the
+Approved 2026-12-28. Steps 0 to 3 are done: the reading and the design's particulars; the
 backend's read-only route for a lab's preset (`GET /api/institute/labs/<room id>`), served by
-the running backend; and the boards' rules as a pure module with its tests. The backend is
-closed again. No page of the app is changed yet.
+the running backend; the boards' rules as a pure module with its tests; and the department's
+page for all four departments, pictured at both sizes and on the pictures page. The backend is
+closed again. The polysemy lab still shows its placeholder, and a walk into the lab from the
+MUD still opens Layers.
 
 ## In flight
 
-Step 3, the department's page, for all four; the linguistics page pictured from its first cut.
+Step 4, the polysemy lab's page and the shell's part: the observatory's body as a shared
+component, the lab's preset fetched once by the shell, the room-following and the `show` rule,
+the top bar's lock, and the preset file's `lens` field (L77).
 
 ## Check decisions
 
@@ -74,7 +78,7 @@ shown failing once.
 - [x] 0. Reading and design: the shell's room-following, the lab's preset and the top bar's lock read whole; the pages as they stand pictured at both sizes
 - [x] 1. The backend's read-only route for a lab's preset, with its test; the backend restarted whole
 - [x] 2. The boards' rules as one pure module, with its test against the real replies
-- [ ] 3. The department's page, for all four; the linguistics page pictured from its first cut and put on the pictures page before the lab's page is built
+- [x] 3. The department's page, for all four; the linguistics page pictured from its first cut and put on the pictures page before the lab's page is built
 - [ ] 4. The polysemy lab's page and the shell's part; the preset names the saved lens (L77)
 - [ ] 5. The walk at both sizes, the observatory's and the workshop's walks whole, the report with the table of actions for agents, the `/app` skill's lines, the documents and the pages
 
@@ -226,3 +230,48 @@ schemas) three tests failed, and passed again with the module put back. Types an
 **Not tested, and why:** mechanistic interpretability's recent results by name (its tank
 capture's list still holds the eighteen throwaway lenses, so a fixture of it would go stale the
 day they are removed); the walk in step 5 checks that board against the live backend instead.
+
+### 2026-12-28 22:11 PST: step 3 done, the department's page
+
+**Built.** `pages/Department.tsx`, routed from `RoomPage.tsx` for every room that opens as a
+department; `components/institute/Boards.tsx`, the four folding boards; `WorkingHere.tsx` gained
+an optional fold (a band that names each scientist on duty on its title line and opens to the
+cards); `StudyDetails.tsx` gained an optional marked ledger line (outlined, brought into view).
+The page asks `GET /api/studies` once and the lens list of each capture of the department's
+studies, and writes nothing. The address keeps the study chosen, the note being read and the
+ledger line marked (`study`, `note`, `line`); the fold states are local. The `department` line
+left `NOT_BUILT`.
+
+**Particulars added while building (Claude's; for the report's list):** a finding on the board
+opens its study with the ledger line outlined, in place of a page for one finding; the study's
+panel carries a link that opens the same study in the studies room; a study named in the
+address that belongs to another department, or whose file cannot be read, gets one line
+pointing to the studies room; opened, the cards push the boards below them and the page scrolls
+as one.
+
+**Checks.** `unit`: `pages/Department.test.tsx`, 11 tests on the backend's real replies (the
+layout whole and the linguistics roster, new fixture `test/instituteReplies.ts`; the studies and
+the lens lists from step 2): the four boards with their counts and which start open; a study
+chosen opens beside the boards, the address keeps it, its capture links to the lens workshop
+and its lens to the observatory; a question and a finding open their study, the finding with
+its line marked, and a study chosen again unmarks it; recent results show the newest eight of
+sixteen with date, score and capture, each a link to the lens workshop, and all sixteen on
+asking; the band names who is on duty and opens to their cards; the doors; a note reopened from
+its link; another department's study; the empty department; a capture whose lens list did not
+load and a study file that cannot be read; the studies failing to load. With the finding's line
+no longer written to the address, the finding's test failed; it passed again with the file put
+back. Two older tests updated for the built page (`pages/rooms.test.tsx`, `utils/rooms.test.ts`).
+The app's whole suite: 659 passed (was 648). Types, lint and the build clean.
+`capture (for the owner)`: `.playwright-mcp/departments-pictures.js` took twenty pictures into
+`screens/new-app/departments/new/` (each department on arriving at 1600 by 900 and 1280 by 800,
+three with a study chosen, linguistics also with a finding chosen, its recent results and its
+cards opened); no request refused and no page error. The boards' counts read from the pages
+match the backend's: linguistics 4, 4, 14, 16; mechanistic interpretability 4, 3, 15, 52;
+alignment 3, 2, 3, 6; discordant studies all zero. Ten of the pictures are on the pictures page
+as its first section, linguistics before and after first (version `1798524626-6af2`).
+
+**Not tested, and why:** the page against the live backend beyond the picture run's counts (the
+walk in step 5 does that, link by link); the doors' pages (the lab's is step 4, the simulation
+rooms are the next plan); the lens lists refreshing when a lens changes while the page is open
+(the event stream's counter is passed through; the walk does not build a lens from this page).
+
