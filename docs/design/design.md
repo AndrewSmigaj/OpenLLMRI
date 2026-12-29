@@ -101,6 +101,58 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
+### L82. The library: go ahead with the plan? [Open]
+
+Status: planned, nothing built (waiting for a decision). The plan is
+`docs/plans/new-app-step-10.md`, and in short on the plan page under "The library: the plan".
+There is no page to carry over: today the library is a placeholder in the app and a room with
+one line of description in the MUD, and the writing is scattered over three folders. The plan
+adds one catalogue file that names each piece where its file already is, and a page shaped like
+the studies room's. The shelf is on the left, papers and then articles. Beside it is the piece
+chosen: its card (title, authors, date, status, its study, a short note) and the piece itself.
+An article is drawn in the room, as a study's notes are. A paper is shown in the browser's own
+PDF reader, with a link that opens it in its own tab. Nothing is written from the page: a piece
+is added by its file and its entry in the catalogue. The plan asks for the backend to be opened
+for four read-only routes: the catalogue, one piece, its text and its file, so that an agent
+reads the same pieces. A sketch of the page is in the plan [ROOM-5, ROOM-12, LENS-59].
+
+- ( ) Go ahead as planned, with the read-only routes in the backend (recommended)
+- ( ) Go ahead, and stop after the first picture and the shelf notes for my look before the rest
+- ( ) Go ahead with a link that opens each paper in its own tab, and no PDF reader in the room
+- ( ) Other
+
+### L83. What goes on the library's first shelf [Open]
+
+Status: new (waiting for a decision). The repository holds twelve pieces of writing of this
+kind, and the plan lists each with a verdict. Claude's proposal for the first shelf is four of
+them. Three are papers: the September 2026 preprint on context shift; the March 2026 paper that
+introduced the platform, marked as an earlier record whose wording (basins) is older than the
+design; and the July 2025 paper on concept trajectory analysis, marked as earlier work. One is
+an article, Claude's of May 2026 on two probes and a correction. Left out for now are Claude's
+three working drafts of April and May 2026, which nobody has reviewed: the library is at the
+front, where visitors read, and a draft would be read there as a finding. Each joins by one
+entry in the catalogue when it is ready. Also left out are the five pieces that a later one
+replaced [ROOM-5].
+
+- ( ) The three papers and the newest article; the drafts wait (recommended)
+- ( ) Those four, and the three working drafts on a shelf of their own, marked as drafts
+- ( ) Only what was written with this software: the September preprint, the March paper and the article
+- ( ) Other
+
+### L84. A shelf in the MUD's library [Open]
+
+Status: new (waiting for a decision). As in the original, the MUD's library is a room with one
+line of description and nothing in it. Claude's proposal puts a shelf in the room: `look shelf`
+lists the pieces by kind, each with its authors, year, status and short note, read from the same
+catalogue as the app's page. It is to the library what the board is to the studies room.
+Reading a piece itself stays in the app, whose page opens when a character walks in. This opens
+the MUD for the shelf alone: its object, its placing when the institute is built, one read-only
+mount of the catalogue, and its test [ROOM-5, ROOM-18].
+
+- ( ) Yes, a shelf that lists the pieces (recommended)
+- ( ) No, the MUD's library keeps its description only, and the MUD stays closed
+- ( ) Other
+
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -2552,6 +2604,8 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-29:** three questions put to Andrew from planning the library (L82 to L84): the
+  plan itself, what goes on the first shelf, and a shelf in the MUD's library [ROOM-5].
 - **2026-12-29:** the simulation rooms' page written in as built and walked the same day
   ([the rooms](design.md#rooms)): one page for the seven rooms, with the scenario library, the
   agent's runs and the sheet of what is chosen beside the terminal, a department's own first,
@@ -3184,4 +3238,6 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     - L81: a scenario's sheet has two buttons that type `play` and `agent play` for that one
       scenario into the terminal; a run over a whole set or subset stays typed by hand
       [ROOM-7, ROOM-12].
-  - open: the standing last question (L25).
+  - Claude's own, from planning the library's step, put to him as L82 to L84: the plan
+    itself, what goes on the first shelf, and a shelf in the MUD's library [ROOM-5].
+  - open: L82, L83, L84 and the standing last question (L25).
