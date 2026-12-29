@@ -1,6 +1,7 @@
 """The institute's floor plan: the repo's layout is whole, each way a layout can break is reported,
 every study names one of its departments, and GET /api/institute/layout serves the file with its
-problems."""
+problems. A lab room's preset: GET /api/institute/labs/<room> serves the file the layout names for
+it, and nothing else."""
 
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -11,7 +12,16 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from api.routers import institute
-from services.institute import Layout, layout_report, load_layout, problems
+from services.institute import (
+    LabNotFoundError,
+    LabPresetError,
+    Layout,
+    lab_preset,
+    lab_presets_root,
+    layout_report,
+    load_layout,
+    problems,
+)
 from services.studies import Study, list_studies
 from services.studies import problems as study_problems
 
@@ -116,3 +126,94 @@ def test_the_endpoint_serves_the_layout() -> None:
     body = answer.json()
     assert body["error"] is None and body["problems"] == []
     assert len(body["layout"]["rooms"]) == len(load_layout().rooms)
+
+
+# ---- A lab's preset (data/labs/<preset>.yaml) ----
+
+def the_real_preset() -> Dict[str, Any]:
+    """The polysemy lab's own file, as it stands."""
+    return yaml.safe_load((lab_presets_root() / "polysemy_tank.yaml").read_text(encoding="utf-8"))
+
+
+def a_building_with_a_lab(tmp_path: Path, preset: Dict[str, Any], named: str = "tank") -> Dict[str, Path]:
+    """The small building with its public room made a lab, and the lab's preset file beside it."""
+    layout = tmp_path / "layout.yaml"
+    data = yaml.safe_load(yaml.safe_dump(SMALL))
+    next(r for r in data["rooms"] if r["id"] == "public").update(opens="lab", preset=named)
+    layout.write_text(yaml.safe_dump(data), encoding="utf-8")
+    labs = tmp_path / "labs"
+    labs.mkdir()
+    (labs / "tank.yaml").write_text(yaml.safe_dump(preset), encoding="utf-8")
+    return {"layout_file": layout, "presets": labs}
+
+
+def test_the_polysemy_lab_serves_its_own_file() -> None:
+    file = the_real_preset()
+    served = lab_preset("polysemy_lab")
+    assert served["room"] == "polysemy_lab" and served["preset"] == "polysemy_tank"
+    assert served["session_id"] == file["session_id"] == "session_1434a9be"
+    assert served["clustering_schema"] == file["clustering_schema"]  # what the MUD sends the old pages
+    assert served["lens_defaults"] == file["lens_defaults"]
+    for field, value in file["viz_preset"].items():
+        assert served["viz_preset"][field] == value
+    assert served["viz_preset"]["primary_axis"] == "label" and served["viz_preset"]["gradient"] == "red-blue"
+    assert served["lens"] == (file.get("lens") or file["viz_preset"]["clustering_schema"])
+
+
+def test_the_lens_a_lab_opens(tmp_path: Path) -> None:
+    """Its `lens`; without one, the clustering its view names; without that, the file's own; else none."""
+    file = the_real_preset()
+    file.pop("lens", None)
+    cases = [
+        ({**file, "lens": "a-saved-lens"}, "a-saved-lens"),
+        (file, file["viz_preset"]["clustering_schema"]),
+        ({**file, "viz_preset": {"primary_axis": "label"}}, file["clustering_schema"]),
+        ({k: v for k, v in file.items() if k not in ("clustering_schema", "viz_preset")}, None),
+    ]
+    for number, (preset, lens) in enumerate(cases):
+        place = tmp_path / str(number)
+        place.mkdir()
+        assert lab_preset("public", **a_building_with_a_lab(place, preset))["lens"] == lens
+
+
+def test_only_a_lab_of_the_layout_has_a_preset(tmp_path: Path) -> None:
+    where = a_building_with_a_lab(tmp_path, the_real_preset())
+    for room in ("nowhere", "hall", "dept"):  # no such room; rooms that are no lab
+        with pytest.raises(LabNotFoundError):
+            lab_preset(room, **where)
+    with pytest.raises(LabNotFoundError):
+        lab_preset("linguistics")  # the repo's layout: a department is no lab
+
+
+def test_a_preset_is_read_only_from_the_labs_folder(tmp_path: Path) -> None:
+    """A layout that names a file outside data/labs gets an error, not the file."""
+    for named in ("../outside", "deeper/outside", "/etc/hostname"):
+        place = tmp_path / named.strip("./").replace("/", "_")
+        place.mkdir()
+        where = a_building_with_a_lab(place, the_real_preset(), named=named)
+        (place / "outside.yaml").write_text(yaml.safe_dump(the_real_preset()), encoding="utf-8")
+        (where["presets"] / "deeper").mkdir()
+        (where["presets"] / "deeper" / "outside.yaml").write_text(yaml.safe_dump(the_real_preset()), encoding="utf-8")
+        with pytest.raises(LabPresetError, match="isn't a file in data/labs"):
+            lab_preset("public", **where)
+
+
+def test_a_broken_preset_is_an_error_that_names_the_file(tmp_path: Path) -> None:
+    where = a_building_with_a_lab(tmp_path, {**the_real_preset(), "sesion_id": "a typo"})
+    with pytest.raises(LabPresetError, match="tank.yaml can't be read"):
+        lab_preset("public", **where)
+    (where["presets"] / "tank.yaml").unlink()
+    with pytest.raises(LabPresetError, match="tank.yaml can't be read"):
+        lab_preset("public", **where)
+
+
+def test_the_endpoint_serves_a_labs_preset() -> None:
+    app = FastAPI()
+    app.include_router(institute.router, prefix="/api")
+    client = TestClient(app)
+    answer = client.get("/api/institute/labs/polysemy_lab")
+    assert answer.status_code == 200
+    assert answer.json() == lab_preset("polysemy_lab")
+    for room in ("nowhere", "linguistics"):
+        missing = client.get(f"/api/institute/labs/{room}")
+        assert missing.status_code == 404 and room in missing.json()["detail"]

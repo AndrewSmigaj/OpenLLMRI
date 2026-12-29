@@ -41,12 +41,13 @@ size. The app's files are not edited while a walk runs. Pictures go in
 
 ## State
 
-Approved 2026-12-28. Step 0 (the reading and the design's particulars) is done; no code is
-written yet.
+Approved 2026-12-28. Steps 0 and 1 are done: the reading and the design's particulars, and the
+backend's read-only route for a lab's preset (`GET /api/institute/labs/<room id>`), served by
+the running backend. The backend is closed again. Nothing in the app is changed yet.
 
 ## In flight
 
-Step 1, the backend's read-only route for a lab's preset.
+Step 2, the boards' rules as one pure module, tests first.
 
 ## Check decisions
 
@@ -70,7 +71,7 @@ shown failing once.
 ## Checklist
 
 - [x] 0. Reading and design: the shell's room-following, the lab's preset and the top bar's lock read whole; the pages as they stand pictured at both sizes
-- [ ] 1. The backend's read-only route for a lab's preset, with its test; the backend restarted whole
+- [x] 1. The backend's read-only route for a lab's preset, with its test; the backend restarted whole
 - [ ] 2. The boards' rules as one pure module, with its test against the real replies
 - [ ] 3. The department's page, for all four; the linguistics page pictured from its first cut and put on the pictures page before the lab's page is built
 - [ ] 4. The polysemy lab's page and the shell's part; the preset names the saved lens (L77)
@@ -156,3 +157,39 @@ pages as they stand are pictured at both sizes in `screens/new-app/departments/o
    that names another capture opens in the observatory.
 
 Nothing here changes the plan's steps, what it opens, or its questions.
+
+### 2026-12-28 21:56 PST: step 1 done, the backend's route for a lab's preset
+
+Check decision, as written: `unit` on the route, then the backend's whole suite.
+
+**Built.** `GET /api/institute/labs/<room id>` (`api/routers/institute.py`, `lab_preset` in
+`services/institute.py`). It serves the preset file the layout names for that room: the
+capture (`session_id`), `clustering_schema`, `viz_preset` and `lens_defaults` by the file's own
+names, with the room, the preset's name and `lens`, the lens the lab's page opens (the file's
+`lens`; without one, the clustering its view names; without that, the file's own; none when it
+names none). A room the layout does not hold, or one that is no lab, answers 404 with the
+reason; a preset that cannot be read, or that the layout places outside `data/labs`, answers
+500 naming the file. The file's fields are checked strictly, as the layout's are: an unknown
+field is an error.
+
+**Checks.**
+
+- Six new tests in `backend/tests/test_institute.py` (23 in the file, all passing): the real
+  file is served field for field; the four cases of which lens a lab opens, each on a copy of
+  the real file; rooms that are no lab; a layout that names a file outside the folder (`../…`,
+  a folder below, an absolute path); a preset with a misspelt field and a missing one; the
+  endpoint with its two 404s.
+- The test for a file outside the folder was shown failing with its guard switched off, then
+  passing with it back.
+- The backend's whole suite: **428 passed, 1 expected failure** (was 422 and 1).
+- `ruff` clean on the three files. `mypy`: clean on the second run; the first reported an
+  unused ignore on `services/roster.py`, a file not touched, and did not repeat it (the type
+  checker's cache after one file changed; noted, not chased).
+- The backend restarted whole (my own task stopped by its id, started again the same way,
+  without the model). Asked of the running backend: the polysemy lab's preset comes back with
+  `session_1434a9be` and, until step 4 adds the `lens` field, the schema's name as its lens;
+  `nowhere` and `linguistics` answer 404.
+- The MUD's static gate passes; its live part was not run (its containers are stopped).
+
+**Not tested, and why:** the route under load, or with many labs (there is one lab, and the
+file is a few hundred bytes read on each request).

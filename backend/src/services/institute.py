@@ -16,6 +16,11 @@ and a room wide. A layout is whole when (`problems`):
 A room may also have `stairs`: what its out-of-service stairs say (MUD-30). The MUD makes them a
 locked way up, and the map shows the sentence with the room's notes. Who stands in which room is the
 roster's business (services/roster.py).
+
+A lab room holds one capture (ROOM-14, ROOM-21). Its preset, `data/labs/<preset>.yaml`, says which,
+through which lens, and with what view settings. The MUD's lab room reads the file and sends it to
+the app when someone walks in; `lab_preset` serves the same file to the lab's page in the app, so the
+lab opens with the MUD closed too.
 """
 
 from __future__ import annotations
@@ -73,6 +78,37 @@ class Layout(BaseModel):
     rooms: List[Room]
     doors: List[Tuple[str, str]]  # each a pair of room ids
     entrance: str  # the room the front door opens into
+
+
+class LabView(BaseModel):
+    """A lab's view settings, as its room in the MUD sends them to the app (`viz_preset`)."""
+    model_config = ConfigDict(extra="forbid")
+    primary_axis: Optional[str] = None  # the colour axis
+    gradient: Optional[str] = None
+    window: Optional[str] = None  # w0 to w3: the old six-layer windows; the app opens at each one's first layer
+    clustering_schema: Optional[str] = None  # what the old Layers and Build pages open, until they retire
+    top_routes: Optional[int] = None
+
+
+class LabPreset(BaseModel):
+    """A lab's preset file. `lens` is what the lab's page in the app opens; without one it opens the
+    clustering the file names for the old pages."""
+    model_config = ConfigDict(extra="forbid")
+    name: str = ""
+    description: str = ""
+    session_id: str  # the capture the lab holds
+    lens: Optional[str] = None
+    clustering_schema: Optional[str] = None
+    lens_defaults: Dict[str, Any] = Field(default_factory=dict)  # what `lens build` in the lab's room uses
+    viz_preset: LabView = Field(default_factory=LabView)
+
+
+class LabNotFoundError(LookupError):
+    """No such room in the layout, or a room that is no lab with a preset."""
+
+
+class LabPresetError(ValueError):
+    """A lab's preset that can't be served: outside data/labs, missing, or not a preset."""
 
 
 def layout_path() -> Path:
@@ -182,3 +218,30 @@ def layout_report(path: Optional[Path] = None) -> Dict[str, Any]:
     except (OSError, yaml.YAMLError, ValidationError, TypeError) as error:
         return {"layout": None, "problems": [], "error": str(error)}
     return {"layout": layout.model_dump(), "problems": problems(layout), "error": None}
+
+
+def lab_preset(room_id: str, layout_file: Optional[Path] = None, presets: Optional[Path] = None) -> Dict[str, Any]:
+    """A lab room's preset: the file's fields, by the names the MUD's `room_entered` message uses, with
+    the room, the preset's name and `lens`, the lens the lab's page opens (the file's `lens`, else the
+    clustering its view names, else the file's own; none when it names none).
+
+    Only a file the layout names for that room is read, and only inside `data/labs`."""
+    try:
+        layout = load_layout(layout_file)
+    except (OSError, yaml.YAMLError, ValidationError, TypeError) as error:
+        raise LabPresetError(f"The institute's layout can't be read: {error}") from error
+    room = next((r for r in layout.rooms if r.id == room_id), None)
+    if room is None:
+        raise LabNotFoundError(f"No room {room_id!r} in the institute's layout")
+    if room.preset is None:
+        raise LabNotFoundError(f"The room {room_id!r} is no lab with a preset")
+    root = (presets or lab_presets_root()).resolve()
+    path = (root / f"{room.preset}.yaml").resolve()
+    if path.parent != root:
+        raise LabPresetError(f"{room_id}: its preset {room.preset!r} isn't a file in data/labs")
+    try:
+        preset = LabPreset(**(yaml.safe_load(path.read_text(encoding="utf-8")) or {}))
+    except (OSError, yaml.YAMLError, ValidationError, TypeError) as error:
+        raise LabPresetError(f"{room_id}: its preset {path.name} can't be read: {error}") from error
+    lens = preset.lens or preset.viz_preset.clustering_schema or preset.clustering_schema
+    return {"room": room.id, "preset": room.preset, **preset.model_dump(), "lens": lens}
