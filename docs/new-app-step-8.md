@@ -13,6 +13,9 @@ in the design page's three cards:
 - **L76:** a department's "recent results" board lists the newest lenses of its studies, with
   their dates and held-out scores.
 - **L77:** the polysemy lab opens the saved lens `tank-k5-n15`.
+- **L78** (2026-12-29, in chat, Claude's recommendation): the MUD is opened for the lab's own
+  `lens` commands and their test, so that they open a lens on the lab's page and name the
+  saved lens.
 
 It builds two kinds of room page that are placeholders today: the four departments
 (`/rooms/linguistics`, `/rooms/mech_interp`, `/rooms/alignment`, `/rooms/discordant`) and the
@@ -27,8 +30,12 @@ lab's preset (`api/routers/institute.py`, `services/institute.py`, its test), an
 The lab's preset file (`data/labs/polysemy_tank.yaml`) for the lens L77 names. The `/app`
 skill's lines.
 
+**Open since L78's answer:** in the MUD, the lab's `lens` command
+(`mud/game/commands/institute/commands.py`: `open_in_app` and `CmdLens`) and its test
+(`mud/game/tests/integration/test_lab_lens.py`), and nothing else under `mud/`.
+
 **Closed:** the Layers and Build pages (`pages/LayersWorkspace.tsx`, `pages/BuildWorkspace.tsx`)
-and the forms only Build uses; the MUD's code; hooks, settings and workflow files. Shared
+and the forms only Build uses; the rest of the MUD's code; hooks, settings and workflow files. Shared
 components, hooks and utils get optional additions only. No agents. The model is not loaded: the
 backend runs with `LOAD_MODEL=0 JOB_WORKERS=2`, and is restarted whole after its one change.
 
@@ -46,12 +53,12 @@ backend's read-only route for a lab's preset (`GET /api/institute/labs/<room id>
 the running backend; the boards' rules as a pure module with its tests; the department's page
 for all four departments; and the polysemy lab's page with the shell's part, pictured beside
 Layers at both sizes with the MUD closed. The backend is closed again. Every room of the two
-kinds this plan builds has its page. One question is with Andrew (L78): the lab's own `lens`
-commands in the MUD still name the Layers page and the April schema, and the MUD is closed here.
+kinds this plan builds has its page. L78 is answered (2026-12-29): the lab's own `lens`
+commands in the MUD may be changed, and are mended before the walk.
 
 ## In flight
 
-Step 5, the walk and the records: `docs/testing/walks/departments.js` at both sizes (the boards
+The mend L78's answer opened is done. Step 5, the walk and the records: `docs/testing/walks/departments.js` at both sizes (the boards
 against the backend's studies, every link, the lab with the MUD closed and walked into as a
 guest with the containers up), then the observatory's and the workshop's walks whole, the report
 `docs/testing/reports/new-app-step-8.md`, the `/app` skill's lines, the documents and the pages.
@@ -70,6 +77,7 @@ Written before any code, from the plan's table, with the answers applied (L76 se
 | 2 | `unit (each board's list for each department equals what is counted by hand from the real reply of GET /api/studies and of the lens lists, copied into the fixture; a study with no department, an unreadable study and an empty department are each handled; recent results are ordered newest first and carry each lens's date and best held-out score, with a lens that has no validation shown without a score)` |
 | 3 | `unit (the page lists the four boards, a choice opens the study's panel, the links carry the capture and the lens, the address keeps the choice)`; `capture (for the owner: each department's page at 1600 by 900 and 1280 by 800)` |
 | 4 | `unit (the pure rules: which page a walk into the lab opens, where a show opens, when the capture is locked, the preset as a view)`; `capture (for the owner: the lab's page beside Layers on the same preset, at both sizes)` |
+| the mend (L78) | `unit (the MUD's test of the lab's lens command: a lens with nodes is shown with no page named, by lens show and when a build ends; a mass-mean axis still names Build; lens on its own names the preset's saved lens)`, shown failing on the command as it stands; the MUD's static gate; live, in step 5's walk as a guest |
 | 5 | `e2e (a walk at both sizes: each department's boards against the backend's studies; every link lands in the right room with the right capture, lens or study; the lab opens with its preset and its capture locked, with the MUD closed, and walked into as a guest with the MUD's containers up; no request refused; then the observatory's and the workshop's walks whole)` |
 
 No critic gate: the critic allowance is used up, and none is asked for here.
@@ -84,6 +92,7 @@ shown failing once.
 - [x] 2. The boards' rules as one pure module, with its test against the real replies
 - [x] 3. The department's page, for all four; the linguistics page pictured from its first cut and put on the pictures page before the lab's page is built
 - [x] 4. The polysemy lab's page and the shell's part; the preset names the saved lens (L77)
+- [x] The mend L78's answer opens: the lab's `lens` commands in the MUD open on the lab's page and name the saved lens
 - [ ] 5. The walk at both sizes, the observatory's and the workshop's walks whole, the report with the table of actions for agents, the `/app` skill's lines, the documents and the pages
 
 ## Entries
@@ -376,3 +385,46 @@ which the entrance hall's walk covered; not walked here); the jump box's `lens s
 lab's page, which opens the observatory as from any room (a suggestion for the report: keep it
 in the lab for the lab's capture).
 
+Committed as `40c57d0` and pushed. The static gate of the MUD passed before the commit; its live
+part was not run (the containers are stopped). The lab's five pictures are the pictures page's
+first section (version `1798526309-9003`), and the design and plan pages show L78 as open.
+
+### 2026-12-29 07:45 PST: L78 answered, the MUD opened for the lab's `lens` commands
+
+The card's form was empty; Andrew answered in chat with the hand-over, taking Claude's
+recommendation, and opened the MUD's code for it. Written into the design (the card removed, the
+changelog and the decision log), the roadmap's status lines and this log's first section. The
+mend's check decision is in the table above, written before its code. `mud/CLAUDE.md` was read
+first. The mend is small, so it is done directly, with no agent.
+
+### 2026-12-29 07:50 PST: the mend done, the lab's `lens` commands in the MUD
+
+Check decision, as written: `unit`, shown failing first; the MUD's static gate; live in the walk.
+
+**Built** (`mud/game/commands/institute/commands.py`, the command's test, and nothing else under
+`mud/`): `open_in_app` names a page only when it is given one, so `lens show` and a finished
+`lens build` send a lens with nodes with no page named, and the app opens it where its reader
+is. A mass-mean axis still names Build. `lens` on its own reads the preset's `lens` field first
+and its `clustering_schema` after. What the room sends on entry is unchanged, so a reader who
+walks into the lab while on Layers or Build still gets the April schema there, until those
+pages retire.
+
+**Checks.** The test was changed first and run on the command as it stood: 2 of its 3 tests
+failed (the page named, the line naming the April schema). With the mend, the lab's and the
+institute's integration tests pass, 27 in all. The MUD's static gate passed. Live, with the
+MUD's containers started (`make -C mud up-d`; the institute's rooms were already built) and a
+guest connected in the app's terminal (`.playwright-mcp/lab-mud-probe.js`, under a short hold):
+walking from the entrance hall through the two corridors and linguistics into the lab opened
+`/rooms/polysemy_lab?session=session_1434a9be&lens=tank-k5-n15`; `lens` answered with
+`tank-k5-n15 of session_1434a9be`; `lens show tank-k5-pca50` changed the lens and stayed on the
+lab's page; no request refused, no page error. The corridors have no page, so the app stayed on
+the last page while the character crossed them, and followed again at linguistics.
+
+**Documents with it:** the design's command table, the wording of MUD-11, the one-MUD note's
+lines on a lab's preset and on what the MUD sends the app, and the `/app` skill's lines on
+where a `show` opens.
+
+**Not tested, and why:** `lens build` from the lab's page live (it starts a job and leaves a
+lens on the tank capture; its show is the same call as `lens show`'s, held by the unit test);
+the MUD's whole integration suite and its scripted-bot smoke (the change touches one command,
+whose tests and the institute's were run).

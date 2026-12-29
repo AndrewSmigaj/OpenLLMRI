@@ -138,9 +138,12 @@ every earlier commit.
     becomes the record of where everyone is;
   - **a lab** (`micro_world`, the app's name for a room that fixes the session shown) adds its preset
     from `data/labs/<name>.yaml`: `session_id`, `clustering_schema` and `viz_preset`, read on every
-    entry. The polysemy lab shows `tank_polysemy_k6_n20` of `session_1434a9be`. Its `lens`
-    command lists, shows and builds the capture's lenses through the backend (section 6), with
-    the preset's `lens_defaults` for a build; everyone lists and shows, researchers build;
+    entry, and `lens`, the saved lens the lab's own page in the app opens (the backend serves the
+    file to the app at `GET /api/institute/labs/<room id>`). The polysemy lab's page shows
+    `tank-k5-n15` of `session_1434a9be`; the old Layers and Build pages still get
+    `tank_polysemy_k6_n20` on entry, until they retire. Its `lens` command says which lens the
+    lab opens, and lists, shows and builds the capture's lenses through the backend (section 6),
+    with the preset's `lens_defaults` for a build; everyone lists and shows, researchers build;
   - **the simulation rooms** (`simulation`; the three public ones and each department's):
     `scenarios` lists the library's sets, or one set's scenarios;
     `play <set>[/<subset>] [<scenario>]` loads a staged scenario and shows what the agent sees at
@@ -271,9 +274,11 @@ sends it when its page changes to a room page; while it shows a room page it fol
 it moves the character to the page's room instead (`frontend/src/utils/rooms.ts`).
 
 **The MUD to a player's app:** `app_command [{verb, view}]` asks that player's app to show a view
-(`verb: show`; the view as the app's view state names it, plus `workspace`). The app's terminal is
-the player's connection, so it reaches only that player; `lens show` and a finished `lens build`
-send it.
+(`verb: show`; the view as the app's view state names it, and `workspace` when a page is named).
+The app's terminal is the player's connection, so it reaches only that player; `lens show` and a
+finished `lens build` send it. They name no page for a lens with nodes, so the app opens it where
+its reader is (on the lab's page when that is open, on Layers from Layers or Build); a mass-mean
+axis names Build, until the old views retire.
 
 ## 7. Fresh instances
 

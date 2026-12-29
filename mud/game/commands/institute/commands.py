@@ -248,9 +248,12 @@ LENS_POLL_S = 3  # seconds between checks on a build
 LENS_POLL_LIMIT = 400  # checks before giving up on following it (20 minutes)
 
 
-def open_in_app(character, session: str, lens: str, legacy: bool, workspace: str = "layers") -> None:
-    """Show a lens in this character's app (the app's `app_command`, DESIGN.md E7)."""
-    view = {"session": session, "lens": lens, "legacy": legacy, "workspace": workspace}
+def open_in_app(character, session: str, lens: str, legacy: bool, workspace: str | None = None) -> None:
+    """Show a lens in this character's app (the app's `app_command`, DESIGN.md E7). With no page
+    named the app opens it where its reader is: on the lab's page when that is the page open."""
+    view = {"session": session, "lens": lens, "legacy": legacy}
+    if workspace:
+        view["workspace"] = workspace
     character.msg(app_command=[{"verb": "show", "view": view}])
 
 
@@ -331,7 +334,8 @@ class CmdLens(Command):
             return
         verb, _, rest = self.args.strip().partition(" ")
         if not verb:
-            self.caller.msg(f"This lab shows {preset.get('clustering_schema') or 'a capture'} of {session}. "
+            shows = preset.get("lens") or preset.get("clustering_schema") or "a capture"
+            self.caller.msg(f"This lab shows {shows} of {session}. "
                             "|wlens list|n, |wlens show <name>|n, |wlens build [k=] [n=] [dims=] [as <name>]|n")
         elif verb == "list":
             self._listed(session, self._list)
@@ -358,7 +362,7 @@ class CmdLens(Command):
             self.caller.msg(f"No lens {name!r} here: |wlens list|n shows them.")
             return
         open_in_app(self.caller, session, name, bool(found.get("legacy")),
-                    workspace="build" if found.get("kind") == "mass_mean" else "layers")
+                    workspace="build" if found.get("kind") == "mass_mean" else None)  # an axis has no nodes
         self.caller.msg(f"Opening {name} in your app.")
 
     def _build(self, session: str, preset: dict, rest: str) -> None:

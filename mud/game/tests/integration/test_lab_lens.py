@@ -1,7 +1,8 @@
 """Tier-2 integration: the polysemy lab's `lens` command. Everyone lists and shows the lab
 capture's lenses; researchers build one. A build takes its settings from the lab's preset, is
 acknowledged at once, reports the backend's refusals, and opens the lens in the builder's app
-when it's built. The backend is stubbed (ask_backend)."""
+when it's built. A lens with nodes is shown with no page named: the app opens it where its
+reader is, on the lab's page when that is open. The backend is stubbed (ask_backend)."""
 from unittest import mock
 
 from evennia import create_object
@@ -64,11 +65,11 @@ class TestLabLens(EvenniaTest):
             shown = self._run("lens show tank-k5-n15", self.char2)
             axis = self._run("lens show aquarium-axis", self.char2)
             built = self._run("lens build k=4", self.char2)
-        assert "tank_polysemy_k6_n20 of session_1434a9be" in _texts(about)
+        assert "tank-k5-n15 of session_1434a9be" in _texts(about)  # the preset's saved lens, not its old schema
         listing = _texts(listed)
         assert "tank-k5-n15|n  k 5, validated, saved" in listing and "a legacy schema" in listing
         assert _shown(shown) == [{"verb": "show", "view": {"session": SESSION, "lens": "tank-k5-n15",
-                                                            "legacy": False, "workspace": "layers"}}]
+                                                            "legacy": False}}]  # no page named
         assert _shown(axis)[0]["view"]["workspace"] == "build"  # a mass-mean axis has no Sankeys
         assert "Only researchers" in _texts(built)
         assert all(path.startswith("/api/sessions/") for path, _ in self.calls)
@@ -86,8 +87,7 @@ class TestLabLens(EvenniaTest):
         assert [p for p, _ in self.calls[1:]] == ["/api/jobs/job_1", "/api/jobs/job_1"]  # followed until built
         text = _texts(m)
         assert "Asking the backend to build lab-k4-n15" in text and "in the background" in text and "is built" in text
-        assert _shown(m) == [{"verb": "show", "view": {"session": SESSION, "lens": "lab-k4-n15", "legacy": False,
-                                                        "workspace": "layers"}}]
+        assert _shown(m) == [{"verb": "show", "view": {"session": SESSION, "lens": "lab-k4-n15", "legacy": False}}]
 
     def test_refusals_and_bad_settings_are_reported(self):
         with self._backend({"/api/commands": RuntimeError("409 Lens 'lab-k5-n15' already exists")}):

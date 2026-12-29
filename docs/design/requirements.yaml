@@ -3213,12 +3213,13 @@ requirements:
 - id: MUD-11
   text: >-
     The institute's rooms: the hub, where everyone starts; the polysemy lab, which opens its view
-    on entry (the clustering `tank_polysemy_k6_n20` of session 1434a9be); the simulator, the scenario
-    library's menu.
+    on entry (on the lab's own page the saved lens `tank-k5-n15` of session 1434a9be, since
+    2026-12-28; on the old Layers and Build pages the clustering `tank_polysemy_k6_n20`, until
+    they retire); the simulator, the scenario library's menu.
   status: decided
   built: yes
-  dates: [2026-10-04, 2026-10-06]
-  source: message (2026-10-04, the institute and its rooms; 2026-10-06, the lab's clustering)
+  dates: [2026-10-04, 2026-10-06, 2026-12-28]
+  source: message (2026-10-04, the institute and its rooms; 2026-10-06, the lab's clustering); L77 (the saved lens)
   from: [1096, 1098, 1099]
   section: design.md#mud
 - id: MUD-12
