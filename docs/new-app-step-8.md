@@ -41,13 +41,14 @@ size. The app's files are not edited while a walk runs. Pictures go in
 
 ## State
 
-Approved 2026-12-28. Steps 0 and 1 are done: the reading and the design's particulars, and the
+Approved 2026-12-28. Steps 0 to 2 are done: the reading and the design's particulars; the
 backend's read-only route for a lab's preset (`GET /api/institute/labs/<room id>`), served by
-the running backend. The backend is closed again. Nothing in the app is changed yet.
+the running backend; and the boards' rules as a pure module with its tests. The backend is
+closed again. No page of the app is changed yet.
 
 ## In flight
 
-Step 2, the boards' rules as one pure module, tests first.
+Step 3, the department's page, for all four; the linguistics page pictured from its first cut.
 
 ## Check decisions
 
@@ -72,7 +73,7 @@ shown failing once.
 
 - [x] 0. Reading and design: the shell's room-following, the lab's preset and the top bar's lock read whole; the pages as they stand pictured at both sizes
 - [x] 1. The backend's read-only route for a lab's preset, with its test; the backend restarted whole
-- [ ] 2. The boards' rules as one pure module, with its test against the real replies
+- [x] 2. The boards' rules as one pure module, with its test against the real replies
 - [ ] 3. The department's page, for all four; the linguistics page pictured from its first cut and put on the pictures page before the lab's page is built
 - [ ] 4. The polysemy lab's page and the shell's part; the preset names the saved lens (L77)
 - [ ] 5. The walk at both sizes, the observatory's and the workshop's walks whole, the report with the table of actions for agents, the `/app` skill's lines, the documents and the pages
@@ -193,3 +194,35 @@ field is an error.
 
 **Not tested, and why:** the route under load, or with many labs (there is one lab, and the
 file is a few hundred bytes read on each request).
+
+### 2026-12-28 22:00 PST: step 2 done, the boards' rules
+
+Check decision, as written: `unit`, against counts made by hand from the real replies.
+
+**Built.** `frontend/src/utils/boards.ts`: `departmentBoards` (a department's studies, the
+questions of those not finished, the ledger lines still proposed with each line's place in its
+ledger, and its captures, each once), `unreadable` (how many study files cannot be read),
+`recentResults` (the lenses of the captures' lists newest first, legacy schemas left out, each
+with its capture, its date and its validation's best held-out kappa with the layer and the
+axis; a mass-mean axis is read on its own contrast) and `scoreLine`.
+
+**Fixtures, copied from the running backend's replies, not typed:**
+`frontend/src/test/studiesReply.ts` is the whole reply of `GET /api/studies` (eleven
+studies); `frontend/src/test/departmentLenses.ts` holds the lens lists of the nine captures of
+linguistics' and alignment's studies, with the fields the board reads and each lens's whole
+validation headline.
+
+**Checks.** Eleven tests in `utils/boards.test.ts`, all passing. Counted by hand from the
+replies and expected by the tests: linguistics 4 studies, 4 open questions, 14 proposed
+findings (3, 5, 2 and 4), 6 captures, 16 lenses of which the newest four are named with their
+dates and scores; mechanistic interpretability 4 studies, 3 open questions, 15 findings (8 and
+7); alignment 3 studies, 2 open questions, 3 findings, 4 captures, 6 lenses, none from its two
+captures that have only legacy schemas; discordant studies four empty boards. Also: a reviewed
+or retracted line is not listed; a study with no department and one whose file cannot be read
+are on no board; a lens with no date comes last; a capture whose list has not come adds
+nothing. With three of the rules switched off (finished studies, proposed lines, legacy
+schemas) three tests failed, and passed again with the module put back. Types and lint clean.
+
+**Not tested, and why:** mechanistic interpretability's recent results by name (its tank
+capture's list still holds the eighteen throwaway lenses, so a fixture of it would go stale the
+day they are removed); the walk in step 5 checks that board against the live backend instead.
