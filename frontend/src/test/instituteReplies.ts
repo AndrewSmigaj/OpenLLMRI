@@ -1,8 +1,12 @@
 // The backend's replies about the institute, copied on 2026-12-28 for the tests of the rooms built in
 // the new app's step 8: GET /api/institute/layout whole (23 rooms, four departments), and
 // GET /api/institute/roster cut to the linguistics department (its scientists with their whole cards,
-// three of them on duty) with the room each of them stands in.
-import type { InstituteLayoutReport, RosterReport } from '../types/institute'
+// three of them on duty) with the room each of them stands in. For the polysemy lab's page:
+// GET /api/institute/labs/polysemy_lab whole, and two of the lab capture's lenses from
+// GET /api/sessions/session_1434a9be/lenses (the saved lens and the legacy schema), cut to their
+// name, kind and whether they are legacy.
+import type { InstituteLayoutReport, LabPreset, RosterReport } from '../types/institute'
+import type { LensSummary } from '../types/lens'
 
 const layout = {
  "layout": {
@@ -1034,5 +1038,42 @@ const roster = {
  "error": null
 }
 
+const lab = {
+ "room": "polysemy_lab",
+ "preset": "polysemy_tank",
+ "name": "Polysemy Lab",
+ "description": "A lab dedicated to polysemous words, tokens that shift meaning with their context. The panels show how the model routes the same surface form differently. (Placeholder description.)\n",
+ "session_id": "session_1434a9be",
+ "lens": "tank-k5-n15",
+ "clustering_schema": "tank_polysemy_k6_n20",
+ "lens_defaults": {
+  "k": 5,
+  "n_neighbors": 15,
+  "dimensions": 6
+ },
+ "viz_preset": {
+  "primary_axis": "label",
+  "gradient": "red-blue",
+  "window": "w0",
+  "clustering_schema": "tank_polysemy_k6_n20",
+  "top_routes": 10
+ }
+}
+
+const labLenses = [
+ {
+  "name": "tank-k5-n15",
+  "kind": "umap",
+  "legacy": false
+ },
+ {
+  "name": "tank_polysemy_k6_n20",
+  "kind": "umap",
+  "legacy": true
+ }
+]
+
 export const LAYOUT_REPLY = layout as unknown as InstituteLayoutReport
 export const LINGUISTICS_ROSTER = roster as unknown as RosterReport
+export const LAB_REPLY = lab as unknown as LabPreset
+export const LAB_LENSES = labLenses as unknown as LensSummary[]

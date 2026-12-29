@@ -18,7 +18,7 @@ import RoomPage from './RoomPage'
 const SHELL = {
   room: null, events: { jobs: {}, lensRevision: 0, open: true },
   institute: { report: LAYOUT_REPLY, failed: '' },
-  roster: { report: LINGUISTICS_ROSTER, failed: '' }, foldTerminal: () => {},
+  roster: { report: LINGUISTICS_ROSTER, failed: '' }, labs: { presets: {}, failed: {} }, foldTerminal: () => {},
 } as unknown as ShellContext
 
 function Where() {

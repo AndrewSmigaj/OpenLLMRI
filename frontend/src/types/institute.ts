@@ -1,6 +1,8 @@
 // The institute's floor plan as GET /api/institute/layout serves it (data/institute/layout.yaml;
 // backend/src/services/institute.py holds the rules a whole layout keeps).
 
+import type { VizPreset } from './evennia'
+
 export type AppRoom = 'entrance' | 'simulation' | 'department' | 'lab' | 'observatory' | 'workshop'
   | 'library' | 'studies' | 'meeting' | 'cold_storage'
 
@@ -38,6 +40,24 @@ export interface InstituteLayoutReport {
   problems: string[]
   error: string | null
 }
+
+// A lab's view as GET /api/institute/labs/<room id> serves it (data/labs/<preset>.yaml): the fields
+// the lab's room in the MUD sends with room_entered, by the same names, and `lens`, the lens the
+// lab's page opens (the file's own, or the clustering it names for the old pages).
+export interface LabPreset {
+  room: string
+  preset: string
+  name: string
+  description: string
+  session_id: string // the capture the lab holds
+  lens: string | null
+  clustering_schema: string | null // what the old Layers and Build pages open, until they retire
+  lens_defaults: Record<string, unknown> // what `lens build` in the lab's room uses
+  viz_preset: VizPreset
+}
+
+// The labs' presets by room id, as the shell holds them
+export type LabPresets = Record<string, LabPreset>
 
 // The institute's roster as GET /api/institute/roster serves it (data/institute/roster/;
 // backend/src/services/roster.py holds its rules and where everyone stands).

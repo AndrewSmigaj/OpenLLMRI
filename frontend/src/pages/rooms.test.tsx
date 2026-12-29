@@ -12,6 +12,7 @@ import JumpBox from '../components/shell/JumpBox'
 import type { LensSummary } from '../types/lens'
 import RoomPage from './RoomPage'
 import { answering } from '../test/lenses'
+import { LAB_LENSES, LAB_REPLY } from '../test/instituteReplies'
 
 // The lens's own view needs a canvas and the whole lens API; its panels are tested apart, and the
 // whole of it in the browser
@@ -73,8 +74,10 @@ const ROSTER: RosterReport = {
 const SHELL = {
   room: null, events: { jobs: {}, lensRevision: 0, open: true },
   institute: { report: { layout: LAYOUT, problems: [], error: null }, failed: '' },
-  roster: { report: ROSTER, failed: '' }, foldTerminal: () => {},
+  roster: { report: ROSTER, failed: '' }, labs: { presets: {}, failed: {} }, foldTerminal: () => {},
 } as ShellContext
+// The same with the polysemy lab's real preset loaded
+const WITH_LAB: ShellContext = { ...SHELL, labs: { presets: { polysemy_lab: LAB_REPLY }, failed: {} } }
 
 function Where() {
   const { pathname, search } = useLocation()
@@ -99,13 +102,17 @@ function renderAt(path: string, shell: ShellContext = SHELL, state?: unknown) {
 const where = () => screen.getByTestId('where').textContent
 
 describe('room pages', () => {
-  it("frames a room with its header and says what builds it, linking to today's view", () => {
-    renderAt('/rooms/polysemy_lab?session=s1&lens=tank')
-    expect(screen.getByRole('heading', { level: 1, name: 'Polysemy lab' })).toBeTruthy()
+  it("frames a room that isn't built yet with its header, and says what builds it", () => {
+    // the lounge's place given to a simulation room of the department: the one kind of room here still to build
+    const rooms = LAYOUT.rooms.map(r => (r.id === 'lounge'
+      ? room('ling_sim', 'Simulation room', r.area, { opens: 'simulation', department: 'ling' }) : r))
+    renderAt('/rooms/ling_sim?session=s1&lens=tank',
+      { ...SHELL, institute: { report: { layout: { ...LAYOUT, rooms }, problems: [], error: null }, failed: '' } })
+    expect(screen.getByRole('heading', { level: 1, name: 'Simulation room' })).toBeTruthy()
     expect(screen.getByText('Linguistics', { selector: 'span' })).toBeTruthy() // its department
-    expect(screen.getByText('What the polysemy lab is for.')).toBeTruthy()
+    expect(screen.getByText('What the simulation room is for.')).toBeTruthy()
     expect(screen.getByText('Placeholder')).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Open Layers' }).getAttribute('href')).toBe('/layers?session=s1&lens=tank')
+    expect(screen.getByText("This room isn't built yet: it comes with step 9 of the new app.")).toBeTruthy()
   })
 
   it("answers for a room in the MUD only and for an id the layout doesn't hold", () => {
@@ -185,6 +192,70 @@ describe('the observatory', () => {
     await userEvent.type(screen.getByRole('combobox'), 'lens show tank{Enter}')
     expect(screen.getByRole('status').textContent).toContain('Choose a capture in the top bar first')
     expect(where()).toBe('/rooms/entrance_hall')
+  })
+})
+
+describe('the polysemy lab', () => {
+  afterEach(() => vi.restoreAllMocks())
+  const listed = () => vi.spyOn(apiClient, 'listLenses').mockResolvedValue(LAB_LENSES.map(lens => answering(lens)))
+  const OWN = '/rooms/polysemy_lab?session=session_1434a9be&lens=tank-k5-n15'
+
+  it("opens the lab's capture and the lens its preset names, in the room's own frame", async () => {
+    const list = listed()
+    renderAt('/rooms/polysemy_lab', WITH_LAB)
+    expect(await screen.findByText('Reading tank-k5-n15')).toBeTruthy()
+    expect(where()).toBe(OWN) // the preset's colour axis, gradient and window are the defaults, so the address stays short
+    expect(list).toHaveBeenCalledWith('session_1434a9be')
+    expect(screen.getByRole('heading', { level: 1, name: 'Polysemy lab' })).toBeTruthy()
+    expect(screen.queryByText('Placeholder')).toBeNull()
+  })
+
+  it("replaces a view of another capture with its own, and keeps a view of its own capture", async () => {
+    listed()
+    const first = renderAt('/rooms/polysemy_lab?session=s1&lens=tank&zoom=12&color=register', WITH_LAB)
+    expect(await screen.findByText('Reading tank-k5-n15')).toBeTruthy()
+    expect(where()).toBe(OWN) // a lab holds its capture: nothing of the other view stays
+    first.unmount()
+    const kept = '/rooms/polysemy_lab?session=session_1434a9be&lens=tank_polysemy_k6_n20&legacy=1&layer=11&color=register'
+    renderAt(kept, WITH_LAB)
+    expect(screen.getByText('Reading tank_polysemy_k6_n20')).toBeTruthy() // at once: nothing to ask
+    expect(where()).toBe(kept)
+  })
+
+  it("opens a preset that names a legacy schema as one, and a capture alone on the lab's own lens", async () => {
+    listed()
+    const old: ShellContext = { ...SHELL, labs: { presets: { polysemy_lab: { ...LAB_REPLY, lens: LAB_REPLY.clustering_schema } }, failed: {} } }
+    const first = renderAt('/rooms/polysemy_lab', old)
+    expect(await screen.findByText('Reading tank_polysemy_k6_n20')).toBeTruthy()
+    expect(where()).toBe('/rooms/polysemy_lab?session=session_1434a9be&lens=tank_polysemy_k6_n20&legacy=1')
+    first.unmount()
+    renderAt('/rooms/polysemy_lab?session=session_1434a9be', WITH_LAB) // from the workshop, with no lens chosen
+    expect(await screen.findByText('Reading tank-k5-n15')).toBeTruthy()
+    expect(where()).toBe(OWN)
+  })
+
+  it("says its view is loading, and why it didn't load", () => {
+    const list = listed()
+    const first = renderAt('/rooms/polysemy_lab?session=s1&lens=tank')
+    expect(screen.getByText("Loading the lab's view…")).toBeTruthy()
+    expect(where()).toBe('/rooms/polysemy_lab?session=s1&lens=tank') // the address waits for the preset
+    first.unmount()
+    renderAt('/rooms/polysemy_lab', { ...SHELL, labs: { presets: {}, failed: { polysemy_lab: 'Error: 502' } } })
+    expect(screen.getByText(/The lab's view didn't load: Error: 502\./)).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'the observatory' }).getAttribute('href')).toBe('/rooms/observatory')
+    expect(list).not.toHaveBeenCalled()
+  })
+
+  it('opens with the terminal folded, unless the character walked in through the terminal', async () => {
+    listed()
+    const foldTerminal = vi.fn()
+    const first = renderAt('/rooms/polysemy_lab', { ...WITH_LAB, foldTerminal })
+    expect(await screen.findByText('Reading tank-k5-n15')).toBeTruthy()
+    expect(foldTerminal).toHaveBeenCalledTimes(1) // once, though the address changed under it
+    first.unmount()
+    renderAt('/rooms/polysemy_lab', { ...WITH_LAB, foldTerminal }, { walked: true })
+    expect(await screen.findByText('Reading tank-k5-n15')).toBeTruthy()
+    expect(foldTerminal).toHaveBeenCalledTimes(1)
   })
 })
 

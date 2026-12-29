@@ -41,18 +41,22 @@ size. The app's files are not edited while a walk runs. Pictures go in
 
 ## State
 
-Approved 2026-12-28. Steps 0 to 3 are done: the reading and the design's particulars; the
+Approved 2026-12-28. Steps 0 to 4 are done: the reading and the design's particulars; the
 backend's read-only route for a lab's preset (`GET /api/institute/labs/<room id>`), served by
-the running backend; the boards' rules as a pure module with its tests; and the department's
-page for all four departments, pictured at both sizes and on the pictures page. The backend is
-closed again. The polysemy lab still shows its placeholder, and a walk into the lab from the
-MUD still opens Layers.
+the running backend; the boards' rules as a pure module with its tests; the department's page
+for all four departments; and the polysemy lab's page with the shell's part, pictured beside
+Layers at both sizes with the MUD closed. The backend is closed again. Every room of the two
+kinds this plan builds has its page. One question is with Andrew (L78): the lab's own `lens`
+commands in the MUD still name the Layers page and the April schema, and the MUD is closed here.
 
 ## In flight
 
-Step 4, the polysemy lab's page and the shell's part: the observatory's body as a shared
-component, the lab's preset fetched once by the shell, the room-following and the `show` rule,
-the top bar's lock, and the preset file's `lens` field (L77).
+Step 5, the walk and the records: `docs/testing/walks/departments.js` at both sizes (the boards
+against the backend's studies, every link, the lab with the MUD closed and walked into as a
+guest with the containers up), then the observatory's and the workshop's walks whole, the report
+`docs/testing/reports/new-app-step-8.md`, the `/app` skill's lines, the documents and the pages.
+In the documents: the design's built state for the departments and the lab, and the wording of
+the requirement that still names the April schema as what the lab opens (MUD-11).
 
 ## Check decisions
 
@@ -79,7 +83,7 @@ shown failing once.
 - [x] 1. The backend's read-only route for a lab's preset, with its test; the backend restarted whole
 - [x] 2. The boards' rules as one pure module, with its test against the real replies
 - [x] 3. The department's page, for all four; the linguistics page pictured from its first cut and put on the pictures page before the lab's page is built
-- [ ] 4. The polysemy lab's page and the shell's part; the preset names the saved lens (L77)
+- [x] 4. The polysemy lab's page and the shell's part; the preset names the saved lens (L77)
 - [ ] 5. The walk at both sizes, the observatory's and the workshop's walks whole, the report with the table of actions for agents, the `/app` skill's lines, the documents and the pages
 
 ## Entries
@@ -274,4 +278,101 @@ as its first section, linguistics before and after first (version `1798524626-6a
 walk in step 5 does that, link by link); the doors' pages (the lab's is step 4, the simulation
 rooms are the next plan); the lens lists refreshing when a lens changes while the page is open
 (the event stream's counter is passed through; the walk does not build a lens from this page).
+
+Committed as `85d048e` and pushed, with step 2's `f5c9360`. The static gate of the MUD passed before the
+commit; its live part was not run (the containers are stopped). The design and plan pages now show
+the three answers as recorded and this step as built.
+
+### 2026-12-28 22:35 PST: step 4 done, the polysemy lab's page and the shell's part
+
+Check decision, as written: `unit` (the pure rules) and `capture (for the owner)`.
+
+**Built.**
+
+- **The lab's page** (`pages/Lab.tsx`, routed from `pages/RoomPage.tsx` as a workbench: the
+  frame keeps only the department's band). It reads the lab's own capture through a lens across
+  all its layers, in the observatory's view. The lens it opens, with its colour axis, gradient
+  and window, is the lab's preset. An address that already names a view of the lab's capture
+  with a lens is kept (a link into the lab, a `show`, a lens chosen in the top bar); any other
+  is replaced by the lab's own, in place, so the back button does not return to a view the lab
+  cannot show. While the preset loads the page says so; if it did not load, it says why and
+  points to the observatory.
+- **The observatory's body as a shared component** (`components/observatory/LensReading.tsx`:
+  the hints and the reading view), used by the observatory's page and the lab's. The rule that
+  a room opens with the terminal folded unless it was walked into is one hook now
+  (`useTerminalFoldedOnOpen` in `components/shell/shellContext.ts`), used by the observatory,
+  the lens workshop and the lab.
+- **The labs' presets, read once by the shell** (`hooks/useLabPresets.ts`,
+  `apiClient.getLabPreset`, the type `LabPreset`): one request for every lab the layout holds,
+  asked again when the event stream connects if it failed, and handed to pages in the shell's
+  context (`labs`).
+- **The shell's rules** (`utils/rooms.ts`, `utils/labPreset.ts`, `pages/MUDApp.tsx`,
+  `components/shell/TopBar.tsx`). On a room page a walk into the lab follows the character to
+  the lab's page, as into any room; the preset the MUD sends is loaded where the viewer is only
+  on Layers and Build (`presetHere`). A `show` that names no page, sent while the lab's page is
+  open, stays in the lab when it names the lab's capture and opens in the observatory when it
+  names another (`showPath`). The capture is locked on the lab's page, with the MUD closed too,
+  and wherever the page is while the character stands in a lab (`locksCapture`). The top bar
+  shows the pickers on the lab's page (`readsLens`).
+- **The preset file** (`data/labs/polysemy_tank.yaml`) gained `lens: tank-k5-n15` (L77), with
+  its two `clustering_schema` fields as they were. The backend reads the file at each request,
+  so the running backend served the new field at once; one assert in
+  `backend/tests/test_institute.py` holds it. No backend code changed.
+- **The lab's line left `NOT_BUILT`.** It was the last room with a view of the old app doing
+  its job meanwhile, so that field and the placeholder's button for it went too (removed with
+  the lab's placeholder: the "Open Layers" button on the lab's old page). Layers and Build stay
+  in the top bar.
+
+**What the reading found, for Andrew (L78).** In the lab's room in the MUD, `lens show <name>`
+and the end of `lens build` send the app a `show` that names the Layers page (Build for a
+mass-mean axis), and a command that names a page gets it. So from the lab's page those two
+still open Layers, as they did before this step. The lab's `lens` line also still names the
+April schema. Both are in `mud/game/commands/institute/commands.py` and the MUD's own tests,
+which this plan keeps closed. The app's side is ready: a `show` of the lab's capture that names
+no page stays in the lab. Put to him as L78 with the lines it would take.
+
+**Particulars added while building (Claude's; for the report's list).**
+
+- Walked into through the terminal, the lab's page leaves the terminal as it is, as the
+  observatory and the workshop do; opened by a link or the map, it folds it. The original
+  folded the terminal whenever the lab was entered. This follows the plan's rule that the shell
+  opens the lab's page as it opens any room's.
+- A view of the lab's capture is kept only with a lens named; a link that names the capture
+  alone (from the workshop with no lens chosen) opens the lab's own lens.
+- Choosing no lens in the top bar while in the lab brings back the lab's own view.
+- A lens the capture's list does not hold is asked for as a lens, and the reading view says
+  what it cannot load; the old code took an unlisted name for a legacy schema.
+
+**Checks.** `unit`: `utils/rooms.test.ts` and `utils/labPreset.test.ts`, 24 tests, with the
+polysemy lab's real preset reply and two of its capture's real lens entries as the fixture
+(`test/instituteReplies.ts`): which page a walk into the lab opens, at login too; where a
+`show` opens from the lab's page, from other rooms and by name; when the capture is locked;
+where the pickers show; the preset as a view, a legacy schema known from the list, an address
+kept or replaced; the MUD's preset only on the old pages. `pages/rooms.test.tsx`, five new
+tests of the page: the preset opened in the room's frame, another capture's view replaced and
+the lab's own kept, a preset naming a legacy schema, the loading and failure lines, the
+terminal's fold. Six rules were switched off in turn (the show staying in the lab, the lock,
+the pickers, the preset only on the old pages, the lens named, the legacy flag from the list):
+each time the tests failed, one or two of them, and passed again with the file put back. The
+placeholder's test now uses a simulation room; the three test shells gained `labs`. The app's
+whole suite: 669 passed (was 659). Types, lint and the build clean. The backend's
+`tests/test_institute.py`: 23 passed.
+`capture (for the owner)`: `.playwright-mcp/lab-pictures.js`, with the MUD closed, at 1600 by
+900 and 1280 by 800: the lab's page on arriving (`screens/new-app/departments/new/
+polysemy_lab-arriving-<width>.png`) beside Layers on the same capture and lens
+(`original/layers-saved-lens-<width>.png`). Read from the pages: the lab's address is
+`/rooms/polysemy_lab?session=session_1434a9be&lens=tank-k5-n15`, the capture locked and the
+lens free at both sizes, the terminal folded; on Layers the capture is free. Seen live in the
+same run: another capture's view in the lab's address was replaced by the lab's own; a `show`
+of the lab's capture with `tank-k5-pca50` coloured by register stayed in the lab (pictured);
+a `show` of the framing capture opened in the observatory. No request refused, no page error.
+All five pictures were looked at.
+
+**Not tested, and why:** walking into the lab through the MUD (the containers are stopped; the
+rule is unit-tested and step 5's walk does it as a guest with the containers up); the lab's
+`lens` commands from the lab's page (they need the MUD, and L78 is about them); the preset
+asked again after a failure when the event stream connects (the hook follows the layout's,
+which the entrance hall's walk covered; not walked here); the jump box's `lens show` from the
+lab's page, which opens the observatory as from any room (a suggestion for the report: keep it
+in the lab for the lab's capture).
 

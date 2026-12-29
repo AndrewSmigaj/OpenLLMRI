@@ -83,7 +83,7 @@ const LAYOUT: InstituteLayout = {
 const SHELL = {
   room: null, events: { jobs: {}, lensRevision: 0, open: true },
   institute: { report: { layout: LAYOUT, problems: [], error: null }, failed: '' },
-  roster: { report: null, failed: '' }, foldTerminal: () => {},
+  roster: { report: null, failed: '' }, labs: { presets: {}, failed: {} }, foldTerminal: () => {},
 } as unknown as ShellContext
 const VISITOR = { ...SHELL, room: { role: 'visitor' } } as unknown as ShellContext
 

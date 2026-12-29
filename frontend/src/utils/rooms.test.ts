@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import type { AppRoom, InstituteLayout, InstituteRoom } from '../types/institute'
+import type { AppRoom, InstituteLayout, InstituteRoom, LabPresets } from '../types/institute'
+import { LAB_REPLY } from '../test/instituteReplies'
 import { DEPARTMENT_ACCENTS, KIND_ACCENTS, NEUTRAL_ACCENT, accentOf } from '../theme/accents'
 import { roomFill } from './instituteMap'
-import { APP_ROOM_NAMES, NOT_BUILT, findRoom, followRoom, goFor, hasPage, observatoryPath, onWorkshop, pageRoom, readsLens,
-  roomLocation, roomPath, showPath, showView, workshopPath } from './rooms'
+import { APP_ROOM_NAMES, NOT_BUILT, findRoom, followRoom, goFor, hasPage, locksCapture, observatoryPath, onLab, onWorkshop,
+  pageRoom, readsLens, roomLocation, roomPath, showPath, showView, workshopPath } from './rooms'
 
 const room = (id: string, extra: Partial<InstituteRoom> = {}): InstituteRoom => ({
   id, name: id, area: [0, 0, 0, 0], summary: '', opens: null, department: null, corridor: false, notes: [], stairs: null, preset: null,
@@ -26,6 +27,9 @@ const LAYOUT: InstituteLayout = {
   ],
 }
 
+// The test building's lab with the polysemy lab's real preset
+const LABS: LabPresets = { dept_b_lab: { ...LAB_REPLY, room: 'dept_b_lab' } }
+
 describe('room pages', () => {
   it('gives a page to every room that opens an app room, and none to the rest', () => {
     expect(LAYOUT.rooms.filter(hasPage).map(r => r.id)).toEqual(['hall', 'public', 'dept_b', 'dept_b_sim', 'dept_b_lab', 'obs', 'shop'])
@@ -44,7 +48,7 @@ describe('room pages', () => {
     const kinds: AppRoom[] = ['entrance', 'simulation', 'department', 'lab', 'observatory', 'workshop', 'library', 'studies',
       'meeting', 'cold_storage']
     for (const kind of kinds) expect(APP_ROOM_NAMES[kind]).toBeTruthy()
-    const built: AppRoom[] = ['entrance', 'cold_storage', 'studies', 'observatory', 'workshop', 'department'] // steps 2, 4, 5, 6, 7 and 8
+    const built: AppRoom[] = ['entrance', 'cold_storage', 'studies', 'observatory', 'workshop', 'department', 'lab'] // steps 2, 4, 5, 6, 7 and 8
     for (const kind of built) expect(NOT_BUILT[kind]).toBeUndefined()
     for (const kind of kinds.filter(k => !built.includes(k))) expect(NOT_BUILT[kind]?.when).toBeTruthy()
   })
@@ -57,17 +61,31 @@ describe('where a lens is read', () => {
     expect(observatoryPath({ ...LAYOUT, rooms: LAYOUT.rooms.filter(r => r.opens !== 'observatory') })).toBe('/layers')
   })
 
-  it('shows the pickers on the observatory, Layers and Build, and on no other room', () => {
-    for (const path of ['/layers', '/build', '/rooms/obs', '/rooms/shop']) expect(readsLens(path, LAYOUT)).toBe(true)
-    expect(readsLens('/rooms/shop', null)).toBe(false)
-    for (const path of ['/rooms/hall', '/rooms/dept_b_lab']) expect(readsLens(path, LAYOUT)).toBe(false)
-    expect(readsLens('/rooms/obs', null)).toBe(false)
+  it("shows the pickers on the observatory, the workshop, a lab's page, Layers and Build, and on no other room", () => {
+    for (const path of ['/layers', '/build', '/rooms/obs', '/rooms/shop', '/rooms/dept_b_lab']) expect(readsLens(path, LAYOUT)).toBe(true)
+    for (const path of ['/rooms/shop', '/rooms/obs', '/rooms/dept_b_lab']) expect(readsLens(path, null)).toBe(false)
+    for (const path of ['/rooms/hall', '/rooms/dept_b', '/rooms/dept_b_sim']) expect(readsLens(path, LAYOUT)).toBe(false)
     expect(readsLens('/layers', null)).toBe(true)
+  })
+
+  it("knows a lab's page, and locks the capture there and wherever the character stands in a lab", () => {
+    expect(onLab('/rooms/dept_b_lab', LAYOUT)).toBe(true)
+    for (const path of ['/rooms/dept_b', '/rooms/obs', '/rooms/kitchen', '/layers']) expect(onLab(path, LAYOUT)).toBe(false)
+    expect(onLab('/rooms/dept_b_lab', null)).toBe(false)
+    expect(locksCapture('/rooms/dept_b_lab', LAYOUT, undefined)).toBe(true) // the MUD closed: the page still holds it
+    expect(locksCapture('/rooms/dept_b_lab', LAYOUT, 'micro_world')).toBe(true)
+    expect(locksCapture('/layers', LAYOUT, 'micro_world')).toBe(true) // walked into the lab while on Layers
+    expect(locksCapture('/build', null, 'micro_world')).toBe(true)
+    expect(locksCapture('/rooms/obs', LAYOUT, 'observatory')).toBe(false)
+    expect(locksCapture('/rooms/shop', LAYOUT, undefined)).toBe(false)
+    expect(locksCapture('/layers', LAYOUT, 'room')).toBe(false)
   })
 
   it('opens a show command in the workspace it names', () => {
     expect(showPath('build', '/rooms/hall', LAYOUT)).toBe('/build')
-    expect(showPath('layers', '/rooms/hall', LAYOUT)).toBe('/layers') // the lab's own command asks for Layers
+    expect(showPath('layers', '/rooms/hall', LAYOUT)).toBe('/layers')
+    // the MUD's `lens show` in a lab asks for Layers by name, so it gets Layers from the lab's page too
+    expect(showPath('layers', '/rooms/dept_b_lab', LAYOUT, LAB_REPLY.session_id, LABS)).toBe('/layers')
     expect(showPath('observatory', '/layers', LAYOUT)).toBe('/rooms/obs')
     expect(showPath('observatory', '/layers', null)).toBe('/layers')
     expect(showPath('workshop', '/layers', LAYOUT)).toBe('/rooms/shop')
@@ -88,8 +106,21 @@ describe('where a lens is read', () => {
     expect(showPath(undefined, '/rooms/shop', LAYOUT)).toBe('/rooms/shop') // the workshop reads a lens too
     expect(showPath(undefined, '/layers', LAYOUT)).toBe('/layers')
     expect(showPath(undefined, '/build', LAYOUT)).toBe('/layers')
-    expect(showPath(undefined, '/rooms/dept_b_lab', LAYOUT)).toBe('/layers') // a lab keeps Layers until its own page
     expect(showPath(undefined, '/rooms/hall', null)).toBe('/layers')
+    expect(showPath(undefined, '/rooms/kitchen', LAYOUT)).toBe('/layers') // no such room
+  })
+
+  it("keeps a show command in a lab when it names the lab's capture, and opens any other in the observatory", () => {
+    const lab = '/rooms/dept_b_lab'
+    expect(showPath(undefined, lab, LAYOUT, LAB_REPLY.session_id, LABS)).toBe(lab)
+    expect(showPath(undefined, lab, LAYOUT, 'session_673360a5', LABS)).toBe('/rooms/obs') // a lab holds its capture
+    expect(showPath(undefined, lab, LAYOUT, '', LABS)).toBe('/rooms/obs') // no capture named
+    expect(showPath(undefined, lab, LAYOUT, LAB_REPLY.session_id, {})).toBe('/rooms/obs') // its preset didn't load
+    expect(showPath(undefined, lab, LAYOUT)).toBe('/rooms/obs')
+    // the lab's capture named from another room opens where that room's views open
+    expect(showPath(undefined, '/rooms/hall', LAYOUT, LAB_REPLY.session_id, LABS)).toBe('/rooms/obs')
+    expect(showPath(undefined, '/rooms/shop', LAYOUT, LAB_REPLY.session_id, LABS)).toBe('/rooms/shop')
+    expect(showPath('observatory', lab, LAYOUT, LAB_REPLY.session_id, LABS)).toBe('/rooms/obs') // asked for by name
   })
 
   it("reads a show command's view from defaults, and its folded panels with care", () => {
@@ -142,11 +173,17 @@ describe('moving rooms both ways', () => {
     expect(followRoom({ room: 'public' }, '/layers', LAYOUT)).toEqual({}) // Layers stays
     expect(followRoom({ room: 'public' }, '/rooms/hall', null)).toEqual({})
     expect(followRoom({ room: null }, '/rooms/hall', LAYOUT)).toEqual({})
+    // a lab is followed like any room with a page: its page loads the lab's view itself
+    expect(followRoom({ room: 'dept_b_lab' }, '/rooms/dept_b', LAYOUT)).toEqual({ open: 'dept_b_lab' })
+    expect(followRoom({ room: 'dept_b_lab' }, '/rooms/dept_b_lab', LAYOUT)).toEqual({})
+    expect(followRoom({ room: 'dept_b_lab' }, '/layers', LAYOUT)).toEqual({}) // the old pages take its preset where they are
   })
 
   it("at login, moves the character to the page's room instead of jumping", () => {
     expect(followRoom({ room: 'hall', login: true }, '/rooms/dept_b', LAYOUT)).toEqual({ go: 'dept_b' })
     expect(followRoom({ room: 'hall', login: true }, '/rooms/hall', LAYOUT)).toEqual({})
+    expect(followRoom({ room: 'hall', login: true }, '/rooms/dept_b_lab', LAYOUT)).toEqual({ go: 'dept_b_lab' })
+    expect(followRoom({ room: 'dept_b_lab', login: true }, '/rooms/obs', LAYOUT)).toEqual({ go: 'obs' }) // logged in standing in the lab
     expect(followRoom({ room: 'hall', login: true }, '/rooms/kitchen', LAYOUT)).toEqual({}) // no such room
     expect(followRoom({ room: 'hall', login: true }, '/build', LAYOUT)).toEqual({})
   })

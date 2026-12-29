@@ -4,11 +4,11 @@
 // reload or a `show` command reopens the room as it was. The room opens with the terminal folded, as
 // the observatory does; walked into through the terminal, it leaves the terminal as it is.
 import { useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Button } from '../components/controls'
 import RoomHint from '../components/rooms/RoomHint'
 import { FoldStack, PanelLine, STRIP, SideStrip } from '../components/rooms/panels'
-import { useShell, type Arrival } from '../components/shell/shellContext'
+import { useShell, useTerminalFoldedOnOpen } from '../components/shell/shellContext'
 import LensBench from '../components/workshop/LensBench'
 import LensList from '../components/workshop/LensList'
 import { useCaptureLenses } from '../hooks/useCaptureLenses'
@@ -22,11 +22,9 @@ const LIST = 'Lenses'
 
 export default function Workshop() {
   const [view, update] = useViewState()
-  const { room, foldTerminal, institute } = useShell()
+  const { room, institute } = useShell()
   const navigate = useNavigate()
-  const walked = (useLocation().state as Arrival | null)?.walked === true
-  // once, when the room opens: the terminal opened by hand afterwards stays open
-  useEffect(() => { if (!walked) foldTerminal() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useTerminalFoldedOnOpen()
   const capture = useCaptureLenses(view.session)
   const [listFolded, setListFolded] = useState(false)
   const [rebuildFrom, setRebuildFrom] = useState<LensSummary | null>(null) // the lens the build form starts from

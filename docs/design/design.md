@@ -101,6 +101,27 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
+### L78. The lab's `lens` commands in the MUD [Open]
+
+Status: as in the original if left as it is; changed (waiting for a decision) if opened. The
+polysemy lab now has its own page in the app: it reads the lab's capture through the saved lens
+`tank-k5-n15` (L77), in the observatory's view, with the capture locked, whether the MUD is
+running or closed. Two things in the lab's room in the MUD still point at the old app, and the
+departments' plan keeps the MUD's code closed. First, `lens show <name>`, and `lens build` once
+its lens is built, tell the app to open the lens on the Layers page by name, so typed while the
+lab's page is open they leave it for Layers, as they did before. The app's side is ready: a
+view of the lab's capture that names no page stays in the lab. Second, `lens` on its own still
+says the lab shows `tank_polysemy_k6_n20`, the legacy schema of April. Mending both is about
+five lines of the lab's command (`mud/game/commands/institute/commands.py`: no page named for a
+lens with nodes, and the line reading the preset's `lens` field) and three lines of its test. A
+mass-mean axis would keep opening in Build, and a reader who walks into the lab while on Layers
+or Build would keep getting the April schema there, both until the old views retire
+[ROOM-21, APP-21].
+
+- ( ) Open the MUD for these lines now: the lab's commands open on the lab's page and name the saved lens (recommended)
+- ( ) Leave the MUD as it is until the old views retire
+- ( ) Other
+
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -2514,6 +2535,9 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-28:** one question put to Andrew from building the polysemy lab's page (L78): whether
+  to open the MUD for the few lines that make the lab's own `lens` commands open on the lab's
+  page and name the saved lens [ROOM-21, APP-21].
 - **2026-12-28:** Andrew's answers to L75, L76 and L77 written in: the departments are built by
   their plan, the backend opened for the one read-only route that serves a lab's settings; a
   department's "recent results" board lists the newest lenses of its studies, with their dates
@@ -3097,4 +3121,7 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
       their dates and held-out scores [ROOM-15].
     - L77: the polysemy lab opens the saved lens `tank-k5-n15`; the legacy schema stays in
       the lens picker until the retirement decides the legacy schemas' fate [ROOM-21].
-  - open: the standing last question (L25).
+  - Claude's own, from building the lab's page, put to him as L78: whether to open the MUD for
+    the lab's `lens` commands, which still name the Layers page and the April schema
+    [ROOM-21, APP-21].
+  - open: L78, and the standing last question (L25).

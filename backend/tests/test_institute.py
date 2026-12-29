@@ -157,7 +157,7 @@ def test_the_polysemy_lab_serves_its_own_file() -> None:
     for field, value in file["viz_preset"].items():
         assert served["viz_preset"][field] == value
     assert served["viz_preset"]["primary_axis"] == "label" and served["viz_preset"]["gradient"] == "red-blue"
-    assert served["lens"] == (file.get("lens") or file["viz_preset"]["clustering_schema"])
+    assert served["lens"] == file["lens"] == "tank-k5-n15"  # the saved lens the lab's page opens
 
 
 def test_the_lens_a_lab_opens(tmp_path: Path) -> None:

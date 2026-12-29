@@ -17,7 +17,7 @@ import type {
 import type { AnalystTests, Card, QuestionAnswer } from '../types/cards';
 import type { BroughtRecord } from '../types/brought';
 import type { LensNetwork } from '../types/network';
-import type { InstituteLayoutReport, RosterReport } from '../types/institute';
+import type { InstituteLayoutReport, LabPreset, RosterReport } from '../types/institute';
 import type { StudyEntry } from '../types/studies';
 
 export const API_BASE_URL = 'http://localhost:8000/api';
@@ -459,6 +459,10 @@ class ConceptMriApiClient {
 
   async getInstituteRoster(): Promise<RosterReport> {
     return this.request<RosterReport>('/institute/roster');
+  }
+
+  async getLabPreset(roomId: string): Promise<LabPreset> {
+    return this.request<LabPreset>(`/institute/labs/${encodeURIComponent(roomId)}`);
   }
 
   // --- Studies (docs/studies/<id>/study.yaml) ---

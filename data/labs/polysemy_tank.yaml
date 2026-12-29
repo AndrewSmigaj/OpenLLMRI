@@ -1,14 +1,20 @@
-# The polysemy lab: entering its room in the MUD loads this session and clustering into the app's
-# panels, for researchers and visitors alike. The lab room (mud/game/typeclasses/institute/rooms.py)
-# reads this file each time someone enters, and sends it to the app in its room_entered message.
+# The polysemy lab's view. The app's page for the lab opens this capture and `lens`, with the
+# settings below, for researchers and visitors alike; the backend serves the file to it
+# (GET /api/institute/labs/polysemy_lab). The lab room in the MUD
+# (mud/game/typeclasses/institute/rooms.py) reads the file each time someone enters, and sends the
+# capture, `clustering_schema` and the settings to the app in its room_entered message.
 
 name: Polysemy Lab
 description: >
   A lab dedicated to polysemous words, tokens that shift meaning with their context. The panels show
   how the model routes the same surface form differently. (Placeholder description.)
 
-# The capture and clustering shown
+# The capture the lab holds, and the lens the lab's page in the app opens on it
 session_id: session_1434a9be
+lens: tank-k5-n15
+
+# What the old Layers and Build pages open when someone walks in while on them, until they retire
+# (the same name stands in viz_preset below; the MUD sends both)
 clustering_schema: tank_polysemy_k6_n20
 
 # What `lens build` uses unless told otherwise: k, the UMAP neighbours and its dimensions

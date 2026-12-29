@@ -2,7 +2,7 @@
 // /rooms/<room id>; the lounge, the scaffold studio and the corridors are places in the MUD only.
 // Moving between rooms keeps the lens view's state in the address, so the observatory, Layers and
 // Build reopen as they were left. Pure, so it is unit-tested.
-import type { AppRoom, InstituteLayout, InstituteRoom } from '../types/institute'
+import type { AppRoom, InstituteLayout, InstituteRoom, LabPresets } from '../types/institute'
 import { DEFAULT_VIEW, parseView, readFolds, readOpen, viewQuery, type ViewState } from '../hooks/useViewState'
 
 export const HALL_PATH = '/rooms/entrance_hall'
@@ -30,15 +30,12 @@ export const APP_ROOM_NAMES: Record<AppRoom, string> = {
   studies: 'the studies room', meeting: 'the meeting room', cold_storage: 'the cold storage room',
 }
 
-// Rooms whose pages are placeholders: what builds each, and which of today's views does its job
-// meanwhile. Each step that builds a room removes its line.
+// Rooms whose pages are placeholders, and what builds each. Each step that builds a room removes its line.
 export interface NotBuilt {
   when: string
-  today?: { path: '/layers' | '/build'; name: string }
 }
 
 export const NOT_BUILT: Partial<Record<AppRoom, NotBuilt>> = {
-  lab: { when: 'step 8 of the new app', today: { path: '/layers', name: 'Layers' } },
   simulation: { when: 'step 9 of the new app' },
   library: { when: 'step 10 of the new app' },
   meeting: { when: "the AI scientists' meetings (slice 11)" },
@@ -70,26 +67,43 @@ export function workshopPath(layout: InstituteLayout | null): string {
 export const onWorkshop = (pathname: string, layout: InstituteLayout | null) =>
   layout !== null && pathname === workshopPath(layout)
 
+// Whether the page is a lab's: a lab reads its own capture through a lens, on its own page (ROOM-21)
+export function onLab(pathname: string, layout: InstituteLayout | null): boolean {
+  const page = pageRoom(pathname)
+  return page !== null && layout !== null && findRoom(layout, page)?.opens === 'lab'
+}
+
 // Whether a page reads a capture and a lens, so the top bar shows their pickers
 export function readsLens(pathname: string, layout: InstituteLayout | null): boolean {
-  return pathname === LAYERS || pathname === BUILD
+  return pathname === LAYERS || pathname === BUILD || onLab(pathname, layout)
     || (layout !== null && (pathname === observatoryPath(layout) || pathname === workshopPath(layout)))
 }
+
+// Whether the capture can't be changed (ROOM-14): a lab holds its capture. That is so on a lab's
+// page, with the MUD closed too, and wherever the page is while the character stands in a lab (the
+// old pages, when someone walks in while on them).
+export const locksCapture = (pathname: string, layout: InstituteLayout | null, roomType: string | undefined) =>
+  roomType === 'micro_world' || onLab(pathname, layout)
 
 // Where a `show` command opens its view (APP-16). A command that names a workspace gets it: `build`,
 // `layers`, `observatory` or `workshop`. One that names none opens where the viewer is: in the
 // workshop from the workshop's page, in the observatory from any other room's page, in Layers from
-// Layers or Build. A lab's page keeps Layers until the lab reads its own lens: the observatory's page
-// would walk the character out of the lab.
-export function showPath(workspace: string | undefined, pathname: string, layout: InstituteLayout | null): string {
+// Layers or Build. From a lab's page, a view of the lab's own capture stays in the lab, which reads
+// it; a view of another capture opens in the observatory, since a lab holds its capture. `session`
+// is the capture the command names, and `labs` the labs' presets.
+export function showPath(
+  workspace: string | undefined, pathname: string, layout: InstituteLayout | null, session = '', labs: LabPresets = {},
+): string {
   if (workspace === 'build') return BUILD
   if (workspace === 'observatory') return observatoryPath(layout)
   if (workspace === 'workshop') return workshopPath(layout)
   if (workspace === 'layers' || !layout) return LAYERS
   const page = pageRoom(pathname)
   const here = page === null ? null : findRoom(layout, page)
-  if (here?.opens === 'workshop') return workshopPath(layout)
-  return here && here.opens !== 'lab' ? observatoryPath(layout) : LAYERS
+  if (!here) return LAYERS
+  if (here.opens === 'workshop') return workshopPath(layout)
+  if (here.opens === 'lab' && session !== '' && labs[here.id]?.session_id === session) return roomPath(here.id)
+  return observatoryPath(layout)
 }
 
 // The view a `show` command names, from defaults. Its values come from outside, so the folded panels
@@ -101,8 +115,9 @@ export function showView(state: Record<string, unknown>): ViewState {
 // What the app does when the MUD says the character entered a room (ARCH-12, ROOM-9). While the app
 // shows a room page it follows the character into rooms that have pages; a corridor or the lounge
 // leaves the page as it is. At login it doesn't jump: the character goes to the page's room instead,
-// so a link to a room keeps working. On Layers and Build it does nothing (a lab's preset is handled
-// apart). `go` is the room to move the character to; `open` the page to show.
+// so a link to a room keeps working. A lab is a room like the others here: its page opens, and the
+// page itself loads the lab's view. On Layers and Build it does nothing (there a lab's preset is
+// handled apart: utils/labPreset.ts). `go` is the room to move the character to; `open` the page to show.
 export function followRoom(
   entered: { room?: string | null; login?: boolean }, pathname: string, layout: InstituteLayout | null,
 ): { go?: string; open?: string } {

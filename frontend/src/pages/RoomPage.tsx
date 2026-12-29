@@ -2,7 +2,8 @@
 // hall has its map and the greeter; the observatory reads a lens across its layers; the lens workshop
 // makes and judges a capture's lenses; the studies room has every study; the cold storage room has the
 // cards of everyone waiting there; a department has its scientists on duty, its boards and the study
-// chosen; the other rooms are placeholders until the new app's step that builds each.
+// chosen; a lab reads its own capture through its lens; the other rooms are placeholders until the
+// new app's step that builds each.
 // A room in the MUD only, or an id the layout doesn't hold, gets a short answer.
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useShell } from '../components/shell/shellContext'
@@ -12,10 +13,15 @@ import WorkingHere from '../components/institute/WorkingHere'
 import ColdStorage from './ColdStorage'
 import Department from './Department'
 import StudiesRoom from './StudiesRoom'
+import type { InstituteRoom } from '../types/institute'
 import { HALL_PATH, findRoom, hasPage, viewSearch } from '../utils/rooms'
 import EntranceHall from './EntranceHall'
+import Lab from './Lab'
 import Observatory from './Observatory'
 import Workshop from './Workshop'
+
+// The rooms whose panels need all of the window's height: their frame keeps only the accent band
+const WORKBENCHES: InstituteRoom['opens'][] = ['observatory', 'workshop', 'lab']
 
 function Answer({ children, pick }: { children: React.ReactNode; pick?: string }) {
   const { search } = useLocation()
@@ -47,8 +53,9 @@ export default function RoomPage() {
     return <Answer pick={room.id}>The {room.name.toLowerCase()} is {what} in the MUD, with no page in the app.</Answer>
   }
   return (
-    <RoomFrame layout={layout} room={room} workbench={room.opens === 'observatory' || room.opens === 'workshop'}>
+    <RoomFrame layout={layout} room={room} workbench={WORKBENCHES.includes(room.opens)}>
       {room.opens === 'observatory' ? <Observatory />
+        : room.opens === 'lab' ? <Lab room={room} />
         : room.opens === 'workshop' ? <Workshop />
         : room.opens === 'entrance' ? <EntranceHall layout={layout} problems={report.problems} roomId={room.id} roster={roster.report} />
         : room.opens === 'studies' ? <StudiesRoom layout={layout} />
