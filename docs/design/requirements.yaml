@@ -4411,6 +4411,19 @@ requirements:
   source: L45.2
   from: []
   section: design.md#sets
+- id: ORDER-29
+  text: >-
+    After the library's first shelf, research agents add many more pieces; each run needs
+    Andrew's yes, with its model and its cost said first (the standing rule on agents). A map
+    of concepts comes later: the concepts in a set of papers and articles gathered and drawn as
+    clusters, as the conceptual exploration does, so that a person can see them. Both are on
+    the roadmap and in no plan yet.
+  status: decided
+  built: no
+  dates: [2026-12-29]
+  source: L82; L83
+  from: []
+  section: design.md#rooms
 # ---- Claude's final read of 2026-10-07, and the open question ----
 - id: DOC-17
   text: >-
@@ -4501,13 +4514,15 @@ requirements:
   section: design.md#rooms
 - id: ROOM-5
   text: >-
-    The library holds the papers and articles we write; a study's sets, captures and lenses are seen
-    with the study, in the studies room (Claude's reading of the same note). It sits at the front,
-    where visitors can go.
+    The library is the institute's shared shelf. It holds the papers and articles written here,
+    and it gathers papers, findings, guides and other writing that the AIs should have at hand
+    without searching for it, other authors' work included; people read it too. A study's sets,
+    captures and lenses are seen with the study, in the studies room (Claude's reading of the
+    note of 2026-10-27). It sits at the front, where visitors can go.
   status: decided
   built: no
-  dates: [2026-10-11, 2026-10-27]
-  source: message (2026-10-27); Claude's earlier library (2026-10-11) replaced
+  dates: [2026-10-11, 2026-10-27, 2026-12-29]
+  source: message (2026-10-27); Claude's earlier library (2026-10-11) replaced; L82
   from: []
   section: design.md#rooms
 - id: ROOM-6
@@ -4977,6 +4992,34 @@ requirements:
   source: Claude (the plan docs/plans/new-app-step-7.md); L60; L61; L64; L65
   from: []
   section: design.md#workshop
+- id: ROOM-39
+  text: >-
+    The library lays out the areas of each field the institute works in (mechanistic
+    interpretability, linguistics and others) for every team, and is not kept inside a
+    department. Its first shelf is the institute's two finished papers and ten of the most
+    influential pieces of mechanistic interpretability. Claude's, from planning it: the
+    library's sections are those areas; a piece is one file, with a digest written to be read
+    by an agent; another author's piece is held as a digest and a link, not as its text; which
+    two papers and which ten pieces (L85).
+  status: decided
+  built: no
+  dates: [2026-12-29]
+  source: L82; L83; Claude (the plan docs/plans/new-app-step-10.md)
+  from: []
+  section: design.md#rooms
+- id: ROOM-40
+  text: >-
+    The library is read mostly through its own page, and the MUD has a text way to it as well,
+    simple to use and carefully built: the library has sections, they and their pieces are
+    listed in the MUD, and the page shows what is opened there. Claude's, from planning it:
+    four commands (the map of sections, one section's pieces, one piece with its digest, a
+    search), open to visitors, read through the backend; their names wait for Andrew (L86).
+  status: decided
+  built: no
+  dates: [2026-12-29]
+  source: L84; Claude (the plan docs/plans/new-app-step-10.md)
+  from: []
+  section: design.md#rooms
 
 # ---- ARCH: architecture decisions (the plans Andrew approved, and Claude's new proposals) ----
 - id: ARCH-1

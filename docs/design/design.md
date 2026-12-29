@@ -101,56 +101,44 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L82. The library: go ahead with the plan? [Open]
+### L85. The library's first shelf, as Claude chose it [Open]
 
-Status: planned, nothing built (waiting for a decision). The plan is
-`docs/plans/new-app-step-10.md`, and in short on the plan page under "The library: the plan".
-There is no page to carry over: today the library is a placeholder in the app and a room with
-one line of description in the MUD, and the writing is scattered over three folders. The plan
-adds one catalogue file that names each piece where its file already is, and a page shaped like
-the studies room's. The shelf is on the left, papers and then articles. Beside it is the piece
-chosen: its card (title, authors, date, status, its study, a short note) and the piece itself.
-An article is drawn in the room, as a study's notes are. A paper is shown in the browser's own
-PDF reader, with a link that opens it in its own tab. Nothing is written from the page: a piece
-is added by its file and its entry in the catalogue. The plan asks for the backend to be opened
-for four read-only routes: the catalogue, one piece, its text and its file, so that an agent
-reads the same pieces. A sketch of the page is in the plan [ROOM-5, ROOM-12, LENS-59].
+Status: new (approved on 2026-12-29; which pieces is Claude's reading and choice, and waits for
+a look). Andrew's answer puts on the first shelf the institute's two finished papers and ten of
+the most influential pieces of mechanistic interpretability. Claude reads the two papers as the
+two the README names: the September 2026 preprint on context shift, and the March 2026 paper
+that introduced the platform, with a caution that its wording (basins) is older than the
+design. The July 2025 paper on concept trajectory analysis is left off, and joins by one file
+if he says. The ten, by year: "Zoom In: An Introduction to Circuits" (2020); "A Mathematical
+Framework for Transformer Circuits" (2021); "In-context Learning and Induction Heads" (2022);
+"Toy Models of Superposition" (2022); "Interpretability in the Wild", the circuit for indirect
+object identification (2022); "Locating and Editing Factual Associations in GPT" (2022);
+"Progress measures for grokking via mechanistic interpretability" (2023); "Towards
+Monosemanticity" (2023); "Scaling Monosemanticity" (2024); "On the Biology of a Large Language
+Model" (2025). Each piece gets a digest written by Claude and read against its source. A piece
+by other authors is held as that digest and a link, not as its text, because the repository is
+public [ROOM-39].
 
-- ( ) Go ahead as planned, with the read-only routes in the backend (recommended)
-- ( ) Go ahead, and stop after the first picture and the shelf notes for my look before the rest
-- ( ) Go ahead with a link that opens each paper in its own tab, and no PDF reader in the room
+- ( ) Keep the shelf as chosen (recommended)
+- ( ) The two papers are the September preprint and the July 2025 paper; keep the ten
+- ( ) All three papers, and the ten
 - ( ) Other
 
-### L83. What goes on the library's first shelf [Open]
+### L86. The names of the MUD library's commands [Open]
 
-Status: new (waiting for a decision). The repository holds twelve pieces of writing of this
-kind, and the plan lists each with a verdict. Claude's proposal for the first shelf is four of
-them. Three are papers: the September 2026 preprint on context shift; the March 2026 paper that
-introduced the platform, marked as an earlier record whose wording (basins) is older than the
-design; and the July 2025 paper on concept trajectory analysis, marked as earlier work. One is
-an article, Claude's of May 2026 on two probes and a correction. Left out for now are Claude's
-three working drafts of April and May 2026, which nobody has reviewed: the library is at the
-front, where visitors read, and a draft would be read there as a finding. Each joins by one
-entry in the catalogue when it is ready. Also left out are the five pieces that a later one
-replaced [ROOM-5].
+Status: new (approved on 2026-12-29: a text way to the library, with sections; the names wait
+for a decision). The original has none: the MUD's library is a room with one line of
+description. Four commands are planned. The first prints the map of sections. With a section's
+number or name it prints that section's pieces, and the app's page shows the section. The
+third prints one piece's card and digest, and the page opens the piece. The fourth searches.
+Everyone may use them, visitors too. The names are Claude's suggestions. The recommended ones
+follow the simulation rooms, where `scenarios` lists the sets and, with a set's name, what is
+inside it. The build uses the recommended names until Andrew says; a name is one line to change
+[ROOM-40].
 
-- ( ) The three papers and the newest article; the drafts wait (recommended)
-- ( ) Those four, and the three working drafts on a shelf of their own, marked as drafts
-- ( ) Only what was written with this software: the September preprint, the March paper and the article
-- ( ) Other
-
-### L84. A shelf in the MUD's library [Open]
-
-Status: new (waiting for a decision). As in the original, the MUD's library is a room with one
-line of description and nothing in it. Claude's proposal puts a shelf in the room: `look shelf`
-lists the pieces by kind, each with its authors, year, status and short note, read from the same
-catalogue as the app's page. It is to the library what the board is to the studies room.
-Reading a piece itself stays in the app, whose page opens when a character walks in. This opens
-the MUD for the shelf alone: its object, its placing when the institute is built, one read-only
-mount of the catalogue, and its test [ROOM-5, ROOM-18].
-
-- ( ) Yes, a shelf that lists the pieces (recommended)
-- ( ) No, the MUD's library keeps its description only, and the MUD stays closed
+- ( ) `sections`, `sections <number or name>`, `read <piece>`, `find <words>` (recommended)
+- ( ) `shelves`, `shelf <number or name>`, `read <piece>`, `find <words>`
+- ( ) `browse`, `browse <number or name>`, `read <piece>`, `find <words>`
 - ( ) Other
 
 ### L25. Anything else [Open]
@@ -1008,7 +996,7 @@ on 2026-10-20):
 | **the cold storage room** | the AI scientists who aren't on duty, and the guests, wait here; read anyone's card; from slice 11, wake anyone [ROOM-27, MUD-38, MUD-39] | nothing (new) |
 | **the observatory** | read a lens across its layers: the Sankeys, 3-D, members, the output table, pipelines and hubs, fingerprints, node details, the analysis panel [ROOM-3] | the Layers screen |
 | **the lens workshop** | make and judge lenses: the form, preview, compare, validation, tuning, axes, mass-mean lenses; start node details [ROOM-4] | the Build screen |
-| **the library** | the papers and articles we write, at the front where visitors can go [ROOM-5] | nothing (new) |
+| **the library** | the institute's shared shelf, at the front where visitors can go: the papers and articles written here, and papers, findings, guides and other writing that the AIs and people should have at hand, laid out by the areas of each field for every team; read on its own page, and by text in the MUD [ROOM-5, ROOM-39, ROOM-40] | nothing (new) |
 | **the studies room** | every study: question, sets, captures, lenses, findings, ledger, status, showcase, and the department that holds it [ROOM-8, STUDY-2] | nothing (new) |
 | **the lounge** | spend time and talk, with people and with the AIs; it has no tools, so the app stays where it is [MUD-26] | nothing (new) |
 | **the meeting room** | the AIs' discussions, findings proposed to the paradigm among them; their agenda and record shown in the app from slice 11 (the AI scientists) [MUD-27] | nothing (new) |
@@ -2604,6 +2592,14 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-29:** Andrew's answers to the three cards about the library (L82 to L84) written
+  in, each with a note. The library is built as planned and is wider than the plan had it: a shared shelf of papers, findings,
+  guides and other writing for the AIs and for people, other authors' work included, laid out
+  by the areas of each field for every team; its first shelf is two papers written here and
+  ten pieces of mechanistic interpretability; the MUD has a text way to it, with sections
+  that the page follows [ROOM-5, ROOM-39, ROOM-40]. Research agents filling it and a map of
+  concepts go on the roadmap [ORDER-29]. Two questions put to him from revising the plan: the
+  first shelf as Claude chose it (L85) and the MUD commands' names (L86).
 - **2026-12-29:** three questions put to Andrew from planning the library (L82 to L84): the
   plan itself, what goes on the first shelf, and a shelf in the MUD's library [ROOM-5].
 - **2026-12-29:** the simulation rooms' page written in as built and walked the same day
@@ -3240,4 +3236,23 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
       [ROOM-7, ROOM-12].
   - Claude's own, from planning the library's step, put to him as L82 to L84: the plan
     itself, what goes on the first shelf, and a shelf in the MUD's library [ROOM-5].
-  - open: L82, L83, L84 and the standing last question (L25).
+  - his answers in the cards' forms, the same day, each "Other" with a note:
+    - L82: go ahead as planned. This opens the app for the library's page and the shell's
+      part, and the backend for the library's read-only routes. The library is also wider
+      than the plan had it: it gathers papers, findings, guides and other writing that the
+      AIs should have at hand without searching, and people read it too; it lays out each
+      field's areas for every team and is not kept inside a department. A map of concepts
+      drawn from sets of papers and articles, as the conceptual exploration draws them,
+      comes later and goes on the roadmap [ROOM-5, ROOM-39, ORDER-29].
+    - L83: the first shelf is the institute's two finished papers and ten of the most
+      influential pieces of mechanistic interpretability; research agents add many more
+      later [ROOM-39, ORDER-29].
+    - L84: the library is read mostly through its own page, and the MUD has a text way to
+      it as well, which has to be simple to use and carefully built. His idea, asked of
+      Claude: sections, listed in the MUD, with the page showing what is opened there.
+      Claude's answer is yes, with the fields' areas as the sections. This opens the MUD
+      for the library's room and its commands, and nothing else there [ROOM-40].
+  - Claude's own, from revising the plan on those answers, put to him as L85 and L86: the
+    first shelf as chosen (which two papers, which ten pieces), and the names of the MUD
+    library's commands [ROOM-39, ROOM-40].
+  - open: L85, L86 and the standing last question (L25).

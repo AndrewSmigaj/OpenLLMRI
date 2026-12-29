@@ -192,12 +192,15 @@ to a change of the machine's network while the page loaded; each passes run alon
 Eighteen particulars decided while building are listed in the report for Andrew's look. The
 app, the backend and the MUD are closed again until the next plan opens them.
 
-**The library is planned** (2026-12-29), and nothing of it is built: [its plan](plan.md#step-10)
-is `docs/plans/new-app-step-10.md`, with three questions for Andrew (L82 to L84). It proposes
-one catalogue file that names each paper and article where its file already is; a page shaped
-like the studies room's, where an article is drawn in the room and a paper is shown in the
-browser's own PDF reader; four read-only routes in the backend, so an agent reads the same
-pieces as text; and a shelf in the MUD's library that lists them [ROOM-5].
+**The library is approved and being built** (2026-12-29): [its plan](plan.md#step-10) is
+`docs/plans/new-app-step-10.md`, revised on Andrew's answers to its three cards, and its run log
+is `docs/new-app-step-10.md`. His answers widen it: a shared shelf of papers, findings, guides
+and other writing for the AIs and for people, other authors' work included, laid out by the
+areas of each field for every team [ROOM-5, ROOM-39]. Its first shelf is two papers written
+here and ten pieces of mechanistic interpretability. It is read on its own page, and by text in
+the MUD, with the page following [ROOM-40]. Each piece is one file with a digest written for an
+agent, and four read-only routes in the backend serve the same shelf to agents. Two small
+questions are open and do not block (L85, L86).
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -299,15 +302,24 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-Three questions about [the library's plan](plan.md#step-10) are open on
-[the design page](design.md#decisions-needed), beside the standing last question (L25):
+Two questions about [the library](plan.md#step-10) are open on
+[the design page](design.md#decisions-needed), beside the standing last question (L25). Neither
+blocks the build:
 
-- **L82:** go ahead with the plan as written, the backend opened for the library's read-only
-  routes?
-- **L83:** what goes on the first shelf: Claude proposes the three papers and the newest
-  article, with the drafts left out until each is ready.
-- **L84:** does the MUD's library get a shelf that lists the pieces, as the studies room has its
-  board? This would open the MUD for the shelf alone.
+- **L85:** the first shelf as Claude chose it: the two papers the README names, and ten pieces
+  of mechanistic interpretability.
+- **L86:** the names of the MUD library's commands.
+
+The three questions about the library's plan were answered on 2026-12-29, in the cards' forms,
+each with a note:
+
+- **L82:** go ahead as planned, the backend opened for the library's read-only routes. The
+  library also gathers findings, guides and other writing the AIs should have at hand, and lays
+  out each field's areas for every team. A map of concepts comes later [ORDER-29].
+- **L83:** the first shelf is the institute's two finished papers and ten of the most
+  influential pieces of mechanistic interpretability; research agents add many more later.
+- **L84:** the library is read mostly through its own page, and the MUD has a text way to it
+  as well, with sections that the page follows.
 
 The three questions about [the simulation rooms' plan](plan.md#step-9) were answered on
 2026-12-29, in chat, each with Claude's recommendation:
@@ -659,7 +671,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 7 | The lens workshop | everything in Build [ROOM-4]; the new kinds of lens with it [LENS-58, LENS-59]. **Approved 2026-12-27; the room and the layers at a glance built and walked the same day** ([below](plan.md#step-7)); the new kinds of lens designed that night and built by 2026-12-28, with their first lenses on the whole tank capture; the plan closed that day with the walk run whole and its report (`docs/testing/reports/new-app-step-7-new-kinds.md`), the throwaway lenses' removal waiting for Andrew's own hand; next, as a small step of its own, a mass-mean lens with one axis per value [LENS-62] and a lens made by logistic regression [LENS-63]: [planned on 2026-12-28](plan.md#designed-values), approved the same day (L71, L72), built and closed that day with three first lenses on the tank capture and its report (`docs/testing/reports/designed-value-lenses.md`) |
 | 8 | The departments | the four department rooms, each opening the shared rooms with its own studies loaded and showing its boards; the polysemy lab stays its own room inside linguistics, with its view [ROOM-15, ROOM-17, ROOM-21]. **Built 2026-12-28 (L75 to L77) and walked 2026-12-29, the MUD's lab commands mended first (L78): the department's page for all four and the polysemy lab's page** ([the plan](plan.md#step-8), run log `docs/new-app-step-8.md`, report `docs/testing/reports/new-app-step-8.md`) |
 | 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24]. **Approved, built and walked 2026-12-29** ([the plan](plan.md#step-9)): one page for the seven rooms, the backend's read-only routes for the library and the runs, a department's own first, two buttons that type a scenario's play lines; the report is `docs/testing/reports/new-app-step-9.md` |
-| 10 | The library | the papers and articles we write [ROOM-5]. **Planned 2026-12-29** ([the plan](plan.md#step-10)), nothing built: one catalogue file, a page shaped like the studies room's, the backend's read-only routes for it, a shelf in the MUD; it waits for Andrew's answers to L82 to L84 |
+| 10 | The library | the institute's shared shelf, laid out by the areas of each field [ROOM-5, ROOM-39, ROOM-40]. **Approved 2026-12-29 and being built** ([the plan](plan.md#step-10), revised on Andrew's answers): a map of fields and areas, one file for each piece with its digest, the first shelf of twelve pieces, a page, the backend's read-only routes, the MUD library's commands |
 | 11 | The descriptions | passes with Andrew over every room's description and every character's, in the MUD and in the app [ROOM-19] |
 | 12 | The walk | every room against the checklist in [The new app's checklist](plan.md#new-app-checklist), with screenshots at desktop and laptop sizes; then Andrew's walk |
 | 13 | The retirement | today's views and their components removed, with the deletion list and a verdict per item, for Andrew's yes [ORDER-6, WAY-11] |
@@ -1611,96 +1623,108 @@ live about a run, the scenario builder, any change to the MUD.
 
 ### The library: the plan {#step-10}
 
-Planned on 2026-12-29 and put to Andrew before anything is built. **Nothing is built;** it
-waits for his answers to L82, L83 and L84. The full plan is `docs/plans/new-app-step-10.md`.
+Planned on 2026-12-29 and approved the same day by Andrew's answers to its three cards, each
+with a note that widens the library; the plan was revised on them before anything was built.
+The full plan is `docs/plans/new-app-step-10.md` and its run log `docs/new-app-step-10.md`.
 
-**What the step builds.** The library's page, a placeholder today [ROOM-5]. There is no page to
-carry over, and in the MUD the library is a room with one line of description. The writing
-itself exists, scattered: three papers as PDFs in three folders, and an article and several
-drafts as markdown in the research notes. Nothing lists them, and nothing a program can read
-says what each is.
+**What the step builds.** The library's page, a placeholder today, the files it reads, the
+backend's routes for them, and the MUD library's commands [ROOM-5, ROOM-39, ROOM-40]. There is
+no page to carry over, and in the MUD the library is a room with one line of description.
 
-**The principle.** The library is where the institute's finished writing is read. A piece joins
-by one entry in one catalogue file, which the page, the MUD's shelf and an agent's routes all
-read. The pieces' own files stay where they are.
+**The principle.** The library is the institute's shared shelf: what is written here, and what
+the institute builds on, laid out by the areas of each field. A piece joins by one file. One
+small file holds the map of fields and areas. The page, the MUD's library and an agent's routes
+all read them through one reader, in the backend.
 
 ```
-┌ Library · The papers and articles we write ───────────────────────────────────────────────┐
-│ [search titles and authors]          │ Unresolved: Semantic Metastability in a Language   │
-│ PAPERS (3)                           │ Model Under Context Shift                          │
-│   Unresolved: Semantic Meta…   2026  │ Andrew Smigaj · 8 September 2026 · preprint, v1.1  │
-│   Attractor Basins in Resid…   2026  │ from the study: Unresolved (context shift)         │
-│   How Neural Networks Organ…   2025  │ What it is, in two or three sentences.             │
-│ ARTICLES (1)                         │ Open the PDF in a new tab · its file in the repo   │
-│   Two interpretability prob…   2026  │ ┌────────────────────────────────────────────────┐ │
-│                                      │ │                                                │ │
-│                                      │ │   the paper, in the browser's own PDF reader   │ │
-│                                      │ │                                                │ │
-│                                      │ └────────────────────────────────────────────────┘ │
+┌ Library ──────────────────────────────────────────────────────────────────────────────────┐
+│ [search titles, authors, notes]      │ Circuits                              6 pieces     │
+│ Everything (12)                      │ Reading a network's algorithm from its parts: …    │
+│ Written here (2)                     │ ┌───────────────────────────────────────────────┐  │
+│ MECHANISTIC INTERPRETABILITY (12)    │ │ Zoom In: An Introduction to Circuits          │  │
+│ ▸ Circuits (6)                       │ │ Olah and others · 2020 · article · Distill    │  │
+│   Superposition and features (3)     │ │ The shelf note, two or three sentences.       │  │
+│   Causal interventions (3)           │ └───────────────────────────────────────────────┘  │
+│   Representations and geometry (3)   │ ┌───────────────────────────────────────────────┐  │
+│ LINGUISTICS (2)                      │ │ A Mathematical Framework for Transformer …    │  │
+│   Word sense and polysemy (2)        │ │ …                                             │  │
+│ ALIGNMENT (2)                        │ └───────────────────────────────────────────────┘  │
+│   Framing and refusal (2)            │                                                    │
 ├──────────────────────────────────────┴────────────────────────────────────────────────────┤
 │ ▸ MUD terminal                                                                            │
 ```
 
-- **The catalogue:** each piece's title, kind (a paper or an article), authors, date, status in
-  exact words, the study it was written from, a shelf note of two or three sentences, its file,
-  a paper's source text where the repository has it, links, and a caution when one is due.
-- **The page** has the studies room's shape [ROOM-12]: the shelf on the left, papers and then
-  articles, the newest first, narrowed by a word; with nothing chosen, the shelf as cards on
-  the right; a piece chosen shows its card and the piece itself. An article is drawn by the
-  reader the studies room uses for notes. A paper is shown in the browser's own PDF reader,
-  with a link that opens it in its own tab.
-- **Links both ways:** a piece's study opens in the studies room, and a study's panel names the
-  pieces written from it. The address keeps the piece, and the jump box opens one by a word of
-  its title.
-- **Everyone reads; nothing is written from the page.** A piece is added by its file and its
-  entry in the catalogue, through Claude Code or by hand. The page needs only the backend.
-- **For agents:** four read-only routes, the catalogue, a piece, its text and its file. A paper
-  with no source text gives the text taken from its PDF, and says so [LENS-59].
-- **The MUD's library** would get a shelf, and `look shelf` would list the pieces (L84).
-- **The first shelf** (L83): the September preprint, the March paper and the 2025 paper on
-  concept trajectories, each of the two older ones marked as earlier, and the newest article.
-  The drafts are left out until Andrew says each is ready: the library is where visitors read,
-  and a draft nobody has reviewed would be read there as a finding.
+- **The files:** `data/library/library.yaml` holds the kinds of piece and the map (each field
+  with its areas, each with a summary). `data/library/pieces/<id>.md` is one piece: its head is
+  the card, its body the digest. A piece written here names its file where it already is.
+- **A digest** is what makes a piece usable by an AI: what the piece shows, how, the terms it
+  gave the field, the limits it names, and why it is on this shelf. Claude writes each and
+  reads it against its fetched source.
+- **Other authors' texts are not copied into the repository,** which is public: the library
+  holds its digest and the link.
+- **The page:** the map on the left (Everything, Written here, then each field's areas, with
+  counts); with nothing chosen, the map laid out as tiles; a section chosen shows its pieces as
+  cards; a piece chosen shows its card, its digest and, when the library holds it, the piece
+  itself (an article drawn in the room, a paper in the browser's own PDF reader beside a link).
+  The address keeps the place, the jump box opens a piece by a word of its title, and a
+  study's panel names the pieces written from it.
+- **The MUD's library:** four commands, open to visitors: the map of sections; one section's
+  pieces; one piece with its digest; a search. The app's page follows each. Their names are
+  Claude's suggestions (L86). They read through the backend, so the container gets no new
+  mount.
+- **For agents:** four read-only routes (the library, a piece with its digest, its text, its
+  file), the files themselves, and the MUD's commands for an AI scientist [LENS-59].
+- **The first shelf:** the September 2026 preprint and the March 2026 paper, and ten pieces of
+  mechanistic interpretability from 2020 to 2025, listed in the plan (L85).
 
 **The steps, each with its check:**
 
 | Step | Its check |
 |---|---|
-| Reading; a probe of the PDF inside a page; the first shelf's entries; the first picture from the real catalogue | Andrew's look at the picture and the shelf notes |
-| The catalogue and the backend's read-only routes | unit tests on the real file: every piece, an entry that does not resolve, an id that does not exist, no path served that the catalogue does not name, the PDF's own bytes, the three kinds of text; every route without the model; the backend's whole suite |
-| The page's rules (order and groups, narrowing, the piece typed words name, what a piece offers, a study's pieces) | unit tests against the routes' real replies |
-| The page, the reader shared with the studies room, the jump, the line on a study's panel | unit tests, the studies room's own tests unchanged; pictures at 1600 by 900 and 1280 by 800 beside the placeholder |
-| The MUD's shelf, if L84 says so | the MUD's integration tests and static gate; `look shelf` read live as a guest |
-| The walk and the records | a walk of its own at both sizes, the shelf against the backend and against the MUD's own; the departments' and the simulation rooms' walks whole; the report |
+| Reading; a probe of the PDF inside a page; the files' shape settled on one real piece | Andrew's look at the first pictures |
+| The first shelf: the map and twelve pieces with their digests | each digest read against its fetched source, each card's facts compared field by field |
+| The backend's reader and four read-only routes | unit tests on the real files: every piece, what does not resolve, an id that does not exist, no path served that a piece does not name, the PDF's own bytes, the kinds of text; every route without the model; the backend's whole suite |
+| The page's rules | unit tests against the routes' real replies |
+| The page, the reader shared with the studies room, the jump, the study's line, the shell's `open` command | unit tests, the studies room's own tests unchanged; pictures at 1600 by 900 and 1280 by 800 beside the placeholder |
+| The MUD's library | the MUD's integration tests with the backend stood in for by a real reply; the static gate; each command read live as a guest |
+| The walk and the records | a walk of its own at both sizes, the page against the backend and against the MUD's commands; the four older walks whole; the report |
 
-**It opens:** the catalogue file (data); the app (new files for the page; the room's page and
-the placeholder's line; the jump; the studies room's reader, for the shared part; one line on a
-study's panel); the backend for the four read-only routes, with a reader of PDF text named as a
-dependency; the MUD for the shelf alone, if L84 says so; the `/app` skill's lines. **Closed:**
-Layers and Build, hooks and settings, every paper's own file. No agents; the model is not
-loaded.
+**It opens:** `data/library/`; the app (new files for the page; the room's page and the
+placeholder's line; the shell's `open` command; the jump; the studies room's reader, for the
+shared part; one line on a study's panel); the backend for the four read-only routes, with a
+reader of PDF text named as a dependency; the MUD for the library's room class and commands;
+the `/app` skill's lines. **Closed:** Layers and Build, hooks and settings, the MUD's container
+file, every paper's own file. No agents; the model is not loaded.
 
 **How sure:**
 
 | What | How sure | It rests on |
 |---|---|---|
-| One catalogue file naming each piece's files where they are | 85% | the studies do the same with their notes; the files are at the paths listed (checked) |
-| The backend can serve the catalogue, a piece's text and its PDF | 90% | the studies' service and its guard read; a figure is already served as a file, with no header against showing it in a page |
-| An article is drawn by the studies room's reader | 90% | the reader read; the article has tables and no pictures |
+| One file for each piece and one for the map, read by one reader | 85% | the studies do the same with a file each |
+| The backend can serve the library, a piece, its text and its PDF | 90% | the studies' service and its guard read; a figure is already served as a file |
+| The digests are right | 75% | each is read against its fetched source; they are still Claude's summaries |
+| The ten are the right ten | 65% | a judgment; L85 |
+| The first map of fields and areas | 60% | drawn from twelve pieces; more pieces will move it |
 | A paper is drawn inside the room by the browser's PDF reader | 80% on a desktop browser | desktop browsers do so by default; not tried here yet |
-| The walk can picture the paper inside the room | 50% | the walk's browser may have no PDF reader; the first step's probe says; the link to the file is there either way |
-| The text taken from a PDF is good enough for an agent | 70% | 51 pages in 0.7 seconds, measured; formulas and tables not read; only the 2025 paper depends on it |
-| The MUD's shelf is a small addition, like the board | 85% | the board, the build, its test and the mounts read |
-| What goes on the first shelf | 60% | which pieces count as finished is Andrew's to say; L83 |
-| The page's shape, and the shelf notes | 60% | the shape follows the studies room; the notes will be Claude's; L82 and the first picture |
-| The design stays small | 85% | one catalogue, one small reader in the backend, one page, one reader shared |
+| The walk can picture the paper inside the room | 50% | the walk's browser may have no PDF reader; the first step's probe says |
+| The MUD's commands are a small addition, and the page follows them | 80% | the lab's `lens` commands and the app's command from the MUD read whole |
+| The page's shape is one Andrew will keep | 60% | it follows his sections; the first pictures |
+| The design stays small | 80% | two kinds of file, one reader, four routes, one page, one room class with four commands |
 
 **Not in this plan:** the room descriptions, the walk of every room, the retirement, the
-meeting room, the builder, any change to a paper or an article.
+meeting room, the builder, any change to a paper or an article, research agents, the map of
+concepts.
 
 ### Then {#then}
 
 Each is planned in detail here when it is reached [DOC-9].
+- **After the library's first shelf, in no plan yet** [ORDER-29]:
+  - research agents add many more pieces to the library; each run needs Andrew's yes, with its
+    model and its cost said first, and each digest is checked against its source before it is
+    kept;
+  - a map of concepts: the concepts in a set of papers and articles gathered and drawn as
+    clusters, as the conceptual exploration does. Where it sits in the order is Andrew's to
+    say.
 - **Slice 2, capture and jobs** [ORDER-7]. It comes before the builder, which captures each new set
   as a background job. Its draft plan is `docs/scratchpad/slice_2_plan.md`; its frontend parts move
   into the new app. It holds:
@@ -2251,6 +2275,12 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-29:** the library approved by Andrew's answers to its three cards, and its plan
+  revised on them: a shared shelf laid out by the areas of each field, one file for each piece
+  with a digest, the first shelf of two papers written here and ten pieces of mechanistic
+  interpretability, a text way to it in the MUD that the page follows
+  [ROOM-5, ROOM-39, ROOM-40]. Research agents filling it and a map of concepts are on the
+  roadmap, in no plan yet [ORDER-29]. Two questions put to him (L85, L86).
 - **2026-12-29:** the library planned (the new app's step 10), nothing built:
   `docs/plans/new-app-step-10.md`, with three questions on the design page, L82 to L84. One
   line of the register is corrected with it: the broken sentence-set detail endpoint belongs to
