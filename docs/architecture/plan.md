@@ -209,10 +209,17 @@ commands, and 12 of 12 with the MUD closed, the page and the terminal compared w
 backend's own replies. The departments', the simulation rooms', the observatory's and the lens
 workshop's walks were run whole afterwards. They pass, but for one line of the observatory's
 pass at the larger size, lost to a busy machine; it passes run alone. Thirty particulars
-decided while building are listed in the report for Andrew's look, and two small questions
-stay open (L85, L86). On the roadmap from his answers, in no plan yet: research agents filling
-the library, and a map of concepts [ORDER-29]. The app, the backend and the MUD are closed
-again until the next plan opens them.
+decided while building are listed in the report for Andrew's look. Its two small questions
+were answered the same day, both as Claude recommended: the first shelf is kept as chosen and
+the MUD's commands keep their names (L85, L86). On the roadmap from his answers, in no plan
+yet: research agents filling the library, and a map of concepts [ORDER-29]. The app, the
+backend and the MUD are closed again until the next plan opens them.
+
+**The descriptions are planned** (2026-12-29), the new app's step 11: [the plan](plan.md#step-11)
+gives each room a description of one paragraph beside its one line, printed by the MUD on
+`look`, and puts the rooms' texts and the greeter's and guests' cards before Andrew in passes,
+on a page of their own. Nothing is built; it waits for his answers to four cards (L87 to L90)
+[ROOM-19].
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -314,13 +321,21 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-Two questions about [the library](plan.md#step-10) are open on
-[the design page](design.md#decisions-needed), beside the standing last question (L25). The
-library is built with Claude's choice for each, and neither blocks what comes next:
+Four questions about [the descriptions' plan](plan.md#step-11) are open on
+[the design page](design.md#decisions-needed), beside the standing last question (L25).
+Nothing of that plan is built before the first is answered:
 
-- **L85:** the first shelf as Claude chose it: the September 2026 preprint and the July 2025
+- **L87:** the plan itself, with what it opens.
+- **L88:** the voice of a room's description, from four options with samples.
+- **L89:** where the app shows a room's description.
+- **L90:** what the step does with the characters.
+
+The two questions left from the library were answered on 2026-12-29, in the cards' forms,
+both as Claude recommended:
+
+- **L85:** the first shelf is kept as chosen: the September 2026 preprint, the July 2025
   paper on concept trajectory analysis, and ten pieces of mechanistic interpretability.
-- **L86:** the names of the MUD library's commands.
+- **L86:** the MUD library's commands keep their names.
 
 The three questions about the library's plan were answered on 2026-12-29, in the cards' forms,
 each with a note:
@@ -683,8 +698,8 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 7 | The lens workshop | everything in Build [ROOM-4]; the new kinds of lens with it [LENS-58, LENS-59]. **Approved 2026-12-27; the room and the layers at a glance built and walked the same day** ([below](plan.md#step-7)); the new kinds of lens designed that night and built by 2026-12-28, with their first lenses on the whole tank capture; the plan closed that day with the walk run whole and its report (`docs/testing/reports/new-app-step-7-new-kinds.md`), the throwaway lenses' removal waiting for Andrew's own hand; next, as a small step of its own, a mass-mean lens with one axis per value [LENS-62] and a lens made by logistic regression [LENS-63]: [planned on 2026-12-28](plan.md#designed-values), approved the same day (L71, L72), built and closed that day with three first lenses on the tank capture and its report (`docs/testing/reports/designed-value-lenses.md`) |
 | 8 | The departments | the four department rooms, each opening the shared rooms with its own studies loaded and showing its boards; the polysemy lab stays its own room inside linguistics, with its view [ROOM-15, ROOM-17, ROOM-21]. **Built 2026-12-28 (L75 to L77) and walked 2026-12-29, the MUD's lab commands mended first (L78): the department's page for all four and the polysemy lab's page** ([the plan](plan.md#step-8), run log `docs/new-app-step-8.md`, report `docs/testing/reports/new-app-step-8.md`) |
 | 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24]. **Approved, built and walked 2026-12-29** ([the plan](plan.md#step-9)): one page for the seven rooms, the backend's read-only routes for the library and the runs, a department's own first, two buttons that type a scenario's play lines; the report is `docs/testing/reports/new-app-step-9.md` |
-| 10 | The library | the institute's shared shelf, laid out by the areas of each field [ROOM-5, ROOM-39, ROOM-40]. **Approved, built and walked 2026-12-29** ([the plan](plan.md#step-10), revised on Andrew's answers): a map of fields and areas, one file for each piece with its digest, the first shelf of twelve pieces, the page, the backend's four read-only routes, and the MUD library's three commands with the page following; the first shelf and the commands' names wait for his look (L85, L86) |
-| 11 | The descriptions | passes with Andrew over every room's description and every character's, in the MUD and in the app [ROOM-19] |
+| 10 | The library | the institute's shared shelf, laid out by the areas of each field [ROOM-5, ROOM-39, ROOM-40]. **Approved, built and walked 2026-12-29** ([the plan](plan.md#step-10), revised on Andrew's answers): a map of fields and areas, one file for each piece with its digest, the first shelf of twelve pieces, the page, the backend's four read-only routes, and the MUD library's three commands with the page following; the first shelf and the commands' names kept by Andrew the same day (L85, L86) |
+| 11 | The descriptions | passes with Andrew over every room's description and every character's, in the MUD and in the app [ROOM-19]. **Planned 2026-12-29** ([the plan](plan.md#step-11)): a description of one paragraph beside each room's one line, in the layout file; the greeter's and the guests' cards with them; each pass read on a page of its own. Nothing built; it waits for his answers (L87 to L90) |
 | 12 | The walk | every room against the checklist in [The new app's checklist](plan.md#new-app-checklist), with screenshots at desktop and laptop sizes; then Andrew's walk |
 | 13 | The retirement | today's views and their components removed, with the deletion list and a verdict per item, for Andrew's yes [ORDER-6, WAY-11] |
 
@@ -1731,6 +1746,69 @@ file, every paper's own file. No agents; the model is not loaded.
 meeting room, the builder, any change to a paper or an article, research agents, the map of
 concepts.
 
+### The descriptions: the plan {#step-11}
+
+Planned on 2026-12-29. Nothing is built: the plan waits for Andrew's answers to its four cards
+(L87 to L90). The full plan is `docs/plans/new-app-step-11.md`.
+
+**What the step does.** Passes with Andrew over every room's description and every character's
+[ROOM-19]. Today a room has one line saying what it is for, and the MUD prints that line as the
+room's description; the greeter's and the seven guests' cards are drafts from October; no guide
+says how the institute's texts are written.
+
+**The principle.** A room has two texts, each with one job. The summary stays: one sentence,
+what the room is for, which the app's headers, tooltips and links keep. The description is new:
+one paragraph saying what the place is like and what is in it, which `look` prints in the MUD.
+Both live in the one layout file [ROOM-16], with a guide beside it. A description names only
+what the room has, names no command, and holds nothing that goes out of date.
+
+**Asked first, with samples:** the voice (L88: a place you can picture, plain, short and spare,
+or the building drawn from the model it studies; Claude recommends the first), where the app
+shows a description (L89: Claude recommends the map's panel and the rooms with nothing else to
+show, every other page keeping its one line), and the characters (L90: Claude recommends the
+greeter's and the guests' cards now, the 32 kept cards staying, and no line about how a
+scientist looks until their minds come).
+
+**How a pass works.** A new page, private to Andrew, reads as a walk from the front door: for
+each room, today's line, the draft, and the `look` as the MUD prints it, with a box for a
+note. One card on the design page takes the answer for the pass. Each later pass is small: his
+notes read, the texts changed, the walk through the MUD captured again, the page updated. It
+goes on until a pass comes back with everything kept. A small tool walks every room as a guest
+over the MUD's websocket and saves what is printed, so what he reads is what a visitor gets.
+
+| Step | What | Check decision |
+|---|---|---|
+| 0 | Reading and the guide | none (reading and a document) |
+| 1 | The field, end to end, on one room: the backend's field, the MUD's rule with its fold at 78 characters, the app's panel, the entrance hall written first | unit (the layout accepts and serves a description; the MUD prints it folded, falls back to today's line without one, and does not say the stairs' sentence twice; the app's panel and the rooms with no page show it); capture for the owner |
+| 2 | The tool and the page, with today's lines as the original | e2e (the tool reaches every room and every character as a guest, and stops with the room's name when it cannot) |
+| 3 | The first drafts of every room, written by Claude in walking order and read as printed | unit (written first and seen to fail: every room has a description that is not its summary, within the word limit, with no command in it); capture for the owner |
+| 4 | The characters: the eight draft cards read against their sources; the kept cards read once | capture for the owner |
+| 5 | Pass one to Andrew: the walk at both window sizes, the older walks whose texts are on screen, the report, the documents and the pages | e2e (the panel and the rooms with no page show the description; a guest's `look` prints it with no word broken across two rows) |
+| 6 | His passes, until everything is kept | each pass: step 3's test, the capture read again |
+
+**It opens:** the layout's texts (no name, size or door changes) and the greeter's and guests'
+cards; one field in the backend; the MUD's rule for a room's description; the app's map panel
+and the rooms with nothing else to show; a tool in `scripts/` and the page's build. Closed: the
+Layers and Build pages, the 32 kept cards, the floor plan, hooks and settings. No agents; the
+model is not loaded. No critic gate: Andrew is the gate for wording.
+
+| What | How sure | It rests on |
+|---|---|---|
+| One more field in the one layout file, the summary kept | 85% | the model, the build and the app's type read whole |
+| The MUD prints a folded paragraph that reads well in the app's terminal | 85% | the cards are folded the same way and were walked at both sizes |
+| The tool walks every room as a guest | 75% | the backend's client is in use by the agent; how a guest's reply ends is not known |
+| The voice is to Andrew's taste on the first pass | 50% | a judgment; L88's samples and the passes are the remedy |
+| A description stays true as its room changes | 65% | the guide's rules; no test can check it |
+| Andrew's reading is light enough | 65% | one page in walking order, one card to answer |
+| The other rooms keep working | 90% | no page with its own content changes |
+
+**Suggestions recorded, not in this plan:** a few things to look at in each room, so that what
+a description names answers `look`; the MUD's arrival screen; a line about how each scientist
+looks.
+
+**Not in this plan:** the walk of every room, the retirement, the scientists' minds, the roster
+of discordant studies, any room's name, size or doors, the scenarios' own rooms.
+
 ### Then {#then}
 
 Each is planned in detail here when it is reached [DOC-9].
@@ -2291,6 +2369,10 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-29:** the library's two small questions answered by Andrew, both as recommended
+  (L85, L86), and the descriptions' step planned ([the plan](plan.md#step-11)): a description
+  beside each room's one line, the greeter's and guests' cards with them, passes on a page
+  of their own; four questions put to him (L87 to L90); nothing built [ROOM-19].
 - **2026-12-29:** the library built and walked (the new app's step 10 closed): the shelf's
   files with twelve pieces and their digests, the backend's four read-only routes, the
   library's page, and the MUD library's three commands with the page following; 18 lines of

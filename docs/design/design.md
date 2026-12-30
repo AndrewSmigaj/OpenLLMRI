@@ -101,44 +101,89 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L85. The library's first shelf, as Claude chose it [Open]
+### L87. The descriptions' plan [Open]
 
-Status: new (approved on 2026-12-29; which pieces is Claude's reading and choice, and waits for
-a look). Andrew's answer puts on the first shelf the institute's two finished papers and ten of
-the most influential pieces of mechanistic interpretability. Claude reads the two papers as the
-September 2026 preprint on context shift and the July 2025 paper on concept trajectory
-analysis, the second with a caution that it is earlier work on other models. The March 2026
-paper that introduced the platform is left off: its own first page says its title will change
-and carries a note to reviewers about faults found since. It joins by one file if he says. The
-ten, by year: "Zoom In: An Introduction to Circuits" (2020); "A Mathematical
-Framework for Transformer Circuits" (2021); "In-context Learning and Induction Heads" (2022);
-"Toy Models of Superposition" (2022); "Interpretability in the Wild", the circuit for indirect
-object identification (2022); "Locating and Editing Factual Associations in GPT" (2022);
-"Progress measures for grokking via mechanistic interpretability" (2023); "Towards
-Monosemanticity" (2023); "Scaling Monosemanticity" (2024); "On the Biology of a Large Language
-Model" (2025). Each piece gets a digest written by Claude and read against its source. A piece
-by other authors is held as that digest and a link, not as its text, because the repository is
-public [ROOM-39].
+Status: changed (waiting for a decision). The original: each room has one line saying what it
+is for, and the MUD prints that line as the room's description, so no room reads as a place;
+the greeter's card and the seven guests' cards are drafts from October. The plan
+([the roadmap's section](plan.md#step-11), in full in `docs/plans/new-app-step-11.md`): each
+room gets a description of one paragraph beside its line, in the one layout file; the MUD
+prints it on `look`, folded as the cards are; the app keeps its one line on every page. A new
+page shows each room in walking order from the front door, with today's line, the draft and
+the `look` as the MUD prints it, and a box for a note; passes go on until everything is kept.
+It opens: the layout's and the roster's texts, one field in the backend, the MUD's rule for a
+room's description, the app's map panel and the rooms with nothing else to show, and a small
+tool that walks the MUD as a guest. No agents; the model is not loaded [ROOM-19].
 
-- ( ) Keep the shelf as chosen (recommended)
-- ( ) The two papers are the September preprint and the March 2026 paper; keep the ten
-- ( ) All three papers, and the ten
+- ( ) Go ahead as planned (recommended)
+- ( ) Go ahead, with changes
+- ( ) Not yet
 - ( ) Other
 
-### L86. The names of the MUD library's commands [Open]
+### L88. The voice of a room's description [Open]
 
-Status: new (approved on 2026-12-29: a text way to the library, with sections; built that day
-with the recommended names, which wait for a decision). The original had none: the MUD's
-library was a room with one line of description. `sections` prints the map of sections,
-numbered. With a section's number or name it prints that section's pieces, and the app's page
-shows the section. `read` prints one piece's card and digest, and the page opens the piece.
-`find` searches. Everyone may use them, visitors too. The names are Claude's suggestions. The
-recommended ones follow the simulation rooms, where `scenarios` lists the sets and, with a
-set's name, what is inside it. A name is one line to change [ROOM-40].
+Status: new (waiting for a decision). The original has no descriptions, only the one line.
+Four options, each with the entrance hall written in it; the observatory in each is in
+[the plan](plan.md#step-11). The texts are Claude's samples, to show a kind of voice, and every
+room is written again after the answer [ROOM-19].
 
-- ( ) `sections`, `sections <number or name>`, `read <piece>`, `find <words>` (recommended)
-- ( ) `shelves`, `shelf <number or name>`, `read <piece>`, `find <words>`
-- ( ) `browse`, `browse <number or name>`, `read <piece>`, `find <words>`
+**1. A place you can picture.** "A high, quiet hall, lit by daylight through the glass front.
+Index stands where the light falls, a tall figure of fine scaffolding, and on the wall behind
+it hangs a map of the institute: one floor, drawn to scale. Most visitors are bound for the
+three doors on the left, the public simulation rooms. The library is on the right and the
+lounge is at the back, on the left. Straight ahead, the central corridor leads to the research
+rooms. A staircase climbs to a landing and stops at a rope."
+
+**2. Plain.** "The entrance hall. Index, the greeter, stands by a map of the institute. Doors
+lead to the three public simulation rooms on the left, the library on the right and the lounge
+at the back; the central corridor goes on to the research rooms. The stairs are out of
+service."
+
+**3. Short and spare.** "The institute's entrance hall. Index waits by the map."
+
+**4. The building drawn from the model it studies.** "The hall's far wall is ruled from floor
+to ceiling into twenty-four fine bands, one for each layer of the model studied here, and the
+daylight picks them out. Index stands in front of them, a tall figure of fine scaffolding,
+beside a map of the institute. Doors on the left lead to the public simulation rooms; the
+library is on the right and the lounge at the back. The central corridor runs on between the
+bands to the research rooms. A staircase stops at a rope."
+
+Claude recommends the first: a room should read as a place, and the hall is the first thing
+every visitor reads. The second is close to what the one line already says, the third adds
+little to a room's name, and the fourth is a look for the whole building, which should be
+Andrew's idea if it is anyone's.
+
+- ( ) 1. A place you can picture, three to five sentences (recommended)
+- ( ) 2. Plain: what is here and what it is for
+- ( ) 3. Short and spare
+- ( ) 4. The building drawn from the model it studies
+- ( ) Other
+
+### L89. Where the app shows a room's description [Open]
+
+Status: changed (waiting for a decision). The original: the app shows a room's one line under
+its name, as the top bar's tooltip and on the map's panel in the entrance hall. A room with no
+page (the lounge, the scaffold studio, the two corridors) answers with one sentence saying it
+has none. With the MUD open, the terminal under every page prints the description when someone
+walks in [ROOM-19, APP-4].
+
+- ( ) On the map's panel, under the room's line, and on the rooms with nothing else to show; every other page keeps its one line (recommended)
+- ( ) As the first, and on every room's page too, folded under the room's name
+- ( ) In the MUD only; the app keeps the one line everywhere
+- ( ) Other
+
+### L90. What the descriptions' step does with the characters [Open]
+
+Status: changed (waiting for a decision). The original: the 32 AI scientists' cards are kept;
+the greeter's card (its form and what it does) and the seven guests' cards are drafts that
+have had no pass; a character is listed in its room by name and view, and `look` reads its
+card. No scientist has a line about how it looks: they are views, not people. Discordant
+studies has no roster yet, and that waits for its own conversation
+[MUD-29, MUD-35 to MUD-37].
+
+- ( ) The greeter's and the seven guests' cards get their pass beside the rooms; the 32 kept cards stay; how a scientist looks and speaks comes with their minds (recommended)
+- ( ) As the first, and each scientist also gets one line now saying how it appears
+- ( ) Rooms only in this step; the characters wait
 - ( ) Other
 
 ### L25. Anything else [Open]
@@ -1063,17 +1108,27 @@ plays, with Watch, in slice 4.
 the map of the fields and their areas, and each piece is one file, with its card and a digest
 written to be read by an agent [ROOM-39]. The first shelf holds twelve pieces: two papers
 written here, and ten pieces of mechanistic interpretability held as a digest and links, their
-texts not copied into the repository (which twelve is Claude's choice, L85). The page lists
+texts not copied into the repository (which twelve was Claude's choice, kept by Andrew on
+2026-12-29, L85). The page lists
 Everything, Written here and each field's areas with their counts. With nothing chosen it shows
 the map; a section shows its pieces, newest first; a piece opens to its card, its digest and,
 when the library holds it, the piece itself, a paper in the browser's own PDF reader [ROOM-5].
 A search narrows the shelf, the jump box takes `library` and words of a title, and a study's
 panel and its pieces link to each other. In the MUD's library three commands, open to everyone,
 read the same shelf: `sections`, `read` and `find`. Each also opens the page at the same place
-in the reader's own app; the names wait for a decision (L86) [ROOM-40]. The page and the MUD
+in the reader's own app; the names are Claude's, kept by Andrew on 2026-12-29 (L86)
+[ROOM-40]. The page and the MUD
 only read, through four read-only routes of the backend, which an agent calls the same way
 (`/app` OP-8) [LENS-59]. Still to come, in no plan yet: findings and guides on the shelf,
 research agents adding pieces, and a map of concepts [ORDER-29].
+
+**The descriptions are planned** (2026-12-29; nothing is built, and the plan waits for
+Andrew's answers to L87 to L90). Today a room has one line saying what it is for, and the MUD
+prints that line as the room's description. The plan gives each room a description of one
+paragraph beside its line, in the one layout file; the MUD prints it on `look`, and the app
+keeps its one line on every page. The greeter's and the guests' cards, drafts since October,
+get their pass with the rooms. Andrew reads each pass on a page of its own, room by room in
+walking order, with the `look` as the MUD prints it [ROOM-19, ROOM-16].
 
 **Built in stages** [ROOM-18]:
 1. with the new app's rooms: the layout file, the map, and every room in the MUD with its
@@ -2610,6 +2665,12 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-29:** Andrew's answers on the library's two cards (L85, L86) written in, both as
+  Claude recommended:
+  the first shelf is kept as chosen, and the MUD library's commands keep their names
+  [ROOM-39, ROOM-40]. The descriptions' step planned ([the plan](plan.md#step-11)), with
+  four questions put to him (L87 to L90): the plan itself, the voice of a room's
+  description, where the app shows it, and what the step does with the characters [ROOM-19].
 - **2026-12-29:** the library written in as built and walked the same day
   ([the rooms](design.md#rooms)): its shelf of twelve pieces with their digests, its page, the
   backend's four read-only routes, and the MUD library's three commands with the page
@@ -3278,4 +3339,12 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
   - Claude's own, from revising the plan on those answers, put to him as L85 and L86: the
     first shelf as chosen (which two papers, which ten pieces), and the names of the MUD
     library's commands [ROOM-39, ROOM-40].
-  - open: L85, L86 and the standing last question (L25).
+  - his answers in the cards' forms, the same day, the notes left empty:
+    - L85: the first shelf is kept as Claude chose it: the September 2026 preprint, the
+      July 2025 paper, and the ten pieces [ROOM-39].
+    - L86: the MUD library's commands keep the names they were built with: `sections`,
+      alone or with a section's number or name, `read` and `find` [ROOM-40].
+  - Claude's own, from planning the descriptions' step, put to him as L87 to L90: the plan
+    itself, the voice of a room's description, where the app shows a room's description,
+    and what the step does with the characters [ROOM-19].
+  - open: L87 to L90 and the standing last question (L25).

@@ -5000,7 +5000,7 @@ requirements:
     influential pieces of mechanistic interpretability. Claude's, from planning it: the
     library's sections are those areas; a piece is one file, with a digest written to be read
     by an agent; another author's piece is held as a digest and a link, not as its text; which
-    two papers and which ten pieces (L85).
+    two papers and which ten pieces, kept by Andrew as chosen (L85).
   status: decided
   built: yes
   dates: [2026-12-29]
@@ -5013,8 +5013,8 @@ requirements:
     simple to use and carefully built: the library has sections, they and their pieces are
     listed in the MUD, and the page shows what is opened there. Claude's, from planning it:
     commands for the map of sections, one section's pieces, one piece with its digest and a
-    search (`sections`, `read`, `find`), open to visitors, read through the backend; their
-    names wait for Andrew (L86).
+    search (`sections`, `read`, `find`), open to visitors, read through the backend; the
+    names kept by Andrew as built (L86).
   status: decided
   built: yes
   dates: [2026-12-29]
