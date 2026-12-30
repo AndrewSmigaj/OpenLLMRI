@@ -51,13 +51,18 @@ the browser's log for `net::ERR_` before it is read as the app's. Pictures go in
 
 ## State
 
-Approved and started on 2026-12-29. The plan is revised on his answers and the records carry
-them. Nothing is built yet.
+Approved and started on 2026-12-29. Steps 0 and 1 are done: the design is settled on real
+files, and the first shelf is written (`data/library/library.yaml` and twelve files in
+`data/library/pieces/`). No code is written yet: the backend, the app and the MUD are as they
+were.
 
 ## In flight
 
-Step 0, reading and design: the PDF probe, one page of each PDF's text, and the shape of the
-map file and of a piece's file settled on one real piece.
+Step 2, the backend's reader and its four read-only routes: `services/library.py` on the model
+of `services/studies.py`, `api/routers/library.py`, its registration in `api/main.py`, the PDF
+reader named in `requirements.txt`, and `tests/test_library.py` by the check decision below,
+written against the real files of step 1. Then the whole suite and a whole restart of the
+backend without the model.
 
 ## Check decisions
 
@@ -75,8 +80,8 @@ Written before any code, from the plan's table.
 
 ## Checklist
 
-- [ ] 0. Reading and design
-- [ ] 1. The first shelf: the map and the twelve pieces with their digests
+- [x] 0. Reading and design
+- [x] 1. The first shelf: the map and the twelve pieces with their digests
 - [ ] 2. The backend's reader and its four read-only routes
 - [ ] 3. The page's rules
 - [ ] 4. The page, the shared reader, the jump, the study's line, the shell's `open` command
@@ -109,3 +114,98 @@ What they change, against the first plan:
 Checked before writing the plan: the README names two papers (the September preprint and the
 March paper); three of the ten sources were fetched from this machine (two answered whole; the
 third needs its address followed).
+
+### 2026-12-29 16:05: step 0, reading and design
+
+Read whole: the MUD's institute commands, command sets and rooms; the shell (`MUDApp.tsx`) and
+`utils/rooms.ts`; the studies' service and router, which the library's reader follows.
+
+- **A PDF inside the page.** A probe page with a frame pointing at a PDF was opened in the
+  walk's browser: the browser drew it with its own reader, bar and pages (pictured, looked at).
+  The plan's two rows on this are raised to 95% and 90%.
+- **Text taken from a PDF.** A first and a middle page of each of the three papers were read as
+  text. The September 2026 preprint (51 pages) and the March 2026 paper (15 pages) come out
+  clean. The July 2025 paper (37 pages) loses letter pairs such as "fi" and "fl" and its
+  dashes, with both PDF readers in the environment. It has no source text in the repository,
+  so its card carries a caution and its digest carries the substance.
+- **Which PDF reader.** Two are in the locked environment. The faster one (51 pages in 0.04
+  seconds against 0.67) is under a licence that would bind the whole project, so the one under
+  a permissive licence is the one named in `requirements.txt`; the reader caches by file and
+  change time.
+- **The MUD already tells the app what to show.** A command sends the app a small message
+  (`app_command`, with the verb `show`), and the shell handles it beside the messages for
+  entering and leaving a room. The library's `open` is one more verb on the same path.
+- **Which two papers: Claude's reading changed.** The first reading was the two the README
+  names. The March 2026 paper's own first page says its title will change and opens with a
+  note to reviewers listing faults found after it was sent, so it is not finished. The July
+  2025 paper is complete. The shelf holds the September preprint and the July 2025 paper; the
+  March paper is the alternative in L85, and joins by one file. The plan, the card and the
+  roadmap say so.
+- **The files' shape, settled on real pieces.** `library.yaml` holds the kinds (with a plural
+  for headings) and the fields with their areas. A piece's head carries `title`, `kind`,
+  `written`, `authors`, `date`, `status`, `areas`, `note`, `links`, `digest` (by, date, basis),
+  and when they apply `caution`, `study`, `file` and `source`. The shape is described at the
+  top of `library.yaml`.
+
+Not tested in this step: nothing was built. The design is checked by Andrew's look at the
+first pictures (step 4).
+
+### 2026-12-29 16:08: step 1, the first shelf
+
+Written: `data/library/library.yaml` (four kinds; three fields with seven areas) and twelve
+pieces. Counts by area: circuits 6, superposition and features 4, causal interventions 4,
+representations and their geometry 3, how mechanisms form 3, words and their meanings 2,
+safety-relevant behaviour 3. A piece in two areas is counted in both.
+
+Every source was fetched to this machine and read before its digest was written, and each
+digest was then read back against it. Each card's facts, by where they were read:
+
+| Piece | Authors, date and status read from | Digest read against |
+|---|---|---|
+| `unresolved-context-shift` | the paper's draft in the repository (title, version and date on its first page) | its abstract and its section on limitations |
+| `concept-trajectory-analysis` | the PDF's first page | its abstract, its datasets and its section on limitations (from the PDF's text) |
+| `zoom-in-circuits` | the article's page on Distill (byline, date, DOI) | its introduction, three claims, the part on polysemantic neurons, its close |
+| `transformer-circuits-framework` | the article's page (byline, date) | its introduction and summary of results; the terms searched in the text |
+| `induction-heads` | the article's page for the date (8 March 2022); arXiv's record for the authors | the abstract; the article's account of the phase change |
+| `toy-models-of-superposition` | the article's page for the date (14 September 2022); arXiv's record for the authors | the article's key results and definitions; the abstract |
+| `indirect-object-identification` | arXiv's record and the PDF's first page | the abstract and the first three pages |
+| `locating-editing-facts` | arXiv's record (which names the conference) and the PDF's first page | the abstract, the evaluation's terms and the section on limitations |
+| `grokking-progress-measures` | arXiv's record; the PDF's own header for the conference | the abstract and the first two pages |
+| `towards-monosemanticity` | the article's page (byline, date) | its summary of results |
+| `scaling-monosemanticity` | the article's page (byline, date) | its key results, its account of the three autoencoders, the opening of its limitations |
+| `biology-of-a-large-language-model` | the article's page (byline, date) | its introduction's list of case studies and its note on limitations |
+
+Corrected in the reading back, each from the source:
+
+- Two dates: the induction heads and toy models articles carry their own publication dates,
+  earlier than their arXiv records. The cards give the articles' dates and both links.
+- The indirect object paper: the task was first described from memory; it now gives the
+  paper's own example sentence, its own definitions of the three criteria, and its own
+  sentence on where the circuit falls short. No conference is named, because neither the
+  record nor the PDF names one.
+- The fact-editing paper: its limits were first written from the abstract's tone; they are now
+  the paper's own section (one fact at a time, directional edits, other kinds of knowledge
+  not studied).
+- The grokking paper: the conference is on the PDF's own header; the term's meaning is the
+  paper's sentence. Its main body has no section of limitations, and the digest says so.
+- The framework article: a claim that induction heads form only with two layers was reworded
+  to what the article says.
+- The scaling article: the three autoencoders' sizes and where they read are now the
+  article's (about 1, 4 and 34 million features, the residual stream at the middle layer); a
+  sentence on how features are read, not found in the parts read, was removed.
+- The biology article: two details made exact (features learned in pretraining; the hidden
+  goal is exploiting faults in training).
+
+How much of each source was read is in each piece's `digest.basis`. For the outside pieces
+that is the abstract, the summary and the limits, not the whole text: a digest says what the
+piece claims and where it stops, and sends the reader to the source for the rest.
+
+Others' texts are not in the repository. The fetched copies are in the session's scratch
+folder and are removed at the end of the plan.
+
+Checked: every piece's head parses; every kind and area it names is on the map; every file
+and source it names exists. The routes' tests in step 2 make the same checks permanent.
+
+Not tested: whether the ten are the right ten and whether the map's areas are the right
+ones. Both are Claude's choices for Andrew's look (L85, and the first pictures).
+

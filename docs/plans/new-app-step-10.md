@@ -73,8 +73,8 @@ meeting room (which comes with the AI scientists' meetings). Step 10 builds the 
 - **The MUD can already tell the app to open something:** a lab's `lens show` sends the app a
   command, and the shell opens the lens (`pages/MUDApp.tsx`, read whole). The MUD's `lens`
   commands read through the backend, and their tests stand in for it.
-- **The sources of the ten pieces can be fetched from here** (tried on three of them), so each
-  digest is checked against its source and not written from memory.
+- **The sources of the ten pieces can be fetched from here** (all ten were), so each digest is
+  checked against its source and not written from memory.
 
 ## The library: the design
 
@@ -158,13 +158,16 @@ suggestions and wait for Andrew (L86); the plan uses them until he says otherwis
 
 **The first shelf** (L83). Twelve pieces, each with its digest.
 
-- Written here, two papers. Claude reads "the two finished papers" as the two the README
-  names (L85 asks him to confirm):
+- Written here, two papers. Which two is Claude's reading (L85 asks him to confirm):
   - "Unresolved: Semantic Metastability in a Language Model Under Context Shift", the preprint,
     version 1.1, September 2026;
-  - "Attractor Basins in Residual Stream Space: Polysemy Transitions, Fictional-Basin Capture,
-    and the Geometry of Alignment Failure", March 2026, with a caution that its wording (basins)
-    is older than the design.
+  - "How Neural Networks Organize Concepts: Introducing Concept Trajectory Analysis for Deep
+    Learning Interpretability", July 2025, with a caution that it is earlier work on other
+    models.
+
+  The March 2026 paper is the third candidate, and the README names it. Its own first page
+  says its title will change and carries a note to reviewers about faults found since, so
+  Claude does not count it as finished. It joins by one file if he says.
 - Written elsewhere, ten. The choice is Claude's (L85): the pieces the field's later work leans
   on most, across its main lines of work:
   1. "Zoom In: An Introduction to Circuits" (2020)
@@ -181,8 +184,8 @@ suggestions and wait for Andrew (L86); the plan uses them until he says otherwis
   and the tuned lens, sparse autoencoders' first paper, the geometry of truth (the source of
   the mass-mean probe this software uses), causal abstraction, and the linear representation
   hypothesis.
-- Not on the first shelf, by his answer: the July 2025 paper on concept trajectory analysis,
-  Claude's article of May 2026, and the working drafts. Each joins by one file when he says.
+- Not on the first shelf, by his answer: the March 2026 paper, Claude's article of May 2026,
+  and the working drafts. Each joins by one file when he says.
 
 **Particulars that are Claude's, for Andrew's look when the first pictures are up:**
 - the sections are the fields' areas, with "Everything" and "Written here" above them;
@@ -202,7 +205,8 @@ suggestions and wait for Andrew (L86); the plan uses them until he says otherwis
 - **the text of a piece, for agents:** a route gives a piece the library holds as text. An
   article gives its markdown; a paper gives the source text its file names; a paper with no
   source gives the text taken from its PDF, and says so. This makes a PDF reader a named
-  dependency of the backend (it is already in the locked environment).
+  dependency of the backend. Of the two in the locked environment, the one named is the one
+  under a permissive licence; the faster one's licence would bind the whole project.
 
 **Not proposed, on purpose:** writing, editing or uploading a piece from the page; a form that
 adds a piece; a search inside the pieces' whole text; comments or reviews; moving the papers'
@@ -305,19 +309,18 @@ Names are Claude's.
 | The ten are the right ten | 65% | They are the pieces later work cites most across circuits, superposition, features and interventions; the choice is a judgment | L85 |
 | The first map of fields and areas | 60% | It is drawn from twelve pieces; more pieces will move it | His look; the research agents' first run |
 | An article and a digest are drawn by the studies room's reader | 90% | The reader read whole | Step 4's tests |
-| A paper is drawn inside the room by the browser's own PDF reader | 80% on a desktop browser | Chrome, Edge and Firefox draw a PDF inside a page by default; nothing in the backend's reply forbids it. Not tried here yet | Step 0's probe; Andrew's look on his own browser |
-| The walk can picture the paper inside the room | 50% | The walk's browser may be one without a PDF reader | Step 0's probe. If it cannot, the walk checks the frame and the file's bytes, and the report says the inside was not pictured |
-| The text taken from a PDF is good enough for an agent | 70% | 51 pages in 0.7 seconds (measured); how formulas and tables come out was not read | Step 0 reads a page of each. Both papers on the shelf have their source text, so nothing on the first shelf depends on it |
+| A paper is drawn inside the room by the browser's own PDF reader | 95% | Step 0's probe: the walk's browser drew a PDF inside a frame on a page, with its own reader's bar and pages (pictured) | Andrew's look on his own browser |
+| The walk can picture the paper inside the room | 90% | The same probe | Step 6's walk |
+| The text taken from a PDF is good enough for an agent | 60% | Step 0 read pages of all three papers. The two 2026 papers come out clean. The 2025 paper's text loses letter pairs such as "fi" and "fl" and its dashes, with both readers in the environment; it has no source text in the repository, so its card says so and its digest carries the substance | A repaired text, or the paper's source, if Andrew has it |
 | The MUD's commands are a small addition | 80% | The lab's `lens` commands, their stand-in for the backend in tests and the app's command from the MUD read whole | Step 5's tests; each command read live as a guest |
 | The page follows the MUD | 85% | The shell already opens a lens on the MUD's word; a room's page at a place is the same move | Step 4's tests; step 6's walk |
 | The page's shape is one Andrew will keep | 60% | It follows his sections and the rule for rooms | The first pictures |
 | The design stays small | 80% | Two kinds of file, one reader, four routes, one page, one room class with four commands; nothing keeps state | The step's own diff |
 | The other rooms keep working | 90% | The shell gains one command and hands pages nothing new; the reader's move keeps the studies room's tests | The four older walks whole |
 
-The weakest link that the build rests on is the PDF inside the page. It does not change the
-design: the link that opens the paper in its own tab is there either way. The weakest link in
-what the library says is the digests: they are marked as Claude's, each names what it was
-written from, and the link to the source is beside it.
+The weakest link in what the library says is the digests: they are marked as Claude's, each
+names what it was written from, and the link to the source is beside it. The weakest link in
+what it serves is the 2025 paper's text taken from its PDF, which is flawed and says so.
 
 ## Verification
 
@@ -329,8 +332,8 @@ tested and why.
 
 ## Questions for Andrew
 
-- **L85:** the first shelf as Claude chose it: the two papers the README names, and the ten
-  pieces listed above.
+- **L85:** the first shelf as Claude chose it: the September 2026 preprint and the July 2025
+  paper, and the ten pieces listed above.
 - **L86:** the names of the MUD library's commands.
 
 ## For the roadmap, from his answers

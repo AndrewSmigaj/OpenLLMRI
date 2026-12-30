@@ -106,10 +106,11 @@ The open questions, as cards. The answered ones are in the decision log at the e
 Status: new (approved on 2026-12-29; which pieces is Claude's reading and choice, and waits for
 a look). Andrew's answer puts on the first shelf the institute's two finished papers and ten of
 the most influential pieces of mechanistic interpretability. Claude reads the two papers as the
-two the README names: the September 2026 preprint on context shift, and the March 2026 paper
-that introduced the platform, with a caution that its wording (basins) is older than the
-design. The July 2025 paper on concept trajectory analysis is left off, and joins by one file
-if he says. The ten, by year: "Zoom In: An Introduction to Circuits" (2020); "A Mathematical
+September 2026 preprint on context shift and the July 2025 paper on concept trajectory
+analysis, the second with a caution that it is earlier work on other models. The March 2026
+paper that introduced the platform is left off: its own first page says its title will change
+and carries a note to reviewers about faults found since. It joins by one file if he says. The
+ten, by year: "Zoom In: An Introduction to Circuits" (2020); "A Mathematical
 Framework for Transformer Circuits" (2021); "In-context Learning and Induction Heads" (2022);
 "Toy Models of Superposition" (2022); "Interpretability in the Wild", the circuit for indirect
 object identification (2022); "Locating and Editing Factual Associations in GPT" (2022);
@@ -120,7 +121,7 @@ by other authors is held as that digest and a link, not as its text, because the
 public [ROOM-39].
 
 - ( ) Keep the shelf as chosen (recommended)
-- ( ) The two papers are the September preprint and the July 2025 paper; keep the ten
+- ( ) The two papers are the September preprint and the March 2026 paper; keep the ten
 - ( ) All three papers, and the ten
 - ( ) Other
 

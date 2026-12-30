@@ -306,8 +306,8 @@ Two questions about [the library](plan.md#step-10) are open on
 [the design page](design.md#decisions-needed), beside the standing last question (L25). Neither
 blocks the build:
 
-- **L85:** the first shelf as Claude chose it: the two papers the README names, and ten pieces
-  of mechanistic interpretability.
+- **L85:** the first shelf as Claude chose it: the September 2026 preprint and the July 2025
+  paper on concept trajectory analysis, and ten pieces of mechanistic interpretability.
 - **L86:** the names of the MUD library's commands.
 
 The three questions about the library's plan were answered on 2026-12-29, in the cards' forms,
@@ -1674,8 +1674,9 @@ all read them through one reader, in the backend.
   mount.
 - **For agents:** four read-only routes (the library, a piece with its digest, its text, its
   file), the files themselves, and the MUD's commands for an AI scientist [LENS-59].
-- **The first shelf:** the September 2026 preprint and the March 2026 paper, and ten pieces of
-  mechanistic interpretability from 2020 to 2025, listed in the plan (L85).
+- **The first shelf:** the September 2026 preprint and the July 2025 paper on concept
+  trajectory analysis, and ten pieces of mechanistic interpretability from 2020 to 2025, listed
+  in the plan (L85).
 
 **The steps, each with its check:**
 
@@ -1705,8 +1706,8 @@ file, every paper's own file. No agents; the model is not loaded.
 | The digests are right | 75% | each is read against its fetched source; they are still Claude's summaries |
 | The ten are the right ten | 65% | a judgment; L85 |
 | The first map of fields and areas | 60% | drawn from twelve pieces; more pieces will move it |
-| A paper is drawn inside the room by the browser's PDF reader | 80% on a desktop browser | desktop browsers do so by default; not tried here yet |
-| The walk can picture the paper inside the room | 50% | the walk's browser may have no PDF reader; the first step's probe says |
+| A paper is drawn inside the room by the browser's PDF reader | 95% | the first step's probe: the walk's browser drew a PDF inside a frame on a page |
+| The text taken from the 2025 paper's PDF | 60% | it loses some letter pairs and its dashes; the card says so and the digest carries the substance |
 | The MUD's commands are a small addition, and the page follows them | 80% | the lab's `lens` commands and the app's command from the MUD read whole |
 | The page's shape is one Andrew will keep | 60% | it follows his sections; the first pictures |
 | The design stays small | 80% | two kinds of file, one reader, four routes, one page, one room class with four commands |

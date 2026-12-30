@@ -1,0 +1,95 @@
+# The library's map (ROOM-39): the kinds a piece can be, and the fields the institute works in,
+# each with its areas. The areas are the library's sections: in the app's page, in the MUD's
+# library and in the backend's reply (GET /api/library).
+#
+# A piece is one file, data/library/pieces/<id>.md. Its head (YAML between two lines of ---) is its
+# card; its body is its digest, written to be read by an agent:
+#
+#   title: ...
+#   kind: paper                  # one of the kinds below
+#   written: here                # here (by the institute) or elsewhere
+#   authors: [...]               # as the piece prints them
+#   date: "2026-09-08"           # the year, the year and month, or the day
+#   status: preprint, version 1.1   # exact words: its status, or where it was published
+#   areas: [word_meaning]        # one area or several, by id
+#   note: ...                    # the shelf note: two or three sentences
+#   links: [{name: ..., url: ...}]
+#   caution: ...                 # optional: what a reader should know first
+#   study: context_shift         # optional: the study it was written from (docs/studies/<id>/)
+#   file: docs/.../main.pdf      # optional: the piece itself, where it already is (a PDF or markdown)
+#   source: [docs/.../a.md]      # optional: a PDF's source text (markdown or TeX), in reading order
+#   digest: {by: ..., date: ..., basis: ...}   # who wrote the digest, when, and from what
+#
+# A piece written elsewhere is held as its digest and its links: its text is not copied here.
+# Adding a piece is adding its file; adding an area or a kind is adding its lines below.
+
+kinds:
+  - id: paper
+    name: paper
+    plural: Papers
+  - id: article
+    name: article
+    plural: Articles
+  - id: finding
+    name: finding
+    plural: Findings
+  - id: guide
+    name: guide
+    plural: Guides
+
+fields:
+  - id: mechanistic_interpretability
+    name: Mechanistic interpretability
+    summary: >-
+      Explaining what a network does by what happens inside it: the features it represents, the
+      circuits that compute with them, and the experiments that test such an explanation.
+    areas:
+      - id: circuits
+        name: Circuits
+        summary: >-
+          Reading the algorithm a network runs from its parts: which features it computes, and how
+          weights and attention heads connect them.
+      - id: superposition_features
+        name: Superposition and features
+        summary: >-
+          How a network represents more features than it has neurons, and how dictionary learning
+          with sparse autoencoders recovers features a person can read.
+      - id: causal_interventions
+        name: Causal interventions
+        summary: >-
+          Testing what a part does by changing it: patching activations between runs, tracing,
+          ablating, steering and editing.
+      - id: representation_geometry
+        name: Representations and their geometry
+        summary: >-
+          What the directions, clusters and paths in activation space carry, read across layers and
+          as context grows. This software's lenses work here.
+      - id: training_dynamics
+        name: How mechanisms form
+        summary: >-
+          When and how a mechanism appears during training: phase changes, and measures that follow
+          a circuit as it is learned.
+
+  - id: linguistics
+    name: Linguistics
+    summary: >-
+      What a language model has learned about language, and where that shows inside it: words,
+      senses, grammar, and meaning in context.
+    areas:
+      - id: word_meaning
+        name: Words and their meanings
+        summary: >-
+          How a model organises words, by grammatical function and by meaning, and how it settles
+          which sense of a word is meant.
+
+  - id: alignment
+    name: Alignment
+    summary: >-
+      Whether a model does what is wanted and safe, and what its internals show when it does not.
+    areas:
+      - id: safety_behaviour
+        name: Safety-relevant behaviour, seen inside
+        summary: >-
+          What a model's internals show about behaviour that matters for safety: how the frame
+          around a request changes its reading, features tied to deception or dangerous content,
+          refusals and jailbreaks.
