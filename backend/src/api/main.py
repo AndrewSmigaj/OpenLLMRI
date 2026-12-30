@@ -41,6 +41,7 @@ from api.routers import (
     institute,
     jobs,
     lenses,
+    library,
     probes,
     prompts,
     scenarios,
@@ -99,6 +100,7 @@ app.include_router(atlas.router, prefix="/api")
 app.include_router(studies.router, prefix="/api")
 app.include_router(institute.router, prefix="/api")
 app.include_router(scenarios.router, prefix="/api")
+app.include_router(library.router, prefix="/api")
 
 @app.get("/")
 async def root() -> Dict[str, str]:

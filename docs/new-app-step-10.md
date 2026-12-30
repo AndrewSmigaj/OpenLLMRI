@@ -51,18 +51,18 @@ the browser's log for `net::ERR_` before it is read as the app's. Pictures go in
 
 ## State
 
-Approved and started on 2026-12-29. Steps 0 and 1 are done: the design is settled on real
-files, and the first shelf is written (`data/library/library.yaml` and twelve files in
-`data/library/pieces/`). No code is written yet: the backend, the app and the MUD are as they
-were.
+Approved and started on 2026-12-29. Steps 0 to 2 are done: the design is settled on real
+files, the first shelf is written (`data/library/library.yaml` and twelve files in
+`data/library/pieces/`), and the backend reads it and serves it by four read-only routes
+(`GET /api/library`, `/api/library/<id>`, `/api/library/<id>/text`, `/api/library/<id>/file`).
+The app and the MUD are as they were: the library's page is still the placeholder.
 
 ## In flight
 
-Step 2, the backend's reader and its four read-only routes: `services/library.py` on the model
-of `services/studies.py`, `api/routers/library.py`, its registration in `api/main.py`, the PDF
-reader named in `requirements.txt`, and `tests/test_library.py` by the check decision below,
-written against the real files of step 1. Then the whole suite and a whole restart of the
-backend without the model.
+Step 3, the page's rules: `frontend/src/types/library.ts`, the pure module
+`frontend/src/utils/library.ts` and its tests, by the check decision below, on fixtures copied
+from the routes' real replies (`frontend/src/test/libraryReplies.ts`, with the backend's own
+answers to a set of searches so the page and the backend narrow alike).
 
 ## Check decisions
 
@@ -82,7 +82,7 @@ Written before any code, from the plan's table.
 
 - [x] 0. Reading and design
 - [x] 1. The first shelf: the map and the twelve pieces with their digests
-- [ ] 2. The backend's reader and its four read-only routes
+- [x] 2. The backend's reader and its four read-only routes
 - [ ] 3. The page's rules
 - [ ] 4. The page, the shared reader, the jump, the study's line, the shell's `open` command
 - [ ] 5. The MUD's library
@@ -209,3 +209,64 @@ and source it names exists. The routes' tests in step 2 make the same checks per
 Not tested: whether the ten are the right ten and whether the map's areas are the right
 ones. Both are Claude's choices for Andrew's look (L85, and the first pictures).
 
+### 2026-12-29 16:28: step 2, the backend's reader and its routes
+
+Built, in the backend only:
+
+- `backend/src/services/library.py`: the reader. It reads the map and each piece's file into
+  models that refuse a field they do not know, so a misspelt field is an error with its name
+  and not a silent loss. For each piece it says what the library holds (a digest, a text, a
+  file) and lists what the piece names that does not resolve (a kind or an area the map does
+  not have, a study with no folder, a file or a source that is not there).
+- `backend/src/api/routers/library.py`, registered in `api/main.py`: `GET /api/library` (the
+  map and every piece's card), `GET /api/library/<id>` (one card with its digest),
+  `GET /api/library/<id>/text` (the piece as text, saying whether it is the piece's own
+  markdown file, its named source, or text taken from its PDF, the last with a note on what
+  may be lost) and `GET /api/library/<id>/file` (the PDF or markdown file itself, shown in
+  the browser, not downloaded).
+- `backend/requirements.txt`: `pypdf`, at the version already in the locked environment.
+- `backend/tests/test_library.py`: nine tests by the check decision.
+
+The guard: a route serves only a file that a piece names, inside the repository, of the type
+its field allows (a PDF or markdown file as the piece itself; markdown or TeX as its source).
+A made-up id, an id that climbs out, a piece naming a file outside the repository and a piece
+naming a file of another type all answer 404.
+
+Checks:
+
+- The nine tests pass. The guard's test was shown to fail twice, once with each half of the
+  guard taken out (the inside-the-repository half; the file-type half), and to pass with the
+  guard put back.
+- `ruff` clean; `mypy` strict clean over the 105 source files.
+- The backend's whole suite: 457 passed and one expected failure (446 before; nine are the
+  library's, and two are the import test of each new module).
+- After a whole restart without the model, live: twelve pieces, none with a problem; the two
+  papers hold a digest, a text and a file, and the ten hold a digest only. The preprint's
+  text comes from its seven source files (110 KB, 0.02 s); the 2025 paper's is taken from its
+  PDF with the note (73 KB, 0.6 s the first time, then kept in memory until the file
+  changes). Both PDFs answer with their own sizes. A piece written elsewhere answers its text
+  and file routes 404, saying that the library holds a digest and links, not its text.
+
+Claude's particulars, for the report:
+
+- **A search on the list route, beyond the plan's text:** `GET /api/library?q=<words>` keeps
+  the pieces in which every word typed starts a word of the id, the title, an author, the
+  kind, the date, the shelf note or an area's name, whatever the case. It is there so the
+  page, the MUD's `find` and an agent narrow by one rule. Where a piece was published is not
+  searched: the first version matched anywhere in the card, and "circuits" brought nine of
+  twelve pieces through the name of the venue most of them share. With the rule as built it
+  brings the six pieces of the Circuits area.
+- A piece whose file cannot be read shows its error in the list, and answers 404 on its own
+  routes.
+- A map that cannot be read answers 500 with why: nothing can be listed without it.
+- The piece route's key for the digest's text is `digest_text` (the card's `digest` is who
+  wrote it, when and from what).
+- A hyphenated word is two words, as typed and as read ("in-context" finds "in-context").
+
+Not tested, and why: nothing of the page or the MUD, which are not built yet (steps 3 to 5);
+the text taken from the 2025 paper's PDF is checked for the paper's title and for the note,
+not for its lost letter pairs, which are the file's own flaw (step 0).
+
+Suggestion, not built: a search inside the digests' text. The plan leaves a search of the
+pieces' whole text out on purpose; the digests are short and written here, so searching them
+would be cheap and would find a term a piece gave the field.

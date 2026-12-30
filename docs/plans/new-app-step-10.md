@@ -222,8 +222,10 @@ map of concepts; any run of research agents.
   `components/studies/NoteReader.tsx` (its drawing of markdown moved to a part the library
   shares; what the studies room shows does not change); `components/studies/StudyDetails.tsx`
   (the one line naming a study's pieces); `api/client.ts` and the types.
-- **The backend, for read-only routes only:** the library (the map and every card); one piece
-  with its digest; one piece's text; one piece's file. Only files a piece names are served.
+- **The backend, for read-only routes only:** the library (the map and every card, narrowed by
+  words when asked: an addition of Claude's in the build, so the page, the MUD and an agent
+  search by one rule); one piece with its digest; one piece's text; one piece's file. Only
+  files a piece names are served.
   `backend/requirements.txt` gains the PDF reader as a named dependency.
 - **The MUD:** the library's room class and its commands (`typeclasses/institute/rooms.py`,
   `commands/institute/commands.py`, `commands/institute/cmdset.py`), the class the build gives
