@@ -51,18 +51,23 @@ the browser's log for `net::ERR_` before it is read as the app's. Pictures go in
 
 ## State
 
-Approved and started on 2026-12-29. Steps 0 to 2 are done: the design is settled on real
+Approved and started on 2026-12-29. Steps 0 to 3 are done: the design is settled on real
 files, the first shelf is written (`data/library/library.yaml` and twelve files in
-`data/library/pieces/`), and the backend reads it and serves it by four read-only routes
-(`GET /api/library`, `/api/library/<id>`, `/api/library/<id>/text`, `/api/library/<id>/file`).
-The app and the MUD are as they were: the library's page is still the placeholder.
+`data/library/pieces/`), the backend reads it and serves it by four read-only routes
+(`GET /api/library`, `/api/library/<id>`, `/api/library/<id>/text`, `/api/library/<id>/file`),
+and the page's rules are written and tested (`frontend/src/utils/library.ts`). Nothing a
+reader sees has changed yet: the library's page is still the placeholder, and the MUD is as
+it was.
 
 ## In flight
 
-Step 3, the page's rules: `frontend/src/types/library.ts`, the pure module
-`frontend/src/utils/library.ts` and its tests, by the check decision below, on fixtures copied
-from the routes' real replies (`frontend/src/test/libraryReplies.ts`, with the backend's own
-answers to a set of searches so the page and the backend narrow alike).
+Step 4, the page: `pages/Library.tsx` with its parts in `components/library/` (the list of
+sections, the map, a piece's card, a piece opened), the hooks and the client's calls, the
+markdown reader shared with the studies room (`components/reading/Markdown.tsx`), the room
+page's `library` branch and the placeholder's line removed, the jump box's `library <words>`,
+the line on a study's panel, and the shell's `open` command through a pure rule in
+`utils/rooms.ts`. Then its tests by the check decision, and the first pictures at both sizes
+beside the placeholder.
 
 ## Check decisions
 
@@ -83,7 +88,7 @@ Written before any code, from the plan's table.
 - [x] 0. Reading and design
 - [x] 1. The first shelf: the map and the twelve pieces with their digests
 - [x] 2. The backend's reader and its four read-only routes
-- [ ] 3. The page's rules
+- [x] 3. The page's rules
 - [ ] 4. The page, the shared reader, the jump, the study's line, the shell's `open` command
 - [ ] 5. The MUD's library
 - [ ] 6. The walk and the records
@@ -209,7 +214,7 @@ and source it names exists. The routes' tests in step 2 make the same checks per
 Not tested: whether the ten are the right ten and whether the map's areas are the right
 ones. Both are Claude's choices for Andrew's look (L85, and the first pictures).
 
-### 2026-12-29 16:28: step 2, the backend's reader and its routes
+### 2026-12-29 16:26: step 2, the backend's reader and its routes
 
 Built, in the backend only:
 
@@ -270,3 +275,47 @@ not for its lost letter pairs, which are the file's own flaw (step 0).
 Suggestion, not built: a search inside the digests' text. The plan leaves a search of the
 pieces' whole text out on purpose; the digests are short and written here, so searching them
 would be cheap and would find a term a piece gave the field.
+
+### 2026-12-29 16:29: step 3, the page's rules
+
+Built, in the app, with nothing a reader sees changed:
+
+- `frontend/src/types/library.ts`: the replies' shapes.
+- `frontend/src/test/libraryReplies.ts`: the backend's real replies, copied from the running
+  backend by a script and not typed: the whole list, two pieces whole (one written elsewhere,
+  one written here), the heads of two text replies (from a source, and from a PDF with its
+  note), and what the backend answered to fourteen searches.
+- `frontend/src/utils/library.ts`: the sections with their counts; a section's pieces, newest
+  first; narrowing by words; the piece a typed name means; what the library offers of a piece
+  (a paper in the browser's PDF reader, a markdown piece drawn by the page, or only the way to
+  its source); a study's pieces; a date and a list of authors as a card writes them; the
+  address's three keys (`section`, `piece`, `q`) read and written back with the address's
+  other keys kept; and what the page shows for a place (a piece over a search, a search over
+  a section, the map with nothing chosen).
+- `frontend/src/utils/library.test.ts`: 22 tests by the check decision. What they expect was
+  counted by hand from the twelve files.
+
+The page narrows by the same rule as the backend's search. One test holds the two together:
+for each of the fourteen searches copied from the backend, the page's rule must find the same
+pieces in the same order.
+
+Checks:
+
+- The 22 tests pass. The test that holds the two searches together was shown to fail with the
+  page's rule changed (a word matched anywhere in a word, not at its start), with a second
+  test failing beside it, and to pass with the rule put back.
+- One of the tests' own expectations was wrong at first (the word "head" does start a word of
+  three titles); the expectation was corrected, not the rule.
+- `tsc` clean; `eslint` clean on the new files; the app's whole suite at 730 tests in 65
+  files, all passing (708 before).
+
+Claude's particulars, for the report:
+
+- A section's id in the address is an area's id from the map, and two more: `everything` and
+  `written-here`.
+- A piece in two areas is counted in both, and once in a field that holds both; a piece whose
+  file cannot be read is counted and listed under Everything alone, last, with its error.
+- A list's line names three authors and says how many more.
+- Dates are written as "10 March 2020", "July 2025" or "2022", by how much the card gives.
+
+Not tested, and why: nothing drawn, since the page comes in step 4.
