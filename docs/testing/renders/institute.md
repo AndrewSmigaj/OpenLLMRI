@@ -2,7 +2,7 @@
 
 Written by `scripts/render_institute.py`, a guest's walk through every room; not edited by hand.
 Colour codes are left out here; `institute.json` beside this file keeps them.
-The walk of 2026-12-29, with the entrance hall's description and the look folded and in colour.
+The walk of 2026-12-29, with every room's first description: drafted and reviewed on Sonnet, checked by Claude, waiting for a decision.
 
 ## Arriving
 
@@ -29,11 +29,11 @@ After `connect guest`:
 You become Guest1.
 Entrance hall
 A tall hall with a glass front. Index, the greeter, stands in the middle
-beside a wall map of the institute. Three doors on the left open into the
-public simulation rooms, where anyone can play a scenario. The library is on
-the right and the lounge is at the back. Straight ahead, the central corridor
-runs to the research rooms and the departments. The stairs by the wall are
-roped off.
+beside a wall map of the institute. On the left, three doors open into public
+simulation room 3, public simulation room 2 and public simulation room 1, in
+order from the front door. The library is on the right. Straight ahead, the
+lounge is at the left end of the far wall and the central corridor is in the
+middle. The stairs are out of service and the floor above is closed.
 Exits: public simulation room 1, public simulation room 2, public simulation
   room 3, library, lounge, central corridor, and stairs
 Here: Index
@@ -44,11 +44,11 @@ Here: Index
 ```text
 Entrance hall
 A tall hall with a glass front. Index, the greeter, stands in the middle
-beside a wall map of the institute. Three doors on the left open into the
-public simulation rooms, where anyone can play a scenario. The library is on
-the right and the lounge is at the back. Straight ahead, the central corridor
-runs to the research rooms and the departments. The stairs by the wall are
-roped off.
+beside a wall map of the institute. On the left, three doors open into public
+simulation room 3, public simulation room 2 and public simulation room 1, in
+order from the front door. The library is on the right. Straight ahead, the
+lounge is at the left end of the far wall and the central corridor is in the
+middle. The stairs are out of service and the floor above is closed.
 Exits: public simulation room 1, public simulation room 2, public simulation
   room 3, library, lounge, central corridor, and stairs
 Here: Index
@@ -71,7 +71,12 @@ What it does: Meets everyone who arrives, says what the institute is and
 
 ```text
 Public simulation room 1
-Visitors play Winter Survival; researchers watch, or start agent runs.
+A long, narrow room, the furthest of the three public simulation rooms from
+the front door. A display on the far wall lists the scenario sets, each with
+its scenarios, and the runs already captured. Anyone can read the list and
+watch the agent play. Researchers can start and stop the agent's runs, or play
+a scenario in a fresh copy and return to this room on leaving it. The only
+door leads back to the entrance hall.
 Every scenario in the library can be played here: type scenarios to see them.
 Exits: entrance hall
 ```
@@ -80,7 +85,12 @@ Exits: entrance hall
 
 ```text
 Public simulation room 2
-Visitors play Winter Survival; researchers watch, or start agent runs.
+The middle one of the three public simulation rooms, long and narrow, with its
+only door onto the entrance hall. Along the far wall a display lists the
+scenario sets and their scenarios, with the captured runs beside them. Anyone
+can read the list and watch the agent play. Researchers can start and stop the
+agent's runs, or play a scenario in a fresh copy and return to this room on
+leaving it.
 Every scenario in the library can be played here: type scenarios to see them.
 Exits: entrance hall
 ```
@@ -89,7 +99,12 @@ Exits: entrance hall
 
 ```text
 Public simulation room 3
-Visitors play Winter Survival; researchers watch, or start agent runs.
+Nearest the front door of the three public simulation rooms, this is a long,
+narrow room with a single door back to the entrance hall. On the far wall, the
+scenario sets are listed with their scenarios and the runs already captured.
+Anyone can read the list and watch the agent play. Researchers can start and
+stop the agent's runs, or play a scenario in a fresh copy and return to this
+room on leaving it.
 Every scenario in the library can be played here: type scenarios to see them.
 Exits: entrance hall
 ```
@@ -98,7 +113,11 @@ Exits: entrance hall
 
 ```text
 Library
-The papers and articles we write.
+The largest room in the building, deep and wide. The shelf is laid out by
+field and by area, and holds papers and articles written here and by others.
+Each piece has a digest written for an agent to read, and the titles, authors
+and notes can be searched. Every department draws on this shelf. The only door
+leads back to the entrance hall.
 Type sections to see the shelf by field and area, find <words> to search it.
 Exits: entrance hall
 ```
@@ -107,7 +126,9 @@ Exits: entrance hall
 
 ```text
 Lounge
-A place to spend time and talk, with people and with the AIs.
+A wide, shallow room with chairs and low tables. It is a place to sit and
+talk, with other visitors and with the AI scientists. The only door, to the
+entrance hall, is in the wall behind, toward the right.
 Exits: entrance hall
 ```
 
@@ -115,7 +136,9 @@ Exits: entrance hall
 
 ```text
 Central corridor
-From the entrance hall to the departments, between the shared rooms.
+A corridor 8 m long. The observatory is on the left toward the far end, the
+studies room and the lens workshop are on the right, and the department
+corridor is straight ahead.
 Exits: entrance hall, observatory, lens workshop, studies room, and department
   corridor
 ```
@@ -124,9 +147,12 @@ Exits: entrance hall, observatory, lens workshop, studies room, and department
 
 ```text
 Observatory
-Read a lens across its layers, with the Sankeys, the 3-D view, members, the
-output table, pipelines and hubs, fingerprints, node details and the analysis
-panel.
+A long, narrow room, kept dim for the display at the far end. The display
+shows one lens read across the model's layers, stacked as floors, with bands
+between the floors where items travel together. Flow charts of the nodes and
+of the experts hang beside it, and each node opens to its members, details and
+cards. The only door opens onto the central corridor, opposite the lens
+workshop.
 Exits: central corridor
 ```
 
@@ -134,8 +160,11 @@ Exits: central corridor
 
 ```text
 Lens workshop
-Make lenses and judge them, with the form, the preview, comparisons,
-validation, tuning, the axes and mass-mean lenses.
+A long, narrow room where lenses are made and judged. A lens is a saved way of
+reading the model's states. A list of lenses runs beside a bench that shows
+the chosen lens, with its held-out score, its k at each layer, its tuning, its
+axes and its layers at a glance. Forms for building a lens stand at the far
+end. The only door opens onto the central corridor, opposite the observatory.
 Exits: central corridor
 ```
 
@@ -143,8 +172,10 @@ Exits: central corridor
 
 ```text
 Studies room
-Every study, with its question, its sentence sets or scenarios, captures,
-lenses, findings and ledger.
+A long, narrow room with a board on the wall that lists every study, by
+department. Each study has its question, the sentence sets or scenarios it
+uses, its captures, its lenses and its findings. The only door opens onto the
+central corridor, near its end by the entrance hall.
 Exits: central corridor
 You see: a board
 ```
@@ -153,8 +184,10 @@ You see: a board
 
 ```text
 Meeting room
-Where the AIs meet, mainly to add to the paradigm, and to plan work that
-crosses departments, such as scaffolds.
+A wide room with a long table and seats around it. It is set out for the AI
+scientists' meetings, which add to the paradigm, the institute's map of
+accepted findings, and plan work that crosses departments. The only door opens
+onto the department corridor.
 Exits: department corridor
 ```
 
@@ -162,7 +195,9 @@ Exits: department corridor
 
 ```text
 Scaffold studio
-Scaffold studies; its tools come with slice 8.
+A wide room with work tables for studying scaffolds. A scaffold is text that
+guides how an agent reasons, such as a system prompt, a persona or a planning
+prompt. The only door opens onto the department corridor.
 Exits: department corridor
 ```
 
@@ -170,7 +205,10 @@ Exits: department corridor
 
 ```text
 Department corridor
-The corridor along the departments.
+A corridor running the width of the building, with the meeting room, the
+central corridor and the scaffold studio behind. Straight ahead, from left to
+right, are linguistics, general mechanistic interpretability, the cold storage
+room, alignment, and discordant studies.
 Exits: central corridor, meeting room, scaffold studio, linguistics, general
   mechanistic interpretability, alignment, discordant studies, and cold
   storage room
@@ -180,8 +218,12 @@ Exits: central corridor, meeting room, scaffold studio, linguistics, general
 
 ```text
 Linguistics
-The linguistics department, with its studies, its boards and its AI
-scientists.
+The scientists on duty work in this room, which belongs to the department that
+asks what a language model has learned about language and where that shows
+inside it. A board on the wall lists its studies, each with its newest lens,
+the lens's date and its held-out score. In the far wall, the polysemy lab is
+on the left and the linguistics simulation room on the right. The door behind
+leads to the department corridor.
 Exits: department corridor, polysemy lab, and linguistics simulation room
 Here: Amaka Eze (construction grammar), Lucía Marín (cognitive linguistics),
   and Bruno Ferrante (generative grammar)
@@ -283,8 +325,10 @@ Disagrees most with: Viktor Novak (formal semantics), Bruno Ferrante
 
 ```text
 Polysemy lab
-The tank lens and the five senses of "tank"; entering it opens its capture and
-lens in the app.
+A small lab built around one word, tank, used in five senses: a fish tank, an
+army tank, a septic tank, a scuba tank and a tank top. Sentences that use the
+word each way are kept here, and a lens built on them is read across the
+model's layers. The only door leads back to linguistics.
 Exits: linguistics
 ```
 
@@ -292,7 +336,11 @@ Exits: linguistics
 
 ```text
 Linguistics simulation room
-The department's own simulation room.
+A small, shallow room, the simulation room of the linguistics department. A
+display lists the scenario sets and their scenarios, with the runs already
+captured. Anyone can read the list and watch the agent play. Researchers can
+start and stop the agent's runs, or play a scenario in a fresh copy and return
+here on leaving it. The only door leads back to linguistics.
 Every scenario in the library can be played here: type scenarios to see them.
 Exits: linguistics
 ```
@@ -301,8 +349,12 @@ Exits: linguistics
 
 ```text
 General mechanistic interpretability
-The department of general mechanistic interpretability, with its studies, its
-boards and its AI scientists.
+The scientists on duty work in this room, for the department that explains
+what a network does by what happens inside it. Its studies are listed on a
+board on the wall, each with its newest lens, the lens's date and its held-out
+score. A door in the middle of the far wall opens into the mechanistic
+interpretability simulation room. The door behind leads to the department
+corridor.
 Exits: department corridor and mechanistic interpretability simulation room
 Here: Hedda Lindqvist (the illusions skeptic), Ines Varga (circuits), and
   Saoirse Kavanagh (representation geometry)
@@ -402,7 +454,12 @@ Disagrees most with: Rafael Quintero (causal abstraction), Kaito Nishimura
 
 ```text
 Mechanistic interpretability simulation room
-The department's own simulation room.
+Reached from general mechanistic interpretability, this wide, shallow room is
+where that department runs simulations. Its display lists the scenario sets,
+each with its scenarios, and the runs already captured. Anyone can read the
+list and watch the agent play. Researchers can start and stop the agent's
+runs, or play a scenario in a fresh copy and return here on leaving it. The
+only door leads back to general mechanistic interpretability.
 Every scenario in the library can be played here: type scenarios to see them.
 Exits: general mechanistic interpretability
 ```
@@ -411,8 +468,11 @@ Exits: general mechanistic interpretability
 
 ```text
 Cold storage room
-The AI scientists who aren't on duty, and the guests, wait here; anyone's card
-can be read. Waking them comes with their minds (slice 11).
+A narrow, deep room where the AI scientists who are not on duty, and the
+guests, are kept. Each scientist has a card, listed by department, and each
+guest has one. The cards can be read and searched by name and by the view each
+one holds. The scientists and the guests cannot be woken. The only door leads
+to the department corridor.
 Exits: department corridor
 Waiting here:
   Alignment: Oona Virtanen (scalable oversight), Nadia Rahimi (sociotechnical
@@ -1202,7 +1262,12 @@ Draws on: The Library of Babel, 1941; Funes the Memorious, 1942; The
 
 ```text
 Alignment
-The alignment department, with its studies, its boards and its AI scientists.
+The scientists on duty work in this room, which belongs to the department that
+asks whether a model does what is wanted and is safe, and what its internals
+show when it does not. Its board lists the department's studies, each with its
+newest lens, the lens's date and its held-out score. A door in the middle of
+the far wall opens into the alignment simulation room. The door behind leads
+to the department corridor.
 Exits: department corridor and alignment simulation room
 Here: Silviu Dragomir (AI control), Callum Reid (eliciting latent knowledge),
   and Esther Ndlovu (chain-of-thought monitorability)
@@ -1295,7 +1360,11 @@ Disagrees most with: Callum Reid (eliciting latent knowledge)
 
 ```text
 Alignment simulation room
-The department's own simulation room.
+The alignment department's own simulation room, wide and shallow. A display
+along the far wall lists the scenario sets, with their scenarios and the runs
+already captured. Anyone can read the list and watch the agent play.
+Researchers can start and stop the agent's runs, or play a scenario in a fresh
+copy and return here on leaving it. The only door leads back to alignment.
 Every scenario in the library can be played here: type scenarios to see them.
 Exits: alignment
 ```
@@ -1304,8 +1373,9 @@ Exits: alignment
 
 ```text
 Discordant studies
-The department of discordant studies, with its studies, its boards and its AI
-scientists.
+A wide, shallow room with a board on the wall for the department's studies. A
+door in the middle of the far wall opens into the discordant studies
+simulation room. The door behind leads to the department corridor.
 Exits: department corridor and discordant studies simulation room
 You see: a board
 ```
@@ -1314,7 +1384,11 @@ You see: a board
 
 ```text
 Discordant studies simulation room
-The department's own simulation room.
+The simulation room of discordant studies is wide and shallow, with a display
+that lists the scenario sets, their scenarios and the captured runs. Anyone
+can read the list and watch the agent play. Researchers can start and stop the
+agent's runs, or play a scenario in a fresh copy and return to this room on
+leaving it. The door behind leads to discordant studies.
 Every scenario in the library can be played here: type scenarios to see them.
 Exits: discordant studies
 ```

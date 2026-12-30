@@ -1,13 +1,17 @@
 """Build the two documents' web pages (DESIGN.md L24, L26; docs/architecture/plan.md "The two documents"),
-and the institute's roster page (design.md "The AI scientists").
+the institute's roster page (design.md "The AI scientists") and the page of the institute's texts
+(the rooms' descriptions and the characters' cards, read room by room; data/institute/GUIDE.md).
 
 Usage (from the repo root):
   .venv/bin/python docs/pages/build.py design <out.html> --plan-url URL
   .venv/bin/python docs/pages/build.py plan <out.html> --design-url URL
   .venv/bin/python docs/pages/build.py roster <out.html> --design-url URL
+  .venv/bin/python docs/pages/build.py descriptions <out.html> --design-url URL
 
 The sources are docs/design/design.md, docs/architecture/plan.md and docs/design/requirements.yaml;
-the roster page's are docs/design/roster.md and the files of data/institute/roster/.
+the roster page's are docs/design/roster.md and the files of data/institute/roster/; the
+descriptions page's are docs/design/descriptions.md, data/institute/layout.yaml, the roster's greeter
+and guests, and the two walks of docs/testing/renders/ (scripts/render_institute.py writes them).
 Each page is published privately with the `db`, `user` and `comments` (composer only) capabilities;
 the design page keeps https://claude.ai/artifact/Wi63bmMUa3NXqkUwni4CJ5. Run docs/pages/check.py first.
 
@@ -25,7 +29,11 @@ What the markdown can carry, beyond plain markdown:
   column wide so two in a row sit side by side (`| wide` after the caption: the whole column). The page
   shows `pictures/name.png`, a file sent with the page; pictures are not kept in the repo;
 - `<!-- roster -->` (the roster page): every department's scientists, the guests and the greeter,
-  from data/institute/roster/, a section for each department and each card.
+  from data/institute/roster/, a section for each department and each card;
+- `<!-- rooms -->` (the descriptions page): a section for each room of the layout in walking order,
+  with its one line, its description, and the room as the MUD printed it before and prints it now,
+  drawn in the terminal's own colours; under its room, a section for the greeter's card and each
+  guest's. `<!-- kept: room_id 2026-12-30, ... -->` lists the texts Andrew has kept, with the day.
 Every section (## and ###, questions apart) gets a box to write in, saved to the page's store
 (`writing/<page>--<anchor>`) as you type, and a button that opens a comment on it; the last section
 collects everything written, with a button that copies it all.
@@ -43,21 +51,41 @@ from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = {"design": ROOT / "docs/design/design.md", "plan": ROOT / "docs/architecture/plan.md",
-           "roster": ROOT / "docs/design/roster.md"}
-TITLES = {"design": "OpenLLMRI Design", "plan": "OpenLLMRI Plan", "roster": "Institute Roster"}
+           "roster": ROOT / "docs/design/roster.md", "descriptions": ROOT / "docs/design/descriptions.md"}
+TITLES = {"design": "OpenLLMRI Design", "plan": "OpenLLMRI Plan", "roster": "Institute Roster",
+          "descriptions": "Institute Descriptions"}
+# What each page is, for search (the artifact server asks for this tag right after the title): what the
+# page shows and what a reader does in it, naming nobody and nothing the page does not show
+SEARCH = {
+    "design": "The design and requirements of OpenLLMRI, software for studying how a language model works inside. "
+              "Prose sections with requirement chips to point at, open questions with answer forms, and a note box "
+              "under every section. A long reading page with a list of sections.",
+    "plan": "The plan and architecture of OpenLLMRI: the order of work, each step's plan and where it stands, and "
+            "how the software is built. A long reading page with requirement chips and a note box under every "
+            "section.",
+    "roster": "The roster of an institute in a text world: each department's AI scientists, the guests and the "
+              "greeter, a card for each view with the works it draws on. A reading page with a note box under "
+              "every card.",
+    "descriptions": "The texts of a research institute that exists as a text world: each room's description, with "
+                    "the room as the text world printed it before and prints it now, and the cards of its greeter "
+                    "and guests. A reader writes under any room to keep or change its text. A long reading page "
+                    "with dark terminal blocks and a list of sections.",
+}
 STATUS_LABEL = {"decided": "Decided", "idea": "Andrew's idea", "view": "Andrew's view", "proposed": "Proposed",
                 "open": "Open", "built": "Built", "retired": "Retired"}
 BUILT_LABEL = {True: "built", "partly": "partly built", False: "not built yet"}
 
 parser = argparse.ArgumentParser()
-parser.add_argument("page", choices=["design", "plan", "roster"])
+parser.add_argument("page", choices=["design", "plan", "roster", "descriptions"])
 parser.add_argument("out")
 parser.add_argument("--design-url", default="https://claude.ai/artifact/Wi63bmMUa3NXqkUwni4CJ5")
 parser.add_argument("--plan-url", default="")
 parser.add_argument("--roster-url", default="")
+parser.add_argument("--descriptions-url", default="")
 args = parser.parse_args()
 PAGE = args.page
-URLS = {"design": args.design_url, "plan": args.plan_url, "roster": args.roster_url}
+URLS = {"design": args.design_url, "plan": args.plan_url, "roster": args.roster_url,
+        "descriptions": args.descriptions_url}
 
 data = yaml.safe_load((ROOT / "docs/design/requirements.yaml").read_text(encoding="utf-8"))
 REQS: Dict[str, dict] = {r["id"]: r for r in data["requirements"]}
@@ -178,6 +206,78 @@ def roster_markdown() -> List[str]:
 if PAGE == "roster":
     at = lines.index("<!-- roster -->")
     lines = lines[:at] + roster_markdown() + lines[at + 1:]
+
+
+# ---- The descriptions page: its marker becomes a section for each room, in walking order ----
+# Evennia's colour codes as the app's terminal draws them (frontend/src/utils/evenniaAnsi.ts sends a small
+# letter as bold, which xterm draws in the bright colour, and a capital as the plain one; the colours are
+# xterm's own, on the terminal's ground and in its text colour: components/terminal/MUDTerminal.tsx)
+TERM_COLOURS = {"r": "#ef2929", "g": "#8ae234", "y": "#fce94f", "b": "#729fcf", "m": "#ad7fa8", "c": "#34e2e2",
+                "w": "#eeeeec", "x": "#555753", "R": "#cc0000", "G": "#4e9a06", "Y": "#c4a000", "B": "#3465a4",
+                "M": "#75507b", "C": "#06989a", "W": "#d3d7cf", "X": "#2e3436"}
+TERM_CODE = re.compile(r"(\|[rgybmcwxRGYBMCWXn])")
+TERMS: List[str] = []  # the terminal blocks, by the number in their placeholder
+
+
+def term(text: str) -> str:
+    """A placeholder for `text` (the MUD's output with its colour codes) drawn as the terminal draws it."""
+    out, coloured = [], False
+    for piece in TERM_CODE.split(text.strip("\n")):
+        if TERM_CODE.fullmatch(piece):
+            out.append("</span>" if coloured else "")
+            coloured = piece != "|n"
+            if coloured:
+                weight = ";font-weight:600" if piece[1].islower() else ""
+                out.append(f'<span style="color:{TERM_COLOURS[piece[1]]}{weight}">')
+        else:
+            out.append(html.escape(piece))
+    TERMS.append(f'<pre class="term">{"".join(out)}{"</span>" if coloured else ""}</pre>')
+    return f"TERMBLOCK:{len(TERMS) - 1}"
+
+
+def descriptions_markdown(kept: Dict[str, str]) -> List[str]:
+    """A section for each room: what the app shows, the description and where it stands (none yet, a draft
+    waiting for a decision, or kept with its day), and the room as the MUD printed it before this step
+    and prints it now. The greeter's card and the guests' follow the rooms they are in."""
+    layout = yaml.safe_load((ROOT / "data/institute/layout.yaml").read_text(encoding="utf-8"))
+    renders = ROOT / "docs/testing/renders"
+    before = {r["id"]: r for r in json.loads((renders / "institute-original.json").read_text(encoding="utf-8"))["rooms"]}
+    now = {r["id"]: r for r in json.loads((renders / "institute.json").read_text(encoding="utf-8"))["rooms"]}
+    opens = {None: "a place in the MUD only, with no page in the app", "entrance": "the app's entrance page",
+             "simulation": "a simulation room's page", "department": "a department's page", "lab": "a lab's page",
+             "observatory": "the observatory's page", "workshop": "the lens workshop's page",
+             "library": "the library's page", "studies": "the studies room's page",
+             "meeting": "a page that is not built yet", "cold_storage": "the cold storage room's page"}
+    out: List[str] = []
+    for n, room in enumerate(layout["rooms"], 1):
+        rid, text = room["id"], " ".join((room.get("description") or "").split())
+        anchor = f"room-{rid.replace('_', '-')}"
+        status = (f"changed (approved, {kept[rid]})" if rid in kept else
+                  "changed (waiting for a decision)" if text else "placeholder: no description yet")
+        out += [f"## {n}. {room['name']} {{#{anchor}}}", "",
+                f"*{status} · {'a corridor' if room.get('corridor') else 'a room'} · opens {opens[room.get('opens')]}*", "",
+                f"**The one line the app shows:** {room['summary']}", ""]
+        out += ["**Its description:**", "", f"> {text}", ""] if text else [
+            "**Its description:** none yet. The MUD prints the one line above.", ""]
+        if rid in before:
+            out += ["**As the MUD printed it before** (the original):", "", term(before[rid]["look"]), ""]
+        if rid in now:
+            out += ["**As the MUD prints it now:**", "", term(now[rid]["look"]), ""]
+        for person in (now.get(rid) or {}).get("people", []):
+            if person["kind"] in ("greeter", "guest"):
+                what = "the greeter" if person["kind"] == "greeter" else "a guest"
+                out += [f"### {person['name']}, {what} {{#card-{person['id'].replace('_', '-')}}}", "",
+                        f"The card as the MUD prints it for `look {person['name']}`, in the {room['name'].lower()}:", "",
+                        term(person["card"]), ""]
+    return out
+
+
+if PAGE == "descriptions":
+    kept_line = next((m for line in lines if (m := re.match(r"^<!-- kept:(.*)-->\s*$", line))), None)
+    kept_texts = dict(pair.split() for pair in kept_line.group(1).split(",") if pair.strip()) if kept_line else {}
+    lines = [line for line in lines if not line.startswith("<!-- kept:")]
+    at = lines.index("<!-- rooms -->")
+    lines = lines[:at] + descriptions_markdown(kept_texts) + lines[at + 1:]
 
 # A box goes at the end of every section that isn't a question: just before the next heading.
 NO_BOX = {"decisions-needed"}  # its questions carry their own notes
@@ -357,12 +457,13 @@ body = re.sub(r"<h(\d)>(.*?) ANCHOR([a-z0-9-]+)ANCHOR</h\1>", r'<h\1 id="\3">\2<
 body = re.sub(r"<h([23])>(.*?)</h\1>", lambda m: f'<h{m.group(1)} id="{slug(m.group(2))}">{m.group(2)}</h{m.group(1)}>', body)
 body = re.sub(r'<pre><code class="language-mermaid">(.*?)</code></pre>', r'<pre class="mermaid">\1</pre>', body, flags=re.S)
 body = re.sub(r"<p>BOXBLOCK:([a-z0-9-]+)</p>", lambda m: box_html(m.group(1)), body)
+body = re.sub(r"<p>TERMBLOCK:(\d+)</p>", lambda m: TERMS[int(m.group(1))], body)
 body = re.sub(r"<p>PICTUREBLOCK:([\w.-]+):(wide|half):(.*?)</p>",
               lambda m: (f'<figure class="pic {m.group(2)}"><img src="pictures/{m.group(1)}" alt="{m.group(3)}" loading="lazy">'
                          f'<figcaption>{m.group(3)}</figcaption></figure>'), body)
 
 body = re.sub(r"\s*WORDSBLOCK:(\S+?)(?=<|\s|$)", lambda m: f'<span class="words" data-words="{html.escape(m.group(1))}" hidden></span>', body)
-body = re.sub(r'href="(design|plan|roster)\.md#([a-z0-9-]+)"', lambda m: f'href="{page_link(m.group(1), m.group(2))}"', body)
+body = re.sub(r'href="(design|plan|roster|descriptions)\.md#([a-z0-9-]+)"', lambda m: f'href="{page_link(m.group(1), m.group(2))}"', body)
 body = body.replace("<table>", '<div class="table-wrap"><table>').replace("</table>", "</table></div>")
 body = body.replace("<p>REQUIREMENTSBLOCK</p>", requirements_html())  # after the wrapping: its tables come wrapped
 # Citations become chips, outside code and preformatted blocks.
@@ -416,6 +517,10 @@ other_link = (f'<a href="{URLS[other]}">{"The plan-and-architecture document" if
               if URLS[other] else "")
 legend = " ".join(f'<button type="button" class="filter req req-{k}" data-kind="{k}" aria-pressed="false">'
                   f'{STATUS_LABEL[k]} <b>{cited[k]}</b></button>' for k in STATUS_LABEL if cited[k])
+# A page that cites no requirement (the descriptions) has no chips to explain and none to highlight
+chips_note = " Chips are requirements:\n    point at one to read it, click it to open it in the list." if legend else ""
+filters_html = ('<div class="filters" role="group" aria-label="Highlight the requirements of one status">'
+                f'<span>Highlight:</span> {legend}</div>') if legend else ""
 everything = ('<section class="everything" id="everything-written-section"><h2 id="everything-written">'
               "Everything you've written</h2><p>Every box on this page, in order, as you write. Claude reads them here.</p>"
               '<div id="everything-list"><p class="empty">Nothing written yet.</p></div>'
@@ -474,6 +579,10 @@ code { font: .88em var(--mono); background: var(--surface); border: 1px solid va
 pre { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1rem; line-height: 1.2; }
 pre code { font: 12px/1.2 var(--mono); border: 0; background: none; padding: 0; white-space: pre; }
 pre.mermaid { background: var(--surface); text-align: center; }
+pre.term { background: #111827; color: #4ade80; border-color: #111827; font: 12px/1.35 var(--mono); white-space: pre-wrap;
+  margin: .3rem 0 1rem; }
+main blockquote { margin: .4rem 0 1rem; padding: .1rem 0 .1rem 1rem; border-left: 3px solid var(--accent); }
+main blockquote p { margin: 0; }
 .table-wrap { overflow-x: auto; margin: 1rem 0; }
 figure.pic { display: inline-block; vertical-align: top; width: calc(50% - .8rem); min-width: 240px; margin: .6rem .6rem .6rem 0; }
 figure.pic.wide { display: block; width: 100%; margin-right: 0; }
@@ -803,6 +912,7 @@ body = re.sub(r"<p><strong>Status:</strong>.*?</p>", "", body, count=1, flags=re
 body = re.sub(r"<p>Related:.*?</p>", "", body, count=1, flags=re.S)
 title_text = title_match.group(1) if title_match else TITLES[PAGE]
 page = f"""<title>{TITLES[PAGE]}</title>
+<meta name="claude:search" content="{html.escape(SEARCH[PAGE], quote=True)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
@@ -811,9 +921,8 @@ page = f"""<title>{TITLES[PAGE]}</title>
   <header>
     <h1>{title_text}</h1>
     <p><b>Status:</b> {intro}</p>
-    <p>{other_link}{" · " if other_link else ""}Write in the box under any section; it saves as you type. Chips are requirements:
-    point at one to read it, click it to open it in the list.</p>
-    <div class="filters" role="group" aria-label="Highlight the requirements of one status"><span>Highlight:</span> {legend}</div>
+    <p>{other_link}{" · " if other_link else ""}Write in the box under any section; it saves as you type.{chips_note}</p>
+    {filters_html}
   </header>
   <nav aria-label="Sections"><h2>Sections</h2><ol>{toc_html}</ol></nav>
   <main>{body}{everything}</main>

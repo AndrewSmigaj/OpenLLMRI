@@ -1,8 +1,10 @@
 """The institute's floor plan: the repo's layout is whole, each way a layout can break is reported,
 every study names one of its departments, and GET /api/institute/layout serves the file with its
-problems. A lab room's preset: GET /api/institute/labs/<room> serves the file the layout names for
-it, and nothing else."""
+problems. Every room's description keeps the rules of data/institute/GUIDE.md that a test can check.
+A lab room's preset: GET /api/institute/labs/<room> serves the file the layout names for it, and
+nothing else."""
 
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -18,6 +20,7 @@ from services.institute import (
     Layout,
     lab_preset,
     lab_presets_root,
+    layout_path,
     layout_report,
     load_layout,
     problems,
@@ -141,6 +144,65 @@ def test_a_room_carries_a_description_beside_its_summary() -> None:
     real = {r.id: r for r in load_layout().rooms}
     assert {i: r["description"] for i, r in served.items()} == {i: r.description for i, r in real.items()}
     assert real["entrance_hall"].description, "the hall has its description"
+
+
+def guide_words() -> List[str]:
+    """The words the guide says a description never uses (its list after "uses any of these:")."""
+    guide = (layout_path().parent / "GUIDE.md").read_text(encoding="utf-8")
+    listed = re.search(r"uses any of these:(.*?)\.\n\n", guide, re.S)
+    assert listed, "the guide lists its words after 'uses any of these:'"
+    return [word.strip() for word in listed.group(1).replace("\n", " ").split(",")]
+
+
+def faults_of(text: str, summary: str, corridor: bool, words: List[str]) -> List[str]:
+    """What keeps a description from the guide's rules, of those a test can check."""
+    most_words, most_sentences, fewest_sentences = (40, 2, 1) if corridor else (90, 6, 3)
+    if not text.strip():
+        return ["no description"]
+    found = []
+    if text.strip() == summary.strip():
+        found.append("it is the room's summary")
+    if "\n" in text.strip():
+        found.append("more than one paragraph or line")
+    count = len(text.split())
+    if not 12 <= count <= most_words:
+        found.append(f"{count} words (12 to {most_words})")
+    sentences = len(re.findall(r"[.!?](?=\s|$)", text))
+    if not fewest_sentences <= sentences <= most_sentences:
+        found.append(f"{sentences} sentences ({fewest_sentences} to {most_sentences})")
+    marks = sorted(set(re.findall(r"[|*_`<>()\[\]\"\u2018\u2019\u201c\u201d\u2013\u2014]| - ", text)))
+    if marks:
+        found.append(f"marks the guide keeps out: {' '.join(m.strip() for m in marks)}")
+    used = sorted(set(re.findall(r"[a-z]+", text.lower())) & set(words))
+    if used:
+        found.append(f"words the guide keeps out: {', '.join(used)}")
+    return found
+
+
+def test_the_guides_rules_catch_each_fault() -> None:
+    words = guide_words()
+    assert len(words) > 40 and {"you", "tapestry", "seems"} <= set(words)
+    good = ("A long room with a table down the middle. Shelves line the left wall and a window fills the far "
+            "one. The only door opens onto the corridor.")
+    assert faults_of(good, "A room.", False, words) == []
+    assert faults_of("  ", "A room.", False, words) == ["no description"]
+    assert faults_of("A room.", "A room.", True, words) == ["it is the room's summary", "2 words (12 to 40)"]
+    for text, fault in ((good + "\n\nA second paragraph.", "more than one paragraph or line"),
+                        (good * 4, "words (12 to 90)"), (good, "sentences (1 to 2)"),
+                        (good.replace("A long room", "A long room (a hall)"), "marks the guide keeps out: ( )"),
+                        (good.replace("down the middle", "\u2014 down the middle"), "marks the guide keeps out"),
+                        (good.replace("Shelves line", "Your shelves almost line"), "keeps out: almost, your")):
+        found = faults_of(text, "A room.", fault.startswith("sentences (1"), words)
+        assert any(fault in f for f in found), (fault, found)
+
+
+def test_every_room_has_a_description_by_the_guide() -> None:
+    """ROOM-41, ROOM-42: every room of the layout has one paragraph of its own, within the guide's limits,
+    in plain marks, with none of the words the guide lists."""
+    words = guide_words()
+    faults = {room.id: found for room in load_layout().rooms
+              if (found := faults_of(room.description, room.summary, room.corridor, words))}
+    assert faults == {}
 
 
 # ---- A lab's preset (data/labs/<preset>.yaml) ----

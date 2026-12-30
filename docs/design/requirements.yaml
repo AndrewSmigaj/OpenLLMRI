@@ -3545,7 +3545,7 @@ requirements:
     new app's step 11); the kept scientists' cards stay as they are; and no scientist gets a
     line about how it looks or speaks until the scientists' minds are designed (slice 11).
   status: decided
-  built: no
+  built: partly
   dates: [2026-12-29]
   source: L90
   from: []
@@ -5041,7 +5041,7 @@ requirements:
     printed by the MUD when the room is looked at and folded there at 78 characters, with a
     guide to writing them beside the layout file (`data/institute/GUIDE.md`).
   status: decided
-  built: no
+  built: partly
   dates: [2026-12-29]
   source: L87; Claude (the plan docs/plans/new-app-step-11.md)
   from: []
@@ -5053,7 +5053,7 @@ requirements:
     writing. It sits between the two voices Claude first offered, a pictured place and a plain
     account of what is there.
   status: decided
-  built: no
+  built: partly
   dates: [2026-12-29]
   source: L88
   from: []
@@ -5066,7 +5066,7 @@ requirements:
     put on when the room is shown and kept out of the layout's text, so the app and an agent
     read plain words.
   status: decided
-  built: no
+  built: yes
   dates: [2026-12-29]
   source: L87; Claude (the plan docs/plans/new-app-step-11.md)
   from: []

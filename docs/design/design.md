@@ -140,6 +140,47 @@ the running app; nothing of this is built [ROOM-41, APP-4].
 - ( ) Nowhere on the pages: the paragraph is read in the MUD's terminal only
 - ( ) Other
 
+### L92. The rooms' descriptions, first pass: is the voice right? [Open]
+
+Every one of the 23 rooms now has a first draft of its description, and the MUD prints it when
+someone walks in. This is the first pass over them.
+
+<!-- picture: l92-terminal.png | The entrance hall and the library in the app's terminal, with their first drafts. Door names are in yellow. | wide -->
+
+Two more, as samples:
+
+> A wide, shallow room with chairs and low tables. It is a place to sit and talk, with other
+> visitors and with the AI scientists. The only door, to the entrance hall, is in the wall
+> behind, toward the right.
+
+> A small lab built around one word, tank, used in five senses: a fish tank, an army tank, a
+> septic tank, a scuba tank and a tank top. Sentences that use the word each way are kept
+> here, and a lens built on them is read across the model's layers. The only door leads back
+> to linguistics.
+
+All 23 are on a page of their own,
+[Institute Descriptions](https://claude.ai/artifact/NYbz18AqUnCg9uH82Pyewr): each room with its
+text, the room as the MUD printed it before and prints it now, and a box to write in. The
+greeter's card and the seven guests' cards are there too.
+
+There are two things to do, in either order. Here: say whether the voice is right overall, so
+that a change to the voice is made once for all the rooms. On that page: write "keep" under a
+room whose text is right, and what to change under one that is not. A room with nothing
+written counts as not looked at yet.
+
+How they were written: drafted by an agent on Sonnet, reviewed by a second agent on Sonnet,
+then checked by Claude against the floor plan and the MUD's code and read as the MUD prints
+them. The two agents used about 0.17 million tokens together.
+
+Status: changed (waiting for a decision). Nothing is kept until it is marked
+[ROOM-41, ROOM-42, ROOM-43].
+
+- ( ) The voice is right; I will mark the rooms on the page
+- ( ) Close, but plainer: fewer words on how a room looks
+- ( ) Close, but more of a place: more to picture in each room
+- ( ) Not right; the note says how
+- ( ) Other
+
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -1091,6 +1132,22 @@ their pass with the rooms, and no scientist gets a line about how it looks until
 are designed [MUD-41]. Andrew reads each pass on a page of its own, room by room in walking
 order, with the `look` as the MUD prints it. Whether the app's pages show the description
 too, and where, is open (L91) [ROOM-19, ROOM-16].
+
+Built on 2026-12-29, as far as the first pass. Every one of the 23 rooms has a first draft in
+the layout file, written by the guide (`data/institute/GUIDE.md`), and the layout's test holds
+each to the rules a test can check: one paragraph, three to six sentences and at most 90
+words (a corridor one or two and at most 40), plain marks, none of the guide's listed words.
+The MUD prints a room's description folded at 78 characters, its door names in yellow, the
+line on its commands quieter, and its lists folded under their labels [ROOM-43]. A
+description says only what is true of the room today: who may play in a simulation room (a
+researcher; a visitor lists the scenarios and watches), what a department studies in the
+library's words, and nothing that changes without the text changing, such as who is on duty
+or what a board lists. The drafts were written by one agent on Sonnet and reviewed by a
+second, and Claude checked each against the floor plan and the MUD's code and read it as the
+MUD prints it. They are drafts until Andrew keeps them: the pass is on
+[the page "Institute Descriptions"](https://claude.ai/artifact/NYbz18AqUnCg9uH82Pyewr), with
+the greeter's and the guests' cards, and its card is L92 [ROOM-41, ROOM-42, MUD-41]. The
+app's pages show nothing new until L91 is answered.
 
 **Built in stages** [ROOM-18]:
 1. with the new app's rooms: the layout file, the map, and every room in the MUD with its
@@ -2634,6 +2691,11 @@ What the design replaced, and with what:
   characters as recommended (L90). The card on where the app shows a description (L89) could
   not be followed and is asked again in plain words, with pictures, as L91. The page builder
   gains pictures in a card [ROOM-41, ROOM-42, ROOM-43, MUD-41].
+- **2026-12-29:** the descriptions built as far as the first pass: a room's description from
+  the layout file to the MUD's look, folded and in colour; the guide; a first draft for every
+  room, drafted and reviewed on Sonnet and checked by Claude; a page of their own for the
+  passes, with the eight draft cards. The first pass is put to Andrew as L92
+  [ROOM-41, ROOM-42, ROOM-43, MUD-41].
 - **2026-12-29:** Andrew's answers on the library's two cards (L85, L86) written in, both as
   Claude recommended:
   the first shelf is kept as chosen, and the MUD library's commands keep their names
@@ -3334,4 +3396,7 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     - L90: as Claude recommended. The greeter's and the seven guests' cards get their pass
       with the rooms; the 32 kept cards stay; a scientist gets no line about how it looks
       until the scientists' minds are designed [MUD-41].
-  - open: L91 and the standing last question (L25).
+  - Claude's own, from the first pass over the descriptions, put to him as L92: whether
+    the voice of the 23 first drafts is right, with each room's text for his word on a page
+    of their own [ROOM-41, ROOM-42].
+  - open: L91, L92 and the standing last question (L25).

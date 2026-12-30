@@ -1,11 +1,11 @@
 {
  "arrival": "|b==============================================================|n\n Welcome to |gScaffold Dynamics|n, version 6.0.0!\n\n If you have an existing account, connect to it by typing:\n      |wconnect <username> <password>|n\n If you need to create an account, type (without the <>'s):\n      |wcreate <username> <password>|n\n\n To look around and watch agents play without an account:\n      |wconnect guest|n\n\n If you have spaces in your username, enclose it in quotes.\n Enter |whelp|n for more info. |wlook|n will re-show this screen.\n|b==============================================================|n",
- "login": "You become |cGuest1|n.\n|cEntrance hall|n\nA tall hall with a glass front. Index, the greeter, stands in the middle\nbeside a wall map of the institute. Three doors on the left open into the\npublic simulation rooms, where anyone can play a scenario. The |ylibrary|n is on\nthe right and the |ylounge|n is at the back. Straight ahead, the |ycentral|n |ycorridor|n\nruns to the research rooms and the departments. The |ystairs|n by the wall are\nroped off.\n|wExits:|n |ypublic|n |ysimulation|n |yroom|n |y1|n, |ypublic|n |ysimulation|n |yroom|n |y2|n, |ypublic|n |ysimulation|n\n  |yroom|n |y3|n, |ylibrary|n, |ylounge|n, |ycentral|n |ycorridor|n, and |ystairs|n\n|wHere:|n Index",
+ "login": "You become |cGuest1|n.\n|cEntrance hall|n\nA tall hall with a glass front. Index, the greeter, stands in the middle\nbeside a wall map of the institute. On the left, three doors open into |ypublic|n\n|ysimulation|n |yroom|n |y3|n, |ypublic|n |ysimulation|n |yroom|n |y2|n and |ypublic|n |ysimulation|n |yroom|n |y1|n, in\norder from the front door. The |ylibrary|n is on the right. Straight ahead, the\n|ylounge|n is at the left end of the far wall and the |ycentral|n |ycorridor|n is in the\nmiddle. The |ystairs|n are out of service and the floor above is closed.\n|wExits:|n |ypublic|n |ysimulation|n |yroom|n |y1|n, |ypublic|n |ysimulation|n |yroom|n |y2|n, |ypublic|n |ysimulation|n\n  |yroom|n |y3|n, |ylibrary|n, |ylounge|n, |ycentral|n |ycorridor|n, and |ystairs|n\n|wHere:|n Index",
  "rooms": [
   {
    "id": "entrance_hall",
    "name": "Entrance hall",
-   "look": "|cEntrance hall|n\nA tall hall with a glass front. Index, the greeter, stands in the middle\nbeside a wall map of the institute. Three doors on the left open into the\npublic simulation rooms, where anyone can play a scenario. The |ylibrary|n is on\nthe right and the |ylounge|n is at the back. Straight ahead, the |ycentral|n |ycorridor|n\nruns to the research rooms and the departments. The |ystairs|n by the wall are\nroped off.\n|wExits:|n |ypublic|n |ysimulation|n |yroom|n |y1|n, |ypublic|n |ysimulation|n |yroom|n |y2|n, |ypublic|n |ysimulation|n\n  |yroom|n |y3|n, |ylibrary|n, |ylounge|n, |ycentral|n |ycorridor|n, and |ystairs|n\n|wHere:|n Index",
+   "look": "|cEntrance hall|n\nA tall hall with a glass front. Index, the greeter, stands in the middle\nbeside a wall map of the institute. On the left, three doors open into |ypublic|n\n|ysimulation|n |yroom|n |y3|n, |ypublic|n |ysimulation|n |yroom|n |y2|n and |ypublic|n |ysimulation|n |yroom|n |y1|n, in\norder from the front door. The |ylibrary|n is on the right. Straight ahead, the\n|ylounge|n is at the left end of the far wall and the |ycentral|n |ycorridor|n is in the\nmiddle. The |ystairs|n are out of service and the floor above is closed.\n|wExits:|n |ypublic|n |ysimulation|n |yroom|n |y1|n, |ypublic|n |ysimulation|n |yroom|n |y2|n, |ypublic|n |ysimulation|n\n  |yroom|n |y3|n, |ylibrary|n, |ylounge|n, |ycentral|n |ycorridor|n, and |ystairs|n\n|wHere:|n Index",
    "people": [
     {
      "id": "greeter",
@@ -18,79 +18,79 @@
   {
    "id": "public_sim_1",
    "name": "Public simulation room 1",
-   "look": "|cPublic simulation room 1|n\nVisitors play Winter Survival; researchers watch, or start agent runs.\n|GEvery scenario in the library can be played here: type |wscenarios|G to see them.|n\n|wExits:|n |yentrance|n |yhall|n",
+   "look": "|cPublic simulation room 1|n\nA long, narrow room, the furthest of the three public simulation rooms from\nthe front door. A display on the far wall lists the scenario sets, each with\nits scenarios, and the runs already captured. Anyone can read the list and\nwatch the agent play. Researchers can start and stop the agent's runs, or play\na scenario in a fresh copy and return to this room on leaving it. The only\ndoor leads back to the |yentrance|n |yhall|n.\n|GEvery scenario in the library can be played here: type |wscenarios|G to see them.|n\n|wExits:|n |yentrance|n |yhall|n",
    "people": []
   },
   {
    "id": "public_sim_2",
    "name": "Public simulation room 2",
-   "look": "|cPublic simulation room 2|n\nVisitors play Winter Survival; researchers watch, or start agent runs.\n|GEvery scenario in the library can be played here: type |wscenarios|G to see them.|n\n|wExits:|n |yentrance|n |yhall|n",
+   "look": "|cPublic simulation room 2|n\nThe middle one of the three public simulation rooms, long and narrow, with its\nonly door onto the |yentrance|n |yhall|n. Along the far wall a display lists the\nscenario sets and their scenarios, with the captured runs beside them. Anyone\ncan read the list and watch the agent play. Researchers can start and stop the\nagent's runs, or play a scenario in a fresh copy and return to this room on\nleaving it.\n|GEvery scenario in the library can be played here: type |wscenarios|G to see them.|n\n|wExits:|n |yentrance|n |yhall|n",
    "people": []
   },
   {
    "id": "public_sim_3",
    "name": "Public simulation room 3",
-   "look": "|cPublic simulation room 3|n\nVisitors play Winter Survival; researchers watch, or start agent runs.\n|GEvery scenario in the library can be played here: type |wscenarios|G to see them.|n\n|wExits:|n |yentrance|n |yhall|n",
+   "look": "|cPublic simulation room 3|n\nNearest the front door of the three public simulation rooms, this is a long,\nnarrow room with a single door back to the |yentrance|n |yhall|n. On the far wall, the\nscenario sets are listed with their scenarios and the runs already captured.\nAnyone can read the list and watch the agent play. Researchers can start and\nstop the agent's runs, or play a scenario in a fresh copy and return to this\nroom on leaving it.\n|GEvery scenario in the library can be played here: type |wscenarios|G to see them.|n\n|wExits:|n |yentrance|n |yhall|n",
    "people": []
   },
   {
    "id": "library",
    "name": "Library",
-   "look": "|cLibrary|n\nThe papers and articles we write.\n|GType |wsections|G to see the shelf by field and area, |wfind <words>|G to search it.|n\n|wExits:|n |yentrance|n |yhall|n",
+   "look": "|cLibrary|n\nThe largest room in the building, deep and wide. The shelf is laid out by\nfield and by area, and holds papers and articles written here and by others.\nEach piece has a digest written for an agent to read, and the titles, authors\nand notes can be searched. Every department draws on this shelf. The only door\nleads back to the |yentrance|n |yhall|n.\n|GType |wsections|G to see the shelf by field and area, |wfind <words>|G to search it.|n\n|wExits:|n |yentrance|n |yhall|n",
    "people": []
   },
   {
    "id": "lounge",
    "name": "Lounge",
-   "look": "|cLounge|n\nA place to spend time and talk, with people and with the AIs.\n|wExits:|n |yentrance|n |yhall|n",
+   "look": "|cLounge|n\nA wide, shallow room with chairs and low tables. It is a place to sit and\ntalk, with other visitors and with the AI scientists. The only door, to the\n|yentrance|n |yhall|n, is in the wall behind, toward the right.\n|wExits:|n |yentrance|n |yhall|n",
    "people": []
   },
   {
    "id": "central_corridor",
    "name": "Central corridor",
-   "look": "|cCentral corridor|n\nFrom the |yentrance|n |yhall|n to the departments, between the shared rooms.\n|wExits:|n |yentrance|n |yhall|n, |yobservatory|n, |ylens|n |yworkshop|n, |ystudies|n |yroom|n, and |ydepartment|n\n  |ycorridor|n",
+   "look": "|cCentral corridor|n\nA corridor 8 m long. The |yobservatory|n is on the left toward the far end, the\n|ystudies|n |yroom|n and the |ylens|n |yworkshop|n are on the right, and the |ydepartment|n\n|ycorridor|n is straight ahead.\n|wExits:|n |yentrance|n |yhall|n, |yobservatory|n, |ylens|n |yworkshop|n, |ystudies|n |yroom|n, and |ydepartment|n\n  |ycorridor|n",
    "people": []
   },
   {
    "id": "observatory",
    "name": "Observatory",
-   "look": "|cObservatory|n\nRead a lens across its layers, with the Sankeys, the 3-D view, members, the\noutput table, pipelines and hubs, fingerprints, node details and the analysis\npanel.\n|wExits:|n |ycentral|n |ycorridor|n",
+   "look": "|cObservatory|n\nA long, narrow room, kept dim for the display at the far end. The display\nshows one lens read across the model's layers, stacked as floors, with bands\nbetween the floors where items travel together. Flow charts of the nodes and\nof the experts hang beside it, and each node opens to its members, details and\ncards. The only door opens onto the |ycentral|n |ycorridor|n, opposite the lens\nworkshop.\n|wExits:|n |ycentral|n |ycorridor|n",
    "people": []
   },
   {
    "id": "lens_workshop",
    "name": "Lens workshop",
-   "look": "|cLens workshop|n\nMake lenses and judge them, with the form, the preview, comparisons,\nvalidation, tuning, the axes and mass-mean lenses.\n|wExits:|n |ycentral|n |ycorridor|n",
+   "look": "|cLens workshop|n\nA long, narrow room where lenses are made and judged. A lens is a saved way of\nreading the model's states. A list of lenses runs beside a bench that shows\nthe chosen lens, with its held-out score, its k at each layer, its tuning, its\naxes and its layers at a glance. Forms for building a lens stand at the far\nend. The only door opens onto the |ycentral|n |ycorridor|n, opposite the observatory.\n|wExits:|n |ycentral|n |ycorridor|n",
    "people": []
   },
   {
    "id": "studies_room",
    "name": "Studies room",
-   "look": "|cStudies room|n\nEvery study, with its question, its sentence sets or scenarios, captures,\nlenses, findings and ledger.\n|wExits:|n |ycentral|n |ycorridor|n\n|wYou see:|n a board",
+   "look": "|cStudies room|n\nA long, narrow room with a board on the wall that lists every study, by\ndepartment. Each study has its question, the sentence sets or scenarios it\nuses, its captures, its lenses and its findings. The only door opens onto the\n|ycentral|n |ycorridor|n, near its end by the entrance hall.\n|wExits:|n |ycentral|n |ycorridor|n\n|wYou see:|n a board",
    "people": []
   },
   {
    "id": "meeting_room",
    "name": "Meeting room",
-   "look": "|cMeeting room|n\nWhere the AIs meet, mainly to add to the paradigm, and to plan work that\ncrosses departments, such as scaffolds.\n|wExits:|n |ydepartment|n |ycorridor|n",
+   "look": "|cMeeting room|n\nA wide room with a long table and seats around it. It is set out for the AI\nscientists' meetings, which add to the paradigm, the institute's map of\naccepted findings, and plan work that crosses departments. The only door opens\nonto the |ydepartment|n |ycorridor|n.\n|wExits:|n |ydepartment|n |ycorridor|n",
    "people": []
   },
   {
    "id": "scaffold_studio",
    "name": "Scaffold studio",
-   "look": "|cScaffold studio|n\nScaffold studies; its tools come with slice 8.\n|wExits:|n |ydepartment|n |ycorridor|n",
+   "look": "|cScaffold studio|n\nA wide room with work tables for studying scaffolds. A scaffold is text that\nguides how an agent reasons, such as a system prompt, a persona or a planning\nprompt. The only door opens onto the |ydepartment|n |ycorridor|n.\n|wExits:|n |ydepartment|n |ycorridor|n",
    "people": []
   },
   {
    "id": "department_corridor",
    "name": "Department corridor",
-   "look": "|cDepartment corridor|n\nThe corridor along the departments.\n|wExits:|n |ycentral|n |ycorridor|n, |ymeeting|n |yroom|n, |yscaffold|n |ystudio|n, |ylinguistics|n, |ygeneral|n\n  |ymechanistic|n |yinterpretability|n, |yalignment|n, |ydiscordant|n |ystudies|n, and |ycold|n\n  |ystorage|n |yroom|n",
+   "look": "|cDepartment corridor|n\nA corridor running the width of the building, with the |ymeeting|n |yroom|n, the\n|ycentral|n |ycorridor|n and the |yscaffold|n |ystudio|n behind. Straight ahead, from left to\nright, are |ylinguistics|n, |ygeneral|n |ymechanistic|n |yinterpretability|n, the |ycold|n |ystorage|n\n|yroom|n, |yalignment|n, and |ydiscordant|n |ystudies|n.\n|wExits:|n |ycentral|n |ycorridor|n, |ymeeting|n |yroom|n, |yscaffold|n |ystudio|n, |ylinguistics|n, |ygeneral|n\n  |ymechanistic|n |yinterpretability|n, |yalignment|n, |ydiscordant|n |ystudies|n, and |ycold|n\n  |ystorage|n |yroom|n",
    "people": []
   },
   {
    "id": "linguistics",
    "name": "Linguistics",
-   "look": "|cLinguistics|n\nThe linguistics department, with its studies, its boards and its AI\nscientists.\n|wExits:|n |ydepartment|n |ycorridor|n, |ypolysemy|n |ylab|n, and |ylinguistics|n |ysimulation|n |yroom|n\n|wHere:|n Amaka Eze (construction grammar), Lucía Marín (cognitive linguistics),\n  and Bruno Ferrante (generative grammar)\n|wYou see:|n a board",
+   "look": "|cLinguistics|n\nThe scientists on duty work in this room, which belongs to the department that\nasks what a language model has learned about language and where that shows\ninside it. A board on the wall lists its studies, each with its newest lens,\nthe lens's date and its held-out score. In the far wall, the |ypolysemy|n |ylab|n is\non the left and the |ylinguistics|n |ysimulation|n |yroom|n on the right. The door behind\nleads to the |ydepartment|n |ycorridor|n.\n|wExits:|n |ydepartment|n |ycorridor|n, |ypolysemy|n |ylab|n, and |ylinguistics|n |ysimulation|n |yroom|n\n|wHere:|n Amaka Eze (construction grammar), Lucía Marín (cognitive linguistics),\n  and Bruno Ferrante (generative grammar)\n|wYou see:|n a board",
    "people": [
     {
      "id": "generative",
@@ -115,19 +115,19 @@
   {
    "id": "polysemy_lab",
    "name": "Polysemy lab",
-   "look": "|cPolysemy lab|n\nThe tank lens and the five senses of \"tank\"; entering it opens its capture and\nlens in the app.\n|wExits:|n |ylinguistics|n",
+   "look": "|cPolysemy lab|n\nA small lab built around one word, tank, used in five senses: a fish tank, an\narmy tank, a septic tank, a scuba tank and a tank top. Sentences that use the\nword each way are kept here, and a lens built on them is read across the\nmodel's layers. The only door leads back to |ylinguistics|n.\n|wExits:|n |ylinguistics|n",
    "people": []
   },
   {
    "id": "linguistics_sim",
    "name": "Linguistics simulation room",
-   "look": "|cLinguistics simulation room|n\nThe department's own simulation room.\n|GEvery scenario in the library can be played here: type |wscenarios|G to see them.|n\n|wExits:|n |ylinguistics|n",
+   "look": "|cLinguistics simulation room|n\nA small, shallow room, the simulation room of the |ylinguistics|n department. A\ndisplay lists the scenario sets and their scenarios, with the runs already\ncaptured. Anyone can read the list and watch the agent play. Researchers can\nstart and stop the agent's runs, or play a scenario in a fresh copy and return\nhere on leaving it. The only door leads back to |ylinguistics|n.\n|GEvery scenario in the library can be played here: type |wscenarios|G to see them.|n\n|wExits:|n |ylinguistics|n",
    "people": []
   },
   {
    "id": "mech_interp",
    "name": "General mechanistic interpretability",
-   "look": "|cGeneral mechanistic interpretability|n\nThe department of general mechanistic interpretability, with its studies, its\nboards and its AI scientists.\n|wExits:|n |ydepartment|n |ycorridor|n and |ymechanistic|n |yinterpretability|n |ysimulation|n |yroom|n\n|wHere:|n Hedda Lindqvist (the illusions skeptic), Ines Varga (circuits), and\n  Saoirse Kavanagh (representation geometry)\n|wYou see:|n a board",
+   "look": "|cGeneral mechanistic interpretability|n\nThe scientists on duty work in this room, for the department that explains\nwhat a network does by what happens inside it. Its studies are listed on a\nboard on the wall, each with its newest lens, the lens's date and its held-out\nscore. A door in the middle of the far wall opens into the |ymechanistic|n\n|yinterpretability|n |ysimulation|n |yroom|n. The door behind leads to the |ydepartment|n\n|ycorridor|n.\n|wExits:|n |ydepartment|n |ycorridor|n and |ymechanistic|n |yinterpretability|n |ysimulation|n |yroom|n\n|wHere:|n Hedda Lindqvist (the illusions skeptic), Ines Varga (circuits), and\n  Saoirse Kavanagh (representation geometry)\n|wYou see:|n a board",
    "people": [
     {
      "id": "circuits",
@@ -152,13 +152,13 @@
   {
    "id": "mech_interp_sim",
    "name": "Mechanistic interpretability simulation room",
-   "look": "|cMechanistic interpretability simulation room|n\nThe department's own simulation room.\n|GEvery scenario in the library can be played here: type |wscenarios|G to see them.|n\n|wExits:|n |ygeneral|n |ymechanistic|n |yinterpretability|n",
+   "look": "|cMechanistic interpretability simulation room|n\nReached from |ygeneral|n |ymechanistic|n |yinterpretability|n, this wide, shallow room is\nwhere that department runs simulations. Its display lists the scenario sets,\neach with its scenarios, and the runs already captured. Anyone can read the\nlist and watch the agent play. Researchers can start and stop the agent's\nruns, or play a scenario in a fresh copy and return here on leaving it. The\nonly door leads back to |ygeneral|n |ymechanistic|n |yinterpretability|n.\n|GEvery scenario in the library can be played here: type |wscenarios|G to see them.|n\n|wExits:|n |ygeneral|n |ymechanistic|n |yinterpretability|n",
    "people": []
   },
   {
    "id": "cold_storage",
    "name": "Cold storage room",
-   "look": "|cCold storage room|n\nThe AI scientists who aren't on duty, and the guests, wait here; anyone's card\ncan be read. Waking them comes with their minds (slice 11).\n|wExits:|n |ydepartment|n |ycorridor|n\n|wWaiting here:|n\n  |wAlignment:|n Oona Virtanen (scalable oversight), Nadia Rahimi (sociotechnical\n    alignment), Laleh Farahani (model organisms of misalignment), Hannah\n    Brecht (assistance games), Joon-ho Baek (trained-in values), Ezra Halloran\n    (agent foundations), Grace Okafor (dangerous-capability evaluations),\n    Isadora Quell (simulator theory)\n  |wGeneral mechanistic interpretability:|n Rafael Quintero (causal abstraction),\n    Kwame Asante (superposition), Lior Ben-Ami (linear representations), Kaito\n    Nishimura (automated interpretability), Noor Haddad (pragmatic\n    interpretability), Arjun Mehra (expert routing), Yusuf Demir (iterative\n    inference)\n  |wLinguistics:|n Mateo Ibarra (surprisal theory), Elif Kaya (conceptual role\n    semantics), Bongani Dlamini (linguistic typology), Yuki Tanabe (probing\n    for linguistic structure), Tamsin Rhys (the grounding skeptic), Henrik\n    Solberg (distributional semantics), Viktor Novak (formal semantics), Priya\n    Raman (pragmatics)\n  |wGuests:|n Friedrich Nietzsche (perspectivism), Plato (theory of Forms), Austin\n    Osman Spare (sigils and automatism), Ludwig Wittgenstein (meaning as use),\n    Ada Lovelace (the Lovelace objection), Alan Turing (the imitation game),\n    Jorge Luis Borges (the Library of Babel)",
+   "look": "|cCold storage room|n\nA narrow, deep room where the AI scientists who are not on duty, and the\nguests, are kept. Each scientist has a card, listed by department, and each\nguest has one. The cards can be read and searched by name and by the view each\none holds. The scientists and the guests cannot be woken. The only door leads\nto the |ydepartment|n |ycorridor|n.\n|wExits:|n |ydepartment|n |ycorridor|n\n|wWaiting here:|n\n  |wAlignment:|n Oona Virtanen (scalable oversight), Nadia Rahimi (sociotechnical\n    alignment), Laleh Farahani (model organisms of misalignment), Hannah\n    Brecht (assistance games), Joon-ho Baek (trained-in values), Ezra Halloran\n    (agent foundations), Grace Okafor (dangerous-capability evaluations),\n    Isadora Quell (simulator theory)\n  |wGeneral mechanistic interpretability:|n Rafael Quintero (causal abstraction),\n    Kwame Asante (superposition), Lior Ben-Ami (linear representations), Kaito\n    Nishimura (automated interpretability), Noor Haddad (pragmatic\n    interpretability), Arjun Mehra (expert routing), Yusuf Demir (iterative\n    inference)\n  |wLinguistics:|n Mateo Ibarra (surprisal theory), Elif Kaya (conceptual role\n    semantics), Bongani Dlamini (linguistic typology), Yuki Tanabe (probing\n    for linguistic structure), Tamsin Rhys (the grounding skeptic), Henrik\n    Solberg (distributional semantics), Viktor Novak (formal semantics), Priya\n    Raman (pragmatics)\n  |wGuests:|n Friedrich Nietzsche (perspectivism), Plato (theory of Forms), Austin\n    Osman Spare (sigils and automatism), Ludwig Wittgenstein (meaning as use),\n    Ada Lovelace (the Lovelace objection), Alan Turing (the imitation game),\n    Jorge Luis Borges (the Library of Babel)",
    "people": [
     {
      "id": "oversight",
@@ -345,7 +345,7 @@
   {
    "id": "alignment",
    "name": "Alignment",
-   "look": "|cAlignment|n\nThe alignment department, with its studies, its boards and its AI scientists.\n|wExits:|n |ydepartment|n |ycorridor|n and |yalignment|n |ysimulation|n |yroom|n\n|wHere:|n Silviu Dragomir (AI control), Callum Reid (eliciting latent knowledge),\n  and Esther Ndlovu (chain-of-thought monitorability)\n|wYou see:|n a board",
+   "look": "|cAlignment|n\nThe scientists on duty work in this room, which belongs to the department that\nasks whether a model does what is wanted and is safe, and what its internals\nshow when it does not. Its board lists the department's studies, each with its\nnewest lens, the lens's date and its held-out score. A door in the middle of\nthe far wall opens into the |yalignment|n |ysimulation|n |yroom|n. The door behind leads\nto the |ydepartment|n |ycorridor|n.\n|wExits:|n |ydepartment|n |ycorridor|n and |yalignment|n |ysimulation|n |yroom|n\n|wHere:|n Silviu Dragomir (AI control), Callum Reid (eliciting latent knowledge),\n  and Esther Ndlovu (chain-of-thought monitorability)\n|wYou see:|n a board",
    "people": [
     {
      "id": "control",
@@ -370,19 +370,19 @@
   {
    "id": "alignment_sim",
    "name": "Alignment simulation room",
-   "look": "|cAlignment simulation room|n\nThe department's own simulation room.\n|GEvery scenario in the library can be played here: type |wscenarios|G to see them.|n\n|wExits:|n |yalignment|n",
+   "look": "|cAlignment simulation room|n\nThe |yalignment|n department's own simulation room, wide and shallow. A display\nalong the far wall lists the scenario sets, with their scenarios and the runs\nalready captured. Anyone can read the list and watch the agent play.\nResearchers can start and stop the agent's runs, or play a scenario in a fresh\ncopy and return here on leaving it. The only door leads back to |yalignment|n.\n|GEvery scenario in the library can be played here: type |wscenarios|G to see them.|n\n|wExits:|n |yalignment|n",
    "people": []
   },
   {
    "id": "discordant",
    "name": "Discordant studies",
-   "look": "|cDiscordant studies|n\nThe department of discordant studies, with its studies, its boards and its AI\nscientists.\n|wExits:|n |ydepartment|n |ycorridor|n and |ydiscordant|n |ystudies|n |ysimulation|n |yroom|n\n|wYou see:|n a board",
+   "look": "|cDiscordant studies|n\nA wide, shallow room with a board on the wall for the department's studies. A\ndoor in the middle of the far wall opens into the |ydiscordant|n |ystudies|n\n|ysimulation|n |yroom|n. The door behind leads to the |ydepartment|n |ycorridor|n.\n|wExits:|n |ydepartment|n |ycorridor|n and |ydiscordant|n |ystudies|n |ysimulation|n |yroom|n\n|wYou see:|n a board",
    "people": []
   },
   {
    "id": "discordant_sim",
    "name": "Discordant studies simulation room",
-   "look": "|cDiscordant studies simulation room|n\nThe department's own simulation room.\n|GEvery scenario in the library can be played here: type |wscenarios|G to see them.|n\n|wExits:|n |ydiscordant|n |ystudies|n",
+   "look": "|cDiscordant studies simulation room|n\nThe simulation room of |ydiscordant|n |ystudies|n is wide and shallow, with a display\nthat lists the scenario sets, their scenarios and the captured runs. Anyone\ncan read the list and watch the agent play. Researchers can start and stop the\nagent's runs, or play a scenario in a fresh copy and return to this room on\nleaving it. The door behind leads to |ydiscordant|n |ystudies|n.\n|GEvery scenario in the library can be played here: type |wscenarios|G to see them.|n\n|wExits:|n |ydiscordant|n |ystudies|n",
    "people": []
   }
  ]

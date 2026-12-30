@@ -36,7 +36,7 @@ Read a draft aloud. If a sentence could be cut and the visitor would know nothin
 
 ## The rules
 
-1. **One paragraph.** Three to five sentences and at most 90 words. A corridor gets one or
+1. **One paragraph.** Three to six sentences and at most 90 words. A corridor gets one or
    two sentences and at most 40 words. At least 12 words.
 2. **Present tense, third person.** Never "you" or "your". It says what is there, and never
    what a reader feels, notices, hears or does.
@@ -98,9 +98,9 @@ Claude's, in the voice; each room's own text is in the layout file.
 
 - **A hall.** A tall hall with a glass front. Index, the greeter, stands in the middle beside
   a wall map of the institute. Three doors on the left open into the public simulation rooms,
-  where anyone can play a scenario. The library is on the right and the lounge is at the
-  back. Straight ahead, the central corridor runs to the research rooms and the departments.
-  The stairs by the wall are roped off.
+  where researchers play scenarios and anyone can watch. The library is on the right and the
+  lounge is at the back. Straight ahead, the central corridor runs to the research rooms and
+  the departments. The stairs by the wall are roped off.
 - **A working room.** A long room kept dim so the display in the middle can be read: the open
   lens, drawn as a stack of floors, one for each layer, with bands between the floors where
   items travel together. The only door opens onto the central corridor, opposite the lens
@@ -137,5 +137,12 @@ card says how a scientist looks or speaks; that comes with the scientists' minds
 
 A text is a placeholder until it has had a pass; a draft is "changed (waiting for a
 decision)"; a kept one is "changed (approved, with its date)". After a change:
-`scripts/render_institute.py` walks the MUD as a guest and writes every room as printed, and
-the texts are read there, as printed, before anyone else reads them.
+
+1. The layout's test checks the rules a test can check (`backend/tests/test_institute.py`:
+   one paragraph, the limits, plain marks, none of the listed words).
+2. The MUD's server is restarted (`make -C mud restart`): it builds the institute from the
+   file as it starts. Building alone, while the server runs, leaves the old text on screen.
+3. `scripts/render_institute.py` walks the MUD as a guest and writes every room as printed,
+   and the texts are read there, as printed, before anyone else reads them.
+4. The page "Institute Descriptions" is built again (`docs/pages/build.py descriptions`): it
+   shows each room's text with the look before and now.

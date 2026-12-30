@@ -57,15 +57,27 @@ private pages.
 
 ## State
 
-Approved and started on 2026-12-29. His answers are recorded; the one open card (L91) is on
-the design page with pictures. Steps 0 and 1 are done: the guide is written, today's text is
-on record as the original, and the field runs end to end on the entrance hall: the backend
-serves it, the MUD prints it folded and in colour, the app's type has it. The app's pages show
-nothing new until L91 is answered.
+Approved and started on 2026-12-29. Steps 0 to 4 are done as far as they go without Andrew:
+the guide is written, the text before this step is on record as the original, the field runs
+from the layout file to the MUD's look in colour, every one of the 23 rooms has a first draft
+(drafted and reviewed on Sonnet by his word, checked by Claude), and the page "Institute
+Descriptions" (https://claude.ai/artifact/NYbz18AqUnCg9uH82Pyewr, slug
+`ae798713-a38b-46ed-a038-c9805f84dc21`) holds every room and the eight draft cards for his
+pass. Two cards are open on the design page: the first pass (L92) and whether the app's pages
+show a description too (L91). The app's pages show nothing new until L91 is answered. The two
+agents his answer allowed have run; no other agent may be started without a new yes.
+
+Not done in step 4: the seven guests' works are not read at their source. That takes a fetch
+agent, which needs his yes (offered on the page: Haiku, roughly 0.1 to 0.2 million tokens, not
+measured).
 
 ## In flight
 
-Step 2: the page "Institute Descriptions" (the tool is written and has run).
+Step 5, pass one to Andrew. Done of it: the page created, the card L92 on the design page,
+the design and plan pages updated, the documents' built state. Left of it: the walk
+`docs/testing/walks/descriptions.js` at both sizes on a quiet machine, the older walks whose
+rooms' texts are on screen, the report, the `/app` skill's one line,
+`docs/RECOMMENDATIONS.md`.
 
 ## Check decisions
 
@@ -88,9 +100,9 @@ suggestions, not a score.
 
 - [x] 0. Reading and the guide
 - [x] 1. The field, end to end, on one room (the app's pages wait for L91)
-- [ ] 2. The tool and the page
-- [ ] 3. The first drafts of every room: drafted, reviewed, checked
-- [ ] 4. The characters
+- [x] 2. The tool and the page
+- [x] 3. The first drafts of every room: drafted, reviewed, checked
+- [x] 4. The characters (the eight cards are on the page; their sources are not read at source: see State)
 - [ ] 5. Pass one to Andrew
 - [ ] 6. His passes
 
@@ -284,3 +296,159 @@ container for changed and made it again (the data is on its volume and was not t
 running server lost its connection, and a guest's login answered with an error until the
 server was restarted. The MUD's tests are run through the Makefile's own targets, or with its
 whole compose line.
+
+### 2026-12-29 22:36: steps 2 to 4: the page, a first draft of every room, the characters' cards
+
+**Step 2, the page. Built.**
+
+- A fourth kind of page in `docs/pages/build.py`, `descriptions`, from
+  `docs/design/descriptions.md`. A marker in the source is filled with a section for each
+  room in walking order: its status, its one line, its description, and the room as the MUD
+  printed it before this step (`docs/testing/renders/institute-original.json`) and prints it
+  now (`institute.json`), drawn as terminal blocks in the app's terminal colours. The
+  greeter's card sits under the entrance hall and the seven guests' cards under the cold
+  storage room. One line of the source lists the rooms kept, each with its day; a room not
+  listed reads "changed (waiting for a decision)", and one without a description
+  "placeholder".
+- Two small changes to the builder for every page: a page that cites no requirement drops
+  the sentence about chips and the empty filter row, and every page carries a line saying
+  what it is, which the artifact server asks for.
+- The page was made as a private artifact once the drafts were in, with the same three
+  capabilities the roster page declares (the note boxes need them).
+
+**Step 2, checked.** The tool's walk had been checked in step 1's entry. The page was read
+in the browser at 1600 by 900 before it was made: the top, the colours, a simulation room,
+the hall, the review, the one-line table and a guest's card. Found and mended while reading:
+terminal blocks wider than their box (ten of them, the original's unfolded lines; now
+wrapped), an example sentence of a kept card that was not a real one (replaced by a sentence
+from the card), and the two pictures of the app's terminal, which still showed step 1's text
+(taken again after the drafts were in, cropped to the terminal). All four pages still build.
+
+**Step 3, the test first.** `test_every_room_has_a_description_by_the_guide` in
+`backend/tests/test_institute.py` holds every room of the real layout to the guide's rules a
+test can check: a description that is not the summary, one paragraph on one line, 12 to 90
+words in three to six sentences (a corridor up to 40 words in one or two), plain marks, and
+none of the words the guide lists, which the test reads from the guide itself.
+`test_the_guides_rules_catch_each_fault` shows each kind of fault caught on a made-up text.
+Seen to fail before any text was written: 23 rooms at fault, 22 with no description and the
+hall, step 1's sample, with six sentences against a limit of five.
+
+**A change to the guide: three to six sentences** (it said five). The hall has seven doors
+and needs six sentences to say where they are; the word limit is unchanged. Claude's; on
+the page for his look.
+
+**Step 3, how the drafts were made** (by his answer to L87).
+
+1. Claude wrote a sheet of facts for each room from the layout, the MUD's code and the app's
+   pages (`docs/scratchpad/institute_room_facts.py` writes `institute_room_facts.md`).
+2. The writer, an agent on Sonnet, drafted all 23 from the guide and the sheet (77,974
+   tokens).
+3. Claude checked the drafts against the MUD's code and found four errors, all from the
+   sheet and none from the writer: the sheet said anyone may play in a simulation room (the
+   MUD lets only researchers play and start or stop the agent's runs; anyone lists and
+   watches), it said a scaffold steers the agent (steering is another thing in this software;
+   the design's glossary says a scaffold is text that guides how the agent reasons), it said
+   the scientists will meet in the meeting room (a promise of what is not built), and it gave
+   two departments no field. The sheet was corrected and the same writer sent back (88,824
+   tokens in all); it also changed thirteen rooms from sizes in metres to plain shapes.
+4. The reviewer, a second agent on Sonnet, was given only the guide and the drafts (77,690
+   tokens). It would keep 12 rooms as drafted, suggested a small change in 11 and a rewrite
+   of none, found none of the guide's listed words or turns of phrase, and left ten notes on
+   the walk as a whole. Its file is `docs/scratchpad/institute_descriptions_review.md`; the
+   writer's is `institute_descriptions_draft.md`. Neither agent changed any other file.
+5. Claude weighed the review and put the texts into the layout file.
+
+**The review: taken.** All eleven small changes. One wording for the simulation rooms' one
+rule, the reviewer's two sentences, in all seven rooms. Claude's own, beside them: a gloss
+from the design's glossary in three rooms (a lens in the lens workshop, the paradigm in the
+meeting room, a scientist's view in the cold storage room), a comma in the department
+corridor's list, "far wall" in the alignment simulation room, and Discordant studies no
+longer says that it has no scientists and no studies, which would go out of date the day it
+gets one (the guide's rule 7).
+
+**The review: not taken.** Explaining item, node, k and held-out in the observatory and the
+lens workshop (the rooms name what is on their screens; the words are the app's own, and
+explaining each would double the text; put to Andrew on the page). Varying how the rooms
+open and close (the reviewer itself advised keeping both: a door named last helps a reader
+find the way out). Its question about colour was not an issue: only a room's own exits are
+coloured.
+
+**Claude's check of each text, against the sheet and the floor plan.**
+
+| Room | Checked | Words, sentences |
+|---|---|---|
+| Entrance hall | the three simulation rooms on the left in order from the front door, the library right, the lounge at the left end of the far wall, the corridor in its middle; the stairs closed | 86, 6 |
+| Public simulation room 1 | the furthest of the three from the front door; who may play as the MUD has it | 78, 5 |
+| Public simulation room 2 | the middle one; the same rule | 73, 4 |
+| Public simulation room 3 | nearest the front door; the same rule | 76, 4 |
+| Library | the largest room (216 square metres against the hall's 172.8); the shelf by field and area, digests, search by title, author and notes, as the page has them | 64, 5 |
+| Lounge | wide and shallow; its one door behind, toward the right | 40, 3 |
+| Central corridor | 8 m long; the observatory left toward the far end, the studies room and the lens workshop right, the department corridor ahead | 33, 2 |
+| Observatory | long and narrow; what its screen shows, in the app's words; opposite the lens workshop | 69, 4 |
+| Lens workshop | the list beside the bench and the forms, as the room's page has them; the glossary's line on a lens; opposite the observatory | 74, 5 |
+| Studies room | the board by department and what a study holds; its door near the corridor's end by the hall | 50, 3 |
+| Meeting room | wide; says what it is set out for and promises no meeting; the glossary's line on the paradigm | 45, 3 |
+| Scaffold studio | wide; the glossary's line on a scaffold; no tool promised | 38, 3 |
+| Department corridor | the three doors behind; the five ahead in order from left to right | 39, 2 |
+| Linguistics | its field in the library's words; the board's three columns; the lab left and the simulation room right in the far wall | 76, 4 |
+| Polysemy lab | the word and its five senses as the capture has them; the one door | 57, 3 |
+| Linguistics simulation room | small and shallow; the same rule | 64, 5 |
+| General mechanistic interpretability | its field in the library's words; the simulation room in the middle of the far wall | 68, 4 |
+| Mechanistic interpretability simulation room | wide and shallow; the same rule | 71, 5 |
+| Cold storage room | narrow and deep; cards by department, search by name and by view, as the page has it; nobody can be woken | 63, 5 |
+| Alignment | its field in the library's words; the simulation room in the middle of the far wall | 75, 4 |
+| Alignment simulation room | wide and shallow; the same rule | 66, 5 |
+| Discordant studies | the board and the door to its simulation room; nothing on who or what it holds | 38, 3 |
+| Discordant studies simulation room | wide and shallow; the same rule | 65, 4 |
+
+**Step 3, checked.**
+
+| Check | Result |
+|---|---|
+| The layout's test, after the texts | passes; `tests/test_institute.py` 26 passed |
+| The backend's whole suite | 460 passed, 1 expected failure (two tests more than before) |
+| `ruff` on the backend, the tool, the builder and the sheet's script | nothing |
+| The MUD's integration tests, with the texts in | 147, all passing |
+| The MUD restarted and walked by the tool | 23 rooms and 40 cards; the longest printed line is 78; every room's printed text equals the file's; a room's own exits are yellow where its description names them |
+| The backend's layout route | 23 rooms, 23 with a description, no problem reported; a changed text is served without a restart |
+| The same in the app's terminal, by eye, at 1600 by 900 | the hall, the library and the cold storage room read as on the page, with no word broken across two rows; a third picture, of linguistics and the lab, came out empty (the terminal had folded) and was not taken again: step 5's walk covers it |
+
+**Found while checking: a changed text reaches the MUD only when its server restarts.**
+`make -C mud institute` alone, with the server running, wrote the new text and the screen
+still showed the old one: the server keeps a room's text in memory. `make -C mud restart`
+shows it. The guide's last section now gives the four steps in order (the test, the restart,
+the tool, the page).
+
+**Step 4, the characters.** The greeter's card and the seven guests' cards are on the page,
+each as the MUD prints it, still drafts.
+
+- The greeter's line on how it looks says "you", which the guide keeps out of the rooms'
+  texts; a rewording is proposed on the page, nothing changed.
+- The guests' dates and titles agree with what Claude knows. They were not read at their
+  source: fetching a page runs through an agent, and an agent needs Andrew's yes. Offered on
+  the page.
+- The guide's word list run over all 40 cards: "you" in the greeter's line and in five kept
+  cards' statements of belief, nothing else. The kept cards are closed to this step and are
+  unchanged; whether the rule should hold for them is put to him.
+- The roster's own tests pass with the suite above; no card's file changed.
+
+**Put to Andrew on the page, all "changed (waiting for a decision)" or proposals:** the 23
+drafts and the eight cards; the colours, with two things looked at and not done (the
+description in light grey; an empty line between the description and the lists); the two
+lines on a room's commands as reworded in step 1; four one-line texts Claude would reword
+(the public simulation rooms, the library, the cold storage room, the scaffold studio), none
+changed; six smaller choices (the hall naming its three simulation rooms one by one; the
+simulation rooms sharing two sentences; six sentences allowed; furniture the layout does not
+give; the simulation room's line saying "the library" for the scenario sets; the restart).
+
+**Step 5, begun.** The page "Institute Descriptions" created (private). Card L92 added to the
+design page, first in plain words, with a picture of the terminal and two sample texts: is
+the voice right, and each room's word on the page. The design and plan pages updated; the
+design's rooms section and change log, the roadmap's lines and the four requirements' built
+state (ROOM-41, ROOM-42 and MUD-41 partly, ROOM-43 yes) brought in step.
+
+**Not tested, and why.** The app's pages: nothing of them changed (L91). A walk at both
+sizes with its lines kept in a file: step 5's, not yet run; the terminal was read by eye at
+1600 by 900 only. The older walks whose rooms' texts are on screen: step 5's. The scripted
+bot of the MUD's verify: it plays Winter Survival, which this step does not touch. Whether
+the texts read well to Andrew: his pass.
