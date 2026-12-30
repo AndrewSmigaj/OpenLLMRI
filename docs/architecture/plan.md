@@ -1769,10 +1769,11 @@ of his own wording. The full plan is `docs/plans/new-app-step-11.md` and the run
 the layout file to the MUD's look in colour, a tool that walks the MUD and saves every room as
 printed, a first draft of every room's description, and
 [the page "Institute Descriptions"](https://claude.ai/artifact/NYbz18AqUnCg9uH82Pyewr) where
-each pass is read. Two cards are open: the first pass (L92) and whether the app's pages show
-a description too (L91). Still to do: his passes, the app's part by L91's answer, the walk at
-both sizes, and the report. Reading the seven guests' works at their source waits for his yes
-to a fetch agent.
+each pass is read. The first pass is walked (a visitor looks in all 23 rooms in the app's
+terminal, at both sizes) and reported (`docs/testing/reports/new-app-step-11.md`). Two cards
+are open: the first pass (L92) and whether the app's pages show a description too (L91).
+Still to do: his passes, and the app's part by L91's answer. Reading the seven guests' works
+at their source waits for his yes to a fetch agent.
 
 **What the step does.** Passes with Andrew over every room's description and every character's
 [ROOM-19]. Today a room has one line saying what it is for, and the MUD prints that line as the

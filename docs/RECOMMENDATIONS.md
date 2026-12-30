@@ -1956,3 +1956,41 @@ page, and three commands in the MUD's library with the page following.
 - the README's two links to the papers pointed at the library;
 - before research agents add pieces: a check that a new piece's digest was read against its
   source (who read it, and how much), since a digest is trusted by every later reader.
+
+## 2026-12-29 — the descriptions, as far as the first pass
+
+Report: `docs/testing/reports/new-app-step-11.md`. Every room has a first draft of its
+description, printed by the MUD folded and in colour; the pass is before Andrew (L92), and
+the app's part waits for L91.
+
+**Observations:**
+- **A sheet of facts is where a text goes wrong.** The writer followed the sheet it was
+  given; all four errors found in the first drafts were Claude's, in the sheet. A room's one
+  sentence is not a source for what the room does: the MUD's code and the app's page are.
+- **A reviewer that sees only the guide and the drafts** judged the voice and caught nothing
+  of fact, which is right for what it was given: the facts were checked apart, against the
+  code.
+- **The MUD keeps a room's text in memory.** A changed text shows after the server restarts,
+  not after the institute is built again.
+- **A longer look moves what a walk can read.** Three older walks read a line from the
+  terminal's rows that the hall's look now pushes out of sight; they read the line above the
+  terminal now. A walk that reads the terminal is tied to how tall the texts are.
+- **The public simulation rooms' one sentence says visitors play,** and the MUD and the
+  room's own page say only researchers do. Its rewording is on the passes' page.
+
+**Suggestions (none built; each waits for a decision):**
+- the terminal opening taller in a room that has no screen of its own (the lounge, the
+  corridors, the scaffold studio), where the look is all there is to read;
+- an empty line between a room's description and its lists, by the room carrying its own
+  copy of the look's template;
+- the layout's test also rejecting a command's name in a description: it rejects command
+  marks and the guide's listed words, and the MUD's own commands' names it could read and
+  does not;
+- a route, or a line of the tool, that says which rooms' texts are kept and which are still
+  drafts, so an agent reading the layout knows what has been through a pass;
+- the same pass for the 32 kept cards' wording once the scientists' minds are designed: five
+  of them say "you";
+- when research agents write for the library or the institute: the same order as here (a
+  sheet of facts checked at source, a writer, a reviewer who sees only the guide, a check by
+  Claude), since it is where this step's errors were caught.
+

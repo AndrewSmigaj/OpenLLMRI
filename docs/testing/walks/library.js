@@ -449,15 +449,17 @@ async (page) => {
         if (await folded()) await page.getByText('MUD terminal').click()
         await welcomed()
         await type('connect guest')
-        await shows('You become Guest', 'the visitor was not let in')
-        await inRoom(hall.name)
+        // let in is read from the dock's line, which names the room once a character stands in it: the
+        // hall's look is longer than the folded terminal shows, so the MUD's own line scrolls out of it
+        await until(async () => (await dock()).includes(`· ${hall.name} `), 'the visitor was not let in: the dock does not name the entrance hall', 12000)
         await type(ROOM.name.toLowerCase())
         await inRoom(ROOM.name)
         await placed({}, 'walking into the library')
         expect(!(await folded()), 'walked into through the terminal, the library folded it')
         await until(async () => (await navLines()).length === SECTIONS.length, 'the library did not list its sections', 30000)
         await type('look')
-        await shows('type sections to see it, find <words> to search it', "look does not print the room's line on how to begin")
+        await shows(ROOM.description, "look does not print the room's description as the layout has it")
+        await shows('Type sections to see the shelf by field and area, find <words> to search it.', "look does not print the room's line on how to begin")
       })
 
       await check(size, "guest: sections prints the map as the backend counts it, and brings the page back to its map", async () => {

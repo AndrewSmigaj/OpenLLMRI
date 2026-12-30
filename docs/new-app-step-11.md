@@ -67,17 +67,21 @@ pass. Two cards are open on the design page: the first pass (L92) and whether th
 show a description too (L91). The app's pages show nothing new until L91 is answered. The two
 agents his answer allowed have run; no other agent may be started without a new yes.
 
+Step 5 is done: the pass is put to him, walked and reported
+(`docs/testing/reports/new-app-step-11.md`). The MUD's containers are left up so the rooms
+can be walked while the pass is read.
+
 Not done in step 4: the seven guests' works are not read at their source. That takes a fetch
 agent, which needs his yes (offered on the page: Haiku, roughly 0.1 to 0.2 million tokens, not
 measured).
 
 ## In flight
 
-Step 5, pass one to Andrew. Done of it: the page created, the card L92 on the design page,
-the design and plan pages updated, the documents' built state. Left of it: the walk
-`docs/testing/walks/descriptions.js` at both sizes on a quiet machine, the older walks whose
-rooms' texts are on screen, the report, the `/app` skill's one line,
-`docs/RECOMMENDATIONS.md`.
+Nothing. Waiting for Andrew: his answer to L92 and his notes under the rooms on the page
+(step 6 begins with them), and his answer to L91 (the app's part). Each pass: read his notes
+from the page's own store (`writing/descriptions--<a room's anchor>`), change the texts, list
+the rooms he keeps in the page's source, run the layout's test, restart the MUD, run the tool
+and the walk, build the page again.
 
 ## Check decisions
 
@@ -103,7 +107,7 @@ suggestions, not a score.
 - [x] 2. The tool and the page
 - [x] 3. The first drafts of every room: drafted, reviewed, checked
 - [x] 4. The characters (the eight cards are on the page; their sources are not read at source: see State)
-- [ ] 5. Pass one to Andrew
+- [x] 5. Pass one to Andrew
 - [ ] 6. His passes
 
 ## Entries
@@ -452,3 +456,49 @@ sizes with its lines kept in a file: step 5's, not yet run; the terminal was rea
 1600 by 900 only. The older walks whose rooms' texts are on screen: step 5's. The scripted
 bot of the MUD's verify: it plays Winter Survival, which this step does not touch. Whether
 the texts read well to Andrew: his pass.
+
+### 2026-12-29 22:58: step 5, pass one put to Andrew, walked and reported
+
+**The walk** (`docs/testing/walks/descriptions.js`). A visitor connects in the entrance hall,
+drags the edge above the terminal up, walks into every room in the layout's order and looks.
+What a room must print is worked out from the layout's route; the terminal is read as drawn,
+each run of text with its colour. For each room: the rows under its name, joined by single
+spaces, are the layout's description (so no word is broken across two rows); no row is longer
+than 78; the exits listed are the layout's doors; a door's name is coloured in the
+description wherever it stands, as in the exits, and nothing else is; the room's name is
+coloured apart; the library and the simulation rooms have their one quieter line on their
+commands and no other room has one. The plan asked for the hall and two other rooms; the walk
+does all 23.
+
+| Run | Result |
+|---|---|
+| 1600 by 900 | 25 lines, all ok |
+| 1280 by 800 | 25 lines, all ok |
+| A copy with three wrong expectations (the lounge's text, the library's coloured names, a 60-character limit in the central corridor) | each of the three failed and said what differed |
+
+**The older walks, whole.** The first run of the library's walk failed at the visitor's
+arrival: "the visitor was not let in", with the visitor standing in the hall. The browser's
+log had no network error from that run. The cause is this step's: the three older walks
+waited to see the MUD's line that lets a visitor in among the terminal's rows, and the hall's
+look, ten rows now, fills the terminal as it opens, so the line is gone before it is read.
+Each walk now reads the arrival from the line above the terminal, which names the room a
+character stands in: the page's own state. The library's walk also expected the old wording
+of the room's line on its commands; it expects the new wording and the room's description.
+
+| Walk | 1600 by 900 | 1280 by 800 |
+|---|---|---|
+| The library | 18 of 18 | 18 of 18 |
+| The simulation rooms | 24 of 24 | 24 of 24 |
+| The departments and the lab | 37 of 37 | 37 of 37 |
+
+The machine was quiet (load about 1) and the heavy slot was held for the walks.
+
+**Records.** The report `docs/testing/reports/new-app-step-11.md`, as far as the first pass
+(24 particulars of Claude's, what was not tested and why). The `/app` skill's OP-9: every
+room's two texts by route, its command run as written. `docs/RECOMMENDATIONS.md`: five
+observations and six suggestions. Pictures of the walk in
+`screens/new-app/descriptions/walk/` (not tracked).
+
+**Not tested, and why.** As the report lists: whether the texts read well (his pass); the
+app's pages (L91); the guests' sources (an agent, his yes); the rules a test cannot check; a
+researcher's look (read in the code); the terminal at the height it opens with.

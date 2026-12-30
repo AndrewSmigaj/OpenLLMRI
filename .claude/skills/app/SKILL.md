@@ -250,6 +250,26 @@ file that can't be read is listed with its error. Read the source before writing
 in `basis` how much was read, and don't copy another author's text into the repository: a digest
 and links.
 
+### OP-9: The institute's rooms and their texts, without the app
+
+Every room, in walking order, with its two texts: `summary`, the one sentence the app's pages
+show, and `description`, the paragraph the MUD prints when a character looks. Beside the rooms
+the reply has the doors (`doors`, as pairs of room ids) and the entrance. Read-only, no model
+needed; the file is read at each request.
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/institute/layout | $PY -c "
+import json, sys
+for room in json.load(sys.stdin)['layout']['rooms']:
+    print(room['id'], '|', room['name'], '|', room['summary'])
+    print('   ', room['description'])"
+```
+
+The texts live in `data/institute/layout.yaml`, and `data/institute/GUIDE.md` says how they are
+written and how a changed one reaches the MUD (its server restarts: `make -C mud restart`).
+`scripts/render_institute.py` walks the MUD as a guest and writes every room as printed into
+`docs/testing/renders/`.
+
 ## Rules
 
 - **Commands steer every open app**, a researcher's included: say what you're about to show

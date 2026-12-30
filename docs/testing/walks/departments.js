@@ -434,8 +434,9 @@ async (page) => {
       if (await folded()) await page.getByText('MUD terminal').click()
       await welcomed()
       await type('connect guest')
-      await answered('connect guest', /You become Guest/, 'the visitor was not let in')
-      await inRoom('Entrance hall')
+      // let in is read from the dock's line, which names the room once a character stands in it: the
+      // hall's look is longer than the folded terminal shows, so the MUD's own line scrolls out of it
+      await until(async () => (await dock()).includes('· Entrance hall '), 'the visitor was not let in: the dock does not name the entrance hall', 12000)
       await type('central corridor')
       await inRoom('Central corridor')
       expect(path() === `/rooms/${layout.entrance}`, `in a corridor the app went to ${where()}`)
