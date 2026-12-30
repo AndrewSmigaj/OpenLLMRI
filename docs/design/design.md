@@ -127,15 +127,14 @@ public [ROOM-39].
 
 ### L86. The names of the MUD library's commands [Open]
 
-Status: new (approved on 2026-12-29: a text way to the library, with sections; the names wait
-for a decision). The original has none: the MUD's library is a room with one line of
-description. Four commands are planned. The first prints the map of sections. With a section's
-number or name it prints that section's pieces, and the app's page shows the section. The
-third prints one piece's card and digest, and the page opens the piece. The fourth searches.
-Everyone may use them, visitors too. The names are Claude's suggestions. The recommended ones
-follow the simulation rooms, where `scenarios` lists the sets and, with a set's name, what is
-inside it. The build uses the recommended names until Andrew says; a name is one line to change
-[ROOM-40].
+Status: new (approved on 2026-12-29: a text way to the library, with sections; built that day
+with the recommended names, which wait for a decision). The original had none: the MUD's
+library was a room with one line of description. `sections` prints the map of sections,
+numbered. With a section's number or name it prints that section's pieces, and the app's page
+shows the section. `read` prints one piece's card and digest, and the page opens the piece.
+`find` searches. Everyone may use them, visitors too. The names are Claude's suggestions. The
+recommended ones follow the simulation rooms, where `scenarios` lists the sets and, with a
+set's name, what is inside it. A name is one line to change [ROOM-40].
 
 - ( ) `sections`, `sections <number or name>`, `read <piece>`, `find <words>` (recommended)
 - ( ) `shelves`, `shelf <number or name>`, `read <piece>`, `find <words>`
@@ -1058,6 +1057,23 @@ agent calls the same way (`/agent` OP-3B, OP-5 and OP-5B; `/app` OP-7) [LENS-59]
 come: public play of Winter Survival, a world for each public room, with hosting and the pilot
 (a placeholder line on the public rooms' page says so) [ROOM-18]; and a run shown while it
 plays, with Watch, in slice 4.
+
+**The library is built** (2026-12-29, walked the same day; the report is
+`docs/testing/reports/new-app-step-10.md`). Its shelf is in `data/library/`: one small file is
+the map of the fields and their areas, and each piece is one file, with its card and a digest
+written to be read by an agent [ROOM-39]. The first shelf holds twelve pieces: two papers
+written here, and ten pieces of mechanistic interpretability held as a digest and links, their
+texts not copied into the repository (which twelve is Claude's choice, L85). The page lists
+Everything, Written here and each field's areas with their counts. With nothing chosen it shows
+the map; a section shows its pieces, newest first; a piece opens to its card, its digest and,
+when the library holds it, the piece itself, a paper in the browser's own PDF reader [ROOM-5].
+A search narrows the shelf, the jump box takes `library` and words of a title, and a study's
+panel and its pieces link to each other. In the MUD's library three commands, open to everyone,
+read the same shelf: `sections`, `read` and `find`. Each also opens the page at the same place
+in the reader's own app; the names wait for a decision (L86) [ROOM-40]. The page and the MUD
+only read, through four read-only routes of the backend, which an agent calls the same way
+(`/app` OP-8) [LENS-59]. Still to come, in no plan yet: findings and guides on the shelf,
+research agents adding pieces, and a map of concepts [ORDER-29].
 
 **Built in stages** [ROOM-18]:
 1. with the new app's rooms: the layout file, the map, and every room in the MUD with its
@@ -2062,7 +2078,8 @@ rooms, four departments with their AI scientists, a lounge and a meeting room [M
 Claude reads the departments as the AI scientists' rooms decided earlier [MUD-12]. Since 2026-10-27
 the MUD builds them from the layout file: everyone starts in the entrance hall, the polysemy lab
 opens its view on entry, the simulation rooms hold the scenario library's menu, and each
-department's room has a board listing its studies [MUD-11, ROOM-16, ROOM-18]. The greeter and the AI
+department's room has a board listing its studies [MUD-11, ROOM-16, ROOM-18]. Since 2026-12-29
+the library has commands that list its sections and read its pieces [ROOM-40]. The greeter and the AI
 scientists come later. Researchers' rooms come later
 [MUD-13]. Each is described under [The rooms](design.md#rooms), and Claude proposes a room in the
 MUD for each of the app's rooms [ROOM-9].
@@ -2593,6 +2610,11 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-29:** the library written in as built and walked the same day
+  ([the rooms](design.md#rooms)): its shelf of twelve pieces with their digests, its page, the
+  backend's four read-only routes, and the MUD library's three commands with the page
+  following. Its particulars decided while building are listed in the report for Andrew's
+  look; the first shelf (L85) and the commands' names (L86) stay open [ROOM-5, ROOM-39, ROOM-40].
 - **2026-12-29:** Andrew's answers to the three cards about the library (L82 to L84) written
   in, each with a note. The library is built as planned and is wider than the plan had it: a shared shelf of papers, findings,
   guides and other writing for the AIs and for people, other authors' work included, laid out

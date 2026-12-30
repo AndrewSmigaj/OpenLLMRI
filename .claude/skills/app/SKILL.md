@@ -1,6 +1,6 @@
 ---
 name: app
-description: Steer the open app from Claude Code — show a view, build a lens through the command channel, watch the app's event stream, read the command log
+description: Steer the open app from Claude Code — show a view, build a lens through the command channel, watch the app's event stream, read the command log; read the institute's library (its shelf of papers, articles and their digests) by route
 ---
 
 # The app's command channel
@@ -178,6 +178,77 @@ lens workshop and its lenses in the observatory (OP-1 with `workspace`). A scena
 the two lines that play it, `play SET_ID SCENARIO` and `agent play SET_ID SCENARIO`; its two
 buttons type them into the terminal for a researcher whose character stands in that room, and the
 MUD decides. An agent starts a run with `/agent` OP-1, not through the page.
+
+### OP-8: The library's shelf, without its page
+
+The library (`/rooms/library`) is the institute's shared shelf: what was written here and what
+others wrote that the teams work from, laid out by the areas of each field. Read it here before
+looking a piece up elsewhere: every piece has a digest written to be read by an agent (what it
+shows, how, the terms it gave the field, the limits it names, why it is on the shelf), and the
+digest's `basis` says how much of the source it was written from. The piece itself is the
+authority. Four routes, all read-only, none needing the model. The map and every piece's card:
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/library | $PY -c "
+import json, sys
+shelf = json.load(sys.stdin)
+for field in shelf['fields']:
+    print(field['name'] + ':', ', '.join(a['id'] for a in field['areas']))
+for p in shelf['pieces']:
+    print(p['id'], '|', p.get('date', ''), '|', p.get('title', p.get('error')), '|', ' '.join(p.get('areas', [])))"
+```
+
+`?q=WORDS` keeps the pieces in which every word starts a word of the id, the title, an author,
+the kind, the date, the shelf note or an area's name:
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s "http://localhost:8000/api/library?q=WORDS" | $PY -c "
+import json, sys
+print([p['id'] for p in json.load(sys.stdin)['pieces']])"
+```
+
+One piece's card with its digest (`digest_text`); an id the shelf doesn't hold answers 404:
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/library/PIECE_ID | $PY -c "
+import json, sys
+p = json.load(sys.stdin)
+print(p['title'], '|', ', '.join(p['authors']), '|', p['date'], '|', p['status'])
+print('holds:', p['holds'], '| links:', [l['url'] for l in p['links']])
+print(p['digest_text'])"
+```
+
+A card's `holds` says what the library has of the piece beside its digest. With `text`, the
+piece reads as text: `origin` says whether it is the piece's own markdown file, its named source
+files, or text taken from its PDF (then with a `note` on what may be lost). With `file`,
+`GET /api/library/PIECE_ID/file` is the PDF or markdown file itself. A piece written elsewhere
+holds neither: both routes answer 404 and its `links` lead to it.
+
+```bash
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/library/PIECE_ID/text | $PY -c "
+import json, sys
+t = json.load(sys.stdin)
+print(t.get('detail') or (t['origin'], t['paths'], t.get('note', ''), len(t['text'])))"
+```
+
+The page's address keeps the place: `/rooms/library?section=AREA_ID` (an area's id from the map,
+or `everything`, or `written-here`), `?q=WORDS` (a search), `?piece=PIECE_ID` (a piece; with
+`section` or `q` beside it, the list its Back button returns to). The jump box takes `library`
+and `library WORDS OF A TITLE`. A study's panel in the studies room names the pieces written
+from it (a card's `study`), and a piece's card links to its study.
+
+In the MUD's library everyone, visitors included, reads the same shelf: `sections` (the map,
+numbered), `sections NUMBER_OR_NAME` (a section's pieces), `read NUMBER` (of the list last
+shown) or `read WORDS OF A TITLE` (the card and the digest), `find WORDS`. Each also opens the
+library's page at that place in that player's own app (`app_command`, verb `open`, with the
+room and the page's address keys), while the app shows a room's page.
+
+A piece joins the shelf by one file, `data/library/pieces/PIECE_ID.md`: a head and a digest, in
+the shape `data/library/library.yaml` describes at its top; an area or a kind is added in that
+file. The routes read the files at each request, so a new piece shows without a restart, and a
+file that can't be read is listed with its error. Read the source before writing its digest, say
+in `basis` how much was read, and don't copy another author's text into the repository: a digest
+and links.
 
 ## Rules
 

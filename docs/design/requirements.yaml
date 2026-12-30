@@ -4520,7 +4520,7 @@ requirements:
     captures and lenses are seen with the study, in the studies room (Claude's reading of the
     note of 2026-10-27). It sits at the front, where visitors can go.
   status: decided
-  built: no
+  built: partly
   dates: [2026-10-11, 2026-10-27, 2026-12-29]
   source: message (2026-10-27); Claude's earlier library (2026-10-11) replaced; L82
   from: []
@@ -5002,7 +5002,7 @@ requirements:
     by an agent; another author's piece is held as a digest and a link, not as its text; which
     two papers and which ten pieces (L85).
   status: decided
-  built: no
+  built: yes
   dates: [2026-12-29]
   source: L82; L83; Claude (the plan docs/plans/new-app-step-10.md)
   from: []
@@ -5012,10 +5012,11 @@ requirements:
     The library is read mostly through its own page, and the MUD has a text way to it as well,
     simple to use and carefully built: the library has sections, they and their pieces are
     listed in the MUD, and the page shows what is opened there. Claude's, from planning it:
-    four commands (the map of sections, one section's pieces, one piece with its digest, a
-    search), open to visitors, read through the backend; their names wait for Andrew (L86).
+    commands for the map of sections, one section's pieces, one piece with its digest and a
+    search (`sections`, `read`, `find`), open to visitors, read through the backend; their
+    names wait for Andrew (L86).
   status: decided
-  built: no
+  built: yes
   dates: [2026-12-29]
   source: L84; Claude (the plan docs/plans/new-app-step-10.md)
   from: []

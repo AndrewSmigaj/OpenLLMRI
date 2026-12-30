@@ -34,7 +34,7 @@ Claude Code uses these guides to execute the full pipeline:
 | `/probe` | Co-design a new experiment |
 | `/categorize` | Classify model-generated outputs |
 | `/cluster` | Lenses: build (background jobs; UMAP or PCA, grouped by Ward, spectral or k-means), choose k per layer, validate, tune, work out node details, a mass-mean axis, a lens of designed values (a direction for each value of one designed axis, by mass-mean or logistic regression, every item answered held out), compare approaches on one capture, save; legacy schemas |
-| `/app` | Steer the open app: show a view, build a lens through the command channel, watch its event stream |
+| `/app` | Steer the open app: show a view, build a lens through the command channel, watch its event stream; read the institute's library (papers, articles and their digests) by route |
 | `/analyze` | Lens reports: read a card's evidence packet, write cards through the number checker, run the analysts in the background, test them |
 | `/pipeline` | Check pipeline state, suggest next step |
 | `/cdd` | Uncertainty assessment before implementation |

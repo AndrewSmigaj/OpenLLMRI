@@ -192,15 +192,27 @@ to a change of the machine's network while the page loaded; each passes run alon
 Eighteen particulars decided while building are listed in the report for Andrew's look. The
 app, the backend and the MUD are closed again until the next plan opens them.
 
-**The library is approved and being built** (2026-12-29): [its plan](plan.md#step-10) is
-`docs/plans/new-app-step-10.md`, revised on Andrew's answers to its three cards, and its run log
-is `docs/new-app-step-10.md`. His answers widen it: a shared shelf of papers, findings, guides
-and other writing for the AIs and for people, other authors' work included, laid out by the
-areas of each field for every team [ROOM-5, ROOM-39]. Its first shelf is two papers written
-here and ten pieces of mechanistic interpretability. It is read on its own page, and by text in
-the MUD, with the page following [ROOM-40]. Each piece is one file with a digest written for an
-agent, and four read-only routes in the backend serve the same shelf to agents. Two small
-questions are open and do not block (L85, L86).
+**The library is built and walked** (2026-12-29), by [its plan](plan.md#step-10), which Andrew
+approved the day it was put by his answers to its three cards, each with a note that widens it;
+the plan was revised on them before anything was built. The run log is
+`docs/new-app-step-10.md` and the report `docs/testing/reports/new-app-step-10.md`. It is a
+shared shelf of papers, findings, guides and other writing for the AIs and for people, other
+authors' work included, laid out by the areas of each field for every team [ROOM-5, ROOM-39].
+Built: the shelf's files (a map of three fields and seven areas, and one file a piece with a
+digest written for an agent); the first shelf of twelve pieces, two papers written here and
+ten pieces of mechanistic interpretability held as a digest and links; four read-only routes
+in the backend; the library's page, with its search, the jump box's `library` and a line on a
+study's panel; and three commands in the MUD's library (`sections`, `read`, `find`), each of
+which opens the page at the same place [ROOM-40]. The walk (`docs/testing/walks/library.js`)
+passes 18 of 18 lines at each of two window sizes with the MUD up and a guest typing the
+commands, and 12 of 12 with the MUD closed, the page and the terminal compared with the
+backend's own replies. The departments', the simulation rooms', the observatory's and the lens
+workshop's walks were run whole afterwards. They pass, but for one line of the observatory's
+pass at the larger size, lost to a busy machine; it passes run alone. Thirty particulars
+decided while building are listed in the report for Andrew's look, and two small questions
+stay open (L85, L86). On the roadmap from his answers, in no plan yet: research agents filling
+the library, and a map of concepts [ORDER-29]. The app, the backend and the MUD are closed
+again until the next plan opens them.
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -303,8 +315,8 @@ capture work.
 ## Decisions needed {#decisions-needed}
 
 Two questions about [the library](plan.md#step-10) are open on
-[the design page](design.md#decisions-needed), beside the standing last question (L25). Neither
-blocks the build:
+[the design page](design.md#decisions-needed), beside the standing last question (L25). The
+library is built with Claude's choice for each, and neither blocks what comes next:
 
 - **L85:** the first shelf as Claude chose it: the September 2026 preprint and the July 2025
   paper on concept trajectory analysis, and ten pieces of mechanistic interpretability.
@@ -671,7 +683,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 7 | The lens workshop | everything in Build [ROOM-4]; the new kinds of lens with it [LENS-58, LENS-59]. **Approved 2026-12-27; the room and the layers at a glance built and walked the same day** ([below](plan.md#step-7)); the new kinds of lens designed that night and built by 2026-12-28, with their first lenses on the whole tank capture; the plan closed that day with the walk run whole and its report (`docs/testing/reports/new-app-step-7-new-kinds.md`), the throwaway lenses' removal waiting for Andrew's own hand; next, as a small step of its own, a mass-mean lens with one axis per value [LENS-62] and a lens made by logistic regression [LENS-63]: [planned on 2026-12-28](plan.md#designed-values), approved the same day (L71, L72), built and closed that day with three first lenses on the tank capture and its report (`docs/testing/reports/designed-value-lenses.md`) |
 | 8 | The departments | the four department rooms, each opening the shared rooms with its own studies loaded and showing its boards; the polysemy lab stays its own room inside linguistics, with its view [ROOM-15, ROOM-17, ROOM-21]. **Built 2026-12-28 (L75 to L77) and walked 2026-12-29, the MUD's lab commands mended first (L78): the department's page for all four and the polysemy lab's page** ([the plan](plan.md#step-8), run log `docs/new-app-step-8.md`, report `docs/testing/reports/new-app-step-8.md`) |
 | 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24]. **Approved, built and walked 2026-12-29** ([the plan](plan.md#step-9)): one page for the seven rooms, the backend's read-only routes for the library and the runs, a department's own first, two buttons that type a scenario's play lines; the report is `docs/testing/reports/new-app-step-9.md` |
-| 10 | The library | the institute's shared shelf, laid out by the areas of each field [ROOM-5, ROOM-39, ROOM-40]. **Approved 2026-12-29 and being built** ([the plan](plan.md#step-10), revised on Andrew's answers): a map of fields and areas, one file for each piece with its digest, the first shelf of twelve pieces, a page, the backend's read-only routes, the MUD library's commands |
+| 10 | The library | the institute's shared shelf, laid out by the areas of each field [ROOM-5, ROOM-39, ROOM-40]. **Approved, built and walked 2026-12-29** ([the plan](plan.md#step-10), revised on Andrew's answers): a map of fields and areas, one file for each piece with its digest, the first shelf of twelve pieces, the page, the backend's four read-only routes, and the MUD library's three commands with the page following; the first shelf and the commands' names wait for his look (L85, L86) |
 | 11 | The descriptions | passes with Andrew over every room's description and every character's, in the MUD and in the app [ROOM-19] |
 | 12 | The walk | every room against the checklist in [The new app's checklist](plan.md#new-app-checklist), with screenshots at desktop and laptop sizes; then Andrew's walk |
 | 13 | The retirement | today's views and their components removed, with the deletion list and a verdict per item, for Andrew's yes [ORDER-6, WAY-11] |
@@ -1625,7 +1637,9 @@ live about a run, the scenario builder, any change to the MUD.
 
 Planned on 2026-12-29 and approved the same day by Andrew's answers to its three cards, each
 with a note that widens the library; the plan was revised on them before anything was built.
-The full plan is `docs/plans/new-app-step-10.md` and its run log `docs/new-app-step-10.md`.
+**Built and walked the same day.** The full plan is `docs/plans/new-app-step-10.md`, its run
+log `docs/new-app-step-10.md` and its report `docs/testing/reports/new-app-step-10.md`. What
+follows is the plan as it was approved; where the build differs, the report says so.
 
 **What the step builds.** The library's page, a placeholder today, the files it reads, the
 backend's routes for them, and the MUD library's commands [ROOM-5, ROOM-39, ROOM-40]. There is
@@ -1668,7 +1682,8 @@ all read them through one reader, in the backend.
   itself (an article drawn in the room, a paper in the browser's own PDF reader beside a link).
   The address keeps the place, the jump box opens a piece by a word of its title, and a
   study's panel names the pieces written from it.
-- **The MUD's library:** four commands, open to visitors: the map of sections; one section's
+- **The MUD's library:** four commands (built as three: `sections` alone prints the map, and
+  with a number or name one section), open to visitors: the map of sections; one section's
   pieces; one piece with its digest; a search. The app's page follows each. Their names are
   Claude's suggestions (L86). They read through the backend, so the container gets no new
   mount.
@@ -2276,6 +2291,12 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-29:** the library built and walked (the new app's step 10 closed): the shelf's
+  files with twelve pieces and their digests, the backend's four read-only routes, the
+  library's page, and the MUD library's three commands with the page following; 18 lines of
+  the room's walk at each of two window sizes with the MUD up, 12 with it closed, and the four
+  older walks whole. The `/app` skill gains the operation an agent uses for the same
+  [ROOM-5, ROOM-39, ROOM-40, LENS-59]. Next is the descriptions (step 11).
 - **2026-12-29:** the library approved by Andrew's answers to its three cards, and its plan
   revised on them: a shared shelf laid out by the areas of each field, one file for each piece
   with a digest, the first shelf of two papers written here and ten pieces of mechanistic

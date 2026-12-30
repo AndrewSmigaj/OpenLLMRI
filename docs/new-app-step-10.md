@@ -51,6 +51,11 @@ the browser's log for `net::ERR_` before it is read as the app's. Pictures go in
 
 ## State
 
+**Closed on 2026-12-29: all seven steps are done, walked and reported**
+(`docs/testing/reports/new-app-step-10.md`). Left for Andrew: his look, the two open cards
+(L85, L86) and the particulars listed in the report. What follows is the state as it was
+built up.
+
 Approved and started on 2026-12-29. Steps 0 to 4 are done: the design is settled on real
 files, the first shelf is written (`data/library/library.yaml` and twelve files in
 `data/library/pieces/`), the backend reads it and serves it by four read-only routes
@@ -60,18 +65,14 @@ and the library has its page in the app (`/rooms/library`), with the jump box's 
 in `screens/new-app/library/` (`original/` and `new/`). Step 5 is done too: in the MUD the
 library has `sections`, `read` and `find`, open to everyone, read through the backend, and the
 page follows each (pictures in `screens/new-app/library/mud/`). The names wait for Andrew's
-word (L86). The MUD's containers are up, started for the live check and wanted for the walk;
-they are taken down when the walk is done.
+word (L86). Step 6 is done: the walk `docs/testing/walks/library.js` passes whole at both
+sizes, the four older walks were run whole, and the records are written. The MUD's containers
+are down again, their volume kept.
 
 ## In flight
 
-Step 6, the walk and the records: `docs/testing/walks/library.js` at both sizes by its check
-decision (the page with the MUD closed and with it up, a guest walking in and typing the
-library's commands), then the departments', the simulation rooms', the observatory's and the
-workshop's walks whole on a quiet machine, the report `docs/testing/reports/new-app-step-10.md`
-with the table of actions for agents and every particular from this log's entries, the `/app`
-skill's lines, the design's built state and the roadmap, the three pages, and the plan's
-closing checks with the backend's whole suite.
+Nothing. The plan is closed. The next step of the new app is the descriptions (step 11),
+which is planned with Andrew and not started.
 
 ## Check decisions
 
@@ -95,7 +96,7 @@ Written before any code, from the plan's table.
 - [x] 3. The page's rules
 - [x] 4. The page, the shared reader, the jump, the study's line, the shell's `open` command
 - [x] 5. The MUD's library
-- [ ] 6. The walk and the records
+- [x] 6. The walk and the records
 
 ## Entries
 
@@ -522,3 +523,72 @@ Suggestions, not built:
 - A card with its digest is longer than the terminal's window while the page is open (nine
   rows at the larger size). It is read by scrolling back, or on the page, which has opened it.
   `read` could print the card and the digest's first part, and the rest on asking.
+
+### 2026-12-29 18:22: step 6, the walk and the records
+
+Andrew's forms for L85 and L86 were read again before the records were closed: both empty.
+
+**The walk** (`docs/testing/walks/library.js`), on the model of the simulation rooms' walk.
+What the page must show is worked out in the walk from the backend's own replies (the list, a
+search, each piece) and compared with the page; what a command must print in the MUD is worked
+out the same way and compared with the terminal. Because the terminal keeps only its last
+rows, a printed text is read from its end: the last rows above the prompt must be the end of
+the text the replies give.
+
+- With the MUD up: 18 lines at each size, all passing, no request refused, no console error.
+  Six of them are a guest's: walking in, `sections`, a section by number and by name, `read`
+  by number and by words, `find`, what fits nothing, walking out, with the page following.
+- With the MUD's containers stopped: 12 lines at each size, all passing.
+- The bytes the file route sent for the two papers (1,424,044 and 3,893,148) equal the files'
+  sizes on disk, compared by a shell line after the walk.
+- The first whole run failed two lines at each size, both the walk's own reading: a field's
+  name is drawn in capitals, and a list was read a moment before the page redrew it. The walk
+  now compares the name without its case and waits for the heading. The two lines passed run
+  alone, and then the whole walk passed.
+
+**The four older walks, whole, at both sizes:**
+
+- the departments': 37 lines a size, all passing;
+- the simulation rooms': 24 lines a size, all passing, with its three on-purpose refusals;
+- the observatory's: 56 at 1280, all passing; at 1600, 55 of 56 on the whole run. The line on
+  a lens with no lens on attention's write stopped at an eight-second wait for the charts,
+  with the machine's load above 5 and two other sessions' heavy jobs beside it. The browser's
+  log has no network error for it, and it passed run alone a few minutes later;
+- the workshop's: 50 at 1600 and 52 at 1280, all passing, with its six on-purpose refusals;
+  one line a size is not walked while the MUD is stopped.
+
+**The closing checks:** the app's types and lint clean, its unit suite at 66 files and 748
+tests, its build done; the backend's lint and types clean (105 source files), its whole suite
+at 457 passed and 1 expected failure, run after the file route's last change; the MUD's static
+gates passing (11 tests), its integration suite at 141 on step 5's code, unchanged since.
+
+**The records:**
+
+- the `/app` skill gained an operation for the library (the four routes, the page's address,
+  the jump box, the MUD's commands, how a piece is added), each command run as written; that
+  a new piece shows without a restart was checked with a copy of one piece, removed straight
+  after;
+- the report, with the table of actions for agents, thirty particulars and what was not
+  tested;
+- the design's built state for the library, the three requirements' flags (the shelf's
+  requirement is marked partly built: findings and guides are not on it yet), the roadmap,
+  the plan file's status and `docs/RECOMMENDATIONS.md`;
+- the pictures page's source gained the walk's four pictures of the MUD's commands.
+
+Particulars decided here, Claude's to answer for:
+
+- The observatory's and the workshop's walks were run as well as the two the plan's table
+  names, as this log's check decision says.
+- The walk keeps no picture of the preprint in the reader, because its first page prints its
+  author's address; the earlier paper's reader is pictured.
+- The walk's author search is a name from the ten outside pieces.
+
+Not tested, and why: listed whole in the report. In short: a piece kept as markdown and a
+file that cannot be read (the shelf has neither; unit tests hold both), the outside links
+(not followed), every row of a long text in the MUD (only its end is read live; the MUD's
+tests hold each whole text), a plain telnet client, a researcher's account, a save from the
+PDF reader, the scripted bot's smoke, and no critic.
+
+Left running: the backend without the model and the app's dev server. The MUD's containers
+were brought down after the guest walks, their volume kept. No agents were used and the model
+was not loaded.

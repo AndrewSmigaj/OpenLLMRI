@@ -1905,3 +1905,54 @@ The report is `docs/testing/reports/new-app-step-9.md`; the run log is `docs/new
   observatory and the lab fold it, so its state follows the room entered last;
 - the three smoke runs of October removed with the other old data, so the runs' list holds
   runs worth reading.
+
+## 2026-12-29 — the library, built and walked
+
+The new app's step 10: `docs/plans/new-app-step-10.md`, the run log `docs/new-app-step-10.md`,
+the report `docs/testing/reports/new-app-step-10.md`. A shelf in `data/library/` (a map of
+fields and areas, and one file a piece with its digest), four read-only routes, the library's
+page, and three commands in the MUD's library with the page following.
+
+**What was learned:**
+- **A digest is what makes a piece usable from the shelf.** An agent gets what a piece shows,
+  how, its terms, its limits and why it is here from one route, without the network. Writing
+  each digest meant reading its source first; seven of the twelve were corrected in the
+  reading back, each on a point first written from memory (a date, a task's wording, a paper's
+  own limits). A digest written without its source open would have kept those errors.
+- **Two dates of one article differ.** Two of the ten carry their own publication date on the
+  article's page, earlier than their arXiv record's. A card gives the article's date and both
+  links.
+- **A search that matches anywhere in a card is too wide on a small shelf.** "circuits"
+  brought nine of twelve pieces through the venue most of them share. Matching the start of a
+  word, in the fields a reader would name a piece by, brings the six of that area.
+- **The July 2025 paper's PDF gives poor text** (letter pairs such as "fi" and "fl" and its
+  dashes are lost, with both PDF readers tried), and it has no source text in the repository.
+  Its digest carries its substance, and its card says so first.
+- **The March 2026 paper says on its own first page that it is unfinished,** so it was left
+  off the shelf (L85 holds the alternative).
+- **A room's page can follow a text command.** The MUD tells the reader's own app where to
+  go in a room's page (`open`, beside `show`); the page's address already kept its place, so
+  nothing else was needed. Other rooms can use the same message.
+- **The terminal's window is short beside a page** (about nine rows), so a long text printed
+  there is read from its end. The walk reads it the same way: the last rows must be the end of
+  what the backend's replies give.
+
+**Suggestions (none built; each waits for a decision):**
+- the library's line in the layout file reworded: it still says the library holds what the
+  institute writes;
+- the list route carrying the sections with their counts and taking a section's id, so the
+  page, the MUD and an agent read sections from one place (the page and the MUD each hold the
+  small rule today, each tested on the same real replies);
+- a search inside the digests' text, to find a term a piece gave the field;
+- `read` in the MUD printing a piece's card and the first part of its digest, and the rest on
+  asking;
+- the library opening with the terminal folded unless it was walked into, as the observatory
+  does;
+- a file route whose address ends in the file's name, so the PDF reader's title and a save
+  from it carry the piece's name;
+- the MUD's institute commands split into a file a room;
+- a copy of each outside piece's text kept on the machine and not committed, so an agent can
+  read the whole of it without the network;
+- the README's two links to the papers pointed at the library;
+- before research agents add pieces: a check that a new piece's digest was read against its
+  source (who read it, and how much), since a digest is trusted by every later reader.

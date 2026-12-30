@@ -8,8 +8,10 @@ docs/new-app-step-10.md (this plan's run log)
 
 **Status:** planned on 2026-12-29 and approved the same day by Andrew's answers to its three
 cards (L82 to L84), each with a note that widens the library. This file is the plan as revised on those
-answers; the first version is commit `a6d2592`. Building starts with the run log
-(`docs/new-app-step-10.md`). Two small questions are open and do not block (L85, L86).
+answers; the first version is commit `a6d2592`. **Built and walked on 2026-12-29:** the run
+log is `docs/new-app-step-10.md` and the report `docs/testing/reports/new-app-step-10.md`. The
+MUD's four planned commands were built as three (`sections` prints the map, or one section when
+given its number or name; `read`; `find`). Two small questions stay open (L85, L86).
 
 ## What Andrew decided (2026-12-29)
 
