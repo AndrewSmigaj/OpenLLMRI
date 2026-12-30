@@ -6,11 +6,13 @@
 // presets are read once here, for the rooms and the jump box.
 // Rooms move both ways (ARCH-12): a room page follows the character as it walks in the MUD, a lab
 // included, and choosing a room page moves the character there (utils/rooms.ts: followRoom, goFor).
+// A page the shell opened itself, by following, is not a chosen one: the character may have walked
+// on before that page shows.
 // On Layers and Build, until they retire, walking into a lab loads the preset the MUD sends where
 // the viewer is, with the terminal folded (utils/labPreset.ts: presetHere).
 // A page can fold the terminal's dock, open it, and type a line into it (a simulation room's buttons).
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { NavigationType, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
 import { apiClient } from '../api/client'
 import type { ConnectionStatus, SendOOB } from '../hooks/useEvennia'
@@ -37,7 +39,8 @@ export default function MUDApp() {
   const roomRef = useRef<RoomContext | null>(null) // the same, read by the handlers below
   const sendRef = useRef<SendOOB | null>(null) // the MUD connection's sender
   const typeRef = useRef<TypeLine | null>(null) // the terminal's own way of typing a line
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
+  const returned = useNavigationType() === NavigationType.Pop // back or forward in the browser's history
   const [mudStatus, setMudStatus] = useState<ConnectionStatus>('disconnected')
   const [folded, setFolded] = useState(false)
   const dock = usePanelRef()
@@ -68,11 +71,14 @@ export default function MUDApp() {
   }, [])
   const goTo = useCallback((roomId: string) => sendRef.current?.('institute', [], { cmd: 'go', room: roomId }), [])
 
-  // Choosing a room page moves the character there
+  // Choosing a room page moves the character there; a page the shell opened itself, following the
+  // character, is not chosen. Only a change of page asks. How the page came to change is read as it
+  // stands at that change, so it is not among the reasons for this to run again.
   useEffect(() => {
-    const go = goFor(pathname, roomRef.current?.roomId ?? null)
+    const walked = (state as Arrival | null)?.walked === true
+    const go = goFor(pathname, roomRef.current?.roomId ?? null, { walked, returned })
     if (go) goTo(go)
-  }, [pathname, goTo])
+  }, [pathname, goTo]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleDock = useCallback(() => {
     if (dock.current?.isCollapsed()) dock.current.expand()

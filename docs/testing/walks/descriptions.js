@@ -25,6 +25,11 @@
 // a working room's page must keep its one sentence and show no description of its own (the terminal
 // under it prints the description). The pages' texts are read from their paragraphs, which the
 // terminal's rows are not.
+//
+// The app following the character (L93, docs/plans/following-mend.md), before the visitor leaves:
+// two walks typed close together must end in the second room, with the page's script slowed eight
+// times (the browser's own tool for a slow machine), whether the second room has a page or not; and
+// the browser's back to a page the character once walked into must take the character there.
 async (page) => {
   const APP = 'http://localhost:5173'
   const API = 'http://localhost:8000'
@@ -33,6 +38,8 @@ async (page) => {
   const WIDTH = 78 // the MUD folds a room's text at this many characters
   const ROWS = 32 // the rows the terminal must show for the longest look (the cold storage room's) to stand whole
   const PICTURED = ['entrance_hall', 'library', 'public_sim_1', 'cold_storage', 'linguistics']
+  const ROUNDS = 6 // of two walks typed close together, each round in both shapes
+  const SLOWED = 8 // times slower, the page's script in those rounds
   const results = []
   const errors = []
   const refused = []
@@ -244,6 +251,68 @@ async (page) => {
           expect(runs.some(run => run.colour === label) && runs.some(run => run.colour !== label), 'the line on its commands does not pick out its commands')
         }
         if (PICTURED.includes(room.id)) await page.screenshot({ path: `${SHOTS}/look-${room.id.replace(/_/g, '-')}-${size.name}.png` })
+      })
+    }
+
+    // ---- The app following the character ----
+    const dept = layout.rooms.find(room => room.opens === 'department' && layout.rooms.some(sim => sim.opens === 'simulation' && sim.department === room.department))
+    const sim = dept && layout.rooms.find(room => room.opens === 'simulation' && room.department === dept.department)
+    const passage = dept && beside(dept.id).map(id => byId[id]).find(room => room.corridor)
+    const walkTo = async id => {
+      for (const step of way(here, id)) {
+        await type(byId[step].name.toLowerCase())
+        await inRoom(byId[step].name)
+        here = step
+      }
+    }
+    const standing = async () => ((/· (.*?)(?: (?:fold|open))?$/.exec(await dock()) || [])[1] || '?')
+    const pathname = () => new URL(page.url()).pathname
+    if (dept && sim && passage) {
+      await check(size, `two walks typed close together end in the second room, the page's script slowed ${SLOWED} times (${ROUNDS} rounds: from the ${sim.name.toLowerCase()} into ${dept.name.toLowerCase()} and at once on into the ${passage.name.toLowerCase()}, which has no page; then back into ${dept.name.toLowerCase()} and at once on into the ${sim.name.toLowerCase()}, which has one)`, async () => {
+        await walkTo(sim.id)
+        const cdp = await page.context().newCDPSession(page)
+        const pulled = []
+        // The two walks are typed one after the other with no wait between, so the MUD names both rooms
+        // before the app has shown the first. (Waiting for the dock to name the first room is already too
+        // long: tried on 2026-12-30 with the mend taken out, that way showed no fault in 12 pairs.)
+        const twoWalks = async (round, first, second, page_) => {
+          await page.waitForTimeout(700)
+          await cdp.send('Emulation.setCPUThrottlingRate', { rate: SLOWED })
+          try {
+            await type(first.name.toLowerCase())
+            await type(second.name.toLowerCase())
+            await page.waitForTimeout(3000)
+          } finally {
+            await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+          }
+          await page.waitForTimeout(600)
+          const ended = await standing()
+          const shown = pathname()
+          if (ended !== second.name || shown !== `/rooms/${page_.id}`) pulled.push(`round ${round + 1}, into ${second.name.toLowerCase()}: the character is in ${ended.toLowerCase()} and the page is ${shown}`)
+          // on from where the round should have ended, whatever happened
+          if (ended !== second.name) { await type(second.name.toLowerCase()); await inRoom(second.name) }
+          here = second.id
+        }
+        try {
+          for (let round = 0; round < ROUNDS; round += 1) {
+            await twoWalks(round, dept, passage, dept) // a corridor leaves the page where it is
+            await twoWalks(round, dept, sim, sim)
+          }
+        } finally {
+          await cdp.detach().catch(() => {})
+        }
+        expect(!pulled.length, `${pulled.length} of ${ROUNDS * 2} pairs of walks went wrong: ${pulled.slice(0, 3).join('; ')}`)
+      })
+
+      await check(size, `the browser's back to a page the character once walked into takes the character there (from ${dept.name.toLowerCase()} back to the ${sim.name.toLowerCase()})`, async () => {
+        await walkTo(sim.id)
+        await until(async () => pathname() === `/rooms/${sim.id}`, () => `the page is ${pathname()}, not the ${sim.name.toLowerCase()}'s`)
+        await walkTo(dept.id)
+        await until(async () => pathname() === `/rooms/${dept.id}`, () => `the page did not follow into ${dept.name.toLowerCase()}: it is ${pathname()}`)
+        await page.goBack()
+        await until(async () => pathname() === `/rooms/${sim.id}`, () => `back led to ${pathname()}`)
+        await inRoom(sim.name)
+        here = sim.id
       })
     }
 

@@ -146,9 +146,18 @@ export function openLocation(
   return roomLocation(room.id, search, at)
 }
 
+// How the app's page came to change. `walked`: the app opened it itself, following the character or
+// at the MUD's `open` (the navigation carries the mark). `returned`: the reader went back or forward
+// to it in the browser's history.
+export interface PageChange { walked: boolean; returned: boolean }
+
 // The room to move the character to after the app's page changed: the page's room, when the character
 // is in another institute room. The MUD moves it and says so, and followRoom then has nothing to do.
-export function goFor(pathname: string, characterRoom: string | null): string | null {
+// A page the app has just opened itself is no choice of the reader's: the character is there, or has
+// walked on before the page showed, and sending it to the page's room would undo its walk. Going back
+// or forward to such a page later is a choice like any other.
+export function goFor(pathname: string, characterRoom: string | null, change?: PageChange): string | null {
+  if (change?.walked && !change.returned) return null
   const page = pageRoom(pathname)
   return page !== null && characterRoom !== null && page !== characterRoom ? page : null
 }

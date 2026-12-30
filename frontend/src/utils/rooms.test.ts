@@ -201,6 +201,18 @@ describe('moving rooms both ways', () => {
     expect(goFor('/rooms/dept_b', null)).toBeNull() // not in the institute, or not connected
     expect(goFor('/layers', 'hall')).toBeNull()
   })
+
+  it('leaves alone a page the app opened itself by following the character, and takes going back to one as a choice', () => {
+    const followed = { walked: true, returned: false }
+    expect(goFor('/rooms/dept_b', 'dept_b', followed)).toBeNull()
+    // the character had walked on before the page showed: it is not sent back
+    expect(goFor('/rooms/dept_b', 'hall', followed)).toBeNull()
+    expect(goFor('/rooms/dept_b', 'corridor', followed)).toBeNull()
+    // back or forward to a page once walked into is the reader's choice again
+    expect(goFor('/rooms/dept_b', 'hall', { walked: true, returned: true })).toBe('dept_b')
+    expect(goFor('/rooms/dept_b', 'hall', { walked: false, returned: true })).toBe('dept_b')
+    expect(goFor('/rooms/dept_b', 'hall', { walked: false, returned: false })).toBe('dept_b')
+  })
 })
 
 describe('an open command from the MUD', () => {
