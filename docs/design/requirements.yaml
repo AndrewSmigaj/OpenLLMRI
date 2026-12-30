@@ -5071,6 +5071,19 @@ requirements:
   source: L87; Claude (the plan docs/plans/new-app-step-11.md)
   from: []
   section: design.md#rooms
+- id: ROOM-44
+  text: >-
+    In the app a room's description shows in two places: in the box beside the floor plan,
+    under the chosen room's one sentence, and on the page of a room that has no screen of its
+    own (a room in the MUD only, a corridor, a room still to build). A working room's screen
+    keeps its one sentence: the terminal under it prints the description when someone walks
+    in. Claude's recommendation, which Andrew left standing.
+  status: decided
+  built: yes
+  dates: [2026-12-29]
+  source: L91 (answered in the conversation); Claude (the plan docs/plans/new-app-step-11.md)
+  from: []
+  section: design.md#rooms
 
 # ---- ARCH: architecture decisions (the plans Andrew approved, and Claude's new proposals) ----
 - id: ARCH-1

@@ -1994,3 +1994,42 @@ the app's part waits for L91.
   sheet of facts checked at source, a writer, a reviewer who sees only the guide, a check by
   Claude), since it is where this step's errors were caught.
 
+
+## 2026-12-29 — the descriptions in the app, and a fault found while walking them
+
+**Observations:**
+- **Two walks close together can send the character back a room** (put to Andrew as L93;
+  nothing changed). The app follows a walk by opening the room's page, and it moves the
+  character when a page is chosen. It cannot tell the first from the second when another
+  walk lands before the page's opening has settled: it finds its page on the first room, the
+  character in the second, and sends the character back. Not seen in 22 tries on a quiet
+  machine; 3 of 6 with the page's script slowed eight times; twice in one whole walk under
+  load. The cause is in `pages/MUDApp.tsx` (the effect that follows a page change).
+- **A walk's wait must match a room's name whole.** "Linguistics" is the start of
+  "Linguistics simulation room", and likewise for alignment and discordant studies. The
+  descriptions' walk waited loosely, typed too soon, and passed four times by luck of timing
+  before it failed twice in one run. The same loose test stands in the simulation rooms',
+  the departments' and the library's walks; no route of theirs passes from a room into one
+  whose name begins the same way, so they were left alone.
+- **A slowed page finds what a quiet machine hides.** The browser's own tools can slow the
+  page's script (eight times here). One probe with it showed in a minute what several whole
+  walks had not.
+- **The box beside the floor plan is taller now.** With the longest description at 1280 by
+  800 and the terminal open, the list of doors starts at the box's lower edge.
+- **The guests' dates and most of the cited works' years agree with an encyclopedia's
+  summaries** (7 of 7 and 12 of 16, looked up by hand). Two titles are printed differently
+  there: "Psychology of Ecstasy" without "The", and "The Mutterings of AOS" where the card
+  has "AAOS".
+
+**Suggestions (none built; each waits for a decision):**
+- the mend for the fault above, as a small step of its own: the rule that moves the
+  character to a chosen page leaves alone a page the app opened by following the character
+  (the app already marks such a page), with a test that fails without it and one walk line
+  with the page slowed;
+- the same whole-name wait in the three older walks, when each is next run whole;
+- a line with the page slowed in the walk of the whole app (step 12), for the places where
+  the page and the character follow each other;
+- the box's list of doors above the description, or the description folded to its first
+  two sentences with the rest behind "more", if the box feels long at 1280 by 800;
+- the two titles of Spare's settled at the books' own title pages, by the fetch agent if it
+  runs, or by Andrew, who suggested the guest.

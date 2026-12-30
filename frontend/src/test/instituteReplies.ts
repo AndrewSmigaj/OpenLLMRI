@@ -1,5 +1,6 @@
 // The backend's replies about the institute, copied on 2026-12-28 for the tests of the rooms built in
-// the new app's step 8: GET /api/institute/layout whole (23 rooms, four departments), and
+// the new app's step 8: GET /api/institute/layout whole (23 rooms, four departments; copied again on
+// 2026-12-29, when every room gained its description), and
 // GET /api/institute/roster cut to the linguistics department (its scientists with their whole cards,
 // three of them on duty) with the room each of them stands in. For the polysemy lab's page:
 // GET /api/institute/labs/polysemy_lab whole, and two of the lab capture's lenses from
@@ -65,6 +66,7 @@ const layout = {
      7
     ],
     "summary": "Where everyone arrives, with the greeter, the map of the institute and the quick-jump box.",
+    "description": "A tall hall with a glass front. Index, the greeter, stands in the middle beside a wall map of the institute. On the left, three doors open into public simulation room 3, public simulation room 2 and public simulation room 1, in order from the front door. The library is on the right. Straight ahead, the lounge is at the left end of the far wall and the central corridor is in the middle. The stairs are out of service and the floor above is closed.",
     "opens": "entrance",
     "department": null,
     "corridor": false,
@@ -82,6 +84,7 @@ const layout = {
      5
     ],
     "summary": "Visitors play Winter Survival; researchers watch, or start agent runs.",
+    "description": "A long, narrow room, the furthest of the three public simulation rooms from the front door. A display on the far wall lists the scenario sets, each with its scenarios, and the runs already captured. Anyone can read the list and watch the agent play. Researchers can start and stop the agent's runs, or play a scenario in a fresh copy and return to this room on leaving it. The only door leads back to the entrance hall.",
     "opens": "simulation",
     "department": null,
     "corridor": false,
@@ -99,6 +102,7 @@ const layout = {
      6
     ],
     "summary": "Visitors play Winter Survival; researchers watch, or start agent runs.",
+    "description": "The middle one of the three public simulation rooms, long and narrow, with its only door onto the entrance hall. Along the far wall a display lists the scenario sets and their scenarios, with the captured runs beside them. Anyone can read the list and watch the agent play. Researchers can start and stop the agent's runs, or play a scenario in a fresh copy and return to this room on leaving it.",
     "opens": "simulation",
     "department": null,
     "corridor": false,
@@ -116,6 +120,7 @@ const layout = {
      7
     ],
     "summary": "Visitors play Winter Survival; researchers watch, or start agent runs.",
+    "description": "Nearest the front door of the three public simulation rooms, this is a long, narrow room with a single door back to the entrance hall. On the far wall, the scenario sets are listed with their scenarios and the runs already captured. Anyone can read the list and watch the agent play. Researchers can start and stop the agent's runs, or play a scenario in a fresh copy and return to this room on leaving it.",
     "opens": "simulation",
     "department": null,
     "corridor": false,
@@ -133,6 +138,7 @@ const layout = {
      7
     ],
     "summary": "The papers and articles we write.",
+    "description": "The largest room in the building, deep and wide. The shelf is laid out by field and by area, and holds papers and articles written here and by others. Each piece has a digest written for an agent to read, and the titles, authors and notes can be searched. Every department draws on this shelf. The only door leads back to the entrance hall.",
     "opens": "library",
     "department": null,
     "corridor": false,
@@ -150,6 +156,7 @@ const layout = {
      4
     ],
     "summary": "A place to spend time and talk, with people and with the AIs.",
+    "description": "A wide, shallow room with chairs and low tables. It is a place to sit and talk, with other visitors and with the AI scientists. The only door, to the entrance hall, is in the wall behind, toward the right.",
     "opens": null,
     "department": null,
     "corridor": false,
@@ -167,6 +174,7 @@ const layout = {
      4
     ],
     "summary": "From the entrance hall to the departments, between the shared rooms.",
+    "description": "A corridor 8 m long. The observatory is on the left toward the far end, the studies room and the lens workshop are on the right, and the department corridor is straight ahead.",
     "opens": null,
     "department": null,
     "corridor": true,
@@ -184,6 +192,7 @@ const layout = {
      3
     ],
     "summary": "Read a lens across its layers, with the Sankeys, the 3-D view, members, the output table, pipelines and hubs, fingerprints, node details and the analysis panel.",
+    "description": "A long, narrow room, kept dim for the display at the far end. The display shows one lens read across the model's layers, stacked as floors, with bands between the floors where items travel together. Flow charts of the nodes and of the experts hang beside it, and each node opens to its members, details and cards. The only door opens onto the central corridor, opposite the lens workshop.",
     "opens": "observatory",
     "department": null,
     "corridor": false,
@@ -201,6 +210,7 @@ const layout = {
      3
     ],
     "summary": "Make lenses and judge them, with the form, the preview, comparisons, validation, tuning, the axes and mass-mean lenses.",
+    "description": "A long, narrow room where lenses are made and judged. A lens is a saved way of reading the model's states. A list of lenses runs beside a bench that shows the chosen lens, with its held-out score, its k at each layer, its tuning, its axes and its layers at a glance. Forms for building a lens stand at the far end. The only door opens onto the central corridor, opposite the observatory.",
     "opens": "workshop",
     "department": null,
     "corridor": false,
@@ -218,6 +228,7 @@ const layout = {
      4
     ],
     "summary": "Every study, with its question, its sentence sets or scenarios, captures, lenses, findings and ledger.",
+    "description": "A long, narrow room with a board on the wall that lists every study, by department. Each study has its question, the sentence sets or scenarios it uses, its captures, its lenses and its findings. The only door opens onto the central corridor, near its end by the entrance hall.",
     "opens": "studies",
     "department": null,
     "corridor": false,
@@ -235,6 +246,7 @@ const layout = {
      4
     ],
     "summary": "Where the AIs meet, mainly to add to the paradigm, and to plan work that crosses departments, such as scaffolds.",
+    "description": "A wide room with a long table and seats around it. It is set out for the AI scientists' meetings, which add to the paradigm, the institute's map of accepted findings, and plan work that crosses departments. The only door opens onto the department corridor.",
     "opens": "meeting",
     "department": null,
     "corridor": false,
@@ -252,6 +264,7 @@ const layout = {
      4
     ],
     "summary": "Scaffold studies; its tools come with slice 8.",
+    "description": "A wide room with work tables for studying scaffolds. A scaffold is text that guides how an agent reasons, such as a system prompt, a persona or a planning prompt. The only door opens onto the department corridor.",
     "opens": null,
     "department": null,
     "corridor": false,
@@ -269,6 +282,7 @@ const layout = {
      2
     ],
     "summary": "The corridor along the departments.",
+    "description": "A corridor running the width of the building, with the meeting room, the central corridor and the scaffold studio behind. Straight ahead, from left to right, are linguistics, general mechanistic interpretability, the cold storage room, alignment, and discordant studies.",
     "opens": null,
     "department": null,
     "corridor": true,
@@ -286,6 +300,7 @@ const layout = {
      1
     ],
     "summary": "The linguistics department, with its studies, its boards and its AI scientists.",
+    "description": "The scientists on duty work in this room, which belongs to the department that asks what a language model has learned about language and where that shows inside it. A board on the wall lists its studies, each with its newest lens, the lens's date and its held-out score. In the far wall, the polysemy lab is on the left and the linguistics simulation room on the right. The door behind leads to the department corridor.",
     "opens": "department",
     "department": "linguistics",
     "corridor": false,
@@ -303,6 +318,7 @@ const layout = {
      0
     ],
     "summary": "The tank lens and the five senses of \"tank\"; entering it opens its capture and lens in the app.",
+    "description": "A small lab built around one word, tank, used in five senses: a fish tank, an army tank, a septic tank, a scuba tank and a tank top. Sentences that use the word each way are kept here, and a lens built on them is read across the model's layers. The only door leads back to linguistics.",
     "opens": "lab",
     "department": "linguistics",
     "corridor": false,
@@ -320,6 +336,7 @@ const layout = {
      0
     ],
     "summary": "The department's own simulation room.",
+    "description": "A small, shallow room, the simulation room of the linguistics department. A display lists the scenario sets and their scenarios, with the runs already captured. Anyone can read the list and watch the agent play. Researchers can start and stop the agent's runs, or play a scenario in a fresh copy and return here on leaving it. The only door leads back to linguistics.",
     "opens": "simulation",
     "department": "linguistics",
     "corridor": false,
@@ -337,6 +354,7 @@ const layout = {
      1
     ],
     "summary": "The department of general mechanistic interpretability, with its studies, its boards and its AI scientists.",
+    "description": "The scientists on duty work in this room, for the department that explains what a network does by what happens inside it. Its studies are listed on a board on the wall, each with its newest lens, the lens's date and its held-out score. A door in the middle of the far wall opens into the mechanistic interpretability simulation room. The door behind leads to the department corridor.",
     "opens": "department",
     "department": "mech_interp",
     "corridor": false,
@@ -354,6 +372,7 @@ const layout = {
      0
     ],
     "summary": "The department's own simulation room.",
+    "description": "Reached from general mechanistic interpretability, this wide, shallow room is where that department runs simulations. Its display lists the scenario sets, each with its scenarios, and the runs already captured. Anyone can read the list and watch the agent play. Researchers can start and stop the agent's runs, or play a scenario in a fresh copy and return here on leaving it. The only door leads back to general mechanistic interpretability.",
     "opens": "simulation",
     "department": "mech_interp",
     "corridor": false,
@@ -371,6 +390,7 @@ const layout = {
      1
     ],
     "summary": "The AI scientists who aren't on duty, and the guests, wait here; anyone's card can be read. Waking them comes with their minds (slice 11).",
+    "description": "A narrow, deep room where the AI scientists who are not on duty, and the guests, are kept. Each scientist has a card, listed by department, and each guest has one. The cards can be read and searched by name and by the view each one holds. The scientists and the guests cannot be woken. The only door leads to the department corridor.",
     "opens": "cold_storage",
     "department": null,
     "corridor": false,
@@ -388,6 +408,7 @@ const layout = {
      1
     ],
     "summary": "The alignment department, with its studies, its boards and its AI scientists.",
+    "description": "The scientists on duty work in this room, which belongs to the department that asks whether a model does what is wanted and is safe, and what its internals show when it does not. Its board lists the department's studies, each with its newest lens, the lens's date and its held-out score. A door in the middle of the far wall opens into the alignment simulation room. The door behind leads to the department corridor.",
     "opens": "department",
     "department": "alignment",
     "corridor": false,
@@ -405,6 +426,7 @@ const layout = {
      0
     ],
     "summary": "The department's own simulation room.",
+    "description": "The alignment department's own simulation room, wide and shallow. A display along the far wall lists the scenario sets, with their scenarios and the runs already captured. Anyone can read the list and watch the agent play. Researchers can start and stop the agent's runs, or play a scenario in a fresh copy and return here on leaving it. The only door leads back to alignment.",
     "opens": "simulation",
     "department": "alignment",
     "corridor": false,
@@ -422,6 +444,7 @@ const layout = {
      1
     ],
     "summary": "The department of discordant studies, with its studies, its boards and its AI scientists.",
+    "description": "A wide, shallow room with a board on the wall for the department's studies. A door in the middle of the far wall opens into the discordant studies simulation room. The door behind leads to the department corridor.",
     "opens": "department",
     "department": "discordant",
     "corridor": false,
@@ -439,6 +462,7 @@ const layout = {
      0
     ],
     "summary": "The department's own simulation room.",
+    "description": "The simulation room of discordant studies is wide and shallow, with a display that lists the scenario sets, their scenarios and the captured runs. Anyone can read the list and watch the agent play. Researchers can start and stop the agent's runs, or play a scenario in a fresh copy and return to this room on leaving it. The door behind leads to discordant studies.",
     "opens": "simulation",
     "department": "discordant",
     "corridor": false,

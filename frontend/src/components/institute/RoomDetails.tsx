@@ -1,5 +1,6 @@
-// A room chosen on the map: what it is for, the way in when it has a page, the rooms its doors open
-// onto, its notes and who is in it (from the roster).
+// A room chosen on the map: what it is for, what the place is like (its description, when it has one),
+// the way in when it has a page, the rooms its doors open onto, its notes and who is in it (from the
+// roster).
 import type { InstituteLayout, InstituteRoom } from '../../types/institute'
 import { APP_ROOM_NAMES, hasPage } from '../../utils/rooms'
 import { personLine, type Person } from '../../utils/roster'
@@ -32,6 +33,7 @@ export default function RoomDetails({ layout, room, here, enter }: RoomDetailsPr
         {department && <p className="text-xs text-ink-muted">{department.name}</p>}
       </div>
       <p className="text-ink">{room.summary}</p>
+      {room.description && <p className="text-ink-muted">{room.description}</p>}
       {!room.corridor && (
         <p className="text-ink-muted">
           {room.opens ? <>Opens {APP_ROOM_NAMES[room.opens]} in the app.</> : 'In the MUD only: it opens no room in the app.'}

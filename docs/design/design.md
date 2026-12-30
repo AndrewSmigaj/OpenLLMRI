@@ -101,45 +101,6 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L91. Should the app's pages show a room's description too? [Open]
-
-Asked again. The first card on this (L89) could not be followed, and reading it back shows why:
-it never said what was being asked, it used Claude's own names for parts of the screen, and it
-had no picture.
-
-Every room is getting a paragraph that says what the place is like (L87, L88, both answered).
-The MUD prints that paragraph in the terminal when someone walks into the room or types
-`look`; that part is settled. This question is only about the pages above the terminal:
-should they show the paragraph anywhere? Today they show one sentence for each room. Two
-places could show the paragraph without crowding a working screen.
-
-**1. The box beside the floor plan.** In the entrance hall, clicking a room on the floor plan
-fills the box on the right (outlined here in orange).
-
-<!-- picture: l89-hall.png | The entrance hall today, with the observatory clicked on the floor plan. | wide -->
-
-<!-- picture: l89-box-today.png | The box today: the room's one sentence. -->
-<!-- picture: l89-box-proposed.png | Proposed: the paragraph under the sentence, in grey. A mock-up; the sample text is Claude's. -->
-
-**2. The rooms that have no screen of their own.** The lounge, the scaffold studio and the two
-corridors are places in the MUD only, and the meeting room's screen is not built yet. Opening
-one of them in the browser shows a single line today.
-
-<!-- picture: l89-lounge-today.png | The lounge's page today. -->
-<!-- picture: l89-lounge-proposed.png | Proposed: the paragraph above that line. A mock-up; the sample text is Claude's. -->
-
-Every working room's screen (the observatory, the lens workshop, the library and the others)
-would stay as it is: the room's name and its one sentence at the top, as "Entrance hall" has
-in the first picture.
-
-Status: changed (waiting for a decision). The pictures marked proposed are mock-ups drawn over
-the running app; nothing of this is built [ROOM-41, APP-4].
-
-- ( ) Yes, in those two places; the working rooms' screens stay as they are (recommended)
-- ( ) In those two places, and on every working room's screen as well, behind a small "about this room" link under its name
-- ( ) Nowhere on the pages: the paragraph is read in the MUD's terminal only
-- ( ) Other
-
 ### L92. The rooms' descriptions, first pass: is the voice right? [Open]
 
 Every one of the 23 rooms now has a first draft of its description, and the MUD prints it when
@@ -179,6 +140,40 @@ Status: changed (waiting for a decision). Nothing is kept until it is marked
 - ( ) Close, but plainer: fewer words on how a room looks
 - ( ) Close, but more of a place: more to picture in each room
 - ( ) Not right; the note says how
+- ( ) Other
+
+### L93. Two walks typed close together: the app can pull the character back a room. Mend it? [Open]
+
+Found on 2026-12-29 while walking the rooms in a browser. The fault is older than the
+descriptions.
+
+When the character walks into a room that has a page, the app opens that room's page. If a
+second walk follows within a moment, the app can take the character back into the first room:
+it finds its page on the first room and the character somewhere else, and reads that as a room
+chosen on the page, which is the app's other rule (choosing a room's page moves the character
+there).
+
+How often it was seen:
+
+| Tried | The character was pulled back |
+|---|---|
+| Two walks typed about 10 ms apart, on a quiet machine | 0 of 22 |
+| The same, with the browser's script slowed eight times | 3 of 6 |
+| One whole walk of the rooms while other programs loaded the machine | 2 of 3 places where two walks came close together |
+
+A person typing by hand will rarely meet it. A script, or an agent driving the app's terminal,
+can; so can anyone on a slow machine.
+
+The mend is small. The app already marks a page it opened by following the character; the rule
+that moves the character to a chosen page would leave such a page alone. It touches the app's
+shell (`pages/MUDApp.tsx`), the rule's own file and its test (`utils/rooms.ts`), with a test
+that fails without the mend and one line in a walk with the page slowed. Those files are not
+open under the descriptions' plan, so nothing is changed until this is answered
+[ARCH-12, ROOM-9].
+
+- ( ) Mend it now, as a small step of its own (recommended)
+- ( ) Leave it for the walk of the whole app (the new app's step 12)
+- ( ) Leave it as it is
 - ( ) Other
 
 ### L25. Anything else [Open]
@@ -1130,8 +1125,12 @@ second one, by his word; Claude prepares the guide and each room's facts and che
 draft against the layout. The greeter's and the guests' cards, drafts since October, get
 their pass with the rooms, and no scientist gets a line about how it looks until their minds
 are designed [MUD-41]. Andrew reads each pass on a page of its own, room by room in walking
-order, with the `look` as the MUD prints it. Whether the app's pages show the description
-too, and where, is open (L91) [ROOM-19, ROOM-16].
+order, with the `look` as the MUD prints it. The app's pages show the description in two
+places: in the box beside the floor plan, under the chosen room's one sentence, and on the
+page of a room with no screen of its own (the lounge, the scaffold studio, the two corridors,
+and the meeting room until its screen is built). Every working room's screen keeps its one
+sentence, since the terminal under it prints the description when someone walks in (decided
+2026-12-29, L91: left to Claude's recommendation) [ROOM-44, ROOM-19].
 
 Built on 2026-12-29, as far as the first pass. Every one of the 23 rooms has a first draft in
 the layout file, written by the guide (`data/institute/GUIDE.md`), and the layout's test holds
@@ -1146,8 +1145,16 @@ or what a board lists. The drafts were written by one agent on Sonnet and review
 second, and Claude checked each against the floor plan and the MUD's code and read it as the
 MUD prints it. They are drafts until Andrew keeps them: the pass is on
 [the page "Institute Descriptions"](https://claude.ai/artifact/NYbz18AqUnCg9uH82Pyewr), with
-the greeter's and the guests' cards, and its card is L92 [ROOM-41, ROOM-42, MUD-41]. The
-app's pages show nothing new until L91 is answered.
+the greeter's and the guests' cards, and its card is L92 [ROOM-41, ROOM-42, MUD-41].
+
+The app's part was built the same day, after his word on L91. The box beside the floor plan
+shows the chosen room's description in grey under its one sentence; a room with no screen of
+its own shows its description above the line its page had, and the meeting room above its
+placeholder; a room without a description shows what it showed before. Three small files of
+the app, their tests, pictures beside the screens as they were at both window sizes, and the
+walk's lines for what the pages show. Status: changed (approved, 2026-12-29). His message
+left what was open to Claude's recommendation without naming the card; the change log says
+how it was read [ROOM-44, ROOM-41].
 
 **Built in stages** [ROOM-18]:
 1. with the new app's rooms: the layout file, the map, and every room in the MUD with its
@@ -3399,4 +3406,19 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
   - Claude's own, from the first pass over the descriptions, put to him as L92: whether
     the voice of the 23 first drafts is right, with each room's text for his word on a page
     of their own [ROOM-41, ROOM-42].
-  - open: L91, L92 and the standing last question (L25).
+  - his word in the conversation, the same day (neither card's form was filled in):
+    - L92 and the notes under the rooms: he will read the descriptions at a later time and
+      is content with the first drafts until then. Nothing in the texts changes meanwhile
+      [ROOM-41, ROOM-42].
+    - L91: he left what else was open to Claude's recommendation, where Claude judges it
+      worth doing. The message did not name the card. Claude took it to cover L91, the one
+      design question open in this plan, and built the recommended option: the description
+      in the box beside the floor plan and on the pages of the rooms with no screen of
+      their own, every working room's screen unchanged [ROOM-44].
+    - the same message could have meant the fetch agent offered for the guests' sources. An
+      agent is started only on his yes naming it, so none was started, and it is asked again
+      in plain words [MUD-41].
+  - Claude's own, from walking the app's part, put to him as L93: a fault older than this
+    step, in which two walks close together let the app pull the character back a room; the
+    mend is proposed and nothing is changed until he answers [ARCH-12, ROOM-9].
+  - open: L92, L93 and the standing last question (L25).

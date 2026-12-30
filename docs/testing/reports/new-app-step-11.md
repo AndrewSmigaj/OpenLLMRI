@@ -14,6 +14,10 @@ one that carries this report), each pushed. Two agents ran, one after the other,
 Sonnet, by his answer: the writer (88,824 tokens over two runs) and the reviewer (77,690
 tokens). The model was never loaded.
 
+Added the same day, after his word on the two open cards (he will read the first pass at a
+later time; where the app shows a description he left to Claude's recommendation): the app's
+part, in one more commit. It is the section "The app's part" below.
+
 **The plan is not closed.** This report covers its steps 0 to 5: everything up to the first
 pass being put to Andrew. Left: his passes over the texts (step 6), and the app's part, which
 waits for his answer to L91. The report is finished when they are.
@@ -188,16 +192,90 @@ The page, the walk and the records:
 24. The MUD's containers are left up after this step, so the rooms can be walked while the
     pass is read.
 
+## The app's part (added 2026-12-29)
+
+**What changed.** A room's description now shows on the app's pages in two places, as the
+card L91 pictured them:
+
+- **The box beside the floor plan** (`components/institute/RoomDetails.tsx`): the chosen
+  room's description, in grey, under its one sentence.
+- **The rooms with no screen of their own** (`pages/RoomPage.tsx`,
+  `components/rooms/RoomPlaceholder.tsx`): the lounge, the scaffold studio and the two
+  corridors show their description above the line their page had; the meeting room shows
+  its above its placeholder, with its one sentence still in the header.
+- **Every working room's screen is unchanged.** The terminal under it prints the description
+  when someone walks in.
+- A room without a description shows what it showed before.
+
+**For agents.** Nothing new to call: a room's two texts are read by route (the `/app`
+skill's OP-9), as before.
+
+**The check, as decided** (`unit`, with pictures; the walk's lines from step 5's decision):
+
+| Check | Result |
+|---|---|
+| Two tests written first and seen to fail (the box; the rooms with no screen), one guard (a room without a description; a working room's page) | failed, failed, passed before the change; all three pass after |
+| The app's whole suite, `tsc`, `eslint`, the production build | 751 tests pass; clean; built |
+| Pictures before and after, at 1600 by 900 and 1280 by 800: the box, the lounge, the central corridor, the meeting room | taken and read; they match the card's mock-ups |
+| The descriptions' walk, with four lines more a size for the app's pages | 29 of 29 at both sizes, after one mend to the walk (below) |
+| The library's walk, which goes in through the box | 18 of 18 at both sizes |
+
+**What the walk found.**
+
+1. **The walk's own wait was loose.** It took the dock's "Linguistics simulation room" for
+   "Linguistics" and typed its next walk too soon. Two lines failed on the first run. The
+   wait now matches the room's name whole. It had passed four times before by luck of timing.
+2. **A fault in the app, older than this step** (put to Andrew as L93; nothing changed). When
+   two walks reach the app close together it can pull the character back a room: the page
+   follows the first walk, and the rule that moves the character to a chosen page then fires
+   after the second. A probe saw it 0 times in 22 on a quiet machine and 3 times in 6 with the
+   page's script slowed eight times. The mend proposed: that rule leaves alone a page the app
+   opened by following the character (`pages/MUDApp.tsx`, `utils/rooms.ts` and its test, one
+   walk line with the page slowed).
+
+**The guests' cards against a reference, by hand.** No agent was started. The guests' dates
+and the years of the works cited were looked up in an encyclopedia's summaries: all seven
+guests' dates agree, and 12 of the 16 works' years. Four could not be confirmed there (the
+Cratylus, The Library of Babel, Lovelace's notes, The Anathema of Zos), and two titles are
+printed differently there ("Psychology of Ecstasy" without "The"; "The Mutterings of AOS"
+where the card has "AAOS"). No card was changed. This checks dates and titles against a
+reference; it does not check what a card says a work argues.
+
+**Particulars of the app's part, Claude's to answer for** (numbered on from the list below):
+
+25. In the box the description is grey and the one sentence keeps the full text colour, so
+    the sentence still reads first.
+26. It sits between the sentence and the line on where the room opens, so the "Go in" button
+    moves down by the paragraph's height.
+27. With the longest description (the observatory's) at 1280 by 800 and the terminal open,
+    the list of doors begins at the box's lower edge and the rest is reached by scrolling the
+    box. At 1600 by 900 the doors show. The greeter's card under it was already cut at that
+    height before.
+28. On a page with no screen the paragraph is as wide as the placeholder's box at most, in
+    the full text colour, above the line the page had.
+29. The meeting room shows its description above the placeholder's box, not inside it: the
+    box says what is not built, the description what the place is.
+30. No working room's page shows a description, not behind a link either (the card's second
+    option was not taken).
+31. The "before" pictures are the same pages with the descriptions withheld from the
+    layout's reply; the guard test is what shows that to be the screen as it was.
+
 ## What was NOT tested, and why
 
 - **Whether the texts read well.** That is Andrew's pass; no test or reviewer stands in for
   it.
-- **The app's pages.** Nothing of them changed; what they show of a description waits for L91.
-  The copy of the layout's reply that the app's tests use is the real reply of 2026-12-28,
-  without descriptions; it is copied again when the app's part is built.
-- **The guests' cards against their sources.** Their dates and titles agree with what Claude
-  knows, which is not a reading. Reading the seven works at source takes a fetch agent, and an
-  agent needs Andrew's yes.
+- **The app's pages at other window sizes** than 1600 by 900 and 1280 by 800: not targets.
+- **The app's fault put as L93,** beyond the probe: how often a person would meet it is not
+  measured, only that a slowed page shows it and a quiet one did not.
+- **The three older walks' loose wait** (the simulation rooms', the departments', the
+  library's): no route of theirs passes from a room into one whose name begins the same way,
+  so it cannot bite there; they were not changed, since a walk changed and not run whole
+  proves nothing. The simulation rooms', the departments', the observatory's and the lens
+  workshop's walks were not run again for the app's part: none of their pages changed.
+- **The guests' cards against their sources.** Their dates and most of the works' years agree
+  with an encyclopedia's summaries (the app's part, above), which is a reference and not a
+  reading. Reading the seven guests' works at source, and checking what each card says a work
+  argues, takes a fetch agent, and an agent needs Andrew's yes.
 - **The rules a test cannot check.** Present tense, only what the room has, no command
   named, sides told from the right door, nothing that goes out of date, the eleven turns of
   phrase: read for by the reviewer and by Claude, in every room, with no test behind them.
@@ -219,8 +297,8 @@ The page, the walk and the records:
   right, and what to change under one that is not.
 - **Two cards are open on the design page** ("OpenLLMRI Design",
   https://claude.ai/artifact/Wi63bmMUa3NXqkUwni4CJ5, "Decisions needed"): L92, whether the
-  voice of the first drafts is right; and L91, whether the app's pages show a room's
-  description too, and where.
+  voice of the first drafts is right; and L93, whether to mend the app's fault that can pull
+  the character back a room. (L91 is closed: built as recommended.)
 - **An offer that needs a yes:** one fetch agent on Haiku to read the seven guests' works at
   their source, roughly 0.1 to 0.2 million tokens, not measured.
 - **To read the rooms in place:** the MUD is up; `connect guest` in the app's terminal, then

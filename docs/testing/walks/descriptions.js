@@ -1,7 +1,7 @@
 // The descriptions' walk (the new app's step 11, docs/plans/new-app-step-11.md): a visitor walks
 // through every room of the institute in the app's own terminal, in a real browser, at desktop and
 // laptop sizes, and looks. Run it with the Playwright tool's "run code" call (filename: this file)
-// while the backend (no model needed), the app and the MUD are up.
+// while the backend (no model needed), the app and the MUD are all running.
 //
 // What a room must print is worked out here from the backend's layout (GET /api/institute/layout):
 // its description and its doors. The terminal is read as drawn, row by row, each run of text with its
@@ -19,8 +19,12 @@
 // nothing but pictures (into screens/new-app/descriptions/walk/). It returns one line per check: ok,
 // or what went wrong; and every request the backend refused.
 //
-// Whether the app's pages show a description too is not decided (L91 on the design page): until it
-// is, this walk reads the terminal only.
+// The app's pages (L91): after the visitor has left, the box beside the floor plan must show a chosen
+// room's description under its one sentence; a room with no screen of its own must show its
+// description above the line its page had before, and a room still to build above its placeholder;
+// a working room's page must keep its one sentence and show no description of its own (the terminal
+// under it prints the description). The pages' texts are read from their paragraphs, which the
+// terminal's rows are not.
 async (page) => {
   const APP = 'http://localhost:5173'
   const API = 'http://localhost:8000'
@@ -126,7 +130,11 @@ async (page) => {
       return stood >= 3
     }, "the MUD's welcome did not come", 25000)
   }
-  const inRoom = name => until(async () => (await dock()).includes(`· ${name} `), () => `the character is not in ${name}`, 12000)
+  // The dock's line names the room the character stands in, whole: "Linguistics" must not be taken for
+  // "Linguistics simulation room". (It was, until 2026-12-29: the walk then typed its next line before
+  // the character had left the simulation room, two walks reached the app close together, and on a busy
+  // machine the app pulled the character back into the department; see the run log.)
+  const inRoom = name => until(async () => (await dock()).replace(/ (?:fold|open)$/, '').endsWith(`· ${name}`), () => `the character is not in ${name}`, 12000)
   // The edge between the page and the terminal, dragged up until the terminal shows enough rows
   const tall = async () => {
     const edge = await page.locator('[role=separator][aria-orientation=horizontal]').first().boundingBox()
@@ -239,9 +247,68 @@ async (page) => {
       })
     }
 
-    await check(size, 'the visitor leaves; nothing the page asked for was refused', async () => {
+    await check(size, 'the visitor leaves', async () => {
       await type('quit')
       await page.waitForTimeout(1200)
+    })
+
+    // the app's pages
+    // as written, not as styled: a label drawn in capitals reads as it is written
+    const paragraphs = async () => (await page.locator('p').allTextContents()).map(norm)
+    const opened = async room => {
+      await page.goto(`${APP}/rooms/${room.id}`)
+      await page.getByRole('heading', { level: 1, name: room.name, exact: true }).waitFor({ timeout: 15000 }).catch(() => {})
+    }
+    const noScreen = layout.rooms.filter(room => room.corridor || room.opens === null)
+    const toBuild = layout.rooms.filter(room => room.opens === 'meeting')
+    const working = layout.rooms.filter(room => !noScreen.includes(room) && !toBuild.includes(room))
+
+    await check(size, `the box beside the floor plan shows a chosen room's description under its one sentence (${[working[0], noScreen[0], toBuild[0]].filter(Boolean).map(room => room.name.toLowerCase()).join(', ')}, the observatory)`, async () => {
+      await page.goto(`${APP}/rooms/${hall.id}`)
+      const box = page.getByRole('complementary', { name: 'The room chosen' })
+      const chosen = [working[0], noScreen[0], toBuild[0], layout.rooms.find(room => room.opens === 'observatory')].filter(Boolean)
+      for (const room of chosen) {
+        await page.getByRole('button', { name: room.name, exact: true }).click()
+        await box.getByRole('heading', { level: 2, name: room.name, exact: true }).waitFor({ timeout: 8000 })
+        const shown = (await box.locator('p').allTextContents()).map(norm)
+        const sentence = shown.indexOf(norm(room.summary))
+        const about = shown.indexOf(norm(room.description))
+        expect(sentence >= 0, `${room.name}: the box does not show its one sentence`)
+        expect(about === sentence + 1, `${room.name}: the box shows ${about < 0 ? 'no description' : 'the description apart from the sentence'}; its paragraphs begin ${shown.slice(0, 3).map(text => `"${text.slice(0, 40)}"`).join(', ')}`)
+      }
+      await page.screenshot({ path: `${SHOTS}/app-box-${size.name}.png` })
+    })
+
+    await check(size, `a room with no screen of its own shows its description above the line its page had (${noScreen.map(room => room.name.toLowerCase()).join(', ')}); a room still to build shows its above the placeholder (${toBuild.map(room => room.name.toLowerCase()).join(', ')})`, async () => {
+      for (const room of noScreen) {
+        await page.goto(`${APP}/rooms/${room.id}`)
+        const line = `The ${room.name.toLowerCase()} is ${room.corridor ? 'a way through' : 'a place'} in the MUD, with no page in the app.`
+        await page.getByText(line, { exact: true }).waitFor({ timeout: 15000 })
+        const shown = await paragraphs()
+        const at = shown.indexOf(line)
+        expect(at > 0 && shown[at - 1] === norm(room.description), `${room.name}: above its line stands "${at > 0 ? shown[at - 1].slice(0, 60) : 'nothing'}", not its description`)
+      }
+      for (const room of toBuild) {
+        await opened(room)
+        await page.getByText('Placeholder', { exact: true }).waitFor({ timeout: 15000 })
+        const shown = await paragraphs()
+        const at = shown.indexOf('Placeholder')
+        expect(at > 0 && shown[at - 1] === norm(room.description), `${room.name}: above its placeholder stands "${at > 0 ? shown[at - 1].slice(0, 60) : 'nothing'}", not its description`)
+        expect(shown.includes(norm(room.summary)), `${room.name}: its one sentence is gone from the top of its page`)
+      }
+      await page.screenshot({ path: `${SHOTS}/app-no-screen-${size.name}.png` })
+    })
+
+    await check(size, `a working room's page shows no description of its own (${working.length} rooms)`, async () => {
+      for (const room of working) {
+        await opened(room)
+        await page.waitForTimeout(400)
+        const shown = await paragraphs()
+        expect(!shown.includes(norm(room.description)), `${room.name}: its page shows its description`)
+      }
+    })
+
+    await check(size, 'nothing the pages asked for was refused', async () => {
       const fresh = [...new Set(refused.slice(refusedBefore))]
       expect(!fresh.length, `refused: ${fresh.join(', ')}`)
     })

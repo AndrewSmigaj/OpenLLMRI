@@ -77,6 +77,16 @@ const SHELL = {
   roster: { report: ROSTER, failed: '' }, labs: { presets: {}, failed: {} }, foldTerminal: () => {},
   mudStatus: 'disconnected', openTerminal: () => {}, typeLine: () => {},
 } as ShellContext
+// The same institute with one room given a description (ROOM-41): the paragraph on what the place is
+// like, which the layout holds beside the room's one sentence
+const ABOUT = 'A long room kept dim so the display in the middle can be read. The only door is behind.'
+function described(id: string, rooms: InstituteRoom[] = LAYOUT.rooms): ShellContext {
+  const layout = { ...LAYOUT, rooms: rooms.map(r => (r.id === id ? { ...r, description: ABOUT } : r)) }
+  return { ...SHELL, institute: { report: { layout, problems: [], error: null }, failed: '' } }
+}
+// Whether one piece of text stands above another on the page
+const above = (first: HTMLElement, second: HTMLElement) =>
+  Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
 // The same with the polysemy lab's real preset loaded
 const WITH_LAB: ShellContext = { ...SHELL, labs: { presets: { polysemy_lab: LAB_REPLY }, failed: {} } }
 
@@ -120,6 +130,37 @@ describe('room pages', () => {
     renderAt('/rooms/lounge')
     expect(screen.getByText('The lounge is a place in the MUD, with no page in the app.')).toBeTruthy()
     expect(screen.getByRole('link', { name: /The map/ }).getAttribute('href')).toBe('/rooms/entrance_hall?pick=lounge')
+  })
+
+  it("shows a room with no screen of its own its description, above what the page says today", () => {
+    // a place in the MUD only
+    const lounge = renderAt('/rooms/lounge', described('lounge'))
+    const line = screen.getByText('The lounge is a place in the MUD, with no page in the app.')
+    expect(above(screen.getByText(ABOUT), line)).toBe(true)
+    expect(screen.getByRole('link', { name: /The map/ }).getAttribute('href')).toBe('/rooms/entrance_hall?pick=lounge')
+    lounge.unmount()
+    // a way through
+    const corridor = renderAt('/rooms/corridor', described('corridor'))
+    expect(above(screen.getByText(ABOUT), screen.getByText('The corridor is a way through in the MUD, with no page in the app.'))).toBe(true)
+    corridor.unmount()
+    // a room still to build: above its placeholder
+    const rooms = LAYOUT.rooms.map(r => (r.id === 'lounge' ? room('ling_meeting', 'Meeting room', r.area, { opens: 'meeting' }) : r))
+    renderAt('/rooms/ling_meeting', described('ling_meeting', rooms))
+    expect(above(screen.getByText(ABOUT), screen.getByText('Placeholder'))).toBe(true)
+    expect(screen.getByText('What the meeting room is for.')).toBeTruthy() // its one sentence stays in the header
+  })
+
+  it('shows what it shows today for a room without a description, and leaves a working room\'s screen as it is', () => {
+    // no description: the line and the way back, and no paragraph more
+    const lounge = renderAt('/rooms/lounge')
+    const answer = screen.getByText('The lounge is a place in the MUD, with no page in the app.').parentElement!
+    expect([...answer.querySelectorAll('p')].map(p => p.textContent)).toEqual([
+      'The lounge is a place in the MUD, with no page in the app.', 'The map, in the entrance hall'])
+    lounge.unmount()
+    // a room with a screen of its own keeps its one sentence: the terminal prints the description
+    renderAt('/rooms/cold', described('cold'))
+    expect(screen.getByText('What the cold storage room is for.')).toBeTruthy()
+    expect(screen.queryByText(ABOUT)).toBeNull()
   })
 
   it('says when the layout is still loading or failed', () => {
@@ -278,6 +319,19 @@ describe('the entrance hall', () => {
     expect(screen.queryByRole('button', { name: 'Go in' })).toBeNull()
     await userEvent.dblClick(screen.getByRole('button', { name: 'Linguistics' }))
     expect(where()).toBe('/rooms/ling')
+  })
+
+  it("shows the chosen room's description under its one sentence, and only when it has one", async () => {
+    renderAt('/rooms/entrance_hall', described('observatory'))
+    await userEvent.click(screen.getByRole('button', { name: 'Observatory' }))
+    const sentence = screen.getByText('What the observatory is for.')
+    expect(above(sentence, screen.getByText(ABOUT))).toBe(true)
+    expect(above(screen.getByText(ABOUT), screen.getByText('Opens the observatory in the app.'))).toBe(true)
+    // the lounge has none here: its sentence is followed at once by where it opens
+    await userEvent.click(screen.getByRole('button', { name: 'Lounge' }))
+    expect(screen.queryByText(ABOUT)).toBeNull()
+    expect(screen.getByText('What the lounge is for.').nextElementSibling?.textContent)
+      .toBe('In the MUD only: it opens no room in the app.')
   })
 
   it("shows a room's stairs with its notes", async () => {

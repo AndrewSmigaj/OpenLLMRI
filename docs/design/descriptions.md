@@ -85,6 +85,32 @@ scenarios to see them." lost its "from", and the library's "The shelf is laid ou
 area: type sections to see it, find <words> to search it." became "Type sections to see the
 shelf by field and area, find <words> to search it." Status: changed (waiting for a decision).
 
+## On the app's pages {#app}
+
+The same description now shows on the app's pages too, in two places. This is the answer I
+recommended on card L91; your word of 2026-12-29 left it to my recommendation without naming
+the card, so say if you meant otherwise and it comes out the way it went in.
+
+**The box beside the floor plan.** In the entrance hall, clicking a room on the floor plan
+fills the box on the right. It now shows the room's description in grey, under its one
+sentence.
+
+<!-- picture: app-box-before.png | Before: the box with the observatory chosen. -->
+<!-- picture: app-box-after.png | Now: the description in grey under the sentence. -->
+
+**The rooms with no screen of their own.** The lounge, the scaffold studio and the two
+corridors show their description above the one line their page had. The meeting room, whose
+screen is not built yet, shows its above the placeholder.
+
+<!-- picture: app-lounge-after.png | Now: the lounge's page. | wide -->
+
+<!-- picture: app-meeting-after.png | Now: the meeting room's page. | wide -->
+
+Every working room's screen is as it was: the terminal under it prints the description when
+someone walks in. A text changed in a pass shows in these two places as well as in the MUD.
+
+Status: changed (approved, 2026-12-29).
+
 <!-- rooms -->
 
 ## What the reviewer said, and what was done {#review}
@@ -171,6 +197,13 @@ What I found on reading the eight:
   card says the work holds. I have not read the seven guests' works at their source for this
   pass: fetching a page runs through an agent, which needs your yes. On Haiku that is roughly
   0.1 to 0.2 million tokens, not measured.
+- **What I could check by hand, without an agent** (2026-12-29): the guests' dates and the
+  years of the works cited, against an encyclopedia's summaries. All seven guests' dates
+  agree, and 12 of the 16 works' years. Four it could not confirm: the Cratylus (it gives a
+  period, no year), The Library of Babel and Lovelace's notes (no year in the summary), and
+  The Anathema of Zos (no article). Two of Spare's titles are printed differently there:
+  "Psychology of Ecstasy" without "The", and "The Mutterings of AOS" where the card has
+  "AAOS". I changed neither: which is the book's own printing is for the title page to say.
 - **Nothing else to change that I can see.** The cards keep to their fields, name no living
   person, and say whose idea each guest was.
 

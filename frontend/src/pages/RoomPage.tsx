@@ -5,7 +5,8 @@
 // chosen; a lab reads its own capture through its lens; a simulation room has the scenario library and
 // the agent's runs beside the terminal; the library has the institute's shelf by field and area; the
 // meeting room is a placeholder until the step that builds it.
-// A room in the MUD only, or an id the layout doesn't hold, gets a short answer.
+// A room in the MUD only gets its description and a short answer; an id the layout doesn't hold gets
+// the answer alone.
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useShell } from '../components/shell/shellContext'
 import RoomFrame from '../components/rooms/RoomFrame'
@@ -26,13 +27,15 @@ import Workshop from './Workshop'
 // The rooms whose panels need all of the window's height: their frame keeps only the accent band
 const WORKBENCHES: InstituteRoom['opens'][] = ['observatory', 'workshop', 'lab']
 
-function Answer({ children, pick }: { children: React.ReactNode; pick?: string }) {
+// `about`: what the place is like, for a room that has no screen to show it
+function Answer({ children, pick, about }: { children: React.ReactNode; pick?: string; about?: string }) {
   const { search } = useLocation()
   const query = new URLSearchParams(viewSearch(search))
   if (pick) query.set('pick', pick)
   const back = `${HALL_PATH}${query.size ? `?${query}` : ''}`
   return (
     <div className="p-6 text-sm text-ink">
+      {about && <p className="mb-3 max-w-xl">{about}</p>}
       <p>{children}</p>
       <p className="mt-2"><Link className="text-focus underline" to={back}>The map, in the entrance hall</Link></p>
     </div>
@@ -53,7 +56,7 @@ export default function RoomPage() {
   if (!room) return <Answer>There is no room called "{roomId}" in the institute.</Answer>
   if (!hasPage(room)) {
     const what = room.corridor ? 'a way through' : 'a place'
-    return <Answer pick={room.id}>The {room.name.toLowerCase()} is {what} in the MUD, with no page in the app.</Answer>
+    return <Answer pick={room.id} about={room.description}>The {room.name.toLowerCase()} is {what} in the MUD, with no page in the app.</Answer>
   }
   return (
     <RoomFrame layout={layout} room={room} workbench={WORKBENCHES.includes(room.opens)}>

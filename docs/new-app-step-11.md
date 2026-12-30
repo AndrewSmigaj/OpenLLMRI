@@ -63,9 +63,15 @@ from the layout file to the MUD's look in colour, every one of the 23 rooms has 
 (drafted and reviewed on Sonnet by his word, checked by Claude), and the page "Institute
 Descriptions" (https://claude.ai/artifact/NYbz18AqUnCg9uH82Pyewr, slug
 `ae798713-a38b-46ed-a038-c9805f84dc21`) holds every room and the eight draft cards for his
-pass. Two cards are open on the design page: the first pass (L92) and whether the app's pages
-show a description too (L91). The app's pages show nothing new until L91 is answered. The two
-agents his answer allowed have run; no other agent may be started without a new yes.
+pass. One card of this plan is open on the design page: the first pass (L92), which he will
+read at a later time; the drafts stand until then. The two agents his answer allowed have
+run; no other agent may be started without a new yes.
+
+The app's part is built (L91, left to Claude's recommendation on 2026-12-29): the box beside
+the floor plan shows the chosen room's description, and the rooms with no screen of their own
+show theirs; pictured beside the screens as they were and walked at both sizes. A fault older
+than this step, found while walking it, is put to him as L93 (the app can pull the character
+back a room when two walks come close together); nothing of it is changed.
 
 Step 5 is done: the pass is put to him, walked and reported
 (`docs/testing/reports/new-app-step-11.md`). The MUD's containers are left up so the rooms
@@ -73,15 +79,19 @@ can be walked while the pass is read.
 
 Not done in step 4: the seven guests' works are not read at their source. That takes a fetch
 agent, which needs his yes (offered on the page: Haiku, roughly 0.1 to 0.2 million tokens, not
-measured).
+measured). What could be done by hand without an agent was done on 2026-12-29: the guests'
+dates and the years of the works their cards cite, looked up in an encyclopedia's summaries
+(the last entry has the table).
 
 ## In flight
 
-Nothing. Waiting for Andrew: his answer to L92 and his notes under the rooms on the page
-(step 6 begins with them), and his answer to L91 (the app's part). Each pass: read his notes
-from the page's own store (`writing/descriptions--<a room's anchor>`), change the texts, list
-the rooms he keeps in the page's source, run the layout's test, restart the MUD, run the tool
-and the walk, build the page again.
+Nothing. Waiting for Andrew: his notes under the rooms on the page and his answer to L92 (step
+6 begins with them); his answer to L93; his yes or no to the fetch agent. Each pass: read his
+notes from the page's own store (`writing/descriptions--<a room's anchor>`), change the
+texts, list the rooms he keeps in the page's source, run the layout's test, restart the MUD,
+run the tool and the walk, build the page again. A changed text reaches the app's pages at
+once (the layout's route reads the file each time); the layout fixture in the app's tests is
+a copy of the reply as it stood on 2026-12-29 and need not follow the texts.
 
 ## Check decisions
 
@@ -108,6 +118,7 @@ suggestions, not a score.
 - [x] 3. The first drafts of every room: drafted, reviewed, checked
 - [x] 4. The characters (the eight cards are on the page; their sources are not read at source: see State)
 - [x] 5. Pass one to Andrew
+- [x] The app's part (L91): the box beside the floor plan and the rooms with no screen of their own
 - [ ] 6. His passes
 
 ## Entries
@@ -502,3 +513,115 @@ observations and six suggestions. Pictures of the walk in
 **Not tested, and why.** As the report lists: whether the texts read well (his pass); the
 app's pages (L91); the guests' sources (an agent, his yes); the rules a test cannot check; a
 researcher's look (read in the code); the terminal at the height it opens with.
+
+### 2026-12-29 23:33: his word on the two open cards; the app's part begins
+
+Neither card was answered in its form (both read empty). He answered in the conversation:
+
+- **L92 and the notes under the rooms:** he will read the descriptions at a later time and is
+  content with the first drafts until then. Step 6 waits for that; nothing in the texts
+  changes meanwhile, and every room stays "changed (waiting for a decision)".
+- **L91:** he left what else was open to Claude's recommendation where Claude judges it worth
+  doing. His message did not name the card. Claude reads it as covering L91, the one design
+  question still open in this plan, and builds the recommended option: the description in
+  the box beside the floor plan and on the pages of the rooms with no screen of their own;
+  the working rooms' screens stay as they are. If he meant otherwise, the change is three
+  small files and comes out the same way it went in.
+- **The fetch agent for the guests' sources** was the other thing asked. An agent needs his
+  plain yes naming it, and this message does not name it, so none is started. It is asked
+  again in plain words when this part is reported.
+
+The check decision for the app's part was written with step 1's: `unit (the box beside the
+floor plan shows the chosen room's description, a room with no screen shows its own, a room
+without a description shows what it shows today)` and its pictures; step 5's walk gains the
+lines for what the app's pages show.
+
+### 2026-12-29 23:52: the app's part built, pictured and walked; a fault found and put to him
+
+**Built** (three files of the app, a few lines each):
+
+- `components/institute/RoomDetails.tsx`: the chosen room's description in grey, under its
+  one sentence and above where it opens.
+- `pages/RoomPage.tsx`: a room with no page (a place in the MUD only, a corridor) shows its
+  description above the line its page had.
+- `components/rooms/RoomPlaceholder.tsx`: a room still to build shows its description above
+  its placeholder; its one sentence stays in the header.
+- A room without a description shows what it showed before, in all three.
+- `test/instituteReplies.ts`: the layout's part copied again from the real reply (it differs
+  from the copy of 2026-12-28 only by the 23 descriptions; checked field by field).
+
+**The check, as decided** (`unit`, and its pictures):
+
+| Test (in `pages/rooms.test.tsx`) | Before the change | After |
+|---|---|---|
+| The box shows the chosen room's description under its sentence, and only when it has one | failed: no such text | passes |
+| A room with no screen shows its description above its line (a place, a corridor, a room still to build) | failed: no such text | passes |
+| A room without a description shows what it showed; a working room's page shows none | passed (a guard, not a new behaviour) | passes |
+
+The whole app suite: 751 tests pass (748 and these three). `tsc`, `eslint` and the
+production build are clean.
+
+**Pictures** (`screens/new-app/descriptions/app/`, not tracked; on the pictures page): the
+box with the observatory chosen, the lounge, the central corridor and the meeting room, each
+before and after at 1600 by 900 and 1280 by 800. "Before" is the same page with the
+descriptions withheld from the layout's reply, which the third test shows to be the screen as
+it was. They match the mock-ups of the card.
+
+**The walk** (`docs/testing/walks/descriptions.js`), four lines more a size, after the
+visitor has left: the box shows the description under the sentence for four rooms; each of
+the four rooms with no screen shows its description above its line, and the meeting room
+above its placeholder; none of the 18 working rooms' pages shows a description; nothing was
+refused.
+
+| Run | Lines |
+|---|---|
+| 1600 by 900, first run | 27 of 29: two terminal lines failed, "the character is not in Department corridor" |
+| 1600 by 900, after the walk's wait was mended | 29 of 29 |
+| 1280 by 800 | 29 of 29 |
+| The library's walk (it goes in through the box), 1600 and 1280 | 18 of 18 and 18 of 18 |
+
+**The two failed lines, and what they found.** The browser's log had no network error. Both
+came where the walk leaves a department's simulation room through the department into the
+corridor. Two causes, one in the walk and one in the app:
+
+1. The walk's own: it waited for the dock's line to contain "· Linguistics " and so took
+   "Linguistics simulation room" for "Linguistics". It typed its second walk before the first
+   had happened. The wait now matches the room's name whole. The same loose test stands in
+   the three older walks, where no route passes from a room into one whose name begins the
+   same way; they are left as they are and noted in `docs/RECOMMENDATIONS.md`.
+2. The app's, older than this step: when two walks reach the app close together, it can pull
+   the character back. The app opens the page of the room walked into; its other rule moves
+   the character to a page that was chosen; when the second walk lands before the first
+   page's opening has settled, that rule finds the page on the first room and the character
+   in the second, and sends the character back. Measured with a probe
+   (`.playwright-mcp/descriptions-race-probe.js`, not tracked): 0 of 22 on a quiet machine
+   with the walks about 10 ms apart; 3 of 6 with the page's script slowed eight times, the
+   dock reading Linguistics, Department corridor, Linguistics within half a second. The
+   cause is in `pages/MUDApp.tsx`, which this plan does not open: nothing is changed, and it
+   is put to him as L93 with the mend proposed.
+
+**The guests' cards against a reference, by hand** (no agent; the second reading of his
+message). The guests' dates and the years of the works their cards cite, looked up in the
+summaries of an encyclopedia (Wikipedia's), which is a reference and not the works
+themselves:
+
+| What | Agrees | Not confirmed |
+|---|---|---|
+| The seven guests' dates | 7 of 7 (Plato's as "c. 428 to 423" to "348 or 347 BC") | none |
+| The years of the 16 works cited | 12 | 4: the Cratylus (the summary gives a period, no year), The Library of Babel and Lovelace's notes (no year in the summary), The Anathema of Zos (no article) |
+
+Two titles are printed differently there: "The Book of Pleasure (Self-Love): Psychology of
+Ecstasy" (the card has "The Psychology of Ecstasy"), and "The Focus of Life: The Mutterings
+of AOS" (the card has "AAOS"). Neither card is changed: which printing is the book's own is a
+question for the source. What each card says a work argues is not checked by this at all.
+
+**Records.** The design (the rooms' section, the change log, the new requirement ROOM-44,
+card L91 closed and card L93 put), the roadmap, the report's new part, the pictures page,
+`docs/RECOMMENDATIONS.md`.
+
+**Not tested, and why.** The box at window sizes other than the two (not a target). A
+researcher's view of these pages (they do not differ by role; read in the code). The app's
+fault in L93 beyond the probe (it is his to decide). The three older walks' loose wait (no
+route of theirs meets it; changing a walk without running it whole would prove nothing).
+The simulation rooms', the departments', the observatory's and the workshop's walks were not
+run again: none of their pages or files changed.
