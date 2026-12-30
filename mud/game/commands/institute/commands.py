@@ -4,15 +4,19 @@
 world. Loading a staged scenario calls the same function as the backend's control channel
 (typeclasses.staged.instances.load_scenario). `agent play` asks the backend to run the model on
 scenarios from the library: the backend owns the GPU and runs one agent at a time. In a lab, `lens` lists,
-shows and builds the lab capture's lenses through the backend.
+shows and builds the lab capture's lenses through the backend. In the library, `sections`, `read` and
+`find` print the shelf of papers and articles from the backend's library routes, and tell the
+reader's app what to show.
 """
 from __future__ import annotations
 
 import importlib
 import json
 import os
+import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from commands.command import Command
@@ -385,3 +389,295 @@ class CmdLens(Command):
         caller.msg(f"Asking the backend to build {name} (k {settings['k']}, n {settings['n_neighbors']}, "
                    f"dims {settings['dimensions']})...")
         ask_backend("/api/commands", payload, started, lambda reason: caller.msg(f"The backend didn't build it: {reason}"))
+
+
+# --- the library's shelf, through the backend ----------------------------------------------------
+
+EVERYTHING, WRITTEN_HERE = "everything", "written-here"  # the page's ids for its two whole-shelf sections
+LIBRARY_USAGE = ("Type |wsections <number or name>|n for a section's pieces, |wfind <words>|n to search, "
+                 "|wread <words of a title>|n to read a piece.")
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+          "November", "December")
+
+
+def _plain(text) -> str:
+    """Text from the library's files, safe to print: a `|` would start one of Evennia's colour codes."""
+    return str(text).replace("|", "||")
+
+
+def _words(text: str) -> list[str]:
+    """A text's words in lower case: runs of letters and digits, as the backend's search reads them."""
+    return re.findall(r"[^\W_]+", text.lower())
+
+
+def _count(number: int, noun: str = "piece") -> str:
+    return f"{number} {noun}{'' if number == 1 else 's'}"
+
+
+def newest_first(pieces: list[dict]) -> list[dict]:
+    """The pieces that can be read, newest first and then by title, then the ones that can't: the
+    order the library's page lists them in. A date is a year, a year and month, or a day, so the text
+    compares."""
+    by_title = sorted((p for p in pieces if "error" not in p), key=lambda p: p["title"].casefold())
+    return sorted(by_title, key=lambda p: p["date"], reverse=True) + [p for p in pieces if "error" in p]
+
+
+def library_sections(library: dict) -> list[dict]:
+    """The library's sections in the map's order: everything, what was written here, then each field's
+    areas. Each has the page's id for it, its name, its field's name, its line and its pieces. A piece
+    in two areas is in both; a piece that can't be read is in everything alone."""
+    pieces = newest_first(library["pieces"])
+    readable = [p for p in pieces if "error" not in p]
+    sections = [{"id": EVERYTHING, "name": "Everything", "field": "", "summary": "", "pieces": pieces},
+                {"id": WRITTEN_HERE, "name": "Written here", "field": "", "summary": "",
+                 "pieces": [p for p in readable if p["written"] == "here"]}]
+    for field in library["fields"]:
+        sections += [{"id": area["id"], "name": area["name"], "field": field["name"], "summary": area["summary"],
+                      "pieces": [p for p in readable if area["id"] in p["areas"]]} for area in field["areas"]]
+    return sections
+
+
+def find_sections(sections: list[dict], typed: str) -> list[dict]:
+    """The sections a typed number or name means: the one with that number on the map, the one with
+    that id or whole name, or every section whose name holds each typed word (a word may be cut short)."""
+    if typed.isdigit():
+        return sections[int(typed) - 1:int(typed)] if int(typed) else []
+    named = typed.lower()
+    exact = [s for s in sections if named in (s["id"], s["name"].lower())]
+    words = _words(typed)
+    return exact or [s for s in sections if words
+                     and all(any(held.startswith(word) for held in _words(s["name"])) for word in words)]
+
+
+def _authors(authors: list[str], shown: int = 3) -> str:
+    """The first authors and how many more: a list's line has room for three names."""
+    more = len(authors) - shown
+    return ", ".join(authors) if more <= 0 else f"{', '.join(authors[:shown])} and {_count(more, 'other')}"
+
+
+def _date(date: str) -> str:
+    """'10 March 2020', 'July 2025' or '2022', by how much of the date the card gives."""
+    year, month, day = (str(date).split("-") + ["", ""])[:3]
+    if not month.isdigit() or not 1 <= int(month) <= 12:
+        return str(date)
+    return f"{int(day)} {MONTHS[int(month) - 1]} {year}" if day.isdigit() else f"{MONTHS[int(month) - 1]} {year}"
+
+
+def _piece_line(number: int, piece: dict) -> str:
+    """One piece in a numbered list: its title, its first authors, its kind and its year."""
+    if "error" in piece:
+        return f"  {number:>2}. {_plain(piece['id'])}  can't be read: {_plain(piece['error'])}"
+    return (f"  {number:>2}. |w{_plain(piece['title'])}|n  {_plain(_authors(piece['authors']))}"
+            f" · {_plain(piece['kind'])} · {str(piece['date'])[:4]}")
+
+
+def number_pieces(caller, pieces: list[dict], at: dict) -> list[str]:
+    """A list's lines, numbered for `read <number>`. The list is remembered with where it is on the
+    library's page (`at`: the page's own address keys), so a piece read from it opens within it."""
+    caller.ndb.library_listed = {"ids": [p["id"] for p in pieces], "at": at}
+    return [_piece_line(number, piece) for number, piece in enumerate(pieces, 1)]
+
+
+def _map_text(library: dict, sections: list[dict]) -> str:
+    """The map as `sections` prints it: every section numbered, with its count, under its field."""
+    lines = [f"|wThe library|n: {_count(len(library['pieces']))}, laid out by field and area."]
+    field = ""
+    for number, section in enumerate(sections, 1):
+        if section["field"] != field:
+            field = section["field"]
+            lines.append(f"|w{_plain(field)}|n")
+        lines.append(f"  {number:>2}. {_plain(section['name'])} ({len(section['pieces'])})")
+    return "\n".join([*lines, LIBRARY_USAGE])
+
+
+def _section_text(caller, section: dict) -> str:
+    """One section as `sections <number or name>` prints it: its line and its pieces, numbered."""
+    pieces = section["pieces"]
+    where = f" ({_plain(section['field'])})" if section["field"] else ""
+    lines = [f"|w{_plain(section['name'])}|n{where}: {_count(len(pieces))}"]
+    lines += [_plain(section["summary"])] if section["summary"] else []
+    numbered = number_pieces(caller, pieces, {"section": section["id"]})
+    return "\n".join([*lines, *numbered, "Type |wread <number>|n to read one."] if pieces
+                     else [*lines, "Nothing is on this shelf yet."])
+
+
+def _digest_text(text: str) -> str:
+    """A digest's markdown as the terminal shows it: headings and bold in white, the rest as written."""
+    lines = []
+    for line in _plain(text).strip().splitlines():
+        heading = re.match(r"#+\s+(.*)", line)
+        lines.append(f"|w{heading.group(1)}|n" if heading else re.sub(r"\*\*(.+?)\*\*", r"|w\1|n", line))
+    return "\n".join(lines)
+
+
+def _held_text(piece: dict) -> str:
+    """Where the piece itself is: what the library holds of it beside its digest."""
+    held, text_route = piece["holds"], f"|w/api/library/{piece['id']}/text|n"
+    if held["file"]:
+        also = f", or as text from the route {text_route}" if held["text"] else ""
+        return ("The library holds the piece itself. It isn't printed here: read it on the library's page "
+                f"in your app{also}.")
+    if held["text"]:
+        return f"The library holds the piece's text. It isn't printed here: the route {text_route} serves it."
+    if piece["written"] == "elsewhere":
+        return "The library holds this digest and the way to the piece: the piece itself is at its source."
+    return "The library holds this digest of the piece, not its text."
+
+
+def _card_text(piece: dict, areas: dict) -> str:
+    """A piece as `read` prints it: its card, its shelf note, its digest and where the piece itself is."""
+    facts = [piece["kind"], _date(piece["date"]), piece["status"], "written here" if piece["written"] == "here" else ""]
+    lines = [f"|w{_plain(piece['title'])}|n", _plain(", ".join(piece["authors"])),
+             _plain(" · ".join(fact for fact in facts if fact))]
+    if piece.get("caution"):
+        lines.append(f"|yBefore reading:|n {_plain(piece['caution'])}")
+    lines += [f"|yA problem with this piece:|n {_plain(problem)}" for problem in piece.get("problems") or []]
+    lines.append("On the map: " + _plain(", ".join(areas.get(a, a.replace("_", " ")) for a in piece["areas"])))
+    if piece.get("study"):
+        lines.append(f"Written from the study {_plain(piece['study'])}, which the studies room holds.")
+    lines += ["", _plain(piece["note"]), ""]
+    digest = piece["digest"]
+    lines.append(f"|wDigest|n, written by {_plain(digest['by'])} on {_date(digest['date'])} from "
+                 f"{_plain(digest['basis'])}. The piece itself is the authority.")
+    lines += ["", _digest_text(piece["digest_text"]), ""]
+    if piece["links"]:
+        lines.append("At its source:")
+        lines += [f"  {_plain(link['name'])}: {_plain(link['url'])}" for link in piece["links"]]
+    return "\n".join([*lines, _held_text(piece)])
+
+
+def open_room_in_app(character, room_id: str, at: dict) -> None:
+    """Open a room's page in this character's app at a place in it (the app's `open` command): `at`
+    holds the page's own address keys, and none of them means the page as it opens. The app follows
+    while it shows a room's page."""
+    character.msg(app_command=[{"verb": "open", "room": room_id, "at": at}])
+
+
+def ask_library(caller, words: str, then) -> None:
+    """The library's map and its pieces' cards from the backend, narrowed to the pieces `words` fit
+    when given; then `then(library)`. The areas' names are remembered for the card `read` prints."""
+    def seen(library: dict) -> None:
+        caller.ndb.library_areas = {area["id"]: area["name"] for field in library["fields"] for area in field["areas"]}
+        then(library)
+
+    path = "/api/library" + (f"?q={urllib.parse.quote(words)}" if words else "")
+    ask_backend(path, None, seen, lambda reason: caller.msg(f"The backend didn't answer: {reason}"))
+
+
+def show_piece(caller, room_id: str, piece_id: str, at: dict) -> None:
+    """Print a piece's card and digest, and open the piece in the reader's app: within the list it was
+    chosen from (`at`), so the page's way back leads there."""
+    def got(piece: dict) -> None:
+        caller.msg(_card_text(piece, caller.ndb.library_areas or {}))
+        open_room_in_app(caller, room_id, {**at, "piece": piece["id"]})
+
+    ask_backend(f"/api/library/{urllib.parse.quote(piece_id)}", None, got,
+                lambda reason: caller.msg(f"That piece can't be read: {reason}"))
+
+
+class CmdSections(Command):
+    """The library's map, or the pieces of one of its sections.
+
+    Usage:
+      sections                      the map: every section with its number and how much it holds
+      sections <number or name>     one section's pieces, numbered for |wread|n
+
+    A name may be cut short: |wsections super|n is Superposition and features. Your app shows what
+    is listed.
+    """
+    key = "sections"
+    aliases = ["section"]
+    locks = "cmd:all()"
+
+    def func(self):
+        caller, typed = self.caller, self.args.strip()
+        room_id = caller.location.room_id
+
+        def listed(library: dict) -> None:
+            sections = library_sections(library)
+            fits = find_sections(sections, typed) if typed else []
+            if not typed:
+                caller.msg(_map_text(library, sections))
+                open_room_in_app(caller, room_id, {})
+            elif len(fits) == 1:
+                caller.msg(_section_text(caller, fits[0]))
+                open_room_in_app(caller, room_id, {"section": fits[0]["id"]})
+            elif fits:
+                caller.msg("Which section? " + ", ".join(f"{sections.index(s) + 1}. {_plain(s['name'])}" for s in fits))
+            else:
+                caller.msg(f'The library has no section "{_plain(typed)}": |wsections|n shows them.')
+
+        ask_library(caller, "", listed)
+
+
+class CmdRead(Command):
+    """Read a piece of the library: its card, its shelf note and its digest.
+
+    Usage:
+      read <number>                 a piece of the list last shown
+      read <words of its title>     the piece the words fit
+
+    Your app opens the piece. A paper's own text isn't printed here: the app shows the paper, and the
+    backend serves its text.
+    """
+    key = "read"
+    locks = "cmd:all()"
+
+    def func(self):
+        caller, typed = self.caller, self.args.strip()
+        room_id = caller.location.room_id
+        if not typed:
+            caller.msg("Read which piece? |wread <number>|n after a list, or |wread <words of its title>|n.")
+        elif typed.isdigit():
+            listed = caller.ndb.library_listed
+            if listed is None:
+                caller.msg("No list is shown yet: |wsections|n shows the shelf, |wfind <words>|n searches it.")
+            elif not 1 <= int(typed) <= len(listed["ids"]):
+                caller.msg(f"The list last shown has no piece {int(typed)}: it holds {len(listed['ids'])}.")
+            else:
+                show_piece(caller, room_id, listed["ids"][int(typed) - 1], listed["at"])
+        else:
+            ask_library(caller, typed, lambda library: self._named(room_id, typed, library))
+
+    def _named(self, room_id: str, typed: str, library: dict) -> None:
+        """The piece with the typed id, or the only piece the words fit; several are listed to choose from."""
+        caller, fits = self.caller, newest_first(library["pieces"])
+        named = [p for p in fits if p["id"] in (typed.lower(), "-".join(typed.lower().split()))]
+        if named or len(fits) == 1:
+            show_piece(caller, room_id, (named or fits)[0]["id"], {})
+        elif not fits:
+            caller.msg(f'No piece fits "{_plain(typed)}": |wsections|n shows the shelf.')
+        else:
+            lines = number_pieces(caller, fits, {"q": typed})
+            caller.msg("\n".join([f'{_count(len(fits))} fit "{_plain(typed)}". Which one? |wread <number>|n', *lines]))
+            open_room_in_app(caller, room_id, {"q": typed})
+
+
+class CmdFind(Command):
+    """Search the library.
+
+    Usage:
+      find <words>
+
+    Lists the pieces whose title, authors, kind, date, shelf note or areas hold every word you type;
+    a word may be cut short. Your app shows the same search.
+    """
+    key = "find"
+    locks = "cmd:all()"
+
+    def func(self):
+        caller, typed = self.caller, self.args.strip()
+        room_id = caller.location.room_id
+        if not typed:
+            caller.msg("Find what? |wfind <words>|n")
+            return
+
+        def found(library: dict) -> None:
+            fits = newest_first(library["pieces"])
+            lines = number_pieces(caller, fits, {"q": typed})
+            fit = "fits" if len(fits) == 1 else "fit"
+            caller.msg("\n".join([f'{_count(len(fits))} {fit} "{_plain(typed)}". |wread <number>|n reads one.', *lines])
+                       if fits else f'No piece fits "{_plain(typed)}".')
+            open_room_in_app(caller, room_id, {"q": typed})
+
+        ask_library(caller, typed, found)

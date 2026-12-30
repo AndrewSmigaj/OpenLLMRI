@@ -26,7 +26,8 @@ from world.institute.residents import place
 
 ROOM = "typeclasses.institute.rooms.InstituteRoom"
 KINDS = {"lab": "typeclasses.institute.rooms.LabRoom",  # the room classes by the kind of room
-         "simulation": "typeclasses.institute.rooms.SimulationRoom"}
+         "simulation": "typeclasses.institute.rooms.SimulationRoom",
+         "library": "typeclasses.institute.rooms.LibraryRoom"}
 EXIT = "typeclasses.exits.Exit"
 BOARD = "typeclasses.institute.objects.StudyBoard"
 STAIRS = "institute_stairs"  # the tag category of a room's stairs

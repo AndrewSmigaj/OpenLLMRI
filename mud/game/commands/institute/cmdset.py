@@ -3,7 +3,8 @@
 Every institute room: the stock character commands, plus `watch` and `unwatch` (follow a character
 into the scenarios it plays). A simulation room adds `scenarios` (browse the scenario library),
 `play` (play from it) and `agent` (`agent play` runs the model on scenarios, through the backend). A lab adds
-`lens` (list, show and build the lab capture's lenses, through the backend)."""
+`lens` (list, show and build the lab capture's lenses, through the backend). The library adds
+`sections`, `read` and `find` (its shelf, read through the backend)."""
 from commands.default_cmdsets import CharacterCmdSet
 
 
@@ -20,6 +21,15 @@ class LabCharacterCmdSet(InstituteCharacterCmdSet):
         super().at_cmdset_creation()
         from commands.institute.commands import CmdLens
         self.add(CmdLens())
+
+
+class LibraryCharacterCmdSet(InstituteCharacterCmdSet):
+    def at_cmdset_creation(self):
+        super().at_cmdset_creation()
+        from commands.institute.commands import CmdFind, CmdRead, CmdSections
+        self.add(CmdSections())
+        self.add(CmdRead())
+        self.add(CmdFind())
 
 
 class SimulationCharacterCmdSet(InstituteCharacterCmdSet):

@@ -144,6 +144,15 @@ every earlier commit.
     `tank_polysemy_k6_n20` on entry, until they retire. Its `lens` command says which lens the
     lab opens, and lists, shows and builds the capture's lenses through the backend (section 6),
     with the preset's `lens_defaults` for a build; everyone lists and shows, researchers build;
+  - **the library** (`library`): a text way to the shelf the library's page shows
+    (`data/library/`). `sections` prints the map, every section with its number and how many
+    pieces it holds: everything, what was written here, then each field's areas. `sections <number
+    or name>` prints one section's pieces, numbered. `read <number>` prints a piece of the list
+    last shown and `read <words of its title>` the piece the words fit: its card, its shelf note
+    and its digest. A paper's own text is not printed; the app and the backend's text route have
+    it. `find <words>` lists the pieces the words fit. Everyone may use them. They read through
+    the backend and tell the reader's app what to show (section 6). The names are Claude's
+    suggestions, used until Andrew says otherwise;
   - **the simulation rooms** (`simulation`; the three public ones and each department's):
     `scenarios` lists the library's sets, or one set's scenarios;
     `play <set>[/<subset>] [<scenario>]` loads a staged scenario and shows what the agent sees at
@@ -263,7 +272,9 @@ The simulator's console command calls the same function a person uses.
 off the server's thread. The backend still owns the GPU and refuses a second run. The lab's `lens`
 command does the same: it reads the capture's lenses (`/api/sessions/<id>/lenses`), sends `build`
 through the backend's command interface (`/api/commands`, DESIGN.md E7), and checks the job
-(`/api/jobs/<id>`) until it ends.
+(`/api/jobs/<id>`) until it ends. The library's `sections`, `read` and `find` read the shelf the
+same way (`/api/library`, `/api/library?q=<words>`, `/api/library/<id>`): the library's files stay
+with the backend, which is their one reader, and the MUD mounts nothing new.
 
 **The app to the MUD, moving rooms** (ARCH-12): `["institute", [], {"cmd": "go", "room": "<id>"}]`
 moves the player's own character to an institute room, by its id in the layout, and is answered
@@ -278,7 +289,12 @@ it moves the character to the page's room instead (`frontend/src/utils/rooms.ts`
 The app's terminal is the player's connection, so it reaches only that player; `lens show` and a
 finished `lens build` send it. They name no page for a lens with nodes, so the app opens it where
 its reader is (on the lab's page when that is open, on Layers from Layers or Build); a mass-mean
-axis names Build, until the old views retire.
+axis names Build, until the old views retire. `app_command [{verb: open, room, at}]` asks the app
+to open a room's page at a place in it: `room` is the room's id in the layout, and `at` holds that
+page's own address keys (the library's `section`, `piece` and `q`; with none, the page as it
+opens). The app follows it while it shows a room's page, as it follows a walk, and does nothing
+for a room without a page (`openLocation` in `frontend/src/utils/rooms.ts`). The library's
+commands send it, so the page shows what the terminal last listed.
 
 ## 7. Fresh instances
 

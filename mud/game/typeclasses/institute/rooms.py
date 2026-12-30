@@ -136,3 +136,13 @@ class SimulationRoom(InstituteRoom):
     purpose, unlike a world's rooms."""
     character_cmdset = "commands.institute.cmdset.SimulationCharacterCmdSet"
     hint = "Every scenario in the library can be played from here: type |wscenarios|n to see them."
+
+
+class LibraryRoom(InstituteRoom):
+    """The library: the institute's shared shelf of papers, articles, findings and guides, laid out by
+    the areas of each field (data/library/). `sections` lists the map or one section's pieces, `read`
+    prints a piece's card and digest, and `find` searches (commands/institute/). They read through the
+    backend's library routes, and each tells the reader's app what to show."""
+    character_cmdset = "commands.institute.cmdset.LibraryCharacterCmdSet"
+    hint = ("The shelf is laid out by field and area: type |wsections|n to see it, "
+            "|wfind <words>|n to search it.")

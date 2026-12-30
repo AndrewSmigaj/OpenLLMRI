@@ -57,18 +57,21 @@ files, the first shelf is written (`data/library/library.yaml` and twelve files 
 (`GET /api/library`, `/api/library/<id>`, `/api/library/<id>/text`, `/api/library/<id>/file`),
 and the library has its page in the app (`/rooms/library`), with the jump box's `library
 <words>`, the line on a study's panel and the shell's `open` command. The first pictures are
-in `screens/new-app/library/` (`original/` and `new/`). The MUD is as it was: its library is
-still a room with one line of description.
+in `screens/new-app/library/` (`original/` and `new/`). Step 5 is done too: in the MUD the
+library has `sections`, `read` and `find`, open to everyone, read through the backend, and the
+page follows each (pictures in `screens/new-app/library/mud/`). The names wait for Andrew's
+word (L86). The MUD's containers are up, started for the live check and wanted for the walk;
+they are taken down when the walk is done.
 
 ## In flight
 
-Step 5, the MUD's library: Andrew's answer to L86 (the commands' names) is read again first.
-Then the room's class with its own command set and hint, the four commands reading through
-the backend's routes as the lab's lens command does, each telling the app what to show with
-the `open` command (`app_command=[{"verb": "open", "room": "library", "at": {...}}]`), the
-class given to the room by the institute's build, and a test file of its own with the backend
-stood in for by replies copied from the real routes. Then the MUD's static gate, and live as
-a guest with the containers up.
+Step 6, the walk and the records: `docs/testing/walks/library.js` at both sizes by its check
+decision (the page with the MUD closed and with it up, a guest walking in and typing the
+library's commands), then the departments', the simulation rooms', the observatory's and the
+workshop's walks whole on a quiet machine, the report `docs/testing/reports/new-app-step-10.md`
+with the table of actions for agents and every particular from this log's entries, the `/app`
+skill's lines, the design's built state and the roadmap, the three pages, and the plan's
+closing checks with the backend's whole suite.
 
 ## Check decisions
 
@@ -91,7 +94,7 @@ Written before any code, from the plan's table.
 - [x] 2. The backend's reader and its four read-only routes
 - [x] 3. The page's rules
 - [x] 4. The page, the shared reader, the jump, the study's line, the shell's `open` command
-- [ ] 5. The MUD's library
+- [x] 5. The MUD's library
 - [ ] 6. The walk and the records
 
 ## Entries
@@ -383,7 +386,11 @@ What the first pictures showed, and what was mended:
   "finished paper". The fixture was copied again from the backend by its script, and differs
   by that line alone.
 - The file route now names the file for a save from the reader (`<piece id>.pdf`, still shown
-  in the page and not downloaded); its test says so. The backend was restarted whole.
+  in the page and not downloaded); its test says so. The backend was restarted whole. Seen in
+  the pictures retaken after it: the reader's own toolbar still titles the 2025 paper "file",
+  because that paper carries no title of its own and the reader then takes the last part of
+  the address. A save from the reader was not tried, so whether it takes the name is not
+  known. A route whose address ends in the file's name would settle both; not built.
 
 Claude's particulars, for the report:
 
@@ -427,3 +434,91 @@ Suggestions, not built:
   reader is shown there instead.
 - Two older places build a room's address by hand where `roomLocation` now takes the keys
   (the simulation room's study link and the jump box's study branch).
+
+### 2026-12-29 17:11: step 5, the MUD's library
+
+Andrew's forms for L85 and L86 were read again first: both empty. The commands are built with
+the names the plan suggests, and a name is one line to change.
+
+Built, in the MUD:
+
+- `LibraryRoom` (`typeclasses/institute/rooms.py`), with its own command set
+  (`commands/institute/cmdset.py`) and a line under its description saying how to begin. The
+  institute's build gives the class to the room the layout says opens the library
+  (`world/institute/build.py`); a database built before takes the class at its next start.
+- Three commands in `commands/institute/commands.py`, open to everyone:
+  - `sections` prints the map: every section with its number and its count (everything, what
+    was written here, then each field's areas). `sections <number or name>` prints one
+    section's pieces, numbered, newest first. `section` is taken too.
+  - `read <number>` prints a piece of the list last shown; `read <words of its title>` the
+    piece the words fit. It prints the card, the shelf note and the digest, then where the
+    piece itself is. A paper's own text is not printed.
+  - `find <words>` lists the pieces the words fit.
+- They read through the backend (`/api/library`, `/api/library?q=…`, `/api/library/<id>`), off
+  the server's thread, as the lab's `lens` command does. Nothing new is mounted.
+- Each tells the reader's app what to show with the `open` command, so the page shows what the
+  terminal last listed.
+- `docs/architecture/one-mud.md`: the library among the institute's rooms, the routes the MUD
+  reads, and the `open` command.
+
+Checks:
+
+- `mud/game/tests/integration/test_library.py`, 10 tests by the check decision, the backend
+  stood in for by replies copied from its routes (`library_replies.json` beside it: the whole
+  shelf, the pieces seven searches answered, five pieces with their digests, and a shelf with
+  a file that can't be read, made as the backend's own tests make one and read by the
+  backend's own router). All pass. Two were shown to fail with their rule taken out (a bar in a
+  piece's text printed as written; a typed id deciding when its words fit two pieces) and to
+  pass with the file put back, its checksum the same.
+- The MUD's whole integration suite: 141 tests, all passing. The MUD's host-fast gates pass.
+- Live, as a guest in the app's terminal at 1600 by 900, with the script
+  `.playwright-mcp/library-mud.js`: `look` shows the room's line; `sections`, `sections 3`,
+  `read 6`, `find superposition`, `read zoom`, `read monosemanticity` (two fit: it asks which),
+  `read unresolved`, `section written here`, `sections` again and `sections basket` each
+  printed what was expected, and the page went where each said: the map, the section, the piece
+  within its section (its Back button reads "Back to Circuits"), the search, and so on. No
+  console error. Pictures in `screens/new-app/library/mud/`, two looked at (a section and a
+  piece).
+- The telnet port answers.
+
+Claude's particulars, for the report:
+
+- The names `sections`, `read` and `find` are the plan's suggestions (L86 is open). `section`
+  is also taken, because it is what a hand types before a number.
+- Everything and Written here are sections 1 and 2 of the MUD's map, so every line the map
+  prints can be chosen by its number.
+- `sections` alone also sends the page to the map. The plan named the page only for one
+  section; with this the page always shows what the terminal last listed.
+- A section's name may be cut short (`sections super`); a name that fits several asks which,
+  with their numbers.
+- For `read <words>`, a typed id decides; one fit is read; several are listed with numbers and
+  the page shows the same search; none says so and leaves the page where it is.
+- A piece read from a list opens on the page within that list, so the page's way back leads
+  to it.
+- `find` with no fit still shows the search on the page, which says the same.
+- A list's line has the title, three authors and how many more, the kind and the year. A card
+  has every author and the date in words. Headings and bold in a digest are printed in white;
+  what a reader should know first is marked in yellow.
+- The plan named one test file. The copied replies are kept in a JSON file beside it, and one
+  line of the institute's own test changed (the library's class joins the classes it expects).
+- The MUD holds a small copy of the page's rules for the sections, their order and an authors'
+  line, in Python where the page's are in TypeScript. Each is tested on the backend's real
+  replies.
+
+Not tested, and why:
+
+- A piece that can't be read was not seen live: the shelf has none. It is tested on a shelf
+  with one, made and read by the backend's own code.
+- The scripted bot's smoke was not run: it plays Winter Survival, which this step does not
+  touch, and it needs a scenario loaded into the MUD's database.
+- A plain telnet client was not tried, only the app's terminal. The lines use one character
+  outside ASCII (the middle dot between a line's parts).
+- A researcher's account was not tried live: the commands do not look at the role.
+
+Suggestions, not built:
+
+- The route could carry the sections with their counts and take a section's id, so an agent,
+  the MUD and the page read them from one place, not from two copies of the rule.
+- A card with its digest is longer than the terminal's window while the page is open (nine
+  rows at the larger size). It is read by scrolling back, or on the page, which has opened it.
+  `read` could print the card and the digest's first part, and the rest on asking.

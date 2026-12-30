@@ -107,7 +107,8 @@ class TestInstitute(EvenniaTest):
             room = self.rooms[spec["id"]]
             assert room.key == spec["name"] and room.room_id == spec["id"]
             assert spec["summary"] in room.db.desc
-            expected = {"lab": "LabRoom", "simulation": "SimulationRoom"}.get(spec.get("opens"), "InstituteRoom")
+            expected = {"lab": "LabRoom", "simulation": "SimulationRoom",
+                        "library": "LibraryRoom"}.get(spec.get("opens"), "InstituteRoom")
             assert type(room).__name__ == expected, spec["id"]
         assert self.hall == self.start, "the entrance is the server's start room"
         kinds = {i: self.rooms[i].room_type for i in ("entrance_hall", "observatory", "central_corridor",
