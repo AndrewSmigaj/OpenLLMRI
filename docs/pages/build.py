@@ -21,6 +21,9 @@ What the markdown can carry, beyond plain markdown:
   (`words/<id>`) and shown there; nothing is shown when the store holds none;
 - `<!-- requirements -->`: the requirements list, by area;
 - a ```mermaid fence: a diagram;
+- `<!-- picture: name.png | caption -->`, on a line of its own: a picture with its caption, half the
+  column wide so two in a row sit side by side (`| wide` after the caption: the whole column). The page
+  shows `pictures/name.png`, a file sent with the page; pictures are not kept in the repo;
 - `<!-- roster -->` (the roster page): every department's scientists, the guests and the greeter,
   from data/institute/roster/, a section for each department and each card.
 Every section (## and ###, questions apart) gets a box to write in, saved to the page's store
@@ -205,6 +208,8 @@ for line in with_boxes:
         line = f"{h.group(1)} {h.group(2)} ANCHOR{h.group(3)}ANCHOR"
     line = re.sub(r"^(\s*)<!-- words: (\S+) -->\s*$", r"\1WORDSBLOCK:\2", line)
     line = re.sub(r"^<!-- requirements -->\s*$", "REQUIREMENTSBLOCK", line)
+    line = re.sub(r"^<!-- picture: ([\w.-]+) \| (.+?)( \| wide)? -->\s*$",
+                  lambda m: f"\nPICTUREBLOCK:{m.group(1)}:{'wide' if m.group(3) else 'half'}:{m.group(2)}\n", line)
     marked.append(line)
 
 # Question blocks are cut out, rendered as forms, and put back.
@@ -352,6 +357,9 @@ body = re.sub(r"<h(\d)>(.*?) ANCHOR([a-z0-9-]+)ANCHOR</h\1>", r'<h\1 id="\3">\2<
 body = re.sub(r"<h([23])>(.*?)</h\1>", lambda m: f'<h{m.group(1)} id="{slug(m.group(2))}">{m.group(2)}</h{m.group(1)}>', body)
 body = re.sub(r'<pre><code class="language-mermaid">(.*?)</code></pre>', r'<pre class="mermaid">\1</pre>', body, flags=re.S)
 body = re.sub(r"<p>BOXBLOCK:([a-z0-9-]+)</p>", lambda m: box_html(m.group(1)), body)
+body = re.sub(r"<p>PICTUREBLOCK:([\w.-]+):(wide|half):(.*?)</p>",
+              lambda m: (f'<figure class="pic {m.group(2)}"><img src="pictures/{m.group(1)}" alt="{m.group(3)}" loading="lazy">'
+                         f'<figcaption>{m.group(3)}</figcaption></figure>'), body)
 
 body = re.sub(r"\s*WORDSBLOCK:(\S+?)(?=<|\s|$)", lambda m: f'<span class="words" data-words="{html.escape(m.group(1))}" hidden></span>', body)
 body = re.sub(r'href="(design|plan|roster)\.md#([a-z0-9-]+)"', lambda m: f'href="{page_link(m.group(1), m.group(2))}"', body)
@@ -467,6 +475,10 @@ pre { overflow-x: auto; background: var(--surface); border: 1px solid var(--line
 pre code { font: 12px/1.2 var(--mono); border: 0; background: none; padding: 0; white-space: pre; }
 pre.mermaid { background: var(--surface); text-align: center; }
 .table-wrap { overflow-x: auto; margin: 1rem 0; }
+figure.pic { display: inline-block; vertical-align: top; width: calc(50% - .8rem); min-width: 240px; margin: .6rem .6rem .6rem 0; }
+figure.pic.wide { display: block; width: 100%; margin-right: 0; }
+figure.pic img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+figure.pic figcaption { margin-top: .3rem; font-size: .85rem; color: var(--muted); }
 table { border-collapse: collapse; font-size: .92rem; min-width: 32rem; background: var(--surface); }
 th, td { border: 1px solid var(--line); padding: .45rem .6rem; vertical-align: top; text-align: left; }
 th { font: 600 .8rem var(--display); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }

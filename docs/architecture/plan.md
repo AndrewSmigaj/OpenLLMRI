@@ -215,11 +215,14 @@ the MUD's commands keep their names (L85, L86). On the roadmap from his answers,
 yet: research agents filling the library, and a map of concepts [ORDER-29]. The app, the
 backend and the MUD are closed again until the next plan opens them.
 
-**The descriptions are planned** (2026-12-29), the new app's step 11: [the plan](plan.md#step-11)
-gives each room a description of one paragraph beside its one line, printed by the MUD on
-`look`, and puts the rooms' texts and the greeter's and guests' cards before Andrew in passes,
-on a page of their own. Nothing is built; it waits for his answers to four cards (L87 to L90)
-[ROOM-19].
+**The descriptions are approved and being built** (Andrew's answers of 2026-12-29), the new
+app's step 11: [the plan](plan.md#step-11) gives each room a description of one paragraph
+beside its one line, printed by the MUD on `look` in colour, and puts the rooms' texts and the
+greeter's and guests' cards before Andrew in passes, on a page of their own. By his answers
+the voice is between a pictured place and a plain account, and the rooms are drafted by one
+agent on Sonnet and reviewed by another. One question is open, asked again with pictures:
+whether the app's pages show the description too (L91). The run log is
+`docs/new-app-step-11.md` [ROOM-19, ROOM-41 to ROOM-43, MUD-41].
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -321,14 +324,17 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-Four questions about [the descriptions' plan](plan.md#step-11) are open on
-[the design page](design.md#decisions-needed), beside the standing last question (L25).
-Nothing of that plan is built before the first is answered:
+One question about [the descriptions' plan](plan.md#step-11) is open on
+[the design page](design.md#decisions-needed), beside the standing last question (L25):
 
-- **L87:** the plan itself, with what it opens.
-- **L88:** the voice of a room's description, from four options with samples.
-- **L89:** where the app shows a room's description.
-- **L90:** what the step does with the characters.
+- **L91:** should the app's pages show a room's description too, and where. It asks L89
+  again in plain words, with pictures; the first card could not be followed. Until it is
+  answered the app's pages show nothing new, and everything else of the plan is built.
+
+Answered on 2026-12-29, in the cards' forms: the plan goes ahead, with colour in the MUD's
+text for a room and with the rooms drafted by one agent on Sonnet and reviewed by another
+(L87); the voice is between a pictured place and a plain account, with none of the mannerisms
+of AI writing (L88); the characters as recommended (L90).
 
 The two questions left from the library were answered on 2026-12-29, in the cards' forms,
 both as Claude recommended:
@@ -699,7 +705,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 8 | The departments | the four department rooms, each opening the shared rooms with its own studies loaded and showing its boards; the polysemy lab stays its own room inside linguistics, with its view [ROOM-15, ROOM-17, ROOM-21]. **Built 2026-12-28 (L75 to L77) and walked 2026-12-29, the MUD's lab commands mended first (L78): the department's page for all four and the polysemy lab's page** ([the plan](plan.md#step-8), run log `docs/new-app-step-8.md`, report `docs/testing/reports/new-app-step-8.md`) |
 | 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24]. **Approved, built and walked 2026-12-29** ([the plan](plan.md#step-9)): one page for the seven rooms, the backend's read-only routes for the library and the runs, a department's own first, two buttons that type a scenario's play lines; the report is `docs/testing/reports/new-app-step-9.md` |
 | 10 | The library | the institute's shared shelf, laid out by the areas of each field [ROOM-5, ROOM-39, ROOM-40]. **Approved, built and walked 2026-12-29** ([the plan](plan.md#step-10), revised on Andrew's answers): a map of fields and areas, one file for each piece with its digest, the first shelf of twelve pieces, the page, the backend's four read-only routes, and the MUD library's three commands with the page following; the first shelf and the commands' names kept by Andrew the same day (L85, L86) |
-| 11 | The descriptions | passes with Andrew over every room's description and every character's, in the MUD and in the app [ROOM-19]. **Planned 2026-12-29** ([the plan](plan.md#step-11)): a description of one paragraph beside each room's one line, in the layout file; the greeter's and the guests' cards with them; each pass read on a page of its own. Nothing built; it waits for his answers (L87 to L90) |
+| 11 | The descriptions | passes with Andrew over every room's description and every character's, in the MUD and in the app [ROOM-19]. **Approved 2026-12-29, in building** ([the plan](plan.md#step-11), run log `docs/new-app-step-11.md`): a description of one paragraph beside each room's one line, in the layout file, printed by the MUD in colour; the rooms drafted by one agent on Sonnet and reviewed by another; the greeter's and the guests' cards with them; each pass read on a page of its own. Open: whether the app's pages show it too (L91) |
 | 12 | The walk | every room against the checklist in [The new app's checklist](plan.md#new-app-checklist), with screenshots at desktop and laptop sizes; then Andrew's walk |
 | 13 | The retirement | today's views and their components removed, with the deletion list and a verdict per item, for Andrew's yes [ORDER-6, WAY-11] |
 
@@ -1748,8 +1754,10 @@ concepts.
 
 ### The descriptions: the plan {#step-11}
 
-Planned on 2026-12-29. Nothing is built: the plan waits for Andrew's answers to its four cards
-(L87 to L90). The full plan is `docs/plans/new-app-step-11.md`.
+Planned on 2026-12-29 and approved the same day by Andrew's answers, with changes: colour in
+the MUD's text for a room, the rooms drafted and reviewed by two agents on Sonnet, and a voice
+of his own wording. One card is open (L91). The full plan is `docs/plans/new-app-step-11.md`
+and the run log `docs/new-app-step-11.md`.
 
 **What the step does.** Passes with Andrew over every room's description and every character's
 [ROOM-19]. Today a room has one line saying what it is for, and the MUD prints that line as the
@@ -1762,12 +1770,19 @@ one paragraph saying what the place is like and what is in it, which `look` prin
 Both live in the one layout file [ROOM-16], with a guide beside it. A description names only
 what the room has, names no command, and holds nothing that goes out of date.
 
-**Asked first, with samples:** the voice (L88: a place you can picture, plain, short and spare,
-or the building drawn from the model it studies; Claude recommends the first), where the app
-shows a description (L89: Claude recommends the map's panel and the rooms with nothing else to
-show, every other page keeping its one line), and the characters (L90: Claude recommends the
-greeter's and the guests' cards now, the 32 kept cards staying, and no line about how a
-scientist looks until their minds come).
+**Answered first.** The voice (L88): between a pictured place and a plain account; a
+description informs, reads well and helps the reader picture the room, without lingering, and
+with none of the mannerisms of AI writing; the guide lists those, so a writer and a reviewer
+can check for each [ROOM-42]. The characters (L90): the greeter's and the guests' cards now,
+the 32 kept cards staying, and no line about how a scientist looks until their minds come
+[MUD-41]. Still open (L91): whether the app's pages show the description too. Claude
+recommends the box beside the floor plan in the entrance hall and the rooms with no screen of
+their own, every working room's screen staying as it is.
+
+**Colour** (from L87). The MUD's text for a room is coloured by what each part is: the room's
+name, the doors' names where the description says them, the hint, the people, the exits. The
+colour is put on when the room is shown and is not in the layout's text. The scheme is
+Claude's and is shown on the first pass [ROOM-43].
 
 **How a pass works.** A new page, private to Andrew, reads as a walk from the front door: for
 each room, today's line, the draft, and the `look` as the MUD prints it, with a box for a
@@ -1779,25 +1794,29 @@ over the MUD's websocket and saves what is printed, so what he reads is what a v
 | Step | What | Check decision |
 |---|---|---|
 | 0 | Reading and the guide | none (reading and a document) |
-| 1 | The field, end to end, on one room: the backend's field, the MUD's rule with its fold at 78 characters, the app's panel, the entrance hall written first | unit (the layout accepts and serves a description; the MUD prints it folded, falls back to today's line without one, and does not say the stairs' sentence twice; the app's panel and the rooms with no page show it); capture for the owner |
+| 1 | The field, end to end, on one room: the backend's field, the MUD's rule with its fold at 78 characters and its colours, the entrance hall written first; the app's pages after L91 | unit (the layout accepts and serves a description; the MUD prints it folded, counting what is seen and not the colour codes, falls back to today's line without one, colours a door's name where the description says it, and does not say the stairs' sentence twice); capture for the owner |
 | 2 | The tool and the page, with today's lines as the original | e2e (the tool reaches every room and every character as a guest, and stops with the room's name when it cannot) |
-| 3 | The first drafts of every room, written by Claude in walking order and read as printed | unit (written first and seen to fail: every room has a description that is not its summary, within the word limit, with no command in it); capture for the owner |
+| 3 | The first drafts of every room: drafted by an agent on Sonnet from the guide and a sheet of facts for each room, reviewed by a second agent on Sonnet, checked by Claude against the layout and read as printed | unit (written first and seen to fail: every room has a description that is not its summary, within the word limit, with no command in it and none of the guide's listed words); each draft checked against its room's facts; capture for the owner |
 | 4 | The characters: the eight draft cards read against their sources; the kept cards read once | capture for the owner |
 | 5 | Pass one to Andrew: the walk at both window sizes, the older walks whose texts are on screen, the report, the documents and the pages | e2e (the panel and the rooms with no page show the description; a guest's `look` prints it with no word broken across two rows) |
 | 6 | His passes, until everything is kept | each pass: step 3's test, the capture read again |
 
 **It opens:** the layout's texts (no name, size or door changes) and the greeter's and guests'
-cards; one field in the backend; the MUD's rule for a room's description; the app's map panel
-and the rooms with nothing else to show; a tool in `scripts/` and the page's build. Closed: the
-Layers and Build pages, the 32 kept cards, the floor plan, hooks and settings. No agents; the
-model is not loaded. No critic gate: Andrew is the gate for wording.
+cards; one field in the backend; the MUD's rule for a room's description and the room's look
+with its colours; the app's type now, and after L91 the box beside the floor plan and the
+rooms with no screen of their own; a tool in `scripts/` and the page's build. Agents: two, one
+after the other, both on Sonnet, by Andrew's answer (roughly 0.2 to 0.4 million tokens each,
+not measured). Closed: the Layers and Build pages, the 32 kept cards, the floor plan, hooks
+and settings. The model is not loaded. No critic gate: Andrew is the gate for wording.
 
 | What | How sure | It rests on |
 |---|---|---|
 | One more field in the one layout file, the summary kept | 85% | the model, the build and the app's type read whole |
 | The MUD prints a folded paragraph that reads well in the app's terminal | 85% | the cards are folded the same way and were walked at both sizes |
 | The tool walks every room as a guest | 75% | the backend's client is in use by the agent; how a guest's reply ends is not known |
-| The voice is to Andrew's taste on the first pass | 50% | a judgment; L88's samples and the passes are the remedy |
+| The voice is to Andrew's taste on the first pass | 60% | his answer to L88 in his own terms, turned into rules a draft can be checked against; still a judgment |
+| An agent's drafts are true to the building | 70% | each room's facts are handed to it, and Claude checks every draft against them |
+| The colours look good in the app's terminal | 70% | judged on pictures at both window sizes, not in code |
 | A description stays true as its room changes | 65% | the guide's rules; no test can check it |
 | Andrew's reading is light enough | 65% | one page in walking order, one card to answer |
 | The other rooms keep working | 90% | no page with its own content changes |
@@ -2369,6 +2388,12 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-29:** the descriptions' plan approved by Andrew's answers, with changes: colour
+  in the MUD's text for a room, the rooms drafted by one agent on Sonnet and reviewed by
+  another, a voice between a pictured place and a plain account (L87, L88), the characters
+  as recommended (L90). The card on where the app shows a description could not be followed
+  and is asked again with pictures (L91). The run log started
+  [ROOM-41, ROOM-42, ROOM-43, MUD-41].
 - **2026-12-29:** the library's two small questions answered by Andrew, both as recommended
   (L85, L86), and the descriptions' step planned ([the plan](plan.md#step-11)): a description
   beside each room's one line, the greeter's and guests' cards with them, passes on a page

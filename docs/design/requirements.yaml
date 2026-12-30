@@ -3528,7 +3528,6 @@ requirements:
   from: []
   section: design.md#scientists
 
-# ---- DATA: data and records ----
 - id: MUD-40
   text: >-
     The greeter is called Index. Andrew handed the choice of its name to Claude, who chose it from
@@ -3540,6 +3539,19 @@ requirements:
   source: message; L40
   from: []
   section: design.md#scientists
+- id: MUD-41
+  text: >-
+    The greeter's card and the guests' cards get their pass with the rooms' descriptions (the
+    new app's step 11); the kept scientists' cards stay as they are; and no scientist gets a
+    line about how it looks or speaks until the scientists' minds are designed (slice 11).
+  status: decided
+  built: no
+  dates: [2026-12-29]
+  source: L90
+  from: []
+  section: design.md#scientists
+
+# ---- DATA: data and records ----
 - id: DATA-1
   text: >-
     The data lake: captures stay outside git; the lake on WSL's disk holds the six kept sessions
@@ -5019,6 +5031,44 @@ requirements:
   built: yes
   dates: [2026-12-29]
   source: L84; Claude (the plan docs/plans/new-app-step-10.md)
+  from: []
+  section: design.md#rooms
+- id: ROOM-41
+  text: >-
+    Every room of the institute has a description of its own beside its one sentence: the
+    institute is a MUD to be in and not only a tool to use, and being in it should feel good.
+    Claude's, from planning it: one paragraph a room, kept in the layout file with the room,
+    printed by the MUD when the room is looked at and folded there at 78 characters, with a
+    guide to writing them beside the layout file (`data/institute/GUIDE.md`).
+  status: decided
+  built: no
+  dates: [2026-12-29]
+  source: L87; Claude (the plan docs/plans/new-app-step-11.md)
+  from: []
+  section: design.md#rooms
+- id: ROOM-42
+  text: >-
+    The voice of a room's description: it informs, reads well and helps the reader picture
+    the room, without lingering or piling up prose, and with none of the mannerisms of AI
+    writing. It sits between the two voices Claude first offered, a pictured place and a plain
+    account of what is there.
+  status: decided
+  built: no
+  dates: [2026-12-29]
+  source: L88
+  from: []
+  section: design.md#rooms
+- id: ROOM-43
+  text: >-
+    The MUD's text for a room is colour formatted, in whatever scheme looks good; the scheme
+    is Claude's to choose. Claude's, from planning it: colour by what each part is (the room's
+    name, the doors' names where the description says them, the hint, the people, the exits),
+    put on when the room is shown and kept out of the layout's text, so the app and an agent
+    read plain words.
+  status: decided
+  built: no
+  dates: [2026-12-29]
+  source: L87; Claude (the plan docs/plans/new-app-step-11.md)
   from: []
   section: design.md#rooms
 

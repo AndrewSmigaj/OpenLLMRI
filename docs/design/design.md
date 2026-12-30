@@ -101,89 +101,43 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L87. The descriptions' plan [Open]
+### L91. Should the app's pages show a room's description too? [Open]
 
-Status: changed (waiting for a decision). The original: each room has one line saying what it
-is for, and the MUD prints that line as the room's description, so no room reads as a place;
-the greeter's card and the seven guests' cards are drafts from October. The plan
-([the roadmap's section](plan.md#step-11), in full in `docs/plans/new-app-step-11.md`): each
-room gets a description of one paragraph beside its line, in the one layout file; the MUD
-prints it on `look`, folded as the cards are; the app keeps its one line on every page. A new
-page shows each room in walking order from the front door, with today's line, the draft and
-the `look` as the MUD prints it, and a box for a note; passes go on until everything is kept.
-It opens: the layout's and the roster's texts, one field in the backend, the MUD's rule for a
-room's description, the app's map panel and the rooms with nothing else to show, and a small
-tool that walks the MUD as a guest. No agents; the model is not loaded [ROOM-19].
+Asked again. The first card on this (L89) could not be followed, and reading it back shows why:
+it never said what was being asked, it used Claude's own names for parts of the screen, and it
+had no picture.
 
-- ( ) Go ahead as planned (recommended)
-- ( ) Go ahead, with changes
-- ( ) Not yet
-- ( ) Other
+Every room is getting a paragraph that says what the place is like (L87, L88, both answered).
+The MUD prints that paragraph in the terminal when someone walks into the room or types
+`look`; that part is settled. This question is only about the pages above the terminal:
+should they show the paragraph anywhere? Today they show one sentence for each room. Two
+places could show the paragraph without crowding a working screen.
 
-### L88. The voice of a room's description [Open]
+**1. The box beside the floor plan.** In the entrance hall, clicking a room on the floor plan
+fills the box on the right (outlined here in orange).
 
-Status: new (waiting for a decision). The original has no descriptions, only the one line.
-Four options, each with the entrance hall written in it; the observatory in each is in
-[the plan](plan.md#step-11). The texts are Claude's samples, to show a kind of voice, and every
-room is written again after the answer [ROOM-19].
+<!-- picture: l89-hall.png | The entrance hall today, with the observatory clicked on the floor plan. | wide -->
 
-**1. A place you can picture.** "A high, quiet hall, lit by daylight through the glass front.
-Index stands where the light falls, a tall figure of fine scaffolding, and on the wall behind
-it hangs a map of the institute: one floor, drawn to scale. Most visitors are bound for the
-three doors on the left, the public simulation rooms. The library is on the right and the
-lounge is at the back, on the left. Straight ahead, the central corridor leads to the research
-rooms. A staircase climbs to a landing and stops at a rope."
+<!-- picture: l89-box-today.png | The box today: the room's one sentence. -->
+<!-- picture: l89-box-proposed.png | Proposed: the paragraph under the sentence, in grey. A mock-up; the sample text is Claude's. -->
 
-**2. Plain.** "The entrance hall. Index, the greeter, stands by a map of the institute. Doors
-lead to the three public simulation rooms on the left, the library on the right and the lounge
-at the back; the central corridor goes on to the research rooms. The stairs are out of
-service."
+**2. The rooms that have no screen of their own.** The lounge, the scaffold studio and the two
+corridors are places in the MUD only, and the meeting room's screen is not built yet. Opening
+one of them in the browser shows a single line today.
 
-**3. Short and spare.** "The institute's entrance hall. Index waits by the map."
+<!-- picture: l89-lounge-today.png | The lounge's page today. -->
+<!-- picture: l89-lounge-proposed.png | Proposed: the paragraph above that line. A mock-up; the sample text is Claude's. -->
 
-**4. The building drawn from the model it studies.** "The hall's far wall is ruled from floor
-to ceiling into twenty-four fine bands, one for each layer of the model studied here, and the
-daylight picks them out. Index stands in front of them, a tall figure of fine scaffolding,
-beside a map of the institute. Doors on the left lead to the public simulation rooms; the
-library is on the right and the lounge at the back. The central corridor runs on between the
-bands to the research rooms. A staircase stops at a rope."
+Every working room's screen (the observatory, the lens workshop, the library and the others)
+would stay as it is: the room's name and its one sentence at the top, as "Entrance hall" has
+in the first picture.
 
-Claude recommends the first: a room should read as a place, and the hall is the first thing
-every visitor reads. The second is close to what the one line already says, the third adds
-little to a room's name, and the fourth is a look for the whole building, which should be
-Andrew's idea if it is anyone's.
+Status: changed (waiting for a decision). The pictures marked proposed are mock-ups drawn over
+the running app; nothing of this is built [ROOM-41, APP-4].
 
-- ( ) 1. A place you can picture, three to five sentences (recommended)
-- ( ) 2. Plain: what is here and what it is for
-- ( ) 3. Short and spare
-- ( ) 4. The building drawn from the model it studies
-- ( ) Other
-
-### L89. Where the app shows a room's description [Open]
-
-Status: changed (waiting for a decision). The original: the app shows a room's one line under
-its name, as the top bar's tooltip and on the map's panel in the entrance hall. A room with no
-page (the lounge, the scaffold studio, the two corridors) answers with one sentence saying it
-has none. With the MUD open, the terminal under every page prints the description when someone
-walks in [ROOM-19, APP-4].
-
-- ( ) On the map's panel, under the room's line, and on the rooms with nothing else to show; every other page keeps its one line (recommended)
-- ( ) As the first, and on every room's page too, folded under the room's name
-- ( ) In the MUD only; the app keeps the one line everywhere
-- ( ) Other
-
-### L90. What the descriptions' step does with the characters [Open]
-
-Status: changed (waiting for a decision). The original: the 32 AI scientists' cards are kept;
-the greeter's card (its form and what it does) and the seven guests' cards are drafts that
-have had no pass; a character is listed in its room by name and view, and `look` reads its
-card. No scientist has a line about how it looks: they are views, not people. Discordant
-studies has no roster yet, and that waits for its own conversation
-[MUD-29, MUD-35 to MUD-37].
-
-- ( ) The greeter's and the seven guests' cards get their pass beside the rooms; the 32 kept cards stay; how a scientist looks and speaks comes with their minds (recommended)
-- ( ) As the first, and each scientist also gets one line now saying how it appears
-- ( ) Rooms only in this step; the characters wait
+- ( ) Yes, in those two places; the working rooms' screens stay as they are (recommended)
+- ( ) In those two places, and on every working room's screen as well, behind a small "about this room" link under its name
+- ( ) Nowhere on the pages: the paragraph is read in the MUD's terminal only
 - ( ) Other
 
 ### L25. Anything else [Open]
@@ -1122,13 +1076,21 @@ only read, through four read-only routes of the backend, which an agent calls th
 (`/app` OP-8) [LENS-59]. Still to come, in no plan yet: findings and guides on the shelf,
 research agents adding pieces, and a map of concepts [ORDER-29].
 
-**The descriptions are planned** (2026-12-29; nothing is built, and the plan waits for
-Andrew's answers to L87 to L90). Today a room has one line saying what it is for, and the MUD
-prints that line as the room's description. The plan gives each room a description of one
-paragraph beside its line, in the one layout file; the MUD prints it on `look`, and the app
-keeps its one line on every page. The greeter's and the guests' cards, drafts since October,
-get their pass with the rooms. Andrew reads each pass on a page of its own, room by room in
-walking order, with the `look` as the MUD prints it [ROOM-19, ROOM-16].
+**The descriptions are approved and being built** (Andrew's answers of 2026-12-29;
+[the plan](plan.md#step-11)). Today a room has one line saying what it is for, and the MUD
+prints that line as the room's description. Each room gets a description of one paragraph
+beside its line, in the one layout file, and the MUD prints it on `look`: the institute is a
+MUD to be in and not only a tool to use, and being in it should feel good [ROOM-41]. The voice
+is Andrew's: a description informs, reads well and helps the reader picture the room, without
+lingering or piling up prose, and with none of the mannerisms of AI writing [ROOM-42]. The
+MUD's text for a room is colour formatted, the scheme left to Claude and shown on the first
+pass [ROOM-43]. The rooms' descriptions are drafted by an agent on Sonnet and reviewed by a
+second one, by his word; Claude prepares the guide and each room's facts and checks every
+draft against the layout. The greeter's and the guests' cards, drafts since October, get
+their pass with the rooms, and no scientist gets a line about how it looks until their minds
+are designed [MUD-41]. Andrew reads each pass on a page of its own, room by room in walking
+order, with the `look` as the MUD prints it. Whether the app's pages show the description
+too, and where, is open (L91) [ROOM-19, ROOM-16].
 
 **Built in stages** [ROOM-18]:
 1. with the new app's rooms: the layout file, the map, and every room in the MUD with its
@@ -2665,6 +2627,13 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-29:** Andrew's answers on the descriptions' four cards written in: the plan
+  goes ahead, with colour in the MUD's text for a room and with the rooms' descriptions
+  drafted by one agent on Sonnet and reviewed by another (L87); the voice is between a
+  pictured place and a plain account, without the mannerisms of AI writing (L88); the
+  characters as recommended (L90). The card on where the app shows a description (L89) could
+  not be followed and is asked again in plain words, with pictures, as L91. The page builder
+  gains pictures in a card [ROOM-41, ROOM-42, ROOM-43, MUD-41].
 - **2026-12-29:** Andrew's answers on the library's two cards (L85, L86) written in, both as
   Claude recommended:
   the first shelf is kept as chosen, and the MUD library's commands keep their names
@@ -3347,4 +3316,22 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
   - Claude's own, from planning the descriptions' step, put to him as L87 to L90: the plan
     itself, the voice of a room's description, where the app shows a room's description,
     and what the step does with the characters [ROOM-19].
-  - open: L87 to L90 and the standing last question (L25).
+  - his answers in the cards' forms, the same day:
+    - L87 (Other, with a note): go ahead. The rooms were always meant to have descriptions:
+      the institute is a MUD to be in and not only a tool to use, and being in it should
+      feel good. The MUD's text for a room is colour formatted, in whatever scheme looks
+      good. An agent on Sonnet drafts the rooms' descriptions, and a second agent on Sonnet
+      reviews the drafts and suggests improvements [ROOM-41, ROOM-43].
+    - L88 (Other, with a note): the voice sits between the first two options offered:
+      informative, easy to read and to picture, without lingering or piling up prose, and
+      with none of the mannerisms of AI writing [ROOM-42].
+    - L89 (no choice, with a note): he could not follow the card, and asked Claude to read
+      it back and find the reason. Claude's reading: the card never said what was asked, it
+      used Claude's own names for parts of the screen (the map's panel, a room with no
+      page), and it had no picture, for a question about where a thing appears on screen.
+      Asked again as L91, in plain words, with pictures of today's screens beside mock-ups
+      of the proposal.
+    - L90: as Claude recommended. The greeter's and the seven guests' cards get their pass
+      with the rooms; the 32 kept cards stay; a scientist gets no line about how it looks
+      until the scientists' minds are designed [MUD-41].
+  - open: L91 and the standing last question (L25).
