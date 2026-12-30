@@ -81,7 +81,7 @@ class TestLibrary(EvenniaTest):
 
     def test_the_library_is_the_only_room_with_these_commands(self):
         assert type(self.library).__name__ == "LibraryRoom" and self.library.room_type == "library"
-        assert "type |wsections|n to see it" in _texts(self._run("look"))
+        assert "Type |wsections|G to see the shelf" in _texts(self._run("look"))
         with_them = set()
         for room_id, room in self.rooms.items():
             self.char2.move_to(room, quiet=True)

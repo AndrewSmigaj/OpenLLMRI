@@ -55,7 +55,8 @@ class Room(BaseModel):
     id: str
     name: str
     area: Tuple[int, int, int, int]  # first column, first row, last column, last row (inclusive)
-    summary: str
+    summary: str  # one sentence: what the room is for
+    description: str = ""  # one paragraph: what the place is like; the MUD prints it on `look` (ROOM-41)
     opens: Optional[AppRoom] = None  # the app room it opens; none: in the MUD only
     department: Optional[str] = None
     corridor: bool = False  # a way through, drawn as circulation

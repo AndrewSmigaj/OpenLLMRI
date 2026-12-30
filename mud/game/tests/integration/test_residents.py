@@ -117,14 +117,20 @@ class TestResidents(EvenniaTest):
         self.assertEqual(varga.location, self.rooms["mech_interp"])
 
     def test_rooms_list_their_residents_with_their_views(self):
+        from evennia.utils.ansi import strip_ansi
+
+        def seen(text):  # as it is read: no colour codes, the folded lines joined
+            return " ".join(strip_ansi(text).split())
+
         department = self.rooms["mech_interp"].get_display_characters(self.char1)
-        self.assertIn("Here:", department)
-        self.assertIn("Ines Varga (circuits)", department)
+        self.assertIn("Here:", seen(department))
+        self.assertIn("Ines Varga (circuits)", seen(department))
         self.assertNotIn("Ines Varga", self.rooms["mech_interp"].get_display_things(self.char1))
         storage = self.rooms["cold_storage"].get_display_characters(self.char1)
-        self.assertIn("Waiting here:", storage)
-        self.assertIn("General mechanistic interpretability: Lior Ben-Ami (linear representations)", storage)
-        self.assertIn("Guests: Plato (theory of Forms)", storage)
+        self.assertIn("Waiting here:", seen(storage))
+        self.assertIn("General mechanistic interpretability: Lior Ben-Ami (linear representations)", seen(storage))
+        self.assertIn("Guests: Plato (theory of Forms)", seen(storage))
+        self.assertLessEqual(max(len(line) for line in strip_ansi(storage).split("\n")), 78)
 
     def test_a_roster_that_cannot_be_read_leaves_the_build_standing(self):
         (self.root / "guests.yaml").write_text("guests: [\n", encoding="utf-8")

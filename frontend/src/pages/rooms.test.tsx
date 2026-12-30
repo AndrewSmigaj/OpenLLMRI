@@ -22,7 +22,7 @@ vi.mock('../components/observatory/ReadingView', () => ({
 
 const room = (id: string, name: string, area: InstituteRoom['area'], extra: Partial<InstituteRoom> = {}): InstituteRoom => ({
   id, name, area, summary: `What the ${name.toLowerCase()} is for.`, opens: null, department: null, corridor: false,
-  notes: [], stairs: null, preset: null, ...extra,
+  description: '', notes: [], stairs: null, preset: null, ...extra,
 })
 
 // Three columns by three rows: a department, the cold storage room and the department's lab at the

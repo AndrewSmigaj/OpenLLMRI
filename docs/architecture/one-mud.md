@@ -97,7 +97,10 @@ every earlier commit.
 - **The institute is plain Evennia, built from its layout file** (`data/institute/layout.yaml`, the
   floor plan the app's map is drawn from; the new app's step 3, 2026-10-27).
   `world/institute/build.py` makes a room for each room in the file, found again by its id (a tag),
-  with the file's name and, until the rooms get their own descriptions, its summary and notes. It
+  with the file's name and its description (a paragraph, written by `data/institute/GUIDE.md`; a
+  room that has none yet gets its summary and notes). The room folds what it shows at 78
+  characters and colours it by part when someone looks: the description's text in the file stays
+  plain (the new app's step 11, 2026-12-29). It
   makes one exit each way for each door, named after the room it leads to. Each exit also has
   aliases: the room's id, and every word of the room's name that no other exit in that room shares.
   The build runs at every server start (a new database's first start included) and with

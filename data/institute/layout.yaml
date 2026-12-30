@@ -9,6 +9,11 @@
 # `stairs` says what the out-of-service stairs from a room say (MUD-30); `preset` names a lab's
 # view in data/labs/. Who stands in which room (the greeter, the AI scientists, the guests) is the
 # roster's business: data/institute/roster/.
+#
+# A room has two texts (ROOM-41; how they are written: data/institute/GUIDE.md). `summary` is one
+# sentence saying what the room is for, which the app shows. `description` is one paragraph saying
+# what the place is like, which the MUD prints on `look`; a room without one falls back to its
+# summary there.
 
 version: 2
 title: The institute
@@ -42,6 +47,12 @@ rooms:
     area: [3, 5, 5, 7]
     opens: entrance
     summary: Where everyone arrives, with the greeter, the map of the institute and the quick-jump box.
+    description: >-
+      A tall hall with a glass front. Index, the greeter, stands in the middle beside a wall map
+      of the institute. Three doors on the left open into the public simulation rooms, where
+      anyone can play a scenario. The library is on the right and the lounge is at the back.
+      Straight ahead, the central corridor runs to the research rooms and the departments. The
+      stairs by the wall are roped off.
     stairs: The stairs up are out of service; the floor above is closed.
   - id: public_sim_1
     name: Public simulation room 1

@@ -58,12 +58,14 @@ private pages.
 ## State
 
 Approved and started on 2026-12-29. His answers are recorded; the one open card (L91) is on
-the design page with pictures. Step 0 is done: the guide is written and today's text is on
-record as the original.
+the design page with pictures. Steps 0 and 1 are done: the guide is written, today's text is
+on record as the original, and the field runs end to end on the entrance hall: the backend
+serves it, the MUD prints it folded and in colour, the app's type has it. The app's pages show
+nothing new until L91 is answered.
 
 ## In flight
 
-Step 1: the field, end to end, on the entrance hall.
+Step 2: the page "Institute Descriptions" (the tool is written and has run).
 
 ## Check decisions
 
@@ -85,7 +87,7 @@ suggestions, not a score.
 ## Checklist
 
 - [x] 0. Reading and the guide
-- [ ] 1. The field, end to end, on one room (the app's pages after L91)
+- [x] 1. The field, end to end, on one room (the app's pages wait for L91)
 - [ ] 2. The tool and the page
 - [ ] 3. The first drafts of every room: drafted, reviewed, checked
 - [ ] 4. The characters
@@ -186,3 +188,99 @@ changed. Claude's particulars in it, for the report:
 6. A description names no command; the line under it does that.
 
 Step 0's check decision is `none`. The guide is read by Andrew on the first pass.
+
+### 2026-12-29 22:03: step 1, the field end to end on the entrance hall
+
+**Built.**
+
+- **The backend:** a room of the layout has a `description` (empty when the file gives none),
+  and the layout's route serves it (`services/institute.py`).
+- **The layout:** its heading says what a room's two texts are; the entrance hall has a
+  description, the guide's first sample (Claude's; a draft, to be replaced in step 3).
+- **The MUD's build:** a room's text is its description, as one line of plain words; a room
+  without one gets its summary and notes as before. The stairs' sentence is not added to a
+  description, which speaks of the stairs itself; `look stairs` and walking onto them answer
+  as before.
+- **The MUD's look** (`typeclasses/institute/rooms.py`): every part is folded at 78 characters
+  as seen, colour codes counting for nothing; a list's later lines are set in by two spaces,
+  and the cold storage room's groups by four. The names of the room's own doors are picked out
+  wherever the description says them, whatever their case, each word coloured on its own so a
+  name folded over two lines is coloured on both. The colours are named in one place at the
+  top of the file.
+- **The app:** the layout's type has the field. Five test helpers that build a room gained it,
+  so that they compile. The copy of the layout's reply the tests use is the real reply of
+  2026-12-28 and is typed loosely; it is copied again when the texts are kept.
+
+**The colours, chosen on pictures of the app's terminal** (the hall, the library, the cold
+storage room and a simulation room, at 1600 by 900 and at 1280 by 800):
+
+| Part | Colour | Before |
+|---|---|---|
+| The room's name | bright cyan | the same |
+| The description | the terminal's own green | the same |
+| A door's name in the description | bright yellow | not marked |
+| The exits' names | bright yellow | the terminal's green |
+| The line on the room's commands | a darker green, its commands in bright white | the terminal's green, commands in bright white |
+| The lists' labels | bright white | the same |
+
+Looked at and not taken: the description in light grey (the cards and the boards are in the
+terminal's green, and prose in two colours reads as two kinds of thing); an empty line
+between the description and the lists (Evennia takes empty lines out of a look; keeping one
+means the room carrying its own copy of Evennia's template; a suggestion for the pass). The
+cards' and the boards' colours show no clash and are not changed.
+
+**Claude's particulars, for the report.**
+
+1. The two lines on a room's commands were reworded to fit one line of 78: a simulation
+   room's "Every scenario in the library can be played from here: type scenarios to see them."
+   lost its "from"; the library's "The shelf is laid out by field and area: type sections to
+   see it, find <words> to search it." became "Type sections to see the shelf by field and
+   area, find <words> to search it." Folded as they were, each left one or two words alone on
+   a second line. Status: changed (waiting for a decision).
+2. A door's name is picked out in a summary too, in a room that has no description yet.
+3. The exits' line is written by the room itself now (it was Evennia's), so that it can be
+   folded with its names in colour; its words are the same.
+
+**Tests.** Six new ones in `tests/integration/test_institute.py` (`TestLook`), written before
+the code and run against the old code: five failed; the sixth (building again keeps the
+description) passes on the old code too, since it only says the build is steady. Three older
+tests read a room's text and were brought to the new look: the hall's exits and a room's lists
+are now read as seen (colour codes out, folded lines joined); the library's and a simulation
+room's line on their commands by the new wording and colour; and the test that every room
+holds its summary now accepts a description in its place. Two of those files
+(`test_residents.py`, `test_library.py`) are outside the plan's list: they assert the look
+this plan changes. One new test in the backend (`test_a_room_carries_a_description_beside_its_summary`).
+
+**Checks.**
+
+| Check | Result |
+|---|---|
+| The MUD's integration suite (`make -C mud test-int`) | 147 passed (141 and the six new) |
+| `make -C mud lint`; `make -C mud verify SCENARIO=smoketest` | OK; "verify: gates + compose config + validate + probes + tests OK." |
+| The backend's suite; `ruff`; `mypy` | 458 passed and one expected failure; clean; clean over 105 files (a first run during the suite showed three stale complaints that a second run did not) |
+| The app: `tsc -b`, `eslint` on the touched files, the suite | clean; clean; 748 passed |
+| The tool against a layout with a room the MUD lacks | stops: "could not reach Attic (attic): the MUD answered 'Entrance hall'"; writes nothing |
+| The tool for real, as a guest | 23 rooms, 40 cards: `docs/testing/renders/institute.md` and `.json` |
+| The telnet port | answers |
+
+**Read as printed.** The hall, a simulation room, the library, the cold storage room and a
+department's room were read in the app's terminal at both sizes and in the tool's file: no
+word is broken across two rows; the cold storage room's lists, which ran past the terminal's
+edge and broke inside names, now sit under their labels.
+
+**Pictures** (`screens/new-app/descriptions/`, not tracked): `look-hall-1600-b.png`,
+`look-hall-1280.png`, `look-library-1600.png`, `look-cold-storage-1600.png`,
+`look-cold-storage-1280.png`, `look-sim-1280.png`; the original's hall and library in the
+terminal are `original-hall-library-1600.png`, taken in the library's step.
+
+**Not tested, and why.** The verify pass's scripted bot was not run: it plays Winter Survival,
+which this step does not touch; the guest's walk is the live check of what changed. The app's
+pages show nothing new, so no walk of the app was run; the older walks are run whole at pass
+one (step 5).
+
+**A slip, and the rule from it.** To run one test file I called the MUD's container with a
+compose line of my own, without the MUD's own environment file. Compose took the database's
+container for changed and made it again (the data is on its volume and was not touched); the
+running server lost its connection, and a guest's login answered with an error until the
+server was restarted. The MUD's tests are run through the Makefile's own targets, or with its
+whole compose line.

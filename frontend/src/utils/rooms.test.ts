@@ -7,7 +7,7 @@ import { APP_ROOM_NAMES, NOT_BUILT, findRoom, followRoom, goFor, hasPage, locksC
   openLocation, pageRoom, readsLens, roomLocation, roomPath, showPath, showView, workshopPath } from './rooms'
 
 const room = (id: string, extra: Partial<InstituteRoom> = {}): InstituteRoom => ({
-  id, name: id, area: [0, 0, 0, 0], summary: '', opens: null, department: null, corridor: false, notes: [], stairs: null, preset: null,
+  id, name: id, area: [0, 0, 0, 0], summary: '', description: '', opens: null, department: null, corridor: false, notes: [], stairs: null, preset: null,
   ...extra,
 })
 

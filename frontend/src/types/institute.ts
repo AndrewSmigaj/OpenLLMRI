@@ -15,7 +15,8 @@ export interface InstituteRoom {
   id: string
   name: string
   area: [number, number, number, number] // first column, first row, last column, last row (rows from the back)
-  summary: string
+  summary: string // one sentence: what the room is for
+  description: string // one paragraph: what the place is like, which the MUD prints on `look`; '' while none
   opens: AppRoom | null // the app room it opens; null: in the MUD only
   department: string | null
   corridor: boolean // a way through, drawn as circulation

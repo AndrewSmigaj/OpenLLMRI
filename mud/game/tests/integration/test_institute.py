@@ -14,6 +14,7 @@ from unittest import mock
 
 import yaml
 from evennia import create_object
+from evennia.utils.ansi import strip_ansi
 from evennia.utils.test_resources import EvenniaTest
 
 LIBRARY = str(Path(__file__).resolve().parents[1] / "staged" / "library")
@@ -46,6 +47,11 @@ def _texts(m):
         if t is not None:
             out.append(str(t))
     return "\n".join(out)
+
+
+def _seen(text):
+    """A look's text as it is read: no colour codes, and its folded lines joined."""
+    return " ".join(strip_ansi(text).split())
 
 
 def _oob(m, name):
@@ -106,7 +112,7 @@ class TestInstitute(EvenniaTest):
         for spec in self.layout["rooms"]:
             room = self.rooms[spec["id"]]
             assert room.key == spec["name"] and room.room_id == spec["id"]
-            assert spec["summary"] in room.db.desc
+            assert room.db.desc == " ".join((spec.get("description") or "").split()) or spec["summary"] in room.db.desc
             expected = {"lab": "LabRoom", "simulation": "SimulationRoom",
                         "library": "LibraryRoom"}.get(spec.get("opens"), "InstituteRoom")
             assert type(room).__name__ == expected, spec["id"]
@@ -166,8 +172,8 @@ class TestInstitute(EvenniaTest):
         for word in ("stairs", "up"):
             assert stairs in _texts(self._run(word, self.char2)) and self.char2.location == self.hall
         assert stairs in _texts(self._run("look stairs", self.char2))
-        assert ("public simulation room 1, public simulation room 2, public simulation room 3, library, "
-                "lounge, central corridor, and stairs") in _texts(self._run("look", self.char2)), \
+        assert ("Exits: public simulation room 1, public simulation room 2, public simulation room 3, library, "
+                "lounge, central corridor, and stairs") in _seen(_texts(self._run("look", self.char2))), \
             "the exits in the file's order, the stairs last"
 
     def _shortcuts(self, line, char):
@@ -285,7 +291,7 @@ class TestInstitute(EvenniaTest):
         simulation = [r["id"] for r in self.layout["rooms"] if r.get("opens") == "simulation"]
         assert len(simulation) == 7 and all(type(self.rooms[i]).__name__ == "SimulationRoom" for i in simulation)
         self.char2.move_to(self.rooms["alignment_sim"], quiet=True)
-        assert "type |wscenarios|n to see them" in _texts(self._run("look", self.char2))
+        assert "type |wscenarios|G to see them" in _texts(self._run("look", self.char2))
         listing = _texts(self._run("scenarios", self.char2))
         assert "fixture_set@1" in listing and "2 scenarios" in listing and "verbs_only (1)" in listing
         assert "fixture_world@1" in listing and "world" in listing
@@ -376,6 +382,84 @@ class TestInstitute(EvenniaTest):
         missing = sorted({type(c).__name__ for c in cmds
                           if not (isinstance(c, PromptMixin) and isinstance(c, AreaInputMixin))})
         assert not missing, f"commands without the prompt or the claim: {missing}"
+
+
+# A description long enough to fold, which names two of its room's doors and speaks of the stairs
+# itself. "long gallery" stands where the first line ends, so the name is split over two lines.
+DESCRIBED = ("A tall hall with a glass front and a stone floor, wide enough for us. The long gallery "
+             "opens on the left, and the Lounge is at the back. The stairs by the wall are roped off.")
+
+
+class TestLook(EvenniaTest):
+    """A room's look (ROOM-41, ROOM-43): its description folded at 78 characters as seen, the names of
+    its doors in the doors' colour, and the lists under it folded too. char2 is a visitor."""
+
+    def setUp(self):
+        super().setUp()
+        from world.institute.build import build
+        self.start = create_object("typeclasses.rooms.Room", key="Limbo")
+        rooms = [{**r, "description": DESCRIBED} if r["id"] == "hall" else
+                 {**r, "name": "Long gallery"} if r["id"] == "corridor" else r for r in SMALL["rooms"]]
+        self.rooms = build(start=self.start, layout=_small(rooms=rooms))
+        self.hall = self.rooms["hall"]
+        self.char2.move_to(self.hall, quiet=True)
+
+    def _look(self, line="look"):
+        with mock.patch.object(self.char2, "msg") as m:
+            self.char2.execute_cmd(line)
+        return _texts(m)
+
+    def test_a_description_is_what_look_says_folded_with_nothing_added_or_lost(self):
+        assert self.hall.db.desc == DESCRIBED
+        look = self._look()
+        lines = strip_ansi(look).split("\n")
+        assert lines[0] == "Hall" and max(len(line) for line in lines) <= 78, lines
+        assert len(lines) > 4, "the description takes more than one line"
+        assert f"Hall {DESCRIBED} Exits: long gallery, lounge, and stairs" in _seen(look), \
+            "the description's own words, in order, between the name and the exits"
+
+    def test_the_stairs_sentence_is_not_said_twice_and_the_stairs_still_answer(self):
+        assert "The stairs are closed." not in self._look(), "the description speaks of the stairs itself"
+        assert "The stairs are closed." in self._look("look stairs")
+        assert "The stairs are closed." in self._look("stairs") and self.char2.location == self.hall
+
+    def test_a_room_without_a_description_says_its_summary_and_notes_as_before(self):
+        assert self.rooms["lounge"].db.desc == "To sit in. Armchairs."
+        self.char2.move_to(self.rooms["lounge"], quiet=True)
+        assert "Lounge To sit in. Armchairs. Exits: hall" in _seen(self._look())
+        from world.institute.build import description
+        assert description(SMALL["rooms"][0]) == "Where you arrive. The stairs are closed."
+        assert description({**SMALL["rooms"][0], "description": "  "}) == "Where you arrive. The stairs are closed."
+        assert description({"summary": "s", "description": "Two\n  lines."}) == "Two lines."
+
+    def test_a_doors_name_in_the_description_has_the_exits_colour(self):
+        look = self._look()
+        described = look.split("|wExits:|n")[0]
+        assert "|yLounge|n" in described, "whatever its case in the text"
+        assert "|ylong|n\n|ygallery|n" in described, "a name split over two lines is coloured on both"
+        assert "|ystairs|n" in described and "|yhall|n" not in described.lower(), "only the room's own doors"
+        exits = look.split("|wExits:|n")[1]
+        assert "|ylong|n |ygallery|n, |ylounge|n, and |ystairs|n" in exits
+
+    def test_the_line_on_a_rooms_commands_is_quieter_and_folded(self):
+        self.char2.move_to(self.rooms["deptsim"], quiet=True)
+        look = self._look()
+        assert "|GEvery scenario in the library can be played here: type |wscenarios|G to see them.|n" in look
+        from typeclasses.institute import rooms
+        from typeclasses.institute.rooms import fold
+        hints = [c.hint for c in vars(rooms).values() if isinstance(c, type) and getattr(c, "hint", "")]
+        assert len(hints) >= 2 and all(len(strip_ansi(h)) <= 78 for h in hints), "a hint fits one line"
+        long = fold("|G" + "word " * 30 + "|wend|G here.|n")
+        assert [len(strip_ansi(line)) <= 78 for line in long.split("\n")] == [True, True, True]
+        assert fold("|wA:|n " + "name, " * 20, "    ", "  ").split("\n")[1].startswith("    name,")
+        assert fold("") == ""
+
+    def test_building_again_keeps_the_description(self):
+        from world.institute.build import build
+        before = self.hall.db.desc
+        rooms = [{**r, "description": DESCRIBED} if r["id"] == "hall" else
+                 {**r, "name": "Long gallery"} if r["id"] == "corridor" else r for r in SMALL["rooms"]]
+        assert build(layout=_small(rooms=rooms))["hall"].db.desc == before
 
 
 class TestRebuilding(EvenniaTest):

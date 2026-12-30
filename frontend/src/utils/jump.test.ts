@@ -5,7 +5,7 @@ import { findLens, matchRooms, readJump, suggestRooms } from './jump'
 import { POSITION, answering } from '../test/lenses'
 
 const room = (id: string, name: string, extra: Partial<InstituteRoom> = {}): InstituteRoom => ({
-  id, name, area: [0, 0, 0, 0], summary: '', opens: null, department: null, corridor: false, notes: [], stairs: null, preset: null,
+  id, name, area: [0, 0, 0, 0], summary: '', description: '', opens: null, department: null, corridor: false, notes: [], stairs: null, preset: null,
   ...extra,
 })
 

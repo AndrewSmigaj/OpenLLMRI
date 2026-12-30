@@ -6,8 +6,8 @@ department's own room, and the out-of-service stairs; then its people, placed fr
 Running it again brings the MUD in step with the file and changes nothing else. Rooms are found by
 their id (a tag), so a renamed room is renamed and keeps what is in it; a door taken out of the file
 loses its exits; a room taken out of the file is left as it is, with the log saying so. Nothing a
-room holds is deleted. The descriptions are the layout's summaries and notes until the rooms get their
-own (the new app, step 11). The entrance is the server's start room (settings.START_LOCATION), so new
+room holds is deleted. A room's description is the layout's `description` (ROOM-41; how one is written:
+data/institute/GUIDE.md), or its summary and notes while it has none. The entrance is the server's start room (settings.START_LOCATION), so new
 characters and guests arrive there.
 
 Run at every server start (server/conf/at_server_startstop.py), on a new database's first start
@@ -83,6 +83,11 @@ def exit_names(target: str, doors: list[str], names: dict[str, str]) -> tuple[st
 
 
 def description(spec: dict) -> str:
+    """What `look` says of the room: its description, as one line of plain text (the room folds and
+    colours it when it is shown); or, while it has none, its summary, its notes and what its stairs say.
+    A description speaks of the stairs itself, so their sentence is not added to it."""
+    if (spec.get("description") or "").strip():
+        return " ".join(spec["description"].split())
     return " ".join([spec["summary"], *spec.get("notes", []), *([spec["stairs"]] if spec.get("stairs") else [])])
 
 

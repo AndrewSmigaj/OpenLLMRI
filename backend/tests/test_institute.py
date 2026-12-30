@@ -128,6 +128,21 @@ def test_the_endpoint_serves_the_layout() -> None:
     assert len(body["layout"]["rooms"]) == len(load_layout().rooms)
 
 
+def test_a_room_carries_a_description_beside_its_summary() -> None:
+    """ROOM-41: one paragraph for each room, served with the layout; a room without one has an empty one."""
+    hall = "A tall hall.\nThe library is on the right."
+    layout = small(rooms={"hall": {"description": hall}})
+    rooms = {r.id: r for r in layout.rooms}
+    assert rooms["hall"].description == hall and rooms["hall"].summary == "s"
+    assert rooms["public"].description == "" and problems(layout) == []
+    app = FastAPI()
+    app.include_router(institute.router, prefix="/api")
+    served = {r["id"]: r for r in TestClient(app).get("/api/institute/layout").json()["layout"]["rooms"]}
+    real = {r.id: r for r in load_layout().rooms}
+    assert {i: r["description"] for i, r in served.items()} == {i: r.description for i, r in real.items()}
+    assert real["entrance_hall"].description, "the hall has its description"
+
+
 # ---- A lab's preset (data/labs/<preset>.yaml) ----
 
 def the_real_preset() -> Dict[str, Any]:

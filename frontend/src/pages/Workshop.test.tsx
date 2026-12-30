@@ -72,7 +72,7 @@ vi.mock('../components/lenses/MassMeanDetails', () => ({ default: ({ lens, disab
 
 const room = (id: string, name: string, extra: Partial<InstituteRoom> = {}): InstituteRoom => ({
   id, name, area: [0, 0, 0, 0], summary: `What the ${name.toLowerCase()} is for.`, opens: null, department: null, corridor: false,
-  notes: [], stairs: null, preset: null, ...extra,
+  description: '', notes: [], stairs: null, preset: null, ...extra,
 })
 const LAYOUT: InstituteLayout = {
   version: 2, title: 'A small institute', about: '', grid: { columns: [1], rows: [1] }, departments: [], entrance: 'entrance_hall',
