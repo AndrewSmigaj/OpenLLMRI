@@ -23,7 +23,7 @@ the cards' forms, with changes (its first version is commit `89edacc`).
 - **L90:** as recommended: the greeter's and the seven guests' cards get their pass with the
   rooms; the 32 kept cards stay; no line about how a scientist looks until their minds.
 
-It gives each of the 24 rooms a description of one paragraph beside its one line, in the layout
+It gives each of the 23 rooms a description of one paragraph beside its one line, in the layout
 file; the MUD prints it on `look`, folded and in colour; a tool walks the MUD as a guest and
 saves what is printed; a private page shows Andrew each room in walking order; passes go on
 until he keeps everything.
@@ -58,11 +58,12 @@ private pages.
 ## State
 
 Approved and started on 2026-12-29. His answers are recorded; the one open card (L91) is on
-the design page with pictures. Nothing of the build is done yet.
+the design page with pictures. Step 0 is done: the guide is written and today's text is on
+record as the original.
 
 ## In flight
 
-Step 0: reading, then the guide `data/institute/GUIDE.md`.
+Step 1: the field, end to end, on the entrance hall.
 
 ## Check decisions
 
@@ -83,7 +84,7 @@ suggestions, not a score.
 
 ## Checklist
 
-- [ ] 0. Reading and the guide
+- [x] 0. Reading and the guide
 - [ ] 1. The field, end to end, on one room (the app's pages after L91)
 - [ ] 2. The tool and the page
 - [ ] 3. The first drafts of every room: drafted, reviewed, checked
@@ -130,3 +131,58 @@ as first written:
 New requirements: ROOM-41 (a description for every room), ROOM-42 (the voice), ROOM-43 (colour
 in the MUD's text for a room), MUD-41 (the characters' pass, and no line about a scientist's
 looks yet).
+
+### 2026-12-29 21:52: step 0, the reading and the guide
+
+**How the MUD shows a room, read at source** (the pinned image,
+`/usr/src/evennia/evennia/objects/objects.py`). A look is a template: the name in bright cyan,
+the description, the exits, the characters, the things. Evennia then takes every empty line
+out, so the parts sit under one another with no gap. The institute's room
+(`typeclasses/institute/rooms.py`) already supplies each part itself: the description with the
+line on the room's commands under it, the people with their views, the board, the exits in the
+layout's order.
+
+**How the app's terminal draws colour** (`components/terminal/MUDTerminal.tsx`,
+`utils/evenniaAnsi.ts`; read, not changed). It is green text on a dark ground at 12 pixels,
+and it asks the MUD for its colour codes as typed and converts them itself. It converts the
+sixteen basic colours only: a code from Evennia's 256-colour set would print as typed. Dark
+grey on that ground cannot be read. So the scheme uses the sixteen codes and no grey. The
+terminal is about 220 columns wide at 1600 and about 177 at 1280, and it breaks a longer line
+in the middle of a word: today only the cold storage room's lists are that long. The cards and
+the boards are folded at 78 already, so a look is folded there too.
+
+**The tool came first.** The plan has `scripts/render_institute.py` in step 2. It was written
+now, before the MUD's text changes, so that today's text is on record as the original:
+`docs/testing/renders/institute-original.md` (plain) and `.json` (with the colour codes), 23
+rooms and 40 cards, read whole. The tool has a small session of its own because the backend's
+MUD client takes the colour codes out of what it reads; it uses the backend's own text
+cleaner, layout and roster.
+
+**The tool reads a reply up to the MUD's prompt.** Its first version took a reply to be over
+when the MUD had sent nothing for 0.8 seconds. While the MUD's test suite was running on the
+machine, a guest's login took longer than that, and the walk stopped at the first room having
+read the welcome screen. The MUD ends every reply with a prompt, so the tool now waits for it
+(30 seconds at most, then it stops and says which line had no answer).
+
+**The layout has 23 rooms** (21 rooms and 2 corridors), not the 24 the plan said. Corrected in
+the plan and above.
+
+**No other MUD's builders' guide was read.** Fetching a page here runs through an agent, which
+needs Andrew's yes. The guide's rules come from his answer on the voice and from the plan.
+
+**The guide** is `data/institute/GUIDE.md`: a room's two texts; the voice in four points;
+nine rules; the mannerisms to keep out; three samples; the colours; the cards; how a text is
+changed. Claude's particulars in it, for the report:
+
+1. The limits: three to five sentences, 12 to 90 words; a corridor one or two sentences and at
+   most 40 words.
+2. Sides are told as seen by someone coming in by the door nearest the entrance hall.
+3. A door is said by the name of the room it leads to, written as the room is named, so the
+   MUD can pick it out in colour.
+4. Scientists on duty are never named in a description, because who is on duty changes; the
+   greeter is, because it is always in the hall.
+5. The mannerisms are in two lists: 48 words that the layout's test rejects, and eleven turns
+   of phrase for a writer and a reviewer to look for.
+6. A description names no command; the line under it does that.
+
+Step 0's check decision is `none`. The guide is read by Andrew on the first pass.

@@ -30,7 +30,7 @@ plan, this plan's model)
 The roadmap's step 11 is passes with Andrew over every room's description and every character's,
 in the MUD and in the app [ROOM-19]. What is there today:
 
-- **A room has one line.** The layout file gives each of the 24 rooms a `summary`: one sentence
+- **A room has one line.** The layout file gives each of the 23 rooms a `summary`: one sentence
   saying what the room is for. The app shows it under a room's name, as the top bar's tooltip and
   on the map's panel. The MUD uses the same sentence as the room's description, with the stairs'
   sentence added in the hall. So `look` in the observatory prints a list of the app's panels, and
@@ -253,7 +253,7 @@ Names are Claude's.
 | The colours look good in the app's terminal | 70% | Evennia's colour codes and the terminal's palette are known; taste and contrast are judged on pictures, not in code | Step 1's pictures at both sizes; his first pass |
 | A description stays true as its room changes | 65% | The guide's rule 3 and rule 6 keep out what goes stale; no test can check that a text is true | A line in each room's future plan: read its description |
 | The eight draft cards are right | 70% | They were written in October from named works; the guests' works were not each read at their source then | Step 4's read against the sources |
-| Andrew's reading is light enough | 65% | One page in walking order, a box a room, one card to answer; 24 rooms and eight cards is still an evening's reading | Pass one; he can keep the rest after reading a few |
+| Andrew's reading is light enough | 65% | One page in walking order, a box a room, one card to answer; 23 rooms and eight cards is still an evening's reading | Pass one; he can keep the rest after reading a few |
 | The other rooms keep working | 90% | No page with its own content changes; the MUD's rooms keep their commands, people and exits | The older walks |
 
 The weakest link is taste, not code: the first drafts may not be what he wants. That is why the
