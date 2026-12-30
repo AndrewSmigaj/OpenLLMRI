@@ -6,7 +6,7 @@ nothing else."""
 
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
 import pytest
 import yaml  # type: ignore[import-untyped]
@@ -154,9 +154,15 @@ def guide_words() -> List[str]:
     return [word.strip() for word in listed.group(1).replace("\n", " ").split(",")]
 
 
-def faults_of(text: str, summary: str, corridor: bool, words: List[str]) -> List[str]:
-    """What keeps a description from the guide's rules, of those a test can check."""
-    most_words, most_sentences, fewest_sentences = (40, 2, 1) if corridor else (90, 6, 3)
+def says(text: str, name: str) -> bool:
+    """Whether `text` holds `name` as whole words, whatever its case: how the MUD finds a door's name."""
+    return bool(re.search(r"(?<!\w)" + r"\s+".join(map(re.escape, name.split())) + r"(?!\w)", text, re.I))
+
+
+def faults_of(text: str, summary: str, corridor: bool, words: List[str], exits: Sequence[str] = ()) -> List[str]:
+    """What keeps a description from the guide's rules, of those a test can check. `exits` are the names
+    of the rooms the room's own doors lead to: the MUD lists them under the description."""
+    most_words, most_sentences, fewest_sentences = (40, 2, 1) if corridor else (90, 6, 2)
     if not text.strip():
         return ["no description"]
     found = []
@@ -176,6 +182,9 @@ def faults_of(text: str, summary: str, corridor: bool, words: List[str]) -> List
     used = sorted(set(re.findall(r"[a-z]+", text.lower())) & set(words))
     if used:
         found.append(f"words the guide keeps out: {', '.join(used)}")
+    named = sorted(name for name in exits if says(text, name))
+    if named:
+        found.append(f"exits named, which the line of exits lists: {', '.join(named)}")
     return found
 
 
@@ -183,8 +192,12 @@ def test_the_guides_rules_catch_each_fault() -> None:
     words = guide_words()
     assert len(words) > 40 and {"you", "tapestry", "seems"} <= set(words)
     good = ("A long room with a table down the middle. Shelves line the left wall and a window fills the far "
-            "one. The only door opens onto the corridor.")
-    assert faults_of(good, "A room.", False, words) == []
+            "one. The only door is in the wall behind.")
+    assert faults_of(good, "A room.", False, words, ["Corridor", "Reading room"]) == []
+    named = good.replace("is in the wall behind", "opens onto the corridor, beside the reading  room")
+    assert faults_of(named, "A room.", False, words, ["Corridor", "Reading Room", "Hall"]) == [
+        "exits named, which the line of exits lists: Corridor, Reading Room"]
+    assert faults_of(good.replace("the wall", "the corridors' wall"), "A room.", False, words, ["Corridor"]) == []
     assert faults_of("  ", "A room.", False, words) == ["no description"]
     assert faults_of("A room.", "A room.", True, words) == ["it is the room's summary", "2 words (12 to 40)"]
     for text, fault in ((good + "\n\nA second paragraph.", "more than one paragraph or line"),
@@ -197,11 +210,15 @@ def test_the_guides_rules_catch_each_fault() -> None:
 
 
 def test_every_room_has_a_description_by_the_guide() -> None:
-    """ROOM-41, ROOM-42: every room of the layout has one paragraph of its own, within the guide's limits,
-    in plain marks, with none of the words the guide lists."""
+    """ROOM-41, ROOM-42, ROOM-45: every room of the layout has one paragraph of its own, within the guide's
+    limits, in plain marks, with none of the words the guide lists and none of its own exits named."""
     words = guide_words()
-    faults = {room.id: found for room in load_layout().rooms
-              if (found := faults_of(room.description, room.summary, room.corridor, words))}
+    layout = load_layout()
+    names = {room.id: room.name for room in layout.rooms}
+    exits = {room.id: [names[b if a == room.id else a] for a, b in layout.doors if room.id in (a, b)]
+             for room in layout.rooms}
+    faults = {room.id: found for room in layout.rooms
+              if (found := faults_of(room.description, room.summary, room.corridor, words, exits[room.id]))}
     assert faults == {}
 
 

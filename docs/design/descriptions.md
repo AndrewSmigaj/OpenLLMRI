@@ -2,9 +2,36 @@
 
 Related: data/institute/GUIDE.md (how the institute's texts are written), data/institute/layout.yaml (each room's two texts), data/institute/roster/ (the characters' cards), docs/plans/new-app-step-11.md (the plan), docs/new-app-step-11.md (the run log), docs/testing/renders/ (the MUD's output, before and now), docs/design/design.md "The app and its rooms" (the design)
 
-**Status:** the first pass, 2026-12-29. Every one of the 23 rooms has a first draft of its description, and each is waiting for your word. The greeter's card and the seven guests' cards are here too, still drafts. Nothing on this page is kept until you say so.
+**Status:** first drafts, 2026-12-29, for you to read at a time of your own; nothing here asks for an answer now. Every one of the 23 rooms has a first draft of its description. On 2026-12-30 every description stopped naming its exits (the next section). The greeter's card and the seven guests' cards are here too, still drafts. Nothing on this page is kept until you say so.
 
 <!-- kept: -->
+
+## The exits, said once (30 December) {#exits}
+
+Your rule: a description does not say the exits over again, since the MUD lists them in the
+line under it. So no description now names a room that one of its own doors leads to. Where
+doors help to picture the room they are told by number and side: the hall has three doors on
+the left that lead to simulation rooms, one on the right and two in the far wall. A room with
+one door says nothing of it, except the lounge, which says where its door stands.
+
+What changed:
+
+- **All 23 texts.** In most, the last sentence went. The hall, the two corridors and the four
+  department rooms were reworded. Nothing else in the prose was touched.
+- **The guide.** Its rule on doors and its three samples, which had asked for doors by name.
+- **The layout's test.** It now rejects a description that names one of its own exits.
+- **The shortest a room may be.** Two sentences, where it was three: the sentence on the door
+  was often the third.
+
+The MUD's code is unchanged. It still colours an exit's name where a description says one,
+which is now only the stairs in the hall.
+
+Why the review missed it: the fault was in my guide. It asked for doors by the name of the
+room they lead to, and the reviewer was given the guide and the drafts and nothing else, so
+it checked the drafts against a rule that asked for the fault. I read the same texts as
+printed and passed them. A second reader should also read cold, with no guide in hand.
+
+Status: changed (approved, 2026-12-30).
 
 ## How to use this page {#how}
 
@@ -35,16 +62,18 @@ says what I found on reading them.
 A description sits between a place one can picture and a plain account of what is there. The
 guide (`data/institute/GUIDE.md`) turns that into four points:
 
-1. It informs: what the room is for, what is in it, who is there, where its doors lead.
+1. It informs: what the room is for, what is in it and who is there. Where its doors lead
+   is the exits' line under it.
 2. It helps the reader see the room, in a few concrete words.
 3. It does not linger: every sentence carries a fact, and none is there for mood.
 4. It has none of the mannerisms of AI writing. The guide lists them one by one: 48 words that
    a test rejects, and eleven turns of phrase that the writer and the reviewer look for.
 
-The rules that follow from it, which are Claude's and yours to change: one paragraph of three
-to six sentences and at most 90 words (a corridor: one or two sentences, at most 40 words);
-present tense, never "you"; only what the room really has; no command named; a door said by the
-name of the room it leads to; left and right as seen by someone coming in by the door nearest
+The rules that follow from it, which are Claude's and yours to change, but for the one on
+exits, which is yours: one paragraph of two to six sentences and at most 90 words (a
+corridor: one or two sentences, at most 40 words); present tense, never "you"; only what the
+room really has; no command named; no exit named, since the MUD lists them under the
+description; left and right as seen by someone coming in by the door nearest
 the entrance hall; nothing that goes out of date (no counts, dates or names of lenses, studies
 or scenarios).
 
@@ -57,7 +86,7 @@ and an agent read plain words.
 |---|---|---|
 | The room's name | bright cyan | the same |
 | The description | the terminal's own green | the same |
-| A door's name where the description says it | bright yellow | not marked |
+| An exit's name inside a description (by the rule on exits, only the stairs) | bright yellow | not marked |
 | The exits' names | bright yellow | the terminal's green |
 | The line on the room's commands | a darker green, its commands in bright white | the terminal's green, commands in bright white |
 | The labels of the lists | bright white | the same |
@@ -67,7 +96,7 @@ cold storage room's lists ran past the terminal's edge and broke inside names.
 
 <!-- picture: terminal-before.png | Before: the entrance hall and the library in the app's terminal. | wide -->
 
-<!-- picture: terminal-after.png | Now: the same two rooms in the app's terminal, with their descriptions. Door names are yellow, and the library's line on its commands is quieter. | wide -->
+<!-- picture: terminal-after.png | Now: the same two rooms in the app's terminal, with their descriptions. The exits are said once, in yellow, and the library's line on its commands is quieter. | wide -->
 
 <!-- picture: terminal-cold-storage-after.png | Now: the cold storage room in the app's terminal, its lists folded under their labels. | wide -->
 
@@ -114,6 +143,10 @@ Status: changed (approved, 2026-12-29).
 <!-- rooms -->
 
 ## What the reviewer said, and what was done {#review}
+
+This section is as it stood on the first pass. Since then the sentences that named a room's
+exits were taken out of every description ("The exits, said once"), so what it says about
+doors is overtaken.
 
 The reviewer would keep 12 rooms as drafted and suggested a small change in 11. It found none
 of the guide's listed words or turns of phrase; its changes are about sentences that were hard
@@ -164,13 +197,13 @@ MUD's code. The writer revised its drafts from the corrected sheet.
 
 Each is yours to change; write in the box.
 
-1. **The hall names its three simulation rooms one by one**, in order from the front door,
-   so that each door's name is in yellow. It is the longest sentence on the walk. Shorter:
-   "Three doors on the left open into the public simulation rooms, room 3 nearest the front
-   door."
+1. **Decided on 30 December: no description names its exits.** The hall had named its three
+   simulation rooms one by one. It now says "Three doors on the left lead to simulation
+   rooms", and the same holds in every room.
 2. **The seven simulation rooms share two sentences word for word** (who may read, watch,
-   play, and start or stop a run). Each room differs in its first sentence and its door.
-3. **A room may have six sentences.** The guide first said five; the hall needs six.
+   play, and start or stop a run). Each room differs in its first sentence.
+3. **A room may have two to six sentences.** The fewest was three until the sentence on the
+   door went.
 4. **Furniture is supplied where the plan gives none**: chairs and low tables in the lounge,
    a long table and seats in the meeting room, work tables in the scaffold studio, a display
    on the far wall of each simulation room, and the observatory kept dim. Nothing a visitor

@@ -63,15 +63,17 @@ from the layout file to the MUD's look in colour, every one of the 23 rooms has 
 (drafted and reviewed on Sonnet by his word, checked by Claude), and the page "Institute
 Descriptions" (https://claude.ai/artifact/NYbz18AqUnCg9uH82Pyewr, slug
 `ae798713-a38b-46ed-a038-c9805f84dc21`) holds every room and the eight draft cards for his
-pass. One card of this plan is open on the design page: the first pass (L92), which he will
-read at a later time; the drafts stand until then. The two agents his answer allowed have
-run; no other agent may be started without a new yes.
+pass. No card of this plan is open: he reads the first pass at a time of his own, and the
+drafts stand until then. On 2026-12-30, by his word, no description names its exits any
+longer (ROOM-45). The two agents his answer allowed have run; no other agent may be started
+without a new yes.
 
 The app's part is built (L91, left to Claude's recommendation on 2026-12-29): the box beside
 the floor plan shows the chosen room's description, and the rooms with no screen of their own
 show theirs; pictured beside the screens as they were and walked at both sizes. A fault older
-than this step, found while walking it, is put to him as L93 (the app can pull the character
-back a room when two walks come close together); nothing of it is changed.
+than this step, found while walking it (the app could pull the character back a room when
+two walks came close together), was mended on 2026-12-30 by a plan of its own
+(`docs/plans/following-mend.md`), at his answer to L93.
 
 Step 5 is done: the pass is put to him, walked and reported
 (`docs/testing/reports/new-app-step-11.md`). The MUD's containers are left up so the rooms
@@ -85,13 +87,14 @@ dates and the years of the works their cards cite, looked up in an encyclopedia'
 
 ## In flight
 
-Nothing. Waiting for Andrew: his notes under the rooms on the page and his answer to L92 (step
-6 begins with them); his answer to L93; his yes or no to the fetch agent. Each pass: read his
+Nothing. Step 6 begins when Andrew has read the texts and written under a room on the
+descriptions' page, at a time of his own; no card asks for it. Also his: a yes or no to the
+fetch agent. Each pass: read his
 notes from the page's own store (`writing/descriptions--<a room's anchor>`), change the
 texts, list the rooms he keeps in the page's source, run the layout's test, restart the MUD,
 run the tool and the walk, build the page again. A changed text reaches the app's pages at
 once (the layout's route reads the file each time); the layout fixture in the app's tests is
-a copy of the reply as it stood on 2026-12-29 and need not follow the texts.
+a copy of the reply as it stood on 2026-12-30 and need not follow the texts.
 
 ## Check decisions
 
@@ -119,6 +122,7 @@ suggestions, not a score.
 - [x] 4. The characters (the eight cards are on the page; their sources are not read at source: see State)
 - [x] 5. Pass one to Andrew
 - [x] The app's part (L91): the box beside the floor plan and the rooms with no screen of their own
+- [x] The exits said once (his word, 2026-12-30): the 23 texts, the guide, the layout's test
 - [ ] 6. His passes
 
 ## Entries
@@ -625,3 +629,97 @@ fault in L93 beyond the probe (it is his to decide). The three older walks' loos
 route of theirs meets it; changing a walk without running it whole would prove nothing).
 The simulation rooms', the departments', the observatory's and the workshop's walks were not
 run again: none of their pages or files changed.
+
+### 2026-12-30 00:02: the app's part committed, pushed and on the pages
+
+Commit `2696f6b`, pushed. Before it: the documents' checker (only the 25 older `quotes:`
+lines; marks and citations whole), the near-quote scan (one comment in the walk reworded,
+its sized copies remade), and the MUD's verify pass (gates, compose config, validate, probes
+and tests OK; its scripted-bot smoke not run: it plays a scenario, which this change does
+not touch).
+
+The four private pages updated: the design (the card on where the app shows a description
+gone, L93 added, its five old pictures removed), the roadmap, the descriptions' page (a new
+section "On the app's pages" with four pictures), and the pictures page (a new first
+section, eleven pictures, each looked at first).
+
+Left of this plan: step 6, his passes. Waiting for him: L92 and his notes under the rooms,
+L93, and a yes or no on the fetch agent for the guests' sources.
+
+### 2026-12-30 07:33: his two answers read; the exits said once
+
+His answers were read from the design page's forms. The descriptions' page holds no note
+of his yet.
+
+- **The first pass (L92).** He had already said that he reads the texts at a time of his own.
+  The card should not have gone on asking, so it comes off the design page, and no pass over
+  the prose is made now. One thing he asks for now: a description must not name the room's
+  exits one by one when the line of exits under it names them again. It may say in general
+  words how many doors there are and what kind of rooms are behind them. He also asked why
+  the review had not caught it.
+- **Why the review had not caught it.** The fault was in the guide, which is Claude's. Its
+  voice said a description tells where the doors lead, its rule 5 and its three samples named
+  the doors, and the reviewer was given only the guide and the drafts. It found the hall's
+  door names exact and advised keeping the doors as each room's last sentence. Claude read
+  the same texts as printed and passed them. A reviewer held to a brief cannot see a fault
+  the brief asks for; a second reader should also read cold, with no guide in hand.
+- **The fault in the app (L93):** mend it now, as a small step of its own. It gets a short
+  plan and a run log of its own.
+
+**The check decision, for the exits' rule.** What can break: a text that still names an
+exit; a text that falls outside the guide's limits once its sentence on the door is gone; the
+MUD still printing the old text; a picture or a page still showing it.
+
+- `unit`: the layout's test gains the rule in `faults_of` (a description names none of the
+  rooms its own doors lead to, matched as whole words in any case, the way the MUD matches
+  them), with a case in the test of the rules. It is shown to fail on the texts as they
+  stand, before any is changed.
+- The guide's fewest sentences for a room go from three to two, since the sentence on the
+  door was often the third; the test's limit goes with it.
+- `capture`: the MUD restarted, `scripts/render_institute.py` run, every room read as printed.
+- `walk`: `docs/testing/walks/descriptions.js` whole at both sizes, once, after the mend of
+  L93: it walks every room, so one walk covers both changes.
+- Pictures are taken again wherever a page shows a text that changed.
+
+No change to the MUD's code. It goes on colouring an exit's name wherever a description says
+one, which by the new rule is only the stairs in the hall.
+
+### 2026-12-30 08:15: the exits said once: built, read, walked
+
+**The test first.** With the rule in the layout's test and the texts as they stood, the test
+failed for 23 rooms of 23: every description named at least one of its own exits. After the
+texts were changed the file passes (26 tests), and the backend's suite whole (460 passed, one
+expected failure).
+
+**The texts.** All 23, changed only where they named an exit. In fourteen rooms the last
+sentence went, or the clause on the door. The hall now gives its doors by number and side.
+The two corridors say where they run and how many rooms open off each side. The four
+department rooms say a door, or two, in the far wall and what kind of room is behind. The
+simulation rooms no longer name their department; the room's own name, printed above, does.
+The lounge keeps where its one door stands and drops where it leads.
+
+**The guide.** The voice's first point no longer asks for where the doors lead; rule 5 is
+now the rule that the exits are said once; the three samples are rewritten; a room may have
+two sentences; the table of colours and the steps for changing a text say the same.
+
+**Read as printed.** The MUD restarted, `scripts/render_institute.py` run, all 23 looks read
+in `docs/testing/renders/institute.md`: no exit named in any description, the exits once in
+their own line. The app's fixture of the layout was copied again from the backend's reply; it
+differs from the last copy in the 23 descriptions only.
+
+**Walked.** `docs/testing/walks/descriptions.js` whole, 31 lines a size (the 29 of this plan
+and two of the mend's), all passing at 1600 by 900 and at 1280 by 800, nothing refused, no
+console errors. The MUD's verify pass is OK and its integration tests pass (147).
+
+**Pictures.** The app's pictures were taken again by `.playwright-mcp/descriptions-app-pictures.js`
+and cut with the boxes the first cuts used; the terminal's pictures are cut from the walk's
+own, to the terminal's rows. Each was looked at.
+
+**Pages.** All four built again and sent: design `1798647500-eee1` (the two cards gone, the
+card's picture removed), plan `1798647502-8541`, "Institute Descriptions" `1798647504-3675`
+(a new first section on the exits, five pictures replaced), pictures `1798647516-03bf` (the
+descriptions' section, eight pictures replaced).
+
+**Not tested.** Whether the reworded sentences read well: his to say, when he reads. The
+rules a test cannot check, in the reworded sentences (sides and counts of doors): checked by
+hand against the list of doors and the texts they replace, which gave the sides.

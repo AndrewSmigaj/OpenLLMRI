@@ -221,13 +221,21 @@ beside its one line, printed by the MUD on `look` in colour, and puts the rooms'
 greeter's and guests' cards before Andrew in passes, on a page of their own. By his answers
 the voice is between a pictured place and a plain account, and the rooms are drafted by one
 agent on Sonnet and reviewed by another. Built as far as the first pass on 2026-12-29: every
-room has a first draft, the MUD prints it folded and in colour, and the pass is before Andrew
-on the page "Institute Descriptions" (L92); he will read it at a later time and is content
-with the drafts until then. The app's part is built too (L91, left to Claude's
+room has a first draft, the MUD prints it folded and in colour, and the texts are on the page
+"Institute Descriptions" for Andrew to read at a time of his own; the drafts stand until
+then, and no card asks for it. The app's part is built too (L91, left to Claude's
 recommendation): a room's description shows in the box beside the floor plan and on the pages
-of the rooms with no screen of their own. One fault older than this step was found while
-walking it and is put to him (L93). The run log is `docs/new-app-step-11.md`
+of the rooms with no screen of their own. By his word of 2026-12-30 a description no longer
+says the exits over again: none names a room its own doors lead to, and the layout's test
+holds them to it [ROOM-45]. The run log is `docs/new-app-step-11.md`
 [ROOM-19, ROOM-41 to ROOM-43, MUD-41].
+
+**A fault in the app following the character is mended** (2026-12-30, his answer to L93):
+two walks typed close together could end with the character pulled back into the first
+room. The rule that moves the character to a chosen page now leaves alone a page the app
+has just opened itself; going back or forward to such a page still moves the character.
+Plan `docs/plans/following-mend.md`, run log `docs/following-mend.md`, report
+`docs/testing/reports/following-mend.md` [ARCH-12, ROOM-9].
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -329,18 +337,15 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-Two questions are open on [the design page](design.md#decisions-needed), beside the standing
-last question (L25): one of [the descriptions' plan](plan.md#step-11), and one on a fault
-found while walking it:
+Nothing is open on [the design page](design.md#decisions-needed) but the standing last
+question (L25).
 
-- **L92:** the first pass over the rooms' descriptions: is the voice of the 23 first drafts
-  right. Each room's text waits for his word on
-  [the page "Institute Descriptions"](https://claude.ai/artifact/NYbz18AqUnCg9uH82Pyewr), with
-  the greeter's and the guests' cards. He will read them at a later time; the drafts stand
-  until then.
-- **L93:** two walks typed close together can let the app pull the character back a room: a
-  fault older than the descriptions, found while walking them. Claude recommends a small mend
-  of its own; the files it needs are not open, so nothing is changed until he answers.
+Answered on 2026-12-30, in the cards' forms: the card on the first pass over the rooms'
+descriptions comes off, since he reads the texts at a time of his own, on
+[the page "Institute Descriptions"](https://claude.ai/artifact/NYbz18AqUnCg9uH82Pyewr); one
+rule for now, that a description does not say the exits over again (L92) [ROOM-45]; and the
+fault in which two walks close together pull the character back is mended now, as a small
+step of its own (L93) [ARCH-12].
 
 Answered on 2026-12-29, in the cards' forms: the plan goes ahead, with colour in the MUD's
 text for a room and with the rooms drafted by one agent on Sonnet and reviewed by another
@@ -716,7 +721,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 8 | The departments | the four department rooms, each opening the shared rooms with its own studies loaded and showing its boards; the polysemy lab stays its own room inside linguistics, with its view [ROOM-15, ROOM-17, ROOM-21]. **Built 2026-12-28 (L75 to L77) and walked 2026-12-29, the MUD's lab commands mended first (L78): the department's page for all four and the polysemy lab's page** ([the plan](plan.md#step-8), run log `docs/new-app-step-8.md`, report `docs/testing/reports/new-app-step-8.md`) |
 | 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24]. **Approved, built and walked 2026-12-29** ([the plan](plan.md#step-9)): one page for the seven rooms, the backend's read-only routes for the library and the runs, a department's own first, two buttons that type a scenario's play lines; the report is `docs/testing/reports/new-app-step-9.md` |
 | 10 | The library | the institute's shared shelf, laid out by the areas of each field [ROOM-5, ROOM-39, ROOM-40]. **Approved, built and walked 2026-12-29** ([the plan](plan.md#step-10), revised on Andrew's answers): a map of fields and areas, one file for each piece with its digest, the first shelf of twelve pieces, the page, the backend's four read-only routes, and the MUD library's three commands with the page following; the first shelf and the commands' names kept by Andrew the same day (L85, L86) |
-| 11 | The descriptions | passes with Andrew over every room's description and every character's, in the MUD and in the app [ROOM-19]. **Approved 2026-12-29; the first pass is before Andrew (L92)** ([the plan](plan.md#step-11), run log `docs/new-app-step-11.md`): a description of one paragraph beside each room's one line, in the layout file, printed by the MUD folded and in colour; all 23 rooms drafted by one agent on Sonnet, reviewed by another and checked by Claude; the greeter's and the guests' cards with them; each pass read on the page "Institute Descriptions". The app's part is built (L91, left to Claude's recommendation): the description in the box beside the floor plan and on the pages of the rooms with no screen of their own. Open: his pass (L92) |
+| 11 | The descriptions | passes with Andrew over every room's description and every character's, in the MUD and in the app [ROOM-19]. **Approved 2026-12-29; the first drafts wait for Andrew's own time** ([the plan](plan.md#step-11), run log `docs/new-app-step-11.md`): a description of one paragraph beside each room's one line, in the layout file, printed by the MUD folded and in colour; all 23 rooms drafted by one agent on Sonnet, reviewed by another and checked by Claude; the greeter's and the guests' cards with them; each pass read on the page "Institute Descriptions". The app's part is built (L91, left to Claude's recommendation): the description in the box beside the floor plan and on the pages of the rooms with no screen of their own. Since 2026-12-30 no description names its exits [ROOM-45]. Open: his passes, at a time of his own |
 | 12 | The walk | every room against the checklist in [The new app's checklist](plan.md#new-app-checklist), with screenshots at desktop and laptop sizes; then Andrew's walk |
 | 13 | The retirement | today's views and their components removed, with the deletion list and a verdict per item, for Andrew's yes [ORDER-6, WAY-11] |
 
@@ -1770,7 +1775,7 @@ the MUD's text for a room, the rooms drafted and reviewed by two agents on Sonne
 of his own wording. The full plan is `docs/plans/new-app-step-11.md` and the run log
 `docs/new-app-step-11.md`.
 
-**Where it stands (2026-12-29).** Built as far as the first pass: the guide, the field from
+**Where it stands (2026-12-30).** Built as far as the first pass: the guide, the field from
 the layout file to the MUD's look in colour, a tool that walks the MUD and saves every room as
 printed, a first draft of every room's description, and
 [the page "Institute Descriptions"](https://claude.ai/artifact/NYbz18AqUnCg9uH82Pyewr) where
@@ -1778,8 +1783,8 @@ each pass is read. The first pass is walked (a visitor looks in all 23 rooms in 
 terminal, at both sizes) and reported (`docs/testing/reports/new-app-step-11.md`). The app's
 part is built, pictured beside the screens as they were, and walked at both sizes: the
 description in the box beside the floor plan, and on the pages of the rooms with no screen of
-their own. One card is open on this step: the first pass (L92), which he will read at a later
-time. Still to do: his passes. The guests' dates and the years of the works their cards cite
+their own. No card is open on this step: he reads the first pass at a time of his own. Since
+2026-12-30 no description names its exits, by his word [ROOM-45]. Still to do: his passes. The guests' dates and the years of the works their cards cite
 were checked against an encyclopedia's summaries as far as it answered (the report lists
 what); reading the works themselves at their source still waits for his yes to a fetch
 agent.
@@ -2413,6 +2418,13 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-30:** Andrew's answers on the design page's two cards. The card on the first
+  pass comes off: he reads the texts at a time of his own, and no pass over the prose is
+  made now. One rule for now: a description does not say the exits over again, since the MUD
+  lists them under it; the 23 texts, the guide and the layout's test changed with it (L92).
+  The fault in which two walks close together pull the character back is mended, as a small
+  step of its own: a page the app has just opened itself is no longer taken for a chosen
+  one, and going back or forward to such a page still is (L93) [ROOM-45, ARCH-12, ROOM-9].
 - **2026-12-29:** Andrew's word on the descriptions' two open cards, in the conversation: he
   will read the first pass at a later time and is content with the drafts until then (L92);
   what else was open he left to Claude's recommendation, which Claude took to cover where

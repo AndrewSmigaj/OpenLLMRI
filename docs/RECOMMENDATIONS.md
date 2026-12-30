@@ -2033,3 +2033,35 @@ the app's part waits for L91.
   two sentences with the rest behind "more", if the box feels long at 1280 by 800;
 - the two titles of Spare's settled at the books' own title pages, by the fetch agent if it
   runs, or by Andrew, who suggested the guest.
+
+## 2026-12-30 — the exits said once, and the app's following mended
+
+**What happened.** Andrew's two answers: no description may say the exits over again, and
+the fault that pulled the character back a room is to be mended now. Both done the same day
+(run logs `docs/new-app-step-11.md` and `docs/following-mend.md`).
+
+**Observations:**
+- **A reviewer held to a brief cannot see a fault the brief asks for.** The guide told the
+  writer to name each door by the room it leads to, the reviewer was given the guide and the
+  drafts, and it praised the hall's door names as exact. Claude's own "smaller choices" on
+  the page had even listed the hall's long sentence of door names as a choice, with the
+  shorter wording beside it, and still kept it.
+- **A check for a fault is not a check until it has failed without the mend.** The first
+  slowed line in the walk passed with the mend taken out: it waited for the dock to name the
+  first room, which is already too long. Only a run with the mend out showed that.
+- **The card's sketch of a mend was too simple.** Leaving alone every page marked as walked
+  into would have stopped the browser's back and forward from moving the character. The
+  shell's new test of going back catches that.
+- **The router shows a page later than the app notes a walk** (React Router 7 makes every
+  change of page a transition). Any rule that compares the page shown with something noted
+  at once can meet the same gap.
+
+**Suggestions (none built; each waits for a decision):**
+- when a second agent reviews prose again, give it one pass with the guide and one without,
+  as a cold reader asked only what reads badly;
+- carry the two lines on following into the walk of the whole app (step 12);
+- look once at the app's other rules that compare the page shown with what the MUD last
+  said (the lab's preset on the old pages is one), with the page slowed;
+- the MUD still colours an exit's name inside a description; with the new rule only the
+  stairs in the hall are. If that one yellow word reads oddly, the colouring inside
+  descriptions can go, a few lines in the MUD.

@@ -35,7 +35,7 @@ waits for his answer to L91. The report is finished when they are.
   code.
 - **The MUD's look is folded and in colour** (`mud/game/typeclasses/institute/rooms.py`).
   Every part of a room's text is folded at 78 characters. The room's name is bright cyan, the
-  description the terminal's own green, a door's name bright yellow in the description and in
+  description the terminal's own green, a door's name bright yellow, inside the description as in
   the list of exits, the line on a room's commands a darker green with its commands in bright
   white, the lists' labels bright white. Status: changed (approved, 2026-12-29: colour was
   his word, the scheme was left to Claude and is on the page for his look).
@@ -260,13 +260,37 @@ reference; it does not check what a card says a work argues.
 31. The "before" pictures are the same pages with the descriptions withheld from the
     layout's reply; the guard test is what shows that to be the screen as it was.
 
+## The exits said once (added 2026-12-30)
+
+Andrew's word on the first pass: he reads the texts at a time of his own, and no pass over
+the prose is wanted now. One rule for now: a description does not say the exits over again,
+since the MUD lists them in the line under it (ROOM-45).
+
+- **What changed:** all 23 texts, only where they named an exit; the guide's rule on doors,
+  its three samples and its fewest sentences for a room (two, where it was three); the
+  layout's test, which rejects a description that names one of its own exits; the app's
+  fixture of the layout, copied again from the backend's reply. The MUD's code is unchanged.
+- **What ran:** the layout's test failed for 23 rooms of 23 before the texts changed, and
+  passes after; the backend's suite (460 passed, one expected failure); the MUD restarted
+  and all 23 looks read as printed; the walk whole, 31 of 31 at both sizes; the MUD's verify
+  pass and its integration tests.
+- **Why the review had not caught it:** the guide, Claude's, asked for doors by the name of
+  the room they lead to, and the reviewer was held to the guide. Claude passed the same
+  texts. A second reader should also read cold, with no guide in hand.
+- **Particulars, Claude's:** (32) no exit is named at all, where his example allowed doors
+  told in general words, which the texts still do; (33) a room with one door says nothing of
+  it, but for the lounge, which says where the door stands; (34) the simulation rooms no
+  longer name their department, since the room's name above does; (35) the MUD goes on
+  colouring an exit's name inside a description, which is now only the stairs in the hall.
+- **Not tested:** whether the reworded sentences read well, which is his to say.
+
 ## What was NOT tested, and why
 
 - **Whether the texts read well.** That is Andrew's pass; no test or reviewer stands in for
   it.
 - **The app's pages at other window sizes** than 1600 by 900 and 1280 by 800: not targets.
-- **The app's fault put as L93,** beyond the probe: how often a person would meet it is not
-  measured, only that a slowed page shows it and a quiet one did not.
+- **The app's fault put as L93** was mended on 2026-12-30; its own report is
+  `docs/testing/reports/following-mend.md`.
 - **The three older walks' loose wait** (the simulation rooms', the departments', the
   library's): no route of theirs passes from a room into one whose name begins the same way,
   so it cannot bite there; they were not changed, since a walk changed and not run whole
@@ -292,13 +316,12 @@ reference; it does not check what a card says a work argues.
 
 ## For Andrew
 
-- **The pass is on the page "Institute Descriptions"**
-  (https://claude.ai/artifact/NYbz18AqUnCg9uH82Pyewr): write "keep" under a room whose text is
-  right, and what to change under one that is not.
-- **Two cards are open on the design page** ("OpenLLMRI Design",
-  https://claude.ai/artifact/Wi63bmMUa3NXqkUwni4CJ5, "Decisions needed"): L92, whether the
-  voice of the first drafts is right; and L93, whether to mend the app's fault that can pull
-  the character back a room. (L91 is closed: built as recommended.)
+- **The texts are on the page "Institute Descriptions"**
+  (https://claude.ai/artifact/NYbz18AqUnCg9uH82Pyewr), for whenever he reads them: "keep"
+  under a room whose text is right, and what to change under one that is not. No card asks
+  for it.
+- **No card of this plan is open** (2026-12-30). The card on the first pass was taken off at
+  his word; the fault in the app is mended (L93); L91 is closed, built as recommended.
 - **An offer that needs a yes:** one fetch agent on Haiku to read the seven guests' works at
   their source, roughly 0.1 to 0.2 million tokens, not measured.
 - **To read the rooms in place:** the MUD is up; `connect guest` in the app's terminal, then

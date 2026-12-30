@@ -5084,6 +5084,20 @@ requirements:
   source: L91 (answered in the conversation); Claude (the plan docs/plans/new-app-step-11.md)
   from: []
   section: design.md#rooms
+- id: ROOM-45
+  text: >-
+    A room's description does not say the exits over again. The MUD lists a room's exits under
+    its description, so the description names no room that one of its own doors leads to. It
+    may say in general words how many doors there are, where they stand and what kind of rooms
+    are behind them. Claude's, from carrying it out: the layout's test rejects a description
+    that names one of its own exits, and a room's description may be as short as two
+    sentences.
+  status: decided
+  built: yes
+  dates: [2026-12-30]
+  source: L92 (his note)
+  from: []
+  section: design.md#rooms
 
 # ---- ARCH: architecture decisions (the plans Andrew approved, and Claude's new proposals) ----
 - id: ARCH-1

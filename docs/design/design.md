@@ -101,81 +101,6 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L92. The rooms' descriptions, first pass: is the voice right? [Open]
-
-Every one of the 23 rooms now has a first draft of its description, and the MUD prints it when
-someone walks in. This is the first pass over them.
-
-<!-- picture: l92-terminal.png | The entrance hall and the library in the app's terminal, with their first drafts. Door names are in yellow. | wide -->
-
-Two more, as samples:
-
-> A wide, shallow room with chairs and low tables. It is a place to sit and talk, with other
-> visitors and with the AI scientists. The only door, to the entrance hall, is in the wall
-> behind, toward the right.
-
-> A small lab built around one word, tank, used in five senses: a fish tank, an army tank, a
-> septic tank, a scuba tank and a tank top. Sentences that use the word each way are kept
-> here, and a lens built on them is read across the model's layers. The only door leads back
-> to linguistics.
-
-All 23 are on a page of their own,
-[Institute Descriptions](https://claude.ai/artifact/NYbz18AqUnCg9uH82Pyewr): each room with its
-text, the room as the MUD printed it before and prints it now, and a box to write in. The
-greeter's card and the seven guests' cards are there too.
-
-There are two things to do, in either order. Here: say whether the voice is right overall, so
-that a change to the voice is made once for all the rooms. On that page: write "keep" under a
-room whose text is right, and what to change under one that is not. A room with nothing
-written counts as not looked at yet.
-
-How they were written: drafted by an agent on Sonnet, reviewed by a second agent on Sonnet,
-then checked by Claude against the floor plan and the MUD's code and read as the MUD prints
-them. The two agents used about 0.17 million tokens together.
-
-Status: changed (waiting for a decision). Nothing is kept until it is marked
-[ROOM-41, ROOM-42, ROOM-43].
-
-- ( ) The voice is right; I will mark the rooms on the page
-- ( ) Close, but plainer: fewer words on how a room looks
-- ( ) Close, but more of a place: more to picture in each room
-- ( ) Not right; the note says how
-- ( ) Other
-
-### L93. Two walks typed close together: the app can pull the character back a room. Mend it? [Open]
-
-Found on 2026-12-29 while walking the rooms in a browser. The fault is older than the
-descriptions.
-
-When the character walks into a room that has a page, the app opens that room's page. If a
-second walk follows within a moment, the app can take the character back into the first room:
-it finds its page on the first room and the character somewhere else, and reads that as a room
-chosen on the page, which is the app's other rule (choosing a room's page moves the character
-there).
-
-How often it was seen:
-
-| Tried | The character was pulled back |
-|---|---|
-| Two walks typed about 10 ms apart, on a quiet machine | 0 of 22 |
-| The same, with the browser's script slowed eight times | 3 of 6 |
-| One whole walk of the rooms while other programs loaded the machine | 2 of 3 places where two walks came close together |
-
-A person typing by hand will rarely meet it. A script, or an agent driving the app's terminal,
-can; so can anyone on a slow machine.
-
-The mend is small. The app already marks a page it opened by following the character; the rule
-that moves the character to a chosen page would leave such a page alone. It touches the app's
-shell (`pages/MUDApp.tsx`), the rule's own file and its test (`utils/rooms.ts`), with a test
-that fails without the mend and one line in a walk with the page slowed. Those files are not
-open under the descriptions' plan, so nothing is changed until this is answered
-[ARCH-12, ROOM-9].
-
-- ( ) Mend it now, as a small step of its own (recommended)
-- ( ) Leave it for the walk of the whole app (the new app's step 12)
-- ( ) Leave it as it is
-- ( ) Other
-
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -1134,18 +1059,22 @@ sentence, since the terminal under it prints the description when someone walks 
 
 Built on 2026-12-29, as far as the first pass. Every one of the 23 rooms has a first draft in
 the layout file, written by the guide (`data/institute/GUIDE.md`), and the layout's test holds
-each to the rules a test can check: one paragraph, three to six sentences and at most 90
-words (a corridor one or two and at most 40), plain marks, none of the guide's listed words.
-The MUD prints a room's description folded at 78 characters, its door names in yellow, the
-line on its commands quieter, and its lists folded under their labels [ROOM-43]. A
+each to the rules a test can check: one paragraph, two to six sentences and at most 90
+words (a corridor one or two and at most 40), plain marks, none of the guide's listed words,
+none of the room's own exits named. The MUD prints a room's description folded at 78
+characters, the exits' names in yellow, the line on its commands quieter, and its lists
+folded under their labels [ROOM-43]. A description does not say the exits over again. The MUD
+lists a room's exits under its description, so the description names no room that one of its
+own doors leads to; it says at most how many doors there are, where they stand and what kind
+of rooms are behind them (Andrew, 2026-12-30) [ROOM-45]. A
 description says only what is true of the room today: who may play in a simulation room (a
 researcher; a visitor lists the scenarios and watches), what a department studies in the
 library's words, and nothing that changes without the text changing, such as who is on duty
 or what a board lists. The drafts were written by one agent on Sonnet and reviewed by a
 second, and Claude checked each against the floor plan and the MUD's code and read it as the
-MUD prints it. They are drafts until Andrew keeps them: the pass is on
+MUD prints it. They are drafts until Andrew keeps them. He reads them at a time of his own, on
 [the page "Institute Descriptions"](https://claude.ai/artifact/NYbz18AqUnCg9uH82Pyewr), with
-the greeter's and the guests' cards, and its card is L92 [ROOM-41, ROOM-42, MUD-41].
+the greeter's and the guests' cards; no card asks for it [ROOM-41, ROOM-42, MUD-41].
 
 The app's part was built the same day, after his word on L91. The box beside the floor plan
 shows the chosen room's description in grey under its one sentence; a room with no screen of
@@ -2691,6 +2620,11 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-30:** Andrew's two answers written in. A description no longer says the exits
+  over again: the 23 texts, the guide's rule on doors and its samples, and the layout's test
+  changed with it [ROOM-45]. The card on the first pass is taken off: he reads the texts at a
+  time of his own. The fault in which two walks close together pull the character back a room
+  is mended now, as a small step of its own (L93) [ARCH-12, ROOM-9].
 - **2026-12-29:** Andrew's answers on the descriptions' four cards written in: the plan
   goes ahead, with colour in the MUD's text for a room and with the rooms' descriptions
   drafted by one agent on Sonnet and reviewed by another (L87); the voice is between a
@@ -3422,3 +3356,22 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     step, in which two walks close together let the app pull the character back a room; the
     mend is proposed and nothing is changed until he answers [ARCH-12, ROOM-9].
   - open: L92, L93 and the standing last question (L25).
+- **2026-12-30:**
+  - his answers in the cards' forms:
+    - L92 (another answer, with a note): he had already said that he reads the texts at a
+      time of his own, and no pass over the prose is wanted now; the card comes off. One
+      thing for now: a description must not name the room's exits one by one when the line
+      of exits under it names them again. It may say in general words how many doors there
+      are and what kind of rooms are behind them [ROOM-45]. He asked why the review had
+      missed it. Claude's answer: the guide, which is Claude's, asked for doors by name, and
+      the reviewer was held to the guide.
+    - L93: mend the fault now, as a small step of its own [ARCH-12, ROOM-9].
+  - Claude's own, from carrying out the rule: no description names a room its own doors lead
+    to, and the layout's test checks it; a room's fewest sentences go from three to two,
+    since the sentence on the door was often the third; the MUD's code is unchanged
+    [ROOM-45, ROOM-42].
+  - Claude's own, from building the mend: a page the app has just opened itself, following
+    the character, is not taken for a page the reader chose; going back or forward to a page
+    once walked into still counts as a choice and moves the character, as before
+    [ARCH-12, ROOM-9].
+  - open: the standing last question (L25).

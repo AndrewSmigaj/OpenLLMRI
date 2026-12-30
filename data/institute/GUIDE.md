@@ -6,8 +6,9 @@ docs/plans/new-app-step-11.md (the plan this guide was written for),
 docs/testing/renders/institute.md (every room as the MUD prints it)
 
 How a room's texts are written, for whoever writes or changes one: Claude, an agent, or later an
-AI scientist. The voice is Andrew's (2026-12-29). The rules that make it checkable, and the
-samples, are Claude's.
+AI scientist. The voice is Andrew's (2026-12-29), and so is the rule that a description does
+not say the exits over again (rule 5, 2026-12-30). The other rules, which make the voice
+checkable, and the samples, are Claude's.
 
 ## A room has two texts
 
@@ -24,8 +25,8 @@ A room without a description falls back to its summary in the MUD.
 
 A description sits between a place one can picture and a plain account of what is there.
 
-1. **It informs.** After reading it a visitor knows what the room is for, what is in it, who
-   is there, and where its doors lead.
+1. **It informs.** After reading it a visitor knows what the room is for, what is in it and
+   who is there. Where its doors lead is the exits' line, which the MUD prints under it.
 2. **It helps the reader see the room.** Where things stand, said in a few concrete words:
    the left wall, the far end, under the windows.
 3. **It does not linger.** Every sentence carries a fact. No sentence is there for mood, and
@@ -36,7 +37,7 @@ Read a draft aloud. If a sentence could be cut and the visitor would know nothin
 
 ## The rules
 
-1. **One paragraph.** Three to six sentences and at most 90 words. A corridor gets one or
+1. **One paragraph.** Two to six sentences and at most 90 words. A corridor gets one or
    two sentences and at most 40 words. At least 12 words.
 2. **Present tense, third person.** Never "you" or "your". It says what is there, and never
    what a reader feels, notices, hears or does.
@@ -46,11 +47,12 @@ Read a draft aloud. If a sentence could be cut and the visitor would know nothin
    thing in the room; and the building's own fabric: walls, floor, light, windows, plain
    furniture. Nothing is put in for colour that a visitor would try to look at and not find.
 4. **No command.** The line under the description tells how to use the room's commands.
-5. **Doors by the name of the room they lead to,** written as the room is named: "the
-   library", "the central corridor", "public simulation room 1". The MUD picks these names
-   out in colour, because they are the words a visitor types to walk there. Say where a door
-   leads when it helps someone find the way; the exits are listed under the description
-   anyway, so not every door has to be said.
+5. **The exits are said once.** The MUD lists a room's exits under its description, by the
+   names a visitor types to walk there. So a description never names a room that one of its
+   own doors leads to. It may say how many doors there are, where they stand and what kind of
+   rooms are behind them: "three doors on the left lead to simulation rooms". A room with one
+   door can leave the door out. The test of the layout rejects a description that names one
+   of its own exits. A room that is not an exit may be named where it helps to place this one.
 6. **Sides are told as seen by someone coming in** by the door nearest the entrance hall (in
    the hall: by the front door). Left, right, ahead and behind come from the floor plan,
    never from a guess. The sheet of facts for each room gives them.
@@ -97,19 +99,18 @@ appears, almost, somehow, perhaps, quietly, possibilities.
 Claude's, in the voice; each room's own text is in the layout file.
 
 - **A hall.** A tall hall with a glass front. Index, the greeter, stands in the middle beside
-  a wall map of the institute. Three doors on the left open into the public simulation rooms,
-  where researchers play scenarios and anyone can watch. The library is on the right and the
-  lounge is at the back. Straight ahead, the central corridor runs to the research rooms and
-  the departments. The stairs by the wall are roped off.
+  a wall map of the institute. Three doors on the left lead to simulation rooms, where
+  researchers play scenarios and anyone can watch. One door on the right and two in the far
+  wall lead to the rest of the ground floor. The stairs by the wall are roped off.
 - **A working room.** A long room kept dim so the display in the middle can be read: the open
   lens, drawn as a stack of floors, one for each layer, with bands between the floors where
-  items travel together. The only door opens onto the central corridor, opposite the lens
-  workshop.
-- **A corridor.** A short, wide corridor from the entrance hall to the department corridor.
-  The observatory is on the left; the lens workshop and the studies room are on the right.
+  items travel together.
+- **A corridor.** A short, wide corridor from the front of the building toward the
+  departments. The shared research rooms open off it, one on the left and two on the right.
 
 What the samples do: the first sentence gives the room's shape or light in a few words; the
-middle says what is in it and what it is for; the doors come last, by name and by side.
+rest says what is in it and what it is for. Doors, where they are said at all, come last, by
+number and by side and never by name.
 
 ## Colour in the MUD
 
@@ -121,7 +122,7 @@ colours are named in one place):
 |---|---|
 | The room's name | bright cyan |
 | The description | the terminal's own text colour |
-| A door's name where the description says it, and the exits' names | yellow |
+| The exits' names; an exit's name inside a description too, which by rule 5 is only ever the stairs | yellow |
 | The line on the room's commands | a quieter green, its commands in bright white |
 | The labels of the lists (exits, people, things) | bright white |
 
@@ -139,7 +140,8 @@ A text is a placeholder until it has had a pass; a draft is "changed (waiting fo
 decision)"; a kept one is "changed (approved, with its date)". After a change:
 
 1. The layout's test checks the rules a test can check (`backend/tests/test_institute.py`:
-   one paragraph, the limits, plain marks, none of the listed words).
+   one paragraph, the limits, plain marks, none of the listed words, none of the room's own
+   exits named).
 2. The MUD's server is restarted (`make -C mud restart`): it builds the institute from the
    file as it starts. Building alone, while the server runs, leaves the old text on screen.
 3. `scripts/render_institute.py` walks the MUD as a guest and writes every room as printed,
