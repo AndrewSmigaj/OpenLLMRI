@@ -20,8 +20,13 @@ export function viewSearch(search: string): string {
   return query ? `?${query}` : ''
 }
 
-// Where a room's page is, with the lens view's state carried over
-export const roomLocation = (id: string, search: string) => ({ pathname: roomPath(id), search: viewSearch(search) })
+// Where a room's page is, with the lens view's state carried over. `at` sets the page's own keys (the
+// library's `piece`, the studies room's `study`); one given as '' is left out.
+export function roomLocation(id: string, search: string, at: Record<string, string> = {}): { pathname: string; search: string } {
+  const query = new URLSearchParams(viewSearch(search))
+  for (const [key, value] of Object.entries(at)) if (value) query.set(key, value)
+  return { pathname: roomPath(id), search: query.size ? `?${query}` : '' }
+}
 
 // What each app room is called
 export const APP_ROOM_NAMES: Record<AppRoom, string> = {
@@ -36,7 +41,6 @@ export interface NotBuilt {
 }
 
 export const NOT_BUILT: Partial<Record<AppRoom, NotBuilt>> = {
-  library: { when: 'step 10 of the new app' },
   meeting: { when: "the AI scientists' meetings (slice 11)" },
 }
 
@@ -125,6 +129,21 @@ export function followRoom(
   if (entered.login) return findRoom(layout, page) ? { go: page } : {}
   const room = findRoom(layout, entered.room)
   return room && hasPage(room) ? { open: room.id } : {}
+}
+
+// An `open` command from the MUD (ROOM-40): the page of the room it names, at the place it names
+// (`at`: that page's own keys, such as the library's `section` and `piece`). Its values come from
+// outside, so only text is taken. Like a walk, it is followed only while the app shows a room page;
+// a room without a page, or one the layout doesn't hold, opens nothing (null).
+export function openLocation(
+  command: { room?: unknown; at?: unknown }, pathname: string, search: string, layout: InstituteLayout | null,
+): { pathname: string; search: string } | null {
+  if (pageRoom(pathname) === null || !layout || typeof command.room !== 'string') return null
+  const room = findRoom(layout, command.room)
+  if (!room || !hasPage(room)) return null
+  const given = command.at !== null && typeof command.at === 'object' ? Object.entries(command.at) : []
+  const at = Object.fromEntries(given.filter((entry): entry is [string, string] => typeof entry[1] === 'string'))
+  return roomLocation(room.id, search, at)
 }
 
 // The room to move the character to after the app's page changed: the page's room, when the character

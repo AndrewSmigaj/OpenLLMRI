@@ -4,7 +4,7 @@ kind: paper
 written: here
 authors: [Andrew Smigaj, Claude Anthropic, Grok xAI]
 date: "2025-07"
-status: paper, July 2025
+status: finished paper
 areas: [representation_geometry, word_meaning]
 note: >-
   The method this software grew from. Concept Trajectory Analysis clusters each layer's

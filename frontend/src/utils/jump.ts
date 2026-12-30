@@ -1,8 +1,9 @@
 // How the jump box reads what is typed (APP-4, ROOM-10): a room's name or part of it, its department,
 // or a MUD-style `go <room>`. Names match whole, from the start, or word by word ("ling sim" is the
-// linguistics simulation room). `study <name>` opens the studies room with that study; `lens show
-// <name>` opens a lens of the chosen capture in the observatory, and `lens` lists them, as the lab's
-// command does in the MUD. Pure, so it is unit-tested.
+// linguistics simulation room). `study <name>` opens the studies room with that study; `library
+// <words of a title>` opens the library at the piece the words name; `lens show <name>` opens a lens
+// of the chosen capture in the observatory, and `lens` lists them, as the lab's command does in the
+// MUD. Pure, so it is unit-tested.
 import type { InstituteLayout, InstituteRoom } from '../types/institute'
 import type { LensSummary } from '../types/lens'
 import { hasPage } from './rooms'
@@ -13,6 +14,7 @@ export type Jump =
   | { kind: 'choose'; rooms: InstituteRoom[]; message: string } // more than one room fits equally
   | { kind: 'answer'; message: string } // no page to go to: why
   | { kind: 'study'; room: InstituteRoom; name: string } // the studies room, with the study typed
+  | { kind: 'library'; room: InstituteRoom; name: string } // the library, at the piece the words name
   | { kind: 'lens'; name: string } // that lens of the chosen capture, where it is read; '' lists them
   | { kind: 'build'; room: InstituteRoom } // the lens workshop, with the new-lens panel open
 
@@ -75,6 +77,11 @@ export function readJump(text: string, layout: InstituteLayout): Jump {
   if (study) {
     const room = layout.rooms.find(r => r.opens === 'studies')
     return room ? { kind: 'study', room, name: study[1].trim() } : { kind: 'answer', message: 'The institute has no studies room.' }
+  }
+  const piece = /^library\s+(\S.*)$/.exec(typed) // `library` alone is the room's name, read below
+  if (piece) {
+    const room = layout.rooms.find(r => r.opens === 'library')
+    return room ? { kind: 'library', room, name: piece[1].trim() } : { kind: 'answer', message: 'The institute has no library.' }
   }
 
   const query = stripGo(typed)

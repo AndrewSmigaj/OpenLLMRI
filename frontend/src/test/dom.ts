@@ -12,4 +12,8 @@ class NoResizeObserver {
 const scope = globalThis as { ResizeObserver?: unknown }
 if (!scope.ResizeObserver) scope.ResizeObserver = NoResizeObserver
 
+// A component test stands in for every request it expects (vi.spyOn on the client). One it didn't
+// stand in for fails at once here, so no test's result depends on whether a backend happens to be up.
+globalThis.fetch = () => Promise.reject(new Error('no network in component tests: stand in for this request'))
+
 afterEach(cleanup)

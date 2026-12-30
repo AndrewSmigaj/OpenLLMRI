@@ -1,5 +1,6 @@
-// The jump box (APP-4, ROOM-10): type a room's name, or `go <room>`, and go there; `study <name>` and
-// `lens show <name>` open a study and a lens; `lens build` opens the lens workshop's new-lens panel.
+// The jump box (APP-4, ROOM-10): type a room's name, or `go <room>`, and go there; `study <name>`,
+// `library <words of a title>` and `lens show <name>` open a study, a piece in the library and a lens;
+// `lens build` opens the lens workshop's new-lens panel.
 // Ctrl+K (⌘K) reaches it from anywhere. Suggestions follow the typing and are chosen with the arrow keys and Enter; Enter
 // on the text itself reads it (utils/jump.ts), which also answers for names it can't open. Built to
 // the ARIA combobox pattern, so it reads as one to screen readers.
@@ -83,6 +84,11 @@ export default function JumpBox({ layout }: { layout: InstituteLayout | null }) 
       const query = new URLSearchParams(viewSearch(search))
       query.set('study', jump.name)
       navigate({ pathname: roomPath(jump.room.id), search: `?${query}` })
+      reset()
+      input.current?.blur()
+    }
+    else if (jump.kind === 'library') {
+      navigate(roomLocation(jump.room.id, search, { piece: jump.name })) // the library reads the words as a piece
       reset()
       input.current?.blur()
     }

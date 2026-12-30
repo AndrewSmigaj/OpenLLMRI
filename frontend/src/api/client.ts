@@ -20,6 +20,7 @@ import type { LensNetwork } from '../types/network';
 import type { InstituteLayoutReport, LabPreset, RosterReport } from '../types/institute';
 import type { StudyEntry } from '../types/studies';
 import type { RunSheet, RunSummary, ScenarioSheet, SetEntry, SetSheet } from '../types/simulation';
+import type { Library, PieceSheet, PieceText } from '../types/library';
 
 export const API_BASE_URL = 'http://localhost:8000/api';
 
@@ -505,6 +506,28 @@ class ConceptMriApiClient {
   // One run with its results in the order played
   async getAgentRun(sessionId: string): Promise<RunSheet> {
     return this.request<RunSheet>(`/agent/runs/${encodeURIComponent(sessionId)}`);
+  }
+
+  // --- The library (data/library/): its map and its pieces, read only ---
+
+  // The map (kinds, fields and their areas) and every piece's card
+  async getLibrary(): Promise<Library> {
+    return this.request<Library>('/library');
+  }
+
+  // One piece: its card and its digest
+  async getPiece(pieceId: string): Promise<PieceSheet> {
+    return this.request<PieceSheet>(`/library/${encodeURIComponent(pieceId)}`);
+  }
+
+  // A piece as text: its own markdown file, its source text, or the text taken from its PDF
+  async getPieceText(pieceId: string): Promise<PieceText> {
+    return this.request<PieceText>(`/library/${encodeURIComponent(pieceId)}/text`);
+  }
+
+  // The piece itself, a PDF or a markdown file, for the browser to show
+  pieceFileUrl(pieceId: string): string {
+    return `${this.baseUrl}/library/${encodeURIComponent(pieceId)}/file`;
   }
 
   // --- Background jobs ---

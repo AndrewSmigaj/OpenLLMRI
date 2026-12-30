@@ -4,7 +4,7 @@ import { LAB_REPLY } from '../test/instituteReplies'
 import { DEPARTMENT_ACCENTS, KIND_ACCENTS, NEUTRAL_ACCENT, accentOf } from '../theme/accents'
 import { roomFill } from './instituteMap'
 import { APP_ROOM_NAMES, NOT_BUILT, findRoom, followRoom, goFor, hasPage, locksCapture, observatoryPath, onLab, onWorkshop,
-  pageRoom, readsLens, roomLocation, roomPath, showPath, showView, workshopPath } from './rooms'
+  openLocation, pageRoom, readsLens, roomLocation, roomPath, showPath, showView, workshopPath } from './rooms'
 
 const room = (id: string, extra: Partial<InstituteRoom> = {}): InstituteRoom => ({
   id, name: id, area: [0, 0, 0, 0], summary: '', opens: null, department: null, corridor: false, notes: [], stairs: null, preset: null,
@@ -44,12 +44,18 @@ describe('room pages', () => {
     expect(roomPath('a b')).toBe('/rooms/a%20b')
   })
 
+  it("sets a page's own keys on the way to its room, beside the lens view's state", () => {
+    expect(roomLocation('dept_b', '?session=s1&lens=tank&pick=lounge', { study: 'animals' }))
+      .toEqual({ pathname: '/rooms/dept_b', search: '?session=s1&lens=tank&study=animals' })
+    expect(roomLocation('hall', '', { piece: 'zoom in', section: '' })).toEqual({ pathname: '/rooms/hall', search: '?piece=zoom+in' })
+  })
+
   it("names every app room, and says what builds each room that isn't built yet", () => {
     const kinds: AppRoom[] = ['entrance', 'simulation', 'department', 'lab', 'observatory', 'workshop', 'library', 'studies',
       'meeting', 'cold_storage']
     for (const kind of kinds) expect(APP_ROOM_NAMES[kind]).toBeTruthy()
     const built: AppRoom[] = ['entrance', 'cold_storage', 'studies', 'observatory', 'workshop', 'department', 'lab',
-      'simulation'] // steps 2, 4, 5, 6, 7, 8 and 9
+      'simulation', 'library'] // steps 2, 4, 5, 6, 7, 8, 9 and 10
     for (const kind of built) expect(NOT_BUILT[kind]).toBeUndefined()
     for (const kind of kinds.filter(k => !built.includes(k))) expect(NOT_BUILT[kind]?.when).toBeTruthy()
   })
@@ -194,5 +200,40 @@ describe('moving rooms both ways', () => {
     expect(goFor('/rooms/hall', 'hall')).toBeNull()
     expect(goFor('/rooms/dept_b', null)).toBeNull() // not in the institute, or not connected
     expect(goFor('/layers', 'hall')).toBeNull()
+  })
+})
+
+describe('an open command from the MUD', () => {
+  // a library and a studies room beside the test building's rooms
+  const WITH_LIBRARY: InstituteLayout = { ...LAYOUT, rooms: [...LAYOUT.rooms, room('library', { opens: 'library' })] }
+  const from = (command: { room?: unknown; at?: unknown }, pathname = '/rooms/library', search = '') =>
+    openLocation(command, pathname, search, WITH_LIBRARY)
+
+  it("leads to the room's page at the place it names, keeping the lens view and dropping the page's earlier place", () => {
+    expect(from({ room: 'library', at: { section: 'circuits' } })).toEqual({ pathname: '/rooms/library', search: '?section=circuits' })
+    expect(from({ room: 'library', at: { piece: 'zoom-in-circuits' } }, '/rooms/library', '?session=s1&lens=tank&section=circuits&q=zoom'))
+      .toEqual({ pathname: '/rooms/library', search: '?session=s1&lens=tank&piece=zoom-in-circuits' })
+    expect(from({ room: 'library', at: { q: 'olah 2024' } }, '/rooms/hall')).toEqual({ pathname: '/rooms/library', search: '?q=olah+2024' })
+    expect(from({ room: 'library' })).toEqual({ pathname: '/rooms/library', search: '' }) // no place: the room's page as it opens
+  })
+
+  it('takes only text from the place, since it comes from outside', () => {
+    expect(from({ room: 'library', at: { section: 'circuits', piece: 7, q: null, more: { deep: 'x' } } }))
+      .toEqual({ pathname: '/rooms/library', search: '?section=circuits' })
+    expect(from({ room: 'library', at: 'circuits' })).toEqual({ pathname: '/rooms/library', search: '' })
+  })
+
+  it('does nothing for a room without a page, a room the layout does not hold, or no room named', () => {
+    expect(from({ room: 'lounge', at: { section: 'circuits' } })).toBeNull()
+    expect(from({ room: 'corridor' })).toBeNull()
+    expect(from({ room: 'attic' })).toBeNull()
+    expect(from({ at: { section: 'circuits' } })).toBeNull()
+    expect(from({ room: 7 })).toBeNull()
+    expect(openLocation({ room: 'library' }, '/rooms/library', '', null)).toBeNull() // the layout hasn't loaded
+  })
+
+  it('is not followed on Layers or Build, like a walk', () => {
+    expect(from({ room: 'library', at: { section: 'circuits' } }, '/layers')).toBeNull()
+    expect(from({ room: 'library', at: { section: 'circuits' } }, '/build')).toBeNull()
   })
 })

@@ -12,6 +12,7 @@ import { departmentAccent } from '../../theme/accents'
 import { observatoryPath, workshopPath } from '../../utils/rooms'
 import { lensParts } from '../../utils/studies'
 import { Button } from '../controls'
+import StudyPieces from '../library/StudyPieces'
 
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -104,6 +105,8 @@ export default function StudyDetails({ study, layout, read, marked = null }: Stu
           ) : <p className="text-ink-muted">None yet.</p>}
         </Part>
       </div>
+
+      <StudyPieces studyId={study.id} layout={layout} />
 
       <Part title="Findings">
         {study.findings.length ? <ul className="space-y-1">{study.findings.map(p => <Read key={p} path={p} read={read} />)}</ul>

@@ -23,7 +23,7 @@ import type { RoomContext, RoomEnteredPayload } from '../types/evennia'
 import type { InstituteLayout, LabPresets } from '../types/institute'
 import type { LensSummary } from '../types/lens'
 import { presetHere, presetPage, presetView } from '../utils/labPreset'
-import { followRoom, goFor, roomLocation, showPath, showView } from '../utils/rooms'
+import { followRoom, goFor, openLocation, roomLocation, showPath, showView } from '../utils/rooms'
 import TopBar from '../components/shell/TopBar'
 import TerminalDock from '../components/shell/TerminalDock'
 import type { TypeLine } from '../components/terminal/MUDTerminal'
@@ -82,8 +82,11 @@ export default function MUDApp() {
   const handleOOB = useCallback((cmdname: string, args: unknown[], kwargs: Record<string, unknown>) => {
     if (cmdname === 'room_left') { enter(null); return }
     if (cmdname === 'app_command') {
-      const command = (args[0] || kwargs || {}) as { verb?: string; view?: ShowView }
+      const command = (args[0] || kwargs || {}) as { verb?: string; view?: ShowView; room?: unknown; at?: unknown }
       if (command.verb === 'show' && command.view) show(command.view)
+      // `open`: a room's page at a place in it (the library's section or piece, set from the MUD)
+      const place = command.verb === 'open' ? openLocation(command, window.location.pathname, window.location.search, layout) : null
+      if (place) navigate(place, { state: { walked: true } satisfies Arrival })
       return
     }
     if (cmdname !== 'room_entered') return

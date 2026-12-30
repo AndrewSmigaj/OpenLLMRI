@@ -62,11 +62,13 @@ def piece_text(piece_id: str) -> Dict[str, Any]:
 
 @router.get("/library/{piece_id}/file")
 def piece_file(piece_id: str) -> FileResponse:
-    """The piece itself, a PDF or a markdown file, to be shown in the page."""
+    """The piece itself, a PDF or a markdown file, to be shown in the page; saved from the browser's
+    reader, it takes the piece's name."""
     from services.library import FILE_TYPES
     from services.library import piece_file as file_of
 
     file = file_of(_piece(piece_id))
     if file is None:
         raise HTTPException(status_code=404, detail=f"The library holds no file for {piece_id!r}")
-    return FileResponse(file, media_type=FILE_TYPES[file.suffix])
+    return FileResponse(file, media_type=FILE_TYPES[file.suffix], filename=f"{piece_id}{file.suffix}",
+                        content_disposition_type="inline")

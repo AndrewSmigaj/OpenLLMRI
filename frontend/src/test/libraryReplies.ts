@@ -171,7 +171,7 @@ export const LIBRARY_REPLY: Library = {
     "Grok xAI"
    ],
    "date": "2025-07",
-   "status": "paper, July 2025",
+   "status": "finished paper",
    "areas": [
     "representation_geometry",
     "word_meaning"

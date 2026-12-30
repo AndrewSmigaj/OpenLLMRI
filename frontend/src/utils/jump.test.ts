@@ -122,6 +122,16 @@ describe('reading the jump box', () => {
     expect(goesTo('lens workshop')).toBe('lens_workshop') // a room whose name starts with "lens" still opens
   })
 
+  it('opens the library at a piece for library <words>, and the room for its name alone', () => {
+    const withLibrary = { ...LAYOUT, rooms: [...LAYOUT.rooms, room('library', 'Library', { opens: 'library' })] }
+    expect(readJump('library Zoom In', withLibrary)).toMatchObject({ kind: 'library', name: 'zoom in' })
+    const piece = readJump('library  induction heads ', withLibrary)
+    expect(piece.kind === 'library' && [piece.room.id, piece.name]).toEqual(['library', 'induction heads'])
+    expect(readJump('library', withLibrary)).toMatchObject({ kind: 'room', room: { id: 'library' } })
+    expect(readJump('go library', withLibrary)).toMatchObject({ kind: 'room', room: { id: 'library' } })
+    expect(readJump('library zoom', LAYOUT)).toEqual({ kind: 'answer', message: 'The institute has no library.' })
+  })
+
   it('reads nothing from an empty box', () => {
     expect(readJump('   ', LAYOUT)).toEqual({ kind: 'none' })
     expect(suggestRooms('', LAYOUT)).toEqual([])

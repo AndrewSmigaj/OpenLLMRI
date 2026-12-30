@@ -51,23 +51,24 @@ the browser's log for `net::ERR_` before it is read as the app's. Pictures go in
 
 ## State
 
-Approved and started on 2026-12-29. Steps 0 to 3 are done: the design is settled on real
+Approved and started on 2026-12-29. Steps 0 to 4 are done: the design is settled on real
 files, the first shelf is written (`data/library/library.yaml` and twelve files in
 `data/library/pieces/`), the backend reads it and serves it by four read-only routes
 (`GET /api/library`, `/api/library/<id>`, `/api/library/<id>/text`, `/api/library/<id>/file`),
-and the page's rules are written and tested (`frontend/src/utils/library.ts`). Nothing a
-reader sees has changed yet: the library's page is still the placeholder, and the MUD is as
-it was.
+and the library has its page in the app (`/rooms/library`), with the jump box's `library
+<words>`, the line on a study's panel and the shell's `open` command. The first pictures are
+in `screens/new-app/library/` (`original/` and `new/`). The MUD is as it was: its library is
+still a room with one line of description.
 
 ## In flight
 
-Step 4, the page: `pages/Library.tsx` with its parts in `components/library/` (the list of
-sections, the map, a piece's card, a piece opened), the hooks and the client's calls, the
-markdown reader shared with the studies room (`components/reading/Markdown.tsx`), the room
-page's `library` branch and the placeholder's line removed, the jump box's `library <words>`,
-the line on a study's panel, and the shell's `open` command through a pure rule in
-`utils/rooms.ts`. Then its tests by the check decision, and the first pictures at both sizes
-beside the placeholder.
+Step 5, the MUD's library: Andrew's answer to L86 (the commands' names) is read again first.
+Then the room's class with its own command set and hint, the four commands reading through
+the backend's routes as the lab's lens command does, each telling the app what to show with
+the `open` command (`app_command=[{"verb": "open", "room": "library", "at": {...}}]`), the
+class given to the room by the institute's build, and a test file of its own with the backend
+stood in for by replies copied from the real routes. Then the MUD's static gate, and live as
+a guest with the containers up.
 
 ## Check decisions
 
@@ -89,7 +90,7 @@ Written before any code, from the plan's table.
 - [x] 1. The first shelf: the map and the twelve pieces with their digests
 - [x] 2. The backend's reader and its four read-only routes
 - [x] 3. The page's rules
-- [ ] 4. The page, the shared reader, the jump, the study's line, the shell's `open` command
+- [x] 4. The page, the shared reader, the jump, the study's line, the shell's `open` command
 - [ ] 5. The MUD's library
 - [ ] 6. The walk and the records
 
@@ -319,3 +320,110 @@ Claude's particulars, for the report:
 - Dates are written as "10 March 2020", "July 2025" or "2022", by how much the card gives.
 
 Not tested, and why: nothing drawn, since the page comes in step 4.
+
+### 2026-12-29 16:43: step 4, the page
+
+Built, in the app:
+
+- `pages/Library.tsx`, with its parts in `components/library/`: the list of sections on the
+  left (a search, Everything, Written here, each field's areas with their counts), the map
+  shown with nothing chosen (what was written here, then each field with a tile for each
+  area), a piece's card in a list, and a piece opened (its card, its digest, then the piece
+  itself when the library holds it).
+- `hooks/useLibrary.ts` and four calls in `api/client.ts`.
+- `components/reading/Markdown.tsx`: the drawing of markdown, moved out of the studies room's
+  note reader, which now uses it. What the studies room shows is unchanged, and its tests
+  were not touched.
+- `pages/RoomPage.tsx` opens the page for the library, and `utils/rooms.ts` no longer lists
+  the library among the rooms not built.
+- The jump box: `library` followed by words of a title opens the library at that piece
+  (`utils/jump.ts`, and a five-line branch in `components/shell/JumpBox.tsx`).
+- A study's panel names the pieces written from it, each a link into the library
+  (`components/library/StudyPieces.tsx`, one line in `components/studies/StudyDetails.tsx`).
+- The shell's `open` command (`pages/MUDApp.tsx`, through the pure rule `openLocation` in
+  `utils/rooms.ts`): the MUD can open a room's page at a place in it. Like a walk, it is
+  followed only while the app shows a room page, and it does nothing for a room without a
+  page. `roomLocation` gained an optional third argument that sets a page's own keys.
+
+How a typed name is read: the jump box sends the words in the address's `piece` key. The page
+looks for the piece with that id, or the only piece the words narrow to, and then writes the
+piece's id into the address. Words that fit several pieces, or none, become a search, so the
+page shows what fits.
+
+Checks:
+
+- 18 new tests: 12 of the page on the backend's real replies (`pages/Library.test.tsx`), 5 of
+  the rooms' rules and 1 of the jump's. Two were shown to fail with their rule taken out (an
+  `open` command naming a room without a page; words that fit two pieces becoming a search)
+  and to pass with it put back.
+- Two existing tests changed because the library is no longer a placeholder: the list of
+  rooms built gained the library, and the test of a room not yet built now uses a meeting
+  room.
+- One of the new tests' own expectations was wrong at first (two area names typed from
+  memory, not the map's); the expectation was corrected.
+- `tsc` and `eslint` clean; the app's whole suite at 748 tests in 66 files, all passing.
+- The first pictures, at 1600 by 900 and 1280 by 800, each looked at: the placeholder before
+  (`screens/new-app/library/original/`), and the page built (`new/`): nothing chosen, a
+  section, a search, a piece written elsewhere, both papers' cards, both papers in the
+  reader, and the study's panel with its line. The placeholder's pictures were taken by
+  putting the placeholder's two lines back for a minute and restoring the files after
+  (checked by their checksums).
+
+What the first pictures showed, and what was mended:
+
+- The reader's frame was taller than the visible part of the room, so a paper had two scroll
+  bars. The frame now takes the height of the shelf it is read in (the shelf is a size
+  container): 446 pixels in a shelf of 574 at the larger size, 371 in 499 at the smaller,
+  with the terminal open.
+- The PDF viewer's own side panel took a quarter of the frame. The frame's address now asks
+  the viewer for the page fitted to the width with the panel closed.
+- A paper is below its digest, a long way down. A button beside Back goes down to it.
+- An area's count wrapped under its name on one tile; it no longer does.
+- The 2025 paper's status repeated its kind and date ("paper, July 2025"); its card now says
+  "finished paper". The fixture was copied again from the backend by its script, and differs
+  by that line alone.
+- The file route now names the file for a save from the reader (`<piece id>.pdf`, still shown
+  in the page and not downloaded); its test says so. The backend was restarted whole.
+
+Claude's particulars, for the report:
+
+- The plan's list of files left out `components/shell/JumpBox.tsx`. The `library` jump it
+  describes needs a branch there (five lines, beside the study jump's), so the file was
+  changed for that alone.
+- The shared set-up of the component tests (`test/dom.ts`) now refuses the network: a request
+  a test did not stand in for fails at once. It was added because a study's panel now asks
+  for the library, and no test's result should depend on whether a backend is up. Every
+  earlier test passes with it.
+- With nothing chosen the page shows the map, not a list of everything.
+- A search narrows over every section, and the section chosen shows again when the box is
+  emptied.
+- The Back button on a piece says where it goes: to what fits the search, to the section, or
+  to the map.
+- A piece's card shows every author; a list's line shows three and how many more.
+- A paper's reader has a button that goes down to it, and its frame asks the PDF viewer for
+  the page fitted to the width with the side panel closed.
+- A study's line is titled "In the library" and shows nothing for a study with no piece.
+- An `open` command is not followed on Layers or Build, as a walk is not.
+
+Not tested, and why:
+
+- A piece kept as markdown is tested on a piece made from a real one (the preprint's card
+  with a markdown file, and the real text reply's shape), because no piece on the first shelf
+  is kept as markdown. The walk cannot open one either.
+- The `open` command's three lines in the shell are not unit-tested (the rule they call is);
+  they are read live in step 5, when the MUD sends the command.
+- Nothing in the browser beyond the pictures: the walk is step 6.
+
+Suggestions, not built:
+
+- The room's one line under its name still says the library holds what the institute writes.
+  The shelf is wider now; the line is in the layout file, and the rooms' descriptions are the
+  next step of the new app.
+- The library could open with the terminal folded, as the observatory does, unless it was
+  walked into: at the smaller size a paper's reader is 371 pixels high with the terminal
+  open.
+- The picture of the preprint in the reader shows its first page, which prints its author's
+  address. It stays in `screens/` and is left off the pictures page; the earlier paper's
+  reader is shown there instead.
+- Two older places build a room's address by hand where `roomLocation` now takes the keys
+  (the simulation room's study link and the jump box's study branch).

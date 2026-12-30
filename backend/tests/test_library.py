@@ -170,7 +170,8 @@ def test_the_file_route_answers_with_the_pdfs_own_bytes_and_type(client: TestCli
         served = client.get(f"/api/library/{piece_id}/file")
         assert served.status_code == 200 and served.headers["content-type"] == "application/pdf"
         assert served.content == (config.PROJECT_ROOT / named).read_bytes() and served.content.startswith(b"%PDF")
-        assert "content-disposition" not in served.headers  # shown in the page, not downloaded
+        # shown in the page, not downloaded; saved from the browser's reader, it takes the piece's name
+        assert served.headers["content-disposition"] == f'inline; filename="{piece_id}.pdf"'
     assert client.get(f"/api/library/{ARTICLE}/file").status_code == 404  # held as a digest and links
 
 

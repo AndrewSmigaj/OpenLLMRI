@@ -104,16 +104,16 @@ const where = () => screen.getByTestId('where').textContent
 
 describe('room pages', () => {
   it("frames a room that isn't built yet with its header, and says what builds it", () => {
-    // the lounge's place given to a library of the department: a kind of room still to build
+    // the lounge's place given to a meeting room of the department: a kind of room still to build
     const rooms = LAYOUT.rooms.map(r => (r.id === 'lounge'
-      ? room('ling_library', 'Library', r.area, { opens: 'library', department: 'ling' }) : r))
-    renderAt('/rooms/ling_library?session=s1&lens=tank',
+      ? room('ling_meeting', 'Meeting room', r.area, { opens: 'meeting', department: 'ling' }) : r))
+    renderAt('/rooms/ling_meeting?session=s1&lens=tank',
       { ...SHELL, institute: { report: { layout: { ...LAYOUT, rooms }, problems: [], error: null }, failed: '' } })
-    expect(screen.getByRole('heading', { level: 1, name: 'Library' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Meeting room' })).toBeTruthy()
     expect(screen.getByText('Linguistics', { selector: 'span' })).toBeTruthy() // its department
-    expect(screen.getByText('What the library is for.')).toBeTruthy()
+    expect(screen.getByText('What the meeting room is for.')).toBeTruthy()
     expect(screen.getByText('Placeholder')).toBeTruthy()
-    expect(screen.getByText("This room isn't built yet: it comes with step 10 of the new app.")).toBeTruthy()
+    expect(screen.getByText("This room isn't built yet: it comes with the AI scientists' meetings (slice 11).")).toBeTruthy()
   })
 
   it("answers for a room in the MUD only and for an id the layout doesn't hold", () => {
