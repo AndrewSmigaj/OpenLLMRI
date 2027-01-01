@@ -33,8 +33,7 @@ export default function ColdStorage({ layout, roomId, report, failed }: ColdStor
             className="w-64 rounded-control border border-line bg-surface px-2 py-1 text-sm text-ink" />
         </label>
         <p className="text-xs text-ink-muted">
-          {here.length} here. Each department's scientists on duty stand in its own room; waking anyone comes with
-          their minds.
+          {here.length} here. Each department's scientists on duty stand in its own room.
         </p>
       </div>
       {report.problems.length > 0 && (

@@ -374,6 +374,18 @@ async (page) => {
       await shot(size, up ? 'lab-mud-up' : 'lab-mud-closed')
     })
 
+    await check(size, `the lab (${mud}): every chip of the strip of layers shows its whole label`, async () => {
+      await page.goto(`${APP}/rooms/${LAB}`)
+      await at(`/rooms/${LAB}?${OWN}`, "the lab's own view did not open", 20000)
+      await reads()
+      const strip = page.getByRole('navigation', { name: 'Layers' })
+      expect(await strip.getByRole('button').count() === 25, 'the strip is not 24 layers and the output')
+      const cut = await strip.getByRole('button').evaluateAll(chips => chips
+        .filter(chip => chip.scrollWidth > chip.clientWidth)
+        .map(chip => `${chip.title} (${chip.scrollWidth} px of text in ${chip.clientWidth})`))
+      expect(cut.length === 0, `cut short: ${cut.join(', ')}`)
+    })
+
     await check(size, `the lab (${mud}): another capture's view is replaced by the lab's own; another lens of its capture is kept`, async () => {
       await page.goto(`${APP}/rooms/${LAB}?${OTHER}&color=register`)
       await at(`/rooms/${LAB}?${OWN}`, "another capture's view was not replaced", 20000)

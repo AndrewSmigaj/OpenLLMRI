@@ -190,7 +190,7 @@ async (page) => {
         same(await rowsOf(library()), e.sets, 'the sets')
         // what the room says of its own shelf comes once the studies have, as the marks do
         const says = !e.department ? `a researcher enters ${world.title} from here`
-          : e.own ? `What ${e.department}'s studies name comes first` : `No study of ${e.department} names a scenario set or an agent run yet`
+          : e.own ? `The sets and runs that ${e.department}'s studies use come first` : `No study of ${e.department} uses a scenario set or an agent run yet`
         const said = async () => norm(await shelf().getByRole('region', { name: 'Playing here' }).innerText())
         await until(async () => (await said()).includes(says), async () => `the room does not say "${says}": ${(await said()).slice(0, 220)}`)
         expect(e.department || /Placeholder/i.test(await said()), 'a public room does not say public play is a placeholder')
@@ -467,7 +467,7 @@ async (page) => {
       await inRoom(target.name)
       await until(() => path() === `/rooms/${target.id}`, () => `in ${target.name} the app is at ${where()}`)
       expect(!(await folded()), "walked into through the terminal, the department's room folded it")
-      await seen(shelf().getByText(new RegExp(`No study of ${expected[target.id].department} names a scenario set or an agent run yet`)), 'the room does not say its department has none')
+      await seen(shelf().getByText(new RegExp(`No study of ${expected[target.id].department} uses a scenario set or an agent run yet`)), 'the room does not say its department has none')
       await shot(size, 'guest-department-room')
     })
   }

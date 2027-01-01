@@ -7,9 +7,10 @@ new-app-step-11.md (each room's report)
 
 **Status: in progress.** This file is written as the step goes. So far it holds step 0 (the
 table, the gaps, the one table of actions for agents, and the faults with a verdict each),
-step 1 (the missing lines, as first run), step 2 (the whole run), step 3 (the mends) and
-step 4 (every room pictured). The cold reader's list, what was not tested over the whole step
-and the route for Andrew's walk come with their steps.
+step 1 (the missing lines, as first run), step 2 (the whole run), step 3 (the mends),
+step 4 (every room pictured) and step 5 (the cold reader, its list with a verdict on each
+point, and the five small mends that followed). What was not tested over the whole step and
+the route for Andrew's walk come with the records, the next step.
 
 ## The table: every checklist line, its room and its check
 
@@ -417,6 +418,149 @@ three rows.
   both sizes in about four minutes. Run at the end of any step that changes a screen, it
   would keep one known folder current, where today each room's step keeps its own.
 
+## Step 5: the cold reader
+
+Andrew allowed one reader that has never seen the app (his answer to L96): one agent on Opus,
+once, reading cold. Its gate has no threshold. It returns a list, and Claude gives a verdict
+on every point. The setup, written before the reader started, the list as returned and the
+table of verdicts are `docs/testing/critics/whole-app-cold-reader.md`.
+
+### What the reader was given, and what it cost
+
+- **Given:** 46 pictures, the 23 rooms at 1600 by 900 and at 1280 by 800, as step 4 left
+  them; one sentence on what the software is for; that it reads as someone who knows the
+  field and has never seen the app; the files' names in walking order. No guide, no code, no
+  documents.
+- **Not given:** the library as it opens (it names Andrew; the reader got the library on its
+  section Circuits), and the two old pages, Layers and Build, which are frozen and go at the
+  retirement. Leaving the old pages out was Claude's choice.
+- **What it did:** 46 reads of pictures and no other tool call, in about five minutes.
+- **Tokens,** summed from the agent's own record: 0.17 million new (137 thousand read in, 34
+  thousand written) and 2.1 million read again from the cache, over 24 requests. The estimate
+  given beforehand was 0.3 to 0.6 million.
+
+### Its list, with a verdict each
+
+The reader returned 48 points and named the ten it thinks matter most. Each was checked
+against the pictures, the pages' code, and where it doubted a number, the backend's replies.
+
+| Verdict | Points | Which |
+|---|---|---|
+| A small fault, mended in this round | 5 | the strip's last chip at 1280; the simulation rooms' opening sentences; the sentence of a department's simulation room; the lab's greyed capture picker; the cold storage room's repeated line |
+| A question for Andrew: it would change a screen | 3, on one card (L98) | the names on the entrance hall's map cannot be read at 1280; no page says what the MUD is; rooms without a page, and a department's page, do not list their doors |
+| Parked, with where its note goes | 10 | the rooms' texts and the roster's cards, which this plan does not open; the old pages' words, for the retirement; overlapping labels in the 3-D view, which is not a small mend |
+| Known already | 7 | among them the note above the 3-D picture at 1280 (L97.2), the meeting room's placeholder, and Discordant studies empty until its roster is decided |
+| Not a fault, with why | 23 | among them lists the reader saw cut by the terminal, and counts it doubted |
+
+Two checks are worth their own lines:
+
+- **The lists the reader saw cut by the terminal are not cut.** Each is a scrolling area of
+  its own that ends above the terminal and reaches its last line (five rooms at both sizes,
+  `.playwright-mcp/scroll-probe.js`). A still picture cannot show that.
+- **The counts it doubted are the backend's own:** 32 validated lenses of all kinds on the
+  tank capture; the agent runs' numbers of right and wrong; two studies of single words that
+  are two studies.
+
+What the reader did not raise and step 4 had seen: nothing. Everything in step 4's list of
+what is not right yet came back in the reader's.
+
+### The five mends
+
+Each has a test written first and seen to fail, by L95's rule.
+
+| What was wrong | Now | File | The test that failed first |
+|---|---|---|---|
+| At 1280 the last chip of the strip of layers read "Outp", in the observatory and the polysemy lab | A chip is never narrower than its label; the layers' chips each give a little, and the last reads "Output" | `components/observatory/FlowsPanel.tsx` | a new line in each of `observatory.js` and `departments.js`: "cut short: Output (31 px of text in 24)" at 1280 |
+| A simulation room opened with "Researchers play scenarios and have the agent play them; visitors list the library there and watch.", "The shelf lists everything either way." and "…from here, with the line on its sheet." | "A researcher plays a scenario there, or has the agent play it; a visitor can list the scenarios there and watch the agent.", "The lists below can be read either way." and "…from here: choose it below for the line to type." | `pages/SimulationRoom.tsx` | `SimulationRoom.test.tsx`: the new words not found |
+| A department's simulation room said "What Linguistics's studies name comes first, marked with the study.", which the reader could not parse | "The sets and runs that Linguistics's studies use come first, each marked with its study." With none: "No study of … uses a scenario set or an agent run yet, so the lists below are the whole library." | `pages/SimulationRoom.tsx` | `SimulationRoom.test.tsx`: two tests, the new words not found |
+| In the lab the Capture picker is greyed and nothing said why | Its hint ends "A lab keeps its capture: it cannot be changed here." | `components/shell/LensPickers.tsx` | `LensPickers.test.tsx`: the hint held only the capture's name |
+| The cold storage room said twice that waking comes with the scientists' minds: in the room's own line and beside the search box | The line beside the search box ends after "…stand in its own room." | `pages/ColdStorage.tsx` | `rooms.test.tsx`: the shorter line not found |
+
+The ten rooms the mends show in were pictured again at both sizes and each changed place was
+looked at beside its picture from before. The pairs are on the page "New app pictures", in
+its first section.
+
+**Taken back:** the first wording of the simulation room's first sentence said "the MUD
+terminal below". Five walks find the terminal's own line by those two words, so the sentence
+keeps "the terminal below" and no walk was changed for it.
+
+**A walk's words followed the mend:** two lines of `simulation.js` looked for the old
+sentence of a department's simulation room. They failed after the mend, for that reason alone,
+and now look for the new one.
+
+### The checks, after the mends
+
+| Check | Result |
+|---|---|
+| Types and lint | clean |
+| The app's unit tests | 768 pass in 70 files: the 767 of step 3 and one new, for the picker's hint |
+| The build | 3,078.47 kB, 944.82 kB compressed |
+| `simulation.js` | 24 of 24 at both sizes, once its two lines looked for the new sentence (19 of 24 at each size before that) |
+| `departments.js` | 38 of 38 at both sizes, with its new line on the lab's strip |
+| `library.js` | 18 of 18 at both sizes |
+| `descriptions.js` | 31 of 31 at both sizes |
+| `institute.js` | 62 of 62 at 1600. At 1280, 60 of 62 on the first pass: two lines on what is off for a visitor, which both passed run alone; 62 of 62 on the second pass |
+| `workshop.js` | 53 of 53 at 1280 and 51 of 51 at 1600 |
+| `observatory.js` | 66 of 66 at 1600, on a calm machine. At 1280, 64 of 66 in one pass on a machine that was stalling (below); each of the two lines passed run alone |
+
+The backend and the MUD were not changed, and their suites were not run again.
+
+**The machine during the observatory's pass at 1280.** Other sessions were busy, and Windows
+itself was short of memory: its drive C: had about 75 requests queued, and WSL's disk and swap
+are files on that drive. Two lines failed. One, on the attention row, passed when run alone.
+The other asks the backend for an agent run's items, a reply of 40 MB, and timed out at 30
+seconds, twice. Measured: the backend gives that reply in 0.5 to 0.8 seconds to `curl`; the
+same request through the browser tool took over two minutes, because the tool's own process,
+eleven days old, was reading its memory back from swap. The line passed alone once the machine
+was calm. Neither failure is the app's.
+
+### Seen while picturing, not a fault of the app's pages
+
+At 1600, three pictures caught the terminal at "connecting" twice running, after about forty
+page loads in six minutes with the machine's load at 11 to 15 from other sessions. The MUD's
+port answered throughout, and a minute's pause put it right. The cause was not looked for:
+the MUD is closed in this plan. It is recorded so that a later run that shows the same has
+somewhere to start.
+
+### Particulars of Claude's, for Andrew's look
+
+- The two old pages were left out of what the reader was given.
+- The reader was told it reads as someone who knows the field.
+- A chip's least width is its label's, with two pixels of padding either side.
+- The words of the four reworded sentences, and of the picker's hint.
+- A fault the reader found is a small mend only when it changes no screen by design; the
+  three that would are on the card.
+
+### Not tested in this step, and why
+
+- **A second reader.** The answer to L96 allows one, once. The mended sentences were not read
+  by anyone but Claude.
+- **A reader new to the field.** This one was told it knows the field; someone who does not
+  would stop at more words.
+- **Anything that moves.** The reader had still pictures: no hover, no scrolling, no typing
+  in the terminal. Its points about cut lists come from that.
+- **The old pages, and the library as it opens,** were not among its pictures.
+- **A researcher's view.** Live checks never log in as a researcher.
+- **The picker's hint in a picture.** It shows on hover; its unit test checks the words.
+- **The MUD's scripted-bot smoke.** The mends are in the app; the MUD is not touched.
+
+### Suggestions from this step (each waits for a decision)
+
+- A one-line key for the map's colours in the entrance hall.
+- The layout file's path moved from under the map into the export buttons' hint.
+- A MUD welcome screen that fits the terminal's width in the app, and a line in the terminal
+  that says nobody is logged in. Both are in the MUD, which is closed.
+- A hint on "right" in a run's counts: right against what.
+- Labels in the 3-D view that do not lie over each other. Not small; no step has it yet.
+- The old pages' summary words ("499 probes", "5 hierarchical clusters/layer") go with the
+  pages at the retirement.
+- Plan words such as "(slice 11)" come off the pages when the rooms' texts are next opened.
+- Hints on the roster's "kept" and "our label" badges.
+- `tank-k6-n20-parity`, an older lens on no list, joins the old data suggested for removal.
+- The layout's line for a public simulation room says visitors play Winter Survival, while
+  the page says public play comes later: one of the two should give, when the rooms' texts
+  are next opened.
+
 ## Lines that go with the old pages
 
 For step 13's list. These walk lines are about Layers or Build and go when the pages go:
@@ -474,7 +618,7 @@ each with a failing test first.
 | The bar cuts a long room's name at both sizes | the simulation rooms' step; the new walk's page line for the mechanistic interpretability simulation room fails on it at both sizes, at 1600 with room beside the name | mended in step 3 with the one above: the same bar |
 | At 1280, with a visitor's chip, the bar's last label is cut at the window's edge | the departments' step; the new walk's line for a visitor's bar fails on it in the lens workshop (16 px past the window) | mended in step 3 with the one above |
 | In the lens workshop at 1280 the axes chart's title is cut, and a tuned lens's legend lies over the layer names | the workshop's step | mended in step 3, pictured before and after |
-| At 1280 the last chip of the strip of layers reads "Outp" for "Output", in the observatory and the polysemy lab | step 4's pictures | small, and in the room's own file: mended in this plan by L95, in one round after the cold reader's list, with a walk line written first. Not mended in step 4, which opens no code |
+| At 1280 the last chip of the strip of layers reads "Outp" for "Output", in the observatory and the polysemy lab | step 4's pictures | mended in step 5, in the round after the cold reader's list, with a walk line written first in each of the two rooms; pictured before and after |
 | At 1280 the 3-D view's header line is cut short | the designed-values plan | not a mend: the note is the part written to give way, and leaving it out takes it off the line. On Andrew's card (L97.2) |
 | The terminal connects twice on a page opened fresh | the departments' step; the new walk's line counts three connections opened and two left open, at both sizes | mended in step 3: the cause found by reading was shown by a unit test that failed first |
 | The list of lenses is slow once after leaving the observatory at once | the workshop's step | measured in step 3: the wait is the browser's queue behind the left room's requests, under two seconds today. Not a small mend. On Andrew's card (L97.3) |

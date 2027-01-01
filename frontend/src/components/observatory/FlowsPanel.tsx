@@ -69,7 +69,8 @@ function Status({ state, height, width }: { state: LensFlowsState; height: numbe
 }
 
 // The overview strip: one cell per column (each layer, then the output), the ones in view marked; a
-// click brings that layer into view
+// click brings that layer into view. The cells share the strip's width, and none is narrower than its
+// label: in a tight strip the layers give a little so that "Output" reads whole
 function Strip({ columns, first, shown, onPick }: { columns: string[]; first: number; shown: number; onPick: (column: number) => void }) {
   return (
     <div className="flex min-w-0 flex-1 gap-px" role="navigation" aria-label="Layers">
@@ -78,7 +79,7 @@ function Strip({ columns, first, shown, onPick }: { columns: string[]; first: nu
         return (
           <button key={label} type="button" onClick={() => onPick(i)} title={label} aria-label={`Go to ${label}`}
             aria-current={inView ? 'true' : undefined}
-            className={`h-4 min-w-0 flex-1 overflow-hidden rounded-sm text-[9px] leading-4 ${inView
+            className={`h-4 min-w-fit flex-1 overflow-hidden rounded-sm px-0.5 text-[9px] leading-4 ${inView
               ? 'bg-accent text-on-accent' : 'bg-line text-ink-muted hover:bg-line-soft'}`}>
             {label.replace(/^L/, '')}
           </button>

@@ -246,17 +246,23 @@ it was planned, each as recommended: go ahead (L94), mend the small faults in th
 (L95), and one agent on Opus reads the app from its pictures, once (L96). The run log is
 `docs/new-app-step-12.md` [APP-1, APP-6, ORDER-6].
 
-**Its first five steps are done** (2027-01-01): the table, the missing lines, the whole run,
-the mends, and a picture of each room. Six small faults are mended, each with a test written first: the bar along the
+**Its first six steps are done** (2027-01-01): the table, the missing lines, the whole run,
+the mends, a picture of each room, and the cold reader. Six small faults were mended in the third step, each with a test written first: the bar along the
 top at 1280, the terminal's second connection, a board's dates, two charts of the lens
 workshop and two lines of the skills. After them six of the seven walks pass whole at both
 window sizes; the observatory's passes whole at 1600 and, at 1280, line by line over two
 passes on a loaded machine. Three things that are more than a small mend wait for Andrew on one card (L97), and
 hold nothing up. Each of the 23 rooms is pictured at both window sizes, the old Layers and
 Build pages beside the rooms that replace them, as the first section of the page "New app
-pictures". One more small fault shows there (at 1280 the strip of layers ends in a cut chip);
-it is mended with whatever the cold reader's list confirms. Next are the cold reader, the
-records and his own walk [APP-39].
+pictures". The cold reader, one agent on Opus, read those pictures once with no guide and
+listed 48 points; each has a verdict in `docs/testing/critics/whole-app-cold-reader.md`. Five
+were small faults and are mended, each with a test written first: the strip of layers' last
+chip at 1280 (seen in the pictures before the reader ran), four sentences of the simulation
+rooms, the hint on the lab's greyed capture picker, and a line the cold storage room said
+twice. Three would change a screen and wait for Andrew on a second card (L98): the size of
+the names on the entrance hall's map, one line that says what the MUD is, and doors as links
+on every room's page. All seven walks were run again on the mended code at both window sizes.
+Next are the records and his own walk [APP-39].
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -2548,6 +2554,10 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2027-01-01:** the walk's cold reader ran (one agent on Opus, once, from 46 pictures):
+  48 points, a verdict on each, five small faults mended with tests first, and three
+  questions put to Andrew on one card (L98). Critic log
+  `docs/testing/critics/whole-app-cold-reader.md` [APP-39].
 - **2026-12-31:** Andrew's answers on the walk's three cards, each as recommended: it goes
   ahead as planned (L94), the small faults it finds are mended in the same step (L95), and
   one agent on Opus reads the app from its pictures, once (L96). The step is started: run

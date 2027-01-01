@@ -149,6 +149,63 @@ the app that talks to the backend, and every place that uses it, so it is not a 
 - ( ) Not at all: a wait of under two seconds is fine
 - ( ) Other
 
+### L98. A reader new to the app found three things that would change a screen: what should be done with each? [Open]
+
+One agent read a picture of each room at both window sizes, with no guide, and listed 48 things
+that confused it or looked wrong (the cold reader of L96). Each point was checked against the
+app. Five were small faults and are mended: the last chip of the strip of layers reads "Output"
+at the smaller window size; the sentences at the top of a simulation room are said plainly, in
+the public rooms and in a department's; the greyed capture picker in the lab says why it is
+greyed; and the cold storage room no longer says one thing twice. Most of the other points are
+not faults, or were known. Three would change what a screen shows, so each is yours to decide.
+None of them holds up the walk. The whole list, with the check and the verdict on each point,
+is in `docs/testing/critics/whole-app-cold-reader.md`.
+
+Status: waiting for a decision [APP-39].
+
+#### L98.1. Should the room names on the entrance hall's map be large enough to read? [Open]
+
+The map is drawn to fit the height left above the terminal, so that the whole building shows
+without scrolling. Measured on 2027-01-01: at 1280 by 800 the map shows 528 pixels wide in a
+pane of 928, and its room names are drawn 5.6 pixels tall; at 1600 by 900 they are 6.9. The
+reader could not read them. Drawn across the pane's full width, the names would be 9.8 pixels
+tall at 1280 and 13.2 at 1600, and the lower part of the building would be reached by
+scrolling.
+
+<!-- picture: l98-map-1280.png | The entrance hall's map as it shows in a window of 1280 by 800, at its own size: 23 rooms in a drawing 528 pixels wide, each with its name in letters under 6 pixels tall. The departments along the top are tinted blue, lavender, green and pink; the visitors' rooms along the bottom are cream. | wide -->
+
+- ( ) Draw the map across the pane's full width, and let the pane scroll when the building does not fit (recommended)
+- ( ) Keep the whole building in sight, with the names as small as they are
+- ( ) Other
+
+#### L98.2. Should the entrance hall say once what the MUD is? [Open]
+
+The bar along the top says "MUD", the terminal is headed "MUD terminal", and some rooms say
+they are "a place in the MUD". No page says what that is: that the institute is also a text
+world, and that the terminal along the bottom walks the same rooms. It is among the ten points
+the reader thought would trouble a newcomer most.
+
+- ( ) One line in the entrance hall, above the map: "The institute is also a text world, a MUD. The terminal below walks these same rooms: type connect guest to look around." (recommended)
+- ( ) Leave it as it is
+- ( ) Other
+
+#### L98.3. Should every room's page list its doors, as links? [Open]
+
+A department's page lists the doors to its own rooms, and not the door back to its corridor.
+The lounge, the two corridors and the scaffold studio have no page: the app shows the room's
+description and a link to the map, with no doors. So nobody can walk from room to room by links
+alone. The way on is the map in the entrance hall, or the terminal. With every door listed, the
+three rooms that give their whole screen to the work (the observatory, the lens workshop and
+the polysemy lab) would have theirs in a small menu on the room's name in the bar.
+
+<!-- picture: l98-lounge.png | The lounge in the app: the room's description, the line "The lounge is a place in the MUD, with no page in the app.", and one link, "The map, in the entrance hall". No door is listed. | wide -->
+
+<!-- picture: l98-doors.png | The left side of the Alignment department's page: its studies and boards, then "Doors" with one link, to the Alignment simulation room. The door back to the department corridor is not listed. -->
+
+- ( ) Yes: every room's page lists all its doors as links, the rooms without a page included (recommended)
+- ( ) Leave it: the map in the entrance hall is the way between rooms
+- ( ) Other
+
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -2670,6 +2727,15 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2027-01-01:** one agent on Opus read the whole app cold, from a picture of each room at
+  both window sizes (the walk's step 5, by the answer to L96), and listed 48 points. Each was
+  checked against the app, and the list with its verdicts is
+  `docs/testing/critics/whole-app-cold-reader.md`. Five small faults are mended, each with a
+  test written first: the strip of layers' last chip at 1280, four sentences of the simulation
+  rooms, the hint on a lab's greyed capture picker, and a line the cold storage room said
+  twice. Three things that would change a screen are put to Andrew as one card in three parts
+  (L98): the size of the names on the entrance hall's map, saying once what the MUD is, and
+  doors as links on every room's page [APP-39].
 - **2027-01-01:** the small faults the walk of the whole app found are mended (its step 3),
   each with a test written first: the bar along the top at 1280 (the pickers narrow first, the
   item count and the room's name stay whole), the terminal's second connection, a board's
@@ -3474,5 +3540,14 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     what the list of sentences holds with nothing picked (L97.1); the note above the 3-D
     picture when there is no room for it (L97.2); when to drop the requests of a room that
     was left (L97.3) [APP-39].
-  - open: L97 and the standing last question (L25).
+  - Claude's own, by his answers to L95 and L96: the cold reader ran once, and of its 48
+    points five small faults are mended, each with a test written first. The particulars are
+    Claude's and wait for his look in the step's report: a chip of the strip of layers is
+    never narrower than its label; the words of four sentences in the simulation rooms; the
+    words of the hint on a lab's capture picker; the cold storage room's line without its
+    second half. The two old pages were left out of what the reader was given [APP-39].
+  - Claude's own, put to him as one card in three parts (L98), each a change to a screen: the
+    size of the room names on the entrance hall's map (L98.1); one line that says what the
+    MUD is (L98.2); every room's page listing its doors as links (L98.3) [APP-39].
+  - open: L97, L98 and the standing last question (L25).
   - open: the standing last question (L25).

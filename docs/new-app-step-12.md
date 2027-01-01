@@ -92,14 +92,25 @@ pictures", in walking order, followed by step 3's mends before and after. One ne
 shows in them: at 1280 the strip of layers ends in a chip cut to "Outp". It is on the
 report's list with its verdict. No code was opened and nothing was mended.
 
+Step 5 is done (2027-01-01): the cold reader ran once (one agent on Opus, 46 pictures, no
+guide; 0.17 million new tokens and 2.1 million read again from the cache) and returned 48
+points. Each has a verdict in `docs/testing/critics/whole-app-cold-reader.md`: five small
+faults mended in one round, each with a test written first (the strip's last chip at 1280,
+the simulation rooms' opening sentences, the sentence of a department's simulation room, the
+hint on the lab's greyed capture picker, the cold storage room's repeated line); three
+questions for Andrew on one card, L98; ten parked; seven known; 23 not faults. The ten rooms
+the mends show in are pictured again. Types, lint, 768 unit tests and the build pass, and all
+seven walks were run again at both sizes on the mended code (the entry of 14:35 has each
+walk's count and what a stalling machine did to one pass).
+
 ## In flight
 
-Step 5, the cold reader (L96): one agent on Opus, once, alone, given the tour's pictures at
-both sizes and one sentence on what the software is for. It lists what confuses it or looks
-wrong; each point is then checked against the app and given a verdict. Before it starts,
-Andrew is told again what it is given, its model and its rough cost. After its list comes one
-round of small mends by L95: the strip's last chip, and whatever of the list is confirmed and
-small, each with a walk line first. L97 waits for Andrew and holds nothing up.
+Step 6, the records: the report completed (what was not tested over the whole step, and a
+route for Andrew's own walk as its last part and as the first section of the page "New app
+pictures"), a card for his walk (L99), the roadmap's register of known problems closed row
+by row, the design, the recommendations and the pages. Its check decision is written here
+before it starts. L97 and L98 wait for Andrew and hold nothing up. No agent is allowed: the
+one reader of L96 has run.
 
 ## Checklist
 
@@ -112,7 +123,7 @@ small, each with a walk line first. L97 waits for Andrew and holds nothing up.
   build, the read-only actions for agents as the skills write them
 - [x] 3. The faults, mended by L95
 - [x] 4. Every room pictured at both sizes, and the two old pages
-- [ ] 5. The cold reader (L96)
+- [x] 5. The cold reader (L96), and its round of small mends
 - [ ] 6. The records: the report, the route for Andrew's walk, the documents, the pages
 - [ ] 7. Andrew's walk, at a time of his own
 
@@ -800,3 +811,153 @@ no visitor's view of each room. The pictures were judged by Claude alone: a read
 not seen the app is step 5. The descriptions under the pictures were written from what was
 seen and were not read by anyone else. The machine's load was about 9 at the start, from
 other sessions, and the hold waited twice behind another session's timing run.
+
+Committed and pushed as `09a5d93`.
+
+### 2027-01-01 12:37 PST: step 5, the check decision (before the reader starts)
+
+`critic gate (a cold reader from the pictures; no threshold: a list, with Claude's verdict on each
+point)`, as the plan sets it and L96 allows: one agent on Opus, once, alone. No code is opened by
+the reading itself. The gate's setup is written first, in
+`docs/testing/critics/whole-app-cold-reader.md`, with every word the reader is told.
+
+- **What the reader is given:** 46 pictures, the 23 rooms at 1600 by 900 and 1280 by 800, from
+  step 4's run at commit `e7fd554`, copied into `screens/new-app/tour/reader/`; one sentence on
+  what the software is for; that it reads as someone who knows the field and has never seen the
+  app; the files' names in walking order. No guide, no document, no caption.
+- **What it is not given:** the library as it opens (that picture names the author of the papers
+  written here and stays local; the reader gets the section Circuits); the two old pages, Layers
+  and Build, which are frozen and go at the retirement, so a point on them could not be acted on.
+  Leaving them out is Claude's choice.
+- **What it returns:** a numbered list of what confuses it or looks wrong, each point with its
+  picture, its place on the screen and how sure the reader is; then the ten it thinks matter
+  most. No score.
+- **How the list is judged:** every point is checked by Claude against the picture and then the
+  app, and gets one verdict: a small fault, mended in the one round of mends by L95 with a walk
+  line or unit test first; a fault that is not small or would change a screen by design, a
+  question for Andrew or parked with where it is fixed; known already, with where; not a fault,
+  with why. The reader is not asked a second time.
+- **Its rough cost:** 0.3 to 0.6 million tokens, not measured. What it used is written down when
+  it ends.
+
+Not checked by this step: how one room leads to the next, anything on hover or after a click, the
+terminal in use, a researcher's view, a paper in the reader. One reader, once: a point it does not
+raise is not thereby right.
+
+### 2027-01-01 12:42 PST: the strip's last chip: its walk lines, written first and seen to fail
+
+Written while the reader reads, for the round of mends that follows its list. No app file is
+touched yet.
+
+- **The lines (new):** in `docs/testing/walks/observatory.js`, "the strip of layers: every chip
+  shows its whole label"; in `docs/testing/walks/departments.js`, the same for the polysemy lab.
+  Each asks every chip of the strip whether its text is wider than its box.
+- **Run alone, before any mend:** at 1280 by 800 both fail with "cut short: Output (31 px of
+  text in 24)"; at 1600 by 900 both pass. The browser's log holds no `net::ERR_` for the runs.
+  The machine's load was about 1.4.
+- **The before pictures** are copied aside: `screens/new-app/tour/mends/before-strip-1280-observatory.png`
+  and `before-strip-1280-lab.png`.
+- **The walks' counts** become 66 lines a size for the observatory and 38 for the departments
+  with the MUD up, once the lines pass.
+
+### 2027-01-01 13:07 PST: step 5, the reader's list, a verdict on each point, and the small mends
+
+**The reader.** One agent on Opus, once, alone, about five minutes. It opened the 46 pictures
+and nothing else. Its tokens, summed from its own record: 0.17 million new (137 thousand read
+in, 34 thousand written) and 2.1 million read again from the cache, over 24 requests; the
+harness's count for it is 158,561. It returned 48 points and the ten it thinks matter most.
+The list as returned, and the check and verdict on each point, are in
+`docs/testing/critics/whole-app-cold-reader.md`.
+
+**The verdicts, counted.** Five small faults mended in this round; three questions for Andrew
+on one card (L98); ten points parked, each with where its note goes; seven known already; 23
+not faults, each with why. Checked against: the pictures; the pages' code; the backend's
+replies for the counts the reader doubted (32 validated lenses of all kinds on the tank
+capture, the runs' numbers, the two single-word studies); and the pages in a browser for the
+lists the reader saw cut by the terminal (`.playwright-mcp/scroll-probe.js`: each is a
+scrolling area of its own and reaches its last line above the terminal, at both sizes).
+
+**The mends,** each with its test written first and seen to fail:
+
+| What | Where | The test, and how it failed before |
+|---|---|---|
+| The strip of layers' last chip read "Outp" at 1280: a chip is now never narrower than its label, and the layers give a little | `FlowsPanel.tsx`, `Strip` | the two walk lines of 12:42: "cut short: Output (31 px of text in 24)" |
+| A simulation room's opening sentences, said plainly: who does what in the terminal; "the lists below" for "the shelf"; "choose it below for the line to type" for "the line on its sheet" | `SimulationRoom.tsx` | `SimulationRoom.test.tsx`: the new words not found |
+| A department's simulation room: the sentence on what comes first could not be parsed. Now "The sets and runs that …'s studies use come first, each marked with its study." | `SimulationRoom.tsx` | `SimulationRoom.test.tsx`: two tests, the new words not found |
+| A lab's greyed capture picker gave no reason: its hint now ends "A lab keeps its capture: it cannot be changed here." | `LensPickers.tsx` | `LensPickers.test.tsx`: the hint held only the name |
+| The cold storage room's line repeated the room's own line about waking: the second half is gone | `ColdStorage.tsx` | `rooms.test.tsx`: the line not found without it |
+
+After the mends the three test files pass whole (52 tests), and the chip's walk lines pass at
+both sizes in the observatory and the lab.
+
+**One change taken back.** The first wording of the simulation room's sentence said "the MUD
+terminal below". Five walks find the terminal's own line by those two words, so the picture
+script lost it in the simulation rooms. The sentence keeps "the terminal below", as before,
+and the walks are not changed.
+
+**Pictures.** The ten rooms the mends show in (the three public simulation rooms, the
+observatory, the lab, the four departments' simulation rooms, cold storage) are pictured again
+at both sizes, and each changed place was looked at beside its picture from before
+(`screens/new-app/tour/mends/`, the `before-s5-…`, `before-strip-…` and `crop-…` files). At
+1600 three pictures were taken three times: the first two caught the terminal at "connecting".
+The MUD's port answered throughout; after about forty page loads in six minutes and a machine
+load of 11 to 15 from other sessions, new connections were slow to come. A minute's pause put
+it right. The cause in the MUD was not looked for (the MUD is closed in this plan).
+
+**The card.** L98 on the design page, three parts, each a change to a screen and each with a
+recommendation: the size of the room names on the entrance hall's map (measured: 5.6 pixels
+tall at 1280, 6.9 at 1600); one line that says what the MUD is; every room's page listing its
+doors as links.
+
+**Particulars of Claude's, for Andrew's look:** the two old pages were left out of what the
+reader was given; the reader was told it reads as someone who knows the field; a chip's least
+width is its label's; the words of the four reworded sentences and of the picker's hint.
+
+### 2027-01-01 14:35 PST: step 5, the checks after the mends, and a stalling machine
+
+**The app's checks:** types and lint clean; 768 unit tests pass in 70 files (one new, for the
+picker's hint); the build is 3,078.47 kB, 944.82 kB compressed.
+
+**A walk's words followed the mend.** Two lines of `simulation.js` looked for the old sentence
+of a department's simulation room. On the first whole run they failed at both sizes (19 of
+24), for that reason alone, and now look for the new sentence (24 of 24).
+
+**The walks, whole, on the mended code, the MUD up:**
+
+| Walk | 1280 | 1600 |
+|---|---|---|
+| `simulation.js` | 24 of 24 | 24 of 24 |
+| `departments.js` | 38 of 38 | 38 of 38 |
+| `library.js` | 18 of 18 | 18 of 18 |
+| `descriptions.js` | 31 of 31 | 31 of 31 |
+| `institute.js` | 60 of 62, then 62 of 62 | 62 of 62 |
+| `workshop.js` | 53 of 53 | 51 of 51 |
+| `observatory.js` | 64 of 66 | 66 of 66 |
+
+The institute's two lines at 1280 (what is off for a visitor in the observatory and in the
+lens workshop: a button read as gone) passed run alone and in the second whole pass; no
+`net::ERR_` in the browser's log. The workshop's list of refused requests holds the 500 the
+walk itself fakes, and the 404 and 400s it expects.
+
+**The observatory's pass at 1280 ran on a stalling machine** (14.3 minutes, against 11 to 13).
+Two lines failed. The line on the attention row passed run alone. The line on an agent run's
+ticks timed out at 30 seconds on the walk's own request for the run's items, and did so again
+run alone. Looked into:
+
+- the backend answers that request (40 MB) in 0.5 to 0.8 seconds to `curl`;
+- the same request through the browser tool took over two minutes;
+- the tool's own process, eleven days old, was in disk wait, reading its memory back from
+  swap at about 130 kB a second;
+- on the Windows side, drive C: had about 75 requests queued and Windows was paging. WSL's
+  disk and swap are files on that drive.
+
+So the line's failure was the tool's, not the app's. Andrew lowered the swappiness to 10 and
+dropped WSL's file cache, by his own command; the queue on C: fell to about 10 and, some
+minutes later, to nothing. On the calm machine the line passed run alone, and the 1600 pass
+was run then. What part of the stall was this session's: the walks' own load, and the
+backend's reading of large capture files, which fills the file cache. The hold was released
+and the browser test stopped while the machine was looked at.
+
+**Kept from this:** before a long walk, look at the Windows side too (the queue on drive C:
+and Windows' paging, with `typeperf.exe`), not only at WSL's load; a walk line that times out
+on its own request to the backend is timed with `curl` before it is read as the app's.

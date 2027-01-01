@@ -18,10 +18,10 @@ const TANK: SessionListItem = {
   probe_count: 499, target_word: 'tank', labels: ['aquarium', 'vehicle', 'scuba', 'septic', 'clothing'], state: 'completed',
 }
 
-const pickers = (view = DEFAULT_VIEW) => {
+const pickers = (view = DEFAULT_VIEW, locked = false) => {
   vi.spyOn(apiClient, 'listSessions').mockResolvedValue([TANK])
   vi.spyOn(apiClient, 'listLenses').mockResolvedValue([VALUES_LENS])
-  render(<LensPickers view={view} update={() => undefined} visitor={false} locked={false} lensRevision={0} />)
+  render(<LensPickers view={view} update={() => undefined} visitor={false} locked={locked} lensRevision={0} />)
   return {
     capture: () => screen.getByLabelText('Capture') as HTMLSelectElement,
     lens: () => screen.getByLabelText('Lens') as HTMLSelectElement,
@@ -40,6 +40,14 @@ describe('the capture and lens pickers', () => {
     const size = screen.getByText(/499 items/)
     expect(size.textContent).toBe('499 items · "tank"')
     expect(size.title).toBe('499 items · "tank"')
+  })
+
+  it('say why the capture cannot be changed where a lab keeps it, and leave the lens free', async () => {
+    const { capture, lens } = pickers({ ...DEFAULT_VIEW, session: TANK.session_id, lens: VALUES_LENS.name }, true)
+    await waitFor(() => expect(capture().value).toBe(TANK.session_id))
+    expect(capture().disabled).toBe(true)
+    expect(capture().title).toBe('sentence_tank_polysemy_v3. A lab keeps its capture: it cannot be changed here.')
+    expect(lens().disabled).toBe(false)
   })
 
   it('have no hint with nothing chosen', async () => {

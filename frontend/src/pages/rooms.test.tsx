@@ -404,6 +404,9 @@ describe("the institute's people", () => {
     expect(within(ling).getByRole('article', { name: 'Henrik Solberg' })).toBeTruthy()
     expect(within(ling).getByText('our label')).toBeTruthy()
     expect(screen.queryByRole('article', { name: 'linguistic typology' })).toBeNull() // only listed: nobody yet
+    // the count and where the others are; waking is said once, by the room's own line above the page
+    expect(screen.getByText("2 here. Each department's scientists on duty stand in its own room.")).toBeTruthy()
+    expect(screen.queryByText(/waking/i)).toBeNull()
     expect(within(screen.getByRole('region', { name: 'Guests' })).getByRole('article', { name: 'Plato' })).toBeTruthy()
     await userEvent.type(screen.getByRole('searchbox', { name: 'Search the cards' }), 'forms')
     expect(screen.queryByRole('region', { name: 'Linguistics' })).toBeNull()

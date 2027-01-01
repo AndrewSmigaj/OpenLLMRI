@@ -82,17 +82,17 @@ export default function SimulationRoom({ layout, room, roster }: SimulationRoomP
         <nav className={`w-full shrink-0 space-y-3 border-line p-3 md:w-96 md:border-r ${COLUMN}`} aria-label="The room's shelf">
           <section className="space-y-1 px-2 text-xs text-ink-muted" aria-label="Playing here">
             <p>
-              Play happens in the terminal below. Researchers play scenarios and have the agent play them; visitors list
-              the library there and watch.
+              Play happens in the terminal below. A researcher plays a scenario there, or has the agent play it; a
+              visitor can list the scenarios there and watch the agent.
             </p>
             <p className={button.live ? 'text-ink' : ''} role="status">
-              {button.live ? 'Your character is in this room, as a researcher.' : `${button.why} The shelf lists everything either way.`}
+              {button.live ? 'Your character is in this room, as a researcher.' : `${button.why} The lists below can be read either way.`}
             </p>
             {department && studies.value && !sets.pending && !runs.pending && (
               <p>
                 {lists.own > 0
-                  ? `What ${department.name}'s studies name comes first, marked with the study.`
-                  : `No study of ${department.name} names a scenario set or an agent run yet, so the shelf is the whole library.`}
+                  ? `The sets and runs that ${department.name}'s studies use come first, each marked with its study.`
+                  : `No study of ${department.name} uses a scenario set or an agent run yet, so the lists below are the whole library.`}
               </p>
             )}
             {studies.failed && <p className="text-danger">The studies didn't load, so nothing is marked: {studies.failed}</p>}
@@ -100,7 +100,7 @@ export default function SimulationRoom({ layout, room, roster }: SimulationRoomP
               <p>
                 <span className="font-semibold uppercase tracking-wide text-ink-faint">Placeholder</span>{' '}
                 Play open to the public comes later, with hosting.
-                {worlds.length > 0 && <> For now a researcher enters {worlds.map(w => w.title).join(' or ')} from here, with the line on its sheet.</>}
+                {worlds.length > 0 && <> For now a researcher enters {worlds.map(w => w.title).join(' or ')} from here: choose it below for the line to type.</>}
               </p>
             )}
           </section>

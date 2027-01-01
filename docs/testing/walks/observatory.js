@@ -177,6 +177,15 @@ async (page) => {
       await drawn()
     })
 
+    await check(size, 'the strip of layers: every chip shows its whole label', async () => {
+      const strip = page.getByRole('navigation', { name: 'Layers' })
+      await seen(strip.getByRole('button', { name: 'Go to Output' }), 'no strip of layers')
+      const cut = await strip.getByRole('button').evaluateAll(chips => chips
+        .filter(chip => chip.scrollWidth > chip.clientWidth)
+        .map(chip => `${chip.title} (${chip.scrollWidth} px of text in ${chip.clientWidth})`))
+      expect(cut.length === 0, `cut short: ${cut.join(', ')}`)
+    })
+
     await check(size, 'the expert Sankey: ranks 1 to 4 and all, top-N or all links', async () => {
       await radio('Rank 3').click()
       await address('rank', '3')

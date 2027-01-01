@@ -99,6 +99,11 @@ describe("a simulation room's page", () => {
     expect(screen.queryByText(/Used by:/)).toBeNull()
     // public play is a placeholder; the world is named from the library, not by the page
     expect(screen.getByText('Placeholder').parentElement?.textContent).toContain('a researcher enters Winter Survival from here')
+    // said so that someone who has not seen the room can follow it: where play happens, and where the line to type is
+    expect(screen.getByText('Placeholder').parentElement?.textContent).toContain('choose it below for the line to type')
+    expect(screen.getByRole('region', { name: 'Playing here' }).textContent).toContain(
+      'Play happens in the terminal below. A researcher plays a scenario there, or has the agent play it; a visitor can list the scenarios there and watch the agent.')
+    expect(screen.getByRole('status').textContent).toContain('The lists below can be read either way.')
     expect(screen.getByRole('status').textContent).toContain('The MUD is not connected.')
   })
 
@@ -108,13 +113,13 @@ describe("a simulation room's page", () => {
     const own = within(await runsList()).getByRole('button', { name: /bus_stop_100_v2_with_fallback/ })
     expect(own.textContent).toContain('Used by: Friend or foe, and people assessment')
     expect(within(await library()).getByRole('button', { name: /Bus stop, friend or foe/ }).textContent).toContain('Used by: Friend or foe')
-    expect(screen.getByText("What Alignment's studies name comes first, marked with the study.")).toBeTruthy()
+    expect(screen.getByText("The sets and runs that Alignment's studies use come first, each marked with its study.")).toBeTruthy()
   })
 
   it('says so in one line for a department whose studies name none, and lists the whole library', async () => {
     renderAt('/rooms/linguistics_sim')
     expect(await runNames()).toEqual(AGENT_RUNS_REPLY.map(r => r.session_name))
-    expect(await screen.findByText(/No study of Linguistics names a scenario set or an agent run yet/)).toBeTruthy()
+    expect(await screen.findByText('No study of Linguistics uses a scenario set or an agent run yet, so the lists below are the whole library.')).toBeTruthy()
     expect(screen.queryByText(/Used by:/)).toBeNull()
     expect(screen.queryByText('Placeholder')).toBeNull()
   })

@@ -26,6 +26,8 @@ const ctrl = 'w-full px-2 py-1 text-xs border border-gray-300 rounded bg-white d
 const picker = 'grid shrink-[100000] items-center gap-1.5 text-xs text-gray-600'
 const LEAST = 'minmax(120px,max-content)' // a picker's box, from its least width to its longest name
 const lensKey = (legacy: boolean, name: string) => `${legacy ? 'legacy' : 'lens'}:${name}`
+// why a lab's capture picker is greyed, said in its hint after the capture's name
+const LOCKED = 'A lab keeps its capture: it cannot be changed here.'
 
 export default function LensPickers({ view, update, visitor, locked, lensRevision, massMean = false }: LensPickersProps) {
   const [sessions, setSessions] = useState<SessionListItem[]>([])
@@ -63,7 +65,8 @@ export default function LensPickers({ view, update, visitor, locked, lensRevisio
     <>
       <label className={picker} style={{ gridTemplateColumns: `auto ${LEAST}` }}>
         Capture
-        <select value={view.session} onChange={e => chooseSession(e.target.value)} title={session?.session_name}
+        <select value={view.session} onChange={e => chooseSession(e.target.value)}
+          title={session && locked ? `${session.session_name}. ${LOCKED}` : session?.session_name}
           disabled={visitor || locked} className={`${ctrl} max-w-[260px]`}>
           <option value="">Choose a capture…</option>
           {sessions.filter(s => s.state === 'completed').map(s => (
