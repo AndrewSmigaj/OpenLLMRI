@@ -237,12 +237,14 @@ has just opened itself; going back or forward to such a page still moves the cha
 Plan `docs/plans/following-mend.md`, run log `docs/following-mend.md`, report
 `docs/testing/reports/following-mend.md` [ARCH-12, ROOM-9].
 
-**The walk of the whole app is planned** (2026-12-31), the new app's step 12:
+**The walk of the whole app is approved and started** (2026-12-31), the new app's step 12:
 [the plan](plan.md#step-12) makes one table of every feature of the old app with the check
 that shows it working in its room, writes a walk for what crosses rooms and for the three
 rooms that never had one, runs every walk again whole, and pictures every room at both
-window sizes; then comes a route for Andrew's own walk. Nothing is built: it waits for his
-answers to three cards (L94 to L96) [APP-1, APP-6, ORDER-6].
+window sizes; then comes a route for Andrew's own walk. He answered its three cards the day
+it was planned, each as recommended: go ahead (L94), mend the small faults in the step
+(L95), and one agent on Opus reads the app from its pictures, once (L96). The run log is
+`docs/new-app-step-12.md` [APP-1, APP-6, ORDER-6].
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -344,14 +346,14 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-Open on [the design page](design.md#decisions-needed), asked on 2026-12-31 with
-[the plan for the walk of the whole app](plan.md#step-12):
-- **L94:** go ahead with the walk as planned?
-- **L95:** when the walk finds a small fault, is it mended in the same step, or does the
-  list come first?
-- **L96:** one agent on Opus reading the whole app from its pictures, with no guide: yes or
-  no? Roughly 0.3 to 0.6 million tokens, not measured.
-- and the standing last question (L25).
+Open on [the design page](design.md#decisions-needed): only the standing last question
+(L25).
+
+Answered on 2026-12-31, in the cards' forms, each as recommended:
+[the walk of the whole app](plan.md#step-12) goes ahead as planned (L94); the small faults
+it finds are mended in the same step, each with a test first and a picture before and after
+where it shows (L95) [APP-39]; and one agent on Opus reads the whole app from its pictures
+with no guide, once, at roughly 0.3 to 0.6 million tokens, not measured (L96).
 
 Answered on 2026-12-30, in the cards' forms: the card on the first pass over the rooms'
 descriptions comes off, since he reads the texts at a time of his own, on
@@ -735,7 +737,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24]. **Approved, built and walked 2026-12-29** ([the plan](plan.md#step-9)): one page for the seven rooms, the backend's read-only routes for the library and the runs, a department's own first, two buttons that type a scenario's play lines; the report is `docs/testing/reports/new-app-step-9.md` |
 | 10 | The library | the institute's shared shelf, laid out by the areas of each field [ROOM-5, ROOM-39, ROOM-40]. **Approved, built and walked 2026-12-29** ([the plan](plan.md#step-10), revised on Andrew's answers): a map of fields and areas, one file for each piece with its digest, the first shelf of twelve pieces, the page, the backend's four read-only routes, and the MUD library's three commands with the page following; the first shelf and the commands' names kept by Andrew the same day (L85, L86) |
 | 11 | The descriptions | passes with Andrew over every room's description and every character's, in the MUD and in the app [ROOM-19]. **Approved 2026-12-29; the first drafts wait for Andrew's own time** ([the plan](plan.md#step-11), run log `docs/new-app-step-11.md`): a description of one paragraph beside each room's one line, in the layout file, printed by the MUD folded and in colour; all 23 rooms drafted by one agent on Sonnet, reviewed by another and checked by Claude; the greeter's and the guests' cards with them; each pass read on the page "Institute Descriptions". The app's part is built (L91, left to Claude's recommendation): the description in the box beside the floor plan and on the pages of the rooms with no screen of their own. Since 2026-12-30 no description names its exits [ROOM-45]. Open: his passes, at a time of his own |
-| 12 | The walk | every room against the checklist in [The new app's checklist](plan.md#new-app-checklist), with screenshots at desktop and laptop sizes; then Andrew's walk. **Planned 2026-12-31** ([the plan](plan.md#step-12)); nothing built, it waits for Andrew's answers (L94 to L96) |
+| 12 | The walk | every room against the checklist in [The new app's checklist](plan.md#new-app-checklist), with screenshots at desktop and laptop sizes; then Andrew's walk. **Approved 2026-12-31** ([the plan](plan.md#step-12)) by Andrew's answers on its three cards (L94 to L96); in progress, run log `docs/new-app-step-12.md` |
 | 13 | The retirement | today's views and their components removed, with the deletion list and a verdict per item, for Andrew's yes [ORDER-6, WAY-11] |
 
 **The remaining steps, reviewed (2026-12-20).** The order of steps 6 to 13 stays as approved
@@ -1873,8 +1875,10 @@ of discordant studies, any room's name, size or doors, the scenarios' own rooms.
 
 ### The walk of the whole app: the plan {#step-12}
 
-Planned on 2026-12-31. Nothing is built; it waits for Andrew's answers to L94, L95 and L96 on
-[the design page](design.md#decisions-needed). The full plan is `docs/plans/new-app-step-12.md`.
+Planned on 2026-12-31 and approved the same day by Andrew's answers on its three cards (L94 to L96), each
+as recommended: go ahead, mend the small faults in the step, and one cold reader on Opus,
+once. The full plan is `docs/plans/new-app-step-12.md`; its run log is
+`docs/new-app-step-12.md`.
 
 **What the step is for.** It is the last step before the retirement removes the old Layers and
 Build pages, so it has two jobs. One is a record that nothing is lost: the checklist names
@@ -2532,6 +2536,10 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-31:** Andrew's answers on the walk's three cards, each as recommended: it goes
+  ahead as planned (L94), the small faults it finds are mended in the same step (L95), and
+  one agent on Opus reads the app from its pictures, once (L96). The step is started: run
+  log `docs/new-app-step-12.md` [APP-1, APP-6, ORDER-6].
 - **2026-12-31:** the walk of the whole app planned, the new app's step 12
   (`docs/plans/new-app-step-12.md`): one table of the old app's features with the check that
   shows each in its room, a walk for what crosses rooms and for the three rooms without one,

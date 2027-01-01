@@ -6,8 +6,10 @@ room's own walk), docs/testing/reports/new-app-step-6.md to new-app-step-11.md a
 following-mend.md (what each room's step tested and what it left untested),
 docs/plans/new-app-step-11.md (the descriptions' plan, this plan's model)
 
-**Status:** planned on 2026-12-31. Nothing is built. It waits for Andrew's answers to L94, L95 and
-L96 on the design page. The app, the backend and the MUD stay closed until he answers.
+**Status:** planned on 2026-12-31 and approved the same day by Andrew's answers in the cards'
+forms, each the recommended choice: go ahead as planned (L94), mend the small faults in this
+step (L95), one cold reader on Opus, once (L96). The run log is `docs/new-app-step-12.md`. The
+plan as he read it is commit `7b305c3`.
 
 ## Context
 
@@ -255,6 +257,9 @@ why.
 - **L94:** go ahead with the walk as planned?
 - **L95:** when the walk finds a small fault, mend it in this step, or bring the list first?
 - **L96:** one agent as a cold reader of the whole app, from its pictures: yes or no?
+
+All three were answered on 2026-12-31, each as recommended: go ahead; mend in this step; yes,
+one agent on Opus, once.
 
 One thing for him to know: the eighteen throwaway `walk-…` lenses on the tank capture are best
 left where they are until this step's last run. The lens workshop's walk reads eight of them,

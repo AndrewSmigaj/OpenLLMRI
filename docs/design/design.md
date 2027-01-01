@@ -101,85 +101,6 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L94. The walk of the whole app: go ahead as planned? [Open]
-
-The new app's next step is a walk through every room, before the old Layers and Build pages
-are removed. The plan is [on the plan page](plan.md#step-12).
-
-What it does, in short:
-- **one table:** every feature of the old app, the room that has it now, and the check that
-  shows it working there. The removal of the old pages will rest on this table;
-- **a new walk** for what no room's own walk covers: all 23 rooms in one tour with the app
-  following, and the three rooms that never had a walk of their own (the entrance hall, the
-  studies room, the cold storage room);
-- **every walk run again,** whole, at both window sizes, on one state of the code;
-- **a picture of every room** at both sizes, and the old pages beside the rooms that replace
-  them;
-- **then a route for your own walk,** with the pictures, to use when you like.
-
-It starts no agent and does not load the model. By itself it changes no screen; what happens
-to the faults it finds is the next card.
-
-One thing to know: the eighteen throwaway `walk-…` lenses are best left until this walk is
-done. The lens workshop's walk reads eight of them and builds them again if they are gone.
-Claude will say when they can go.
-
-Status: planned, nothing built [APP-1, APP-6, ORDER-6].
-
-- ( ) Go ahead as planned (recommended)
-- ( ) Go ahead, with the changes in my note
-- ( ) Not yet
-- ( ) Other
-
-### L95. When the walk finds a small fault, should Claude mend it in the same step? [Open]
-
-The walk will find faults, and a few are known already. This is one: at the smaller window
-size the bar along the top cuts off the capture's name and the count of its items.
-
-<!-- picture: l95-top-bar.png | Part of the bar along the top, in the observatory. Above, at 1600 wide. Below, at 1280 wide: the capture's name ends sooner and the count of its items is cut to "400 i…". | wide -->
-
-The other known ones:
-- in the lens workshop at the smaller size, one chart's title is cut and one legend lies over
-  the layer names;
-- the list of lenses is slow once after leaving the observatory;
-- the terminal connects twice when the page is first opened.
-
-Mending needs the app's code opened, which the plan does not do without your word. If you say
-mend:
-- only small faults, in the rooms' own files. The old Layers and Build pages, the backend and
-  the MUD are not touched;
-- each with a test that fails without the mend;
-- each that shows on a screen pictured before and after;
-- anything that would change how a screen is laid out or how it behaves by design comes to you
-  as a card of its own.
-
-Status: waiting for a decision [APP-39].
-
-- ( ) Mend the small ones in this step, as described (recommended)
-- ( ) Bring me the whole list first, and mend nothing until I answer
-- ( ) Other
-
-### L96. Should one agent look at the whole app with fresh eyes, from its pictures? [Open]
-
-The review of the rooms' descriptions missed a fault because the reviewer was held to Claude's
-own guide. A reader with no guide sees what a newcomer sees.
-
-What it would do: one agent is given the pictures of every room at both window sizes and one
-sentence on what the software is for. It lists what confuses it or looks wrong. Claude checks
-every point against the app and gives a verdict on each. It gives no score, and nothing waits
-on it.
-- **Model:** Opus, because judging a design is the strong model's work.
-- **Cost:** roughly 0.3 to 0.6 million tokens, not measured.
-- **When:** once, alone, after the pictures are taken.
-
-Your own walk comes after, either way.
-
-Status: an offer, waiting for a yes or a no.
-
-- ( ) Yes: one agent on Opus, once (recommended)
-- ( ) No agent: my own walk is the review
-- ( ) Other
-
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -2699,6 +2620,11 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2026-12-31:** Andrew's three answers on the walk of the whole app written in, each as
+  recommended: it goes ahead as planned (L94); the small faults it finds are mended in the
+  same step, each with a test first and, where it shows on a screen, a picture before and
+  after (L95); and one agent on Opus reads the whole app from its pictures with no guide,
+  once (L96). The three cards come off [APP-1, APP-6, ORDER-6, APP-39].
 - **2026-12-31:** the walk of the whole app planned (the new app's step 12), with three
   questions put to Andrew: whether to go ahead (L94), whether small faults the walk finds are
   mended in the same step (L95), and whether one agent reads the whole app from its pictures
@@ -3469,3 +3395,15 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     0.3 to 0.6 million tokens, not measured (L96) [APP-1, APP-6, ORDER-6].
   - nothing is built, and no agent is started, until he answers.
   - open: L94, L95, L96 and the standing last question (L25).
+- **2026-12-31:**
+  - his answers in the cards' forms, each the recommended choice, with no note:
+    - L94: the walk of the whole app goes ahead as planned [APP-1, APP-6, ORDER-6].
+    - L95: the small faults the walk finds are mended in the same step, as the card set
+      out: in the rooms' and the shell's files of the app only, each with a test that fails
+      without the mend, each that shows on a screen pictured before and after, and anything
+      that is not small or would change a screen by design brought to him as a card
+      [APP-39].
+    - L96: yes. One agent on Opus reads the whole app from its pictures with no guide,
+      once, after the pictures are taken. No other agent is allowed by this answer.
+  - the step is started the same day: run log `docs/new-app-step-12.md`.
+  - open: the standing last question (L25).
