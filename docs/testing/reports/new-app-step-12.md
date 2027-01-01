@@ -6,8 +6,8 @@ problems", docs/testing/walks/ (the walks), docs/testing/reports/new-app-step-6.
 new-app-step-11.md (each room's report)
 
 **Status: in progress.** This file is written as the step goes. So far it holds step 0 (the
-table, the gaps, the one table of actions for agents, and the faults with a verdict each) and
-step 1 (the missing lines, as first run). The whole run's results, the mends, the pictures, the cold reader's list, what was not tested and
+table, the gaps, the one table of actions for agents, and the faults with a verdict each),
+step 1 (the missing lines, as first run) and step 2 (the whole run). The the mends, the pictures, the cold reader's list, what was not tested and
 the route for Andrew's walk come with their steps.
 
 ## The table: every checklist line, its room and its check
@@ -166,6 +166,43 @@ the run log lists what was changed and what each line then said.
   and no list of its run's ticks. As built: it has no place in the lens until a reading puts
   it there.
 
+## Step 2: the whole run
+
+On commit `d679458`, on 2026-12-31, on a quiet machine (the load under 2 on 8 cores before each
+walk), nothing of code changed during it.
+
+**The walks, MUD up.** Lines that passed, of lines handed back:
+
+| Walk | 1600×900 | 1280×800 |
+|---|---|---|
+| institute (new) | 60 of 62 | 55 of 62 |
+| observatory | 65 of 65 | 65 of 65 |
+| lens workshop | 51 of 51 | 53 of 53 |
+| departments | 37 of 37 | 37 of 37 |
+| simulation rooms | 24 of 24 | 24 of 24 |
+| library | 18 of 18 | 18 of 18 |
+| descriptions | 31 of 31 | 31 of 31 |
+| all seven | 286 of 288 | 283 of 290 |
+
+The nine failing lines are the new walk's: seven for the bar along the top and two for the
+terminal's second connection, both in the table of faults. One line of the lens workshop's
+walk was lost to a network change in the browser on the first pass at 1600; it passed alone
+and the walk passed whole on a second pass, which is the one counted. No request was refused
+but those the walks ask for on purpose, and the console held no error.
+
+**The walks, MUD closed:** the new walk 31 of 32 and 28 of 32 (the bar's cuts), the
+departments' 31 of 31, the simulation rooms' 8 of 8, the library's 12 of 12, at each size; each
+walk says which of its lines it did not run for want of the MUD.
+
+**The plan tier:** the app's types, lint, 756 unit tests and build; the backend's lint, types
+and suite (460 passed, 1 expected failure); the MUD's lint, static gate and 147 integration
+tests: all pass. The build is one script of 3,077.80 kB (944.44 kB compressed).
+
+**The actions for agents:** the 51 commands of the four skills that only read were each run
+once as written, with real ids. All answer. Two are written wrongly and go to step 3: the
+`/cluster` line that sums up a search stops on a lens tuned before groupings existed, and the
+`/analyze` line that names a capture's sentence set prints `None`.
+
 ## Lines that go with the old pages
 
 For step 13's list. These walk lines are about Layers or Build and go when the pages go:
@@ -231,11 +268,13 @@ each with a failing test first.
 | The weighted all-ranks expert chart crowds its labels on single words | the register, for the observatory | looked at in the pictures; a suggestion if still so |
 | Re-entering the lab remounts the charts and the chart library logs a warning | the register, for the lab | the new walk enters the lab once in a page's life and logged no warning there; coming back in is looked at in step 3, and mended here if small |
 | Agent captures show 0 items in the bar | the register, for the simulation rooms | no longer so: the backend lists 6,505, 90, 31 and 15 items for the four |
-| The app ships as one large script | the register, for the new app | measured in step 2's build; parked to the retirement, when the old pages leave the script |
+| The app ships as one large script | the register, for the new app | measured in step 2's build: 3,077.80 kB, 944.44 kB compressed; parked to the retirement, when the old pages leave the script |
 | A board's dates are the day in universal time | the departments' step | looked at in step 3; mended here if small |
 | The PDF reader's toolbar titles one paper "file" | the library's step | parked: it needs a route, and the backend is closed |
 | The backend's words "scene families" in the analysts' evidence | the register | parked: the backend is closed, and the text is part of what the analysts read |
 | What the old pages do with a lens of designed values | the designed-values plan | nothing: both pages go with the retirement |
+| `/cluster`: the line that sums up a search stops on a lens tuned before groupings existed | step 2, the skills' lines run as written | mend the skill's line here |
+| `/analyze`: the line that names a capture's sentence set prints `None` | step 2, the skills' lines run as written | mend the skill's line here, from what the capture's record holds |
 | The analysts' line, with an axis on the bench, offers its test on the capture's first lens with nodes | the workshop's step | as in the original; left |
 | The tank lens's report reads out of date | the workshop's step | one of the thirteen cards; waits for its own step |
 

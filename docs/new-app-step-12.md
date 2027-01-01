@@ -63,16 +63,24 @@ Step 1 is done: the new walk `docs/testing/walks/institute.js` (62 lines a size 
 up) and six lines in the observatory's own walk close the fourteen gaps. Every line that fails
 now fails for one of two faults of the app that were already on the list: the bar along the
 top (a long room's name at both sizes; at 1280 the capture's note, and the bar's end past the
-window's edge for a visitor in the lens workshop) and the terminal's second connection. Nothing
-of the app's code has been opened.
+window's edge for a visitor in the lens workshop) and the terminal's second connection.
+
+Step 2 is done: on commit `d679458`, on a quiet machine, all seven walks ran whole at both
+sizes with the MUD up (578 lines, 569 pass; the nine that fail are the new walk's, for those
+two faults) and the four with lines for a closed MUD ran with it closed; the app's, the
+backend's and the MUD's checks pass; 51 read-only lines of the skills were run as written, and
+two of them are written wrongly. Nothing of the app's code has been opened.
 
 ## In flight
 
-Step 2, the whole run: every walk whole at both sizes on one commit, on a quiet machine, with
-the MUD up and then closed; the three unit suites, lint, types and the build; each read-only
-action for agents run once as its skill writes it. Its check decision is written in its entry
-first. It waits for a quiet machine: on 2026-12-31 another session's renders held the load
-near 7 on 8 cores.
+Step 3, the faults, mended by L95: the bar along the top (a long room's name at both sizes;
+at 1280 the capture's note, and the bar's end past the window for a visitor in the lens
+workshop); the terminal's second connection (`frontend/src/hooks/useEvennia.ts`, a unit test
+with a stand-in socket first); the two skill lines found wrong in step 2; the slow list
+measured before a verdict; the others the report's table says are looked at in step 3. Each
+mend has its check decision in its entry before any code, a test that fails without it, and
+pictures before and after where it shows. The app's source outside Layers, Build and Build's
+own forms opens for the mends alone.
 
 ## Checklist
 
@@ -81,7 +89,7 @@ near 7 on 8 cores.
   verdict each; the causes of the slow list and of the double connection looked for by reading
 - [x] 1. The missing lines: `docs/testing/walks/institute.js`, and a line in a room's own walk
   where the gap is that room's
-- [ ] 2. The whole run: every walk at both sizes on one commit, the suites, lint, types, the
+- [x] 2. The whole run: every walk at both sizes on one commit, the suites, lint, types, the
   build, the read-only actions for agents as the skills write them
 - [ ] 3. The faults, mended by L95
 - [ ] 4. The pictures of every room at both sizes, and the two old pages
@@ -265,4 +273,129 @@ run on a quiet machine (none was to be had). The closed MUD's other lines (step 
 walk's 104 pictures one was looked at; they are looked at in step 4, where the tour's pictures
 are taken. Nothing that starts analysts or saves was pressed; the hall's two exports and the
 observatory's were.
+
+### 2026-12-31 21:46 PST: step 2, the check decision (before any run)
+
+`e2e (every walk whole at both sizes on one commit)` and the plan tier. The commit is
+`d679458`; nothing of code is changed during the run.
+
+- **The walks:** the seven scripts of `docs/testing/walks/` that walk the new app (institute,
+  observatory, workshop, departments, simulation, library, descriptions), each whole at
+  1600×900 and at 1280×800 with the MUD up; then, with the MUD's containers stopped, the ones
+  that have lines for a closed MUD. Each is run from a copy that changes only its size line and
+  hands back the counts and the lines that did not pass; the scripts themselves are as
+  committed. The machine's load is read before each (`mlock status`, `uptime`) and the runs
+  are under a hold.
+- **A failed line** is read by the standing order: the browser's log for a network error
+  first, then the line alone, then sampled. A line that fails for a fault already on the list
+  for step 3 is counted as failing and named with its fault; it is not made to pass here.
+- **The plan tier:** the app's types, lint, unit suite and build; the backend's lint, types and
+  suite; the MUD's lint, its static gate and its integration tests, through the Makefile.
+- **The actions for agents:** each read-only line of the report's one table, run once as its
+  skill writes it. Nothing that starts a job, saves, or starts analysts.
+- **Not in this step:** anything mended (step 3); pictures looked at (step 4).
+
+### 2026-12-31 22:19 PST: step 2, the walks with the MUD up (so far)
+
+On commit `d679458`, the load under 2 on 8 cores before each, no other session's heavy job
+running, each run under a hold. Lines that passed, of lines run:
+
+| Walk | 1600×900 | 1280×800 | Minutes a size |
+|---|---|---|---|
+| institute (new) | 60 of 62 | 55 of 62 | 1.4 |
+| observatory | 65 of 65 | 65 of 65 | 7.9, 7.1 |
+| departments | 37 of 37 | 37 of 37 | 1.6 |
+| simulation rooms | 24 of 24 | 24 of 24 | 0.6 |
+| library | 18 of 18 | 18 of 18 | 0.7, 0.6 |
+| descriptions | 31 of 31 | 31 of 31 | 1.5 |
+
+The new walk's failing lines are the same nine as in step 1, all of the two faults listed for
+step 3 (the bar along the top; the terminal's second connection). No request was refused but
+the three the simulation rooms' walk asks for on purpose; the console held no error. Still to
+run: the lens workshop's walk at both sizes, the walks with the MUD closed, the plan tier, the
+agents' read-only lines.
+
+### 2026-12-31 22:51 PST: step 2, the whole run (done)
+
+On commit `d679458`; nothing of code changed during it. The load was under 2 on 8 cores before
+each walk, with no other session's heavy job running, and every walk ran under a hold.
+
+**The walks, MUD up.** Lines that passed, of lines handed back:
+
+| Walk | 1600×900 | 1280×800 | Minutes a size |
+|---|---|---|---|
+| institute (new) | 60 of 62 | 55 of 62 | 1.4 |
+| observatory | 65 of 65 | 65 of 65 | 7.9, 7.1 |
+| lens workshop | 51 of 51 | 53 of 53 | 3.3, 3.1 |
+| departments | 37 of 37 | 37 of 37 | 1.6 |
+| simulation rooms | 24 of 24 | 24 of 24 | 0.6 |
+| library | 18 of 18 | 18 of 18 | 0.7, 0.6 |
+| descriptions | 31 of 31 | 31 of 31 | 1.5 |
+| all seven | 286 of 288 | 283 of 290 | |
+
+The nine failing lines are the new walk's, and the same as in step 1: the bar along the top
+(seven lines) and the terminal's second connection (two). The lens workshop's first pass at
+1600 gave 50 of 51: its line on the layers at a glance timed out while the browser's log showed
+`net::ERR_NETWORK_CHANGED` on the page's own files; by the standing order the line was run
+alone (it passed) and the walk whole again (51 of 51, the pass counted above).
+
+**Requests refused** were the ones the walks ask for on purpose and no others: the simulation
+rooms' three (a run, a scenario and a set that do not exist); in the workshop the axes of a
+lens that has none (404), a validation the walk itself breaks (its 500 is the walk's own reply,
+and the backend's log holds none), and four a lens of designed values refuses by its kind
+(400). The console held no error in any walk.
+
+**The walks, MUD closed** (its containers stopped, then started again):
+
+| Walk | 1600×900 | 1280×800 | Not run, and said so by the walk |
+|---|---|---|---|
+| institute (new) | 31 of 32 | 28 of 32 | the guest's tour and the visitor's lines |
+| departments | 31 of 31 | 31 of 31 | the lab walked into as a guest |
+| simulation rooms | 8 of 8 | 8 of 8 | the sheets against their files, the links, the guest's walk |
+| library | 12 of 12 | 12 of 12 | |
+
+The five failing lines are the bar's cuts again. The observatory's and the workshop's walks
+do not use the MUD and were not run a second time; the descriptions' walk has no lines for a
+closed MUD.
+
+**The plan tier.**
+
+| Check | Result |
+|---|---|
+| the app's types (`npx tsc -b`) | passes |
+| the app's lint (`npx eslint .`) | passes |
+| the app's unit suite | 756 tests in 67 files pass |
+| the app's build | passes; one script of 3,077.80 kB (944.44 kB compressed) |
+| the backend's lint (ruff) | passes |
+| the backend's types (mypy) | no issues in 105 files |
+| the backend's suite | 460 passed, 1 expected failure |
+| the MUD's lint | OK |
+| the MUD's static gate (`make -C mud verify SCENARIO=smoketest`) | "verify: gates + compose config + validate + probes + tests OK." |
+| the MUD's integration tests (`make -C mud test-int`) | 147 tests found, the target ends without error |
+
+**The actions for agents.** Every command of the four skills (`/app`, `/cluster`, `/analyze`,
+`/agent`) that only reads was taken from the skill's own file by a script, its placeholders
+filled with real ids, and run once: 51 lines. The `/agent` skill was read first. All answer,
+with these notes:
+
+- **`/cluster`, tuning: the line that sums up a search fails on a lens tuned before groupings
+  existed** (`tank-k5-n15-tuned`): the record has no `grouping`, and the line stops with a
+  missing key. On a lens tuned since (`tank-k5-pca50-tuned`) it prints as written. A skill's
+  line written wrongly: for step 3.
+- **`/analyze`, the line that names a capture's sentence set prints `None`:** the capture's
+  reply holds no field of that name (its manifest has `session_name`). A skill's line written
+  wrongly: for step 3.
+- Six lines first printed empty lists, a 404 or a missing key because of what the script put
+  in (a department's name not filled in, a lens's name not filled in, an article asked for its
+  text where only papers hold one); each answered as written once filled in rightly. The
+  script's, not the skills'.
+- Not run, by the plan: the lines that start a job, save, write a card or start analysts; the
+  `show` command (the walks send it many times). A study's note has a route and no skill line
+  (the new walk reads it through the page): a gap already listed.
+
+**Not tested in this step, and why.** A researcher's presses that start a job from a
+simulation room (live checks never log in as an admin; the model stays unloaded). A built
+app: the walks run on the development server. Whether each picture the walks took looks right
+(step 4). Timings as such: the minutes above are the walks' own length, not a measure of the
+app.
 
