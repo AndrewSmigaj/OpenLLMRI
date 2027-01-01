@@ -2065,3 +2065,24 @@ the fault that pulled the character back a room is to be mended now. Both done t
 - the MUD still colours an exit's name inside a description; with the new rule only the
   stairs in the hall are. If that one yellow word reads oddly, the colouring inside
   descriptions can go, a few lines in the MUD.
+
+## 2026-12-31 — the walk of the whole app, planned
+
+**What happened.** The new app's step 12 was planned and put to Andrew as three cards
+(`docs/plans/new-app-step-12.md`). Nothing is built.
+
+**Observations, from reading for the plan:**
+- **Three rooms have no walk of their own:** the entrance hall, the studies room and the cold
+  storage room, built before a room's step ended in a walk. Other walks pass through them, and
+  none checks what each shows against the backend.
+- **The lens workshop's walk keeps its own lenses in the lake.** It reads eight small `walk-…`
+  lenses and builds again any it does not find, because no route deletes a lens. So a cleared
+  lake makes the next walk longer, and a walk can never leave the lake as it found it.
+- **No walk has ever pressed a researcher's button live.** Live checks log in as a guest, and
+  a guest may not play a scenario or build from the MUD; the buttons' lines are held by unit
+  tests alone.
+
+**Suggestions (none built; each waits for a decision):**
+- a route that deletes a draft lens, so that a walk cleans up after itself;
+- a researcher's account for live checks, made by the MUD's own accounts target;
+- after the retirement, one command that runs every walk at both sizes and prints one table.

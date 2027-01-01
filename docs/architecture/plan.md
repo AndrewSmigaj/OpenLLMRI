@@ -237,6 +237,13 @@ has just opened itself; going back or forward to such a page still moves the cha
 Plan `docs/plans/following-mend.md`, run log `docs/following-mend.md`, report
 `docs/testing/reports/following-mend.md` [ARCH-12, ROOM-9].
 
+**The walk of the whole app is planned** (2026-12-31), the new app's step 12:
+[the plan](plan.md#step-12) makes one table of every feature of the old app with the check
+that shows it working in its room, writes a walk for what crosses rooms and for the three
+rooms that never had one, runs every walk again whole, and pictures every room at both
+window sizes; then comes a route for Andrew's own walk. Nothing is built: it waits for his
+answers to three cards (L94 to L96) [APP-1, APP-6, ORDER-6].
+
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
 for the clusters to be marked in it, with their descriptions on hover. That was built as a try
@@ -337,8 +344,14 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-Nothing is open on [the design page](design.md#decisions-needed) but the standing last
-question (L25).
+Open on [the design page](design.md#decisions-needed), asked on 2026-12-31 with
+[the plan for the walk of the whole app](plan.md#step-12):
+- **L94:** go ahead with the walk as planned?
+- **L95:** when the walk finds a small fault, is it mended in the same step, or does the
+  list come first?
+- **L96:** one agent on Opus reading the whole app from its pictures, with no guide: yes or
+  no? Roughly 0.3 to 0.6 million tokens, not measured.
+- and the standing last question (L25).
 
 Answered on 2026-12-30, in the cards' forms: the card on the first pass over the rooms'
 descriptions comes off, since he reads the texts at a time of his own, on
@@ -722,7 +735,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 9 | The simulation rooms | the three public ones and one per department: scenario sets and their scenarios (a small list endpoint), the agent runs captured, the terminal open [ROOM-7, MUD-24]. **Approved, built and walked 2026-12-29** ([the plan](plan.md#step-9)): one page for the seven rooms, the backend's read-only routes for the library and the runs, a department's own first, two buttons that type a scenario's play lines; the report is `docs/testing/reports/new-app-step-9.md` |
 | 10 | The library | the institute's shared shelf, laid out by the areas of each field [ROOM-5, ROOM-39, ROOM-40]. **Approved, built and walked 2026-12-29** ([the plan](plan.md#step-10), revised on Andrew's answers): a map of fields and areas, one file for each piece with its digest, the first shelf of twelve pieces, the page, the backend's four read-only routes, and the MUD library's three commands with the page following; the first shelf and the commands' names kept by Andrew the same day (L85, L86) |
 | 11 | The descriptions | passes with Andrew over every room's description and every character's, in the MUD and in the app [ROOM-19]. **Approved 2026-12-29; the first drafts wait for Andrew's own time** ([the plan](plan.md#step-11), run log `docs/new-app-step-11.md`): a description of one paragraph beside each room's one line, in the layout file, printed by the MUD folded and in colour; all 23 rooms drafted by one agent on Sonnet, reviewed by another and checked by Claude; the greeter's and the guests' cards with them; each pass read on the page "Institute Descriptions". The app's part is built (L91, left to Claude's recommendation): the description in the box beside the floor plan and on the pages of the rooms with no screen of their own. Since 2026-12-30 no description names its exits [ROOM-45]. Open: his passes, at a time of his own |
-| 12 | The walk | every room against the checklist in [The new app's checklist](plan.md#new-app-checklist), with screenshots at desktop and laptop sizes; then Andrew's walk |
+| 12 | The walk | every room against the checklist in [The new app's checklist](plan.md#new-app-checklist), with screenshots at desktop and laptop sizes; then Andrew's walk. **Planned 2026-12-31** ([the plan](plan.md#step-12)); nothing built, it waits for Andrew's answers (L94 to L96) |
 | 13 | The retirement | today's views and their components removed, with the deletion list and a verdict per item, for Andrew's yes [ORDER-6, WAY-11] |
 
 **The remaining steps, reviewed (2026-12-20).** The order of steps 6 to 13 stays as approved
@@ -1858,6 +1871,107 @@ looks.
 **Not in this plan:** the walk of every room, the retirement, the scientists' minds, the roster
 of discordant studies, any room's name, size or doors, the scenarios' own rooms.
 
+### The walk of the whole app: the plan {#step-12}
+
+Planned on 2026-12-31. Nothing is built; it waits for Andrew's answers to L94, L95 and L96 on
+[the design page](design.md#decisions-needed). The full plan is `docs/plans/new-app-step-12.md`.
+
+**What the step is for.** It is the last step before the retirement removes the old Layers and
+Build pages, so it has two jobs. One is a record that nothing is lost: the checklist names
+every feature of the old app and the room that takes it over, and the deletion list will rest
+on a check that shows each one working in its room [APP-1, APP-6, ORDER-6]. The other is the
+rooms as one app: each was walked by itself when it was built, and none of the walks has gone
+through all of them in one sitting, on one state of the code.
+
+**What exists.** Six walk scripts, about 220 lines at each window size, and the unit suites
+(756 tests in the app, 460 in the backend, 147 in the MUD). Three rooms have no walk of their
+own, because they were built before a room's step ended in one: the entrance hall, the studies
+room and the cold storage room. The checklist's lines for every room were each checked where
+they were first built, not in every room. Five of the six walks have not been run since the
+descriptions went into the app and the following of the character was mended.
+
+**What it does,** in this order:
+- **the table:** a row for each checklist line with the room, the walk line or unit test that
+  checks it there, and when it last passed; the same for what the rooms gained later. A row
+  with no check is a gap;
+- **the missing lines:** one new walk, `docs/testing/walks/institute.js`:
+  - every room's page at both sizes, with nothing cut, refused or wider than the window;
+  - a tour of all 23 rooms in the MUD with the app following, and back the other way from the
+    app, on one connection [ROOM-9];
+  - the chosen capture and lens carried between rooms;
+  - a `show` command arriving in each kind of room;
+  - a visitor's limits in each working room;
+  - every page with the MUD closed;
+  - the entrance hall, the studies room and the cold storage room, each against the backend;
+- **the whole run:** every walk, whole, at both sizes, on one commit, on a quiet machine, with
+  the MUD up and closed; the unit suites, lint, types and the build; each read-only action for
+  agents run once as the skills write it [LENS-59];
+- **the pictures:** every room at both sizes, and the old Layers and Build pages beside the
+  rooms that replace them, as the first section of the page "New app pictures".
+
+**Faults** (L95). Everything found, and the faults already known, go into one list with a
+verdict each: mended here, parked with where it is fixed, or a question for Andrew when the
+mend would change a screen's design. Claude proposes mending the small ones in this step: in
+the rooms' and the shell's files only, each with a test that fails without it, each pictured
+before and after where it shows; a mend that is not small stops and becomes a card.
+
+| Known fault | Verdict |
+|---|---|
+| The bar along the top cuts the capture's name and item count at 1280 | mend here, pictured |
+| In the lens workshop at 1280, the axes chart's title is cut and a tuned lens's legend lies over the layer names | mend here, pictured |
+| The list of lenses is slow once after leaving the observatory | the cause looked for first; mended here if it is the app's |
+| The terminal connects twice on a page opened fresh | the same |
+| The backend's words "scene families" in the evidence the analysts read | parked, until the analysts are next tested |
+| What the old pages do with a lens of designed values | nothing: they go with the retirement |
+
+**The cold reader** (L96), for his yes or no: one agent on Opus, once, given the pictures of
+every room and one sentence on what the software is for, and no guide. It lists what confuses
+it or looks wrong; Claude gives a verdict on each point; no score. Roughly 0.3 to 0.6 million
+tokens, not measured.
+
+**Andrew's own walk.** At the end a route goes to him: the rooms in walking order, two or
+three things to try in each, and the pictures. One card takes his answer; one of its choices
+is that he walks at a later time while the retirement is planned, since the removal waits for
+his yes on its deletion list in any case [ORDER-6, WAY-11].
+
+| Step | What | Check decision |
+|---|---|---|
+| 0 | Reading and the table; the open faults gathered with a verdict each; two causes looked for | none (reading and a document) |
+| 1 | The missing lines | e2e (the new walk at both sizes; each new kind of line seen to fail once) |
+| 2 | The whole run | e2e (every walk whole on one commit) and the suites, lint, types and build |
+| 3 | The faults: mended by L95's answer, or the list alone | for each mend a test that fails without it; capture for the owner where it shows |
+| 4 | The pictures | capture for the owner |
+| 5 | The cold reader, if L96 says yes | a critic with no threshold: a list, and Claude's verdict on each point |
+| 6 | The report, the route for Andrew's walk, the documents and the pages | none (documents) |
+| 7 | Andrew's walk, at a time of his own | the owner is the gate |
+
+**It opens:** the walk scripts, pictures, the records and the pages; and, if L95 says mend,
+the app's source outside the frozen pages, for the mends alone. Closed: the backend, the MUD,
+the Layers and Build pages, hooks and settings, every room's text, the floor plan. The model
+is not loaded. Agents: none, unless L96 says yes.
+
+| What | How sure | It rests on |
+|---|---|---|
+| Every checklist line already has a check in its room | 80% | the names of all the walks' lines read against the checklist's rows; the bodies not yet |
+| The gaps are lines to write, not things to build | 70% | the three rooms without a walk have unit tests; a visitor's limits are not yet seen live in two rooms |
+| The new walk can be written with what the walks already have | 85% | the descriptions' walk already takes a visitor through all 23 rooms |
+| The whole run passes on a quiet machine | 75% | each walk passed when last run; the shell has changed since |
+| The known faults can be mended small | 60% | three look like layout at one size; two have no cause yet |
+| The walks still serve after the retirement | 65% | two walks hold lines about the old pages, which go with them |
+| Andrew's walk is light enough | 65% | a route with two or three things a room; not measured |
+
+**It will not test:** a researcher's play pressed live (live checks never log in as an admin,
+and the model stays unloaded); a run while it is going on; a machine slow in itself; windows
+smaller than 1280 by 800 [APP-39]; how the rooms' texts read, which Andrew reads at a time of
+his own.
+
+**Suggestions recorded, not in this plan:** a route that deletes a draft lens, so a walk can
+clean up after itself; a researcher's account for live checks; the cold reader driving the app
+in a browser.
+
+**Not in this plan:** the retirement and its deletion list, any new feature in a room, the
+meeting room, the rooms' texts, the vocabulary set's capture.
+
 ### Then {#then}
 
 Each is planned in detail here when it is reached [DOC-9].
@@ -2418,6 +2532,13 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2026-12-31:** the walk of the whole app planned, the new app's step 12
+  (`docs/plans/new-app-step-12.md`): one table of the old app's features with the check that
+  shows each in its room, a walk for what crosses rooms and for the three rooms without one,
+  every walk run again whole, a picture of every room, then a route for Andrew's own walk.
+  Three questions are put to him: whether to go ahead (L94), whether small faults are mended
+  in the same step (L95), and whether one agent on Opus reads the app from its pictures with
+  no guide (L96). Nothing is built [APP-1, APP-6, ORDER-6].
 - **2026-12-30:** Andrew's answers on the design page's two cards. The card on the first
   pass comes off: he reads the texts at a time of his own, and no pass over the prose is
   made now. One rule for now: a description does not say the exits over again, since the MUD
