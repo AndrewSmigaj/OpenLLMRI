@@ -58,8 +58,13 @@ export function useEvennia(options: UseEvenniaOptions = {}) {
 
     setStatus('connecting')
     const ws = new WebSocket(url)
+    // A socket's events count only while it is the one in use. Its "closed" event comes a moment
+    // after it is closed, so it can arrive once a newer socket has taken its place (a reconnection,
+    // or a page mounted twice): acting on it then would forget the new socket and open a third.
+    const inUse = () => wsRef.current === ws
 
     ws.onopen = () => {
+      if (!inUse()) return
       setStatus('connected')
       reconnectDelay.current = 1000 // reset backoff
 
@@ -68,6 +73,7 @@ export function useEvennia(options: UseEvenniaOptions = {}) {
     }
 
     ws.onmessage = (event) => {
+      if (!inUse()) return
       try {
         const msg: EvenniaMessage = JSON.parse(event.data)
         const [cmdname, args, kwargs] = msg
@@ -87,6 +93,7 @@ export function useEvennia(options: UseEvenniaOptions = {}) {
     }
 
     ws.onclose = () => {
+      if (!inUse()) return // closed by `connect` or `disconnect`, which have already said what the status is
       wsRef.current = null
       if (intentionalClose.current) {
         setStatus('disconnected')

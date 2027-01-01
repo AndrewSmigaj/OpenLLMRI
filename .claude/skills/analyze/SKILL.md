@@ -73,13 +73,20 @@ then the nodes at the best layer.
 
 ## Before writing: the probe guide
 
-The capture's sentence set has a guide saying what it tests and what to look for. Read it first:
+The capture's sentence set has a guide saying what it tests and what to look for. Read it first.
+The capture's record does not name its set; the capture's own name does, unless it was given
+another when it was made: a capture of a sentence set is named `sentence_<set>`
+(`sentence_tank_polysemy_v3` is the set `tank_polysemy_v3`). A name that goes on after the set's
+(`sentence_threatened_framing_v1_carrier_h2048`) was given by hand: look for the set by the
+name's start.
 
 ```bash
-ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/probes/SESSION_ID | $PY -c "import json,sys; print(json.load(sys.stdin).get('sentence_set_name'))"
+ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/probes/SESSION_ID | $PY -c "import json,sys; print(json.load(sys.stdin)['manifest']['session_name'])"
 ```
 
-Then `Glob data/sentence_sets/**/<name>.md` and read it.
+Then `Glob data/sentence_sets/**/<set>.md` and read it. An agent's run has no sentence set: look
+for the guide of the set of scenarios it played (`data/scenarios/<set>/GUIDE.md`, where the set
+has one; `/agent` OP-3B names the set).
 
 ## Operations
 

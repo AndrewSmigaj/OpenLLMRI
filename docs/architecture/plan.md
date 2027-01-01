@@ -246,6 +246,15 @@ it was planned, each as recommended: go ahead (L94), mend the small faults in th
 (L95), and one agent on Opus reads the app from its pictures, once (L96). The run log is
 `docs/new-app-step-12.md` [APP-1, APP-6, ORDER-6].
 
+**Its first four steps are done** (2027-01-01): the table, the missing lines, the whole run,
+and the mends. Six small faults are mended, each with a test written first: the bar along the
+top at 1280, the terminal's second connection, a board's dates, two charts of the lens
+workshop and two lines of the skills. After them six of the seven walks pass whole at both
+window sizes; the observatory's passes whole at 1600 and, at 1280, line by line over two
+passes on a loaded machine. Three things that are more than a small mend wait for Andrew on one card (L97), and
+hold nothing up. Next are the pictures of every room, then the cold reader, the records and
+his own walk [APP-39].
+
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
 for the clusters to be marked in it, with their descriptions on hover. That was built as a try

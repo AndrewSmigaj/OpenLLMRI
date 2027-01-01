@@ -371,10 +371,13 @@ curl -s -X POST http://localhost:8000/api/sessions/SID/lenses/NAME/tune \
 ROOT=$(git rev-parse --show-toplevel) && PY="$ROOT/.venv/bin/python" && curl -s http://localhost:8000/api/sessions/SID/lenses/NAME-tuned/search | $PY -c "
 import json, sys
 s = json.load(sys.stdin)
-print('grid:', s['grid'], '| grouping kept:', s['grouping'], '| raw-space PCA:', s['raw_pca'])
+print('grid:', s['grid'], '| grouping kept:', s.get('grouping'), '| raw-space PCA:', s['raw_pca'])
 for w in s['winners']:
     print('L%d' % w['layer'], w['settings'], 'k', w['k'], '| test kappa', w['test']['kappa'])"
 ```
+
+A search made before groupings could be chosen has no `grouping` in its record (the line prints
+`None`): it kept Ward.
 
 To add draws to a lens tuned before draws existed, re-score it (a job; nothing is built). It
 repeats the stored search, refuses unless draw 1 reproduces the stored test portion and winners,

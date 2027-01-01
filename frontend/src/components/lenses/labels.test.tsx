@@ -2,7 +2,8 @@
 // The charts that read a lens name its own reduction and grouping (LENS-58): a UMAP lens's labels
 // are as they were, and a lens on another reduction or grouping says its own. Charts are replaced,
 // as jsdom draws none; what each was given to draw is read instead. The axes chart's own rows are
-// checked in the browser (docs/testing/walks/workshop.js): its record is too large for a fixture.
+// checked in the browser (docs/testing/walks/workshop.js); its title and its legend's room are read
+// in legends.test.tsx, from a real reply cut to two layers.
 import '../../test/dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'

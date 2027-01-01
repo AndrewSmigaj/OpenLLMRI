@@ -2086,3 +2086,37 @@ the fault that pulled the character back a room is to be mended now. Both done t
 - a route that deletes a draft lens, so that a walk cleans up after itself;
 - a researcher's account for live checks, made by the MUD's own accounts target;
 - after the retirement, one command that runs every walk at both sizes and prints one table.
+
+## 2027-01-01 — the small faults found by the walk of the whole app, mended
+
+**What happened.** The small faults the walk found were mended, each with a test written
+first (`docs/testing/reports/new-app-step-12.md`, "Step 3: the mends"): the bar along the top
+at 1280, the terminal's second connection, a board's dates, two charts of the lens workshop,
+two lines of the skills. After them six of the seven walks pass whole at both sizes; the
+observatory's passes whole at 1600 and, at 1280, line by line over two passes on a machine
+loaded by other sessions.
+
+**Observations:**
+- **A room that is left keeps its requests.** Measured: the next room's list waits in the
+  browser behind them, under two seconds today and about twenty on 2026-12-27 behind slow
+  reads. On the development server every read is also asked twice. On Andrew's card (L97.3).
+- **A socket's "closed" event arrives after a newer socket has taken its place.** That was
+  the terminal's second connection. Any hook that keeps one set of marks for "the current
+  connection" has the same trap; the app's event stream was not looked at for it.
+- **Charts draw their legends on the canvas and do not move the plot out of the way.** Two
+  charts had legends over their layer names at 1280. `frontend/src/utils/chartLegend.ts` now
+  holds the room a plot leaves; the other charts with a legend under the plot were not gone
+  through one by one.
+- **A walk writes its pictures over the last run's.** The "before" pictures of two mends were
+  lost that way and had to be taken again from the committed code.
+
+**Suggestions (none built; each waits for a decision):**
+- go through every chart with a legend under its plot and give it the shared room, in the
+  retirement's step, when Build's own charts leave;
+- look at the app's event stream (`useAppEvents`) for the same late "closed" event, with a
+  unit test like the terminal's;
+- a walk's pictures go into a folder named by the commit they were taken on, so that a later
+  run never writes over an earlier one;
+- a short reason in the hint of each control that is off for a visitor (the walk counts 10 in
+  the observatory and 46 in the lens workshop with none);
+- the item count could leave the bar under a stated width; not recommended now.

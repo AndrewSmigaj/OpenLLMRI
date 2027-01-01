@@ -981,7 +981,9 @@ async (page) => {
       expect(box.height <= 48, `the top bar is ${Math.round(box.height)} pixels tall`)
       expect(await bar.evaluate(e => e.scrollWidth <= e.clientWidth), 'the top bar is wider than the window')
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'the page scrolls sideways')
-      // nothing in the bar runs into its neighbour, each picker keeps a width that reads, and the name is whole
+      // nothing in the bar runs into its neighbour, each picker keeps its least width (120 pixels: in a tight bar
+      // the pickers narrow before the item count shortens, and each holds its chosen name whole in its hint), and
+      // the room's name is whole
       const parts = await bar.evaluate(e => [...e.children].map(child => {
         const inner = [...child.querySelectorAll('select')].map(s => s.getBoundingClientRect())
         const own = child.getBoundingClientRect()
@@ -990,7 +992,7 @@ async (page) => {
       }).filter(part => part.right > part.left))
       parts.forEach((part, i) => {
         if (i > 0) expect(part.left >= parts[i - 1].right - 0.5, `part ${i + 1} of the top bar runs into part ${i}`)
-        if (part.select !== null) expect(part.select >= 179, `a picker is only ${Math.round(part.select)} pixels wide`)
+        if (part.select !== null) expect(part.select >= 119, `a picker is only ${Math.round(part.select)} pixels wide`)
       })
       expect(await name.locator('span').last().evaluate(e => e.scrollWidth <= e.clientWidth), "the room's name is cut short")
     })

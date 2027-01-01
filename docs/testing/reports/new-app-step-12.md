@@ -7,8 +7,9 @@ new-app-step-11.md (each room's report)
 
 **Status: in progress.** This file is written as the step goes. So far it holds step 0 (the
 table, the gaps, the one table of actions for agents, and the faults with a verdict each),
-step 1 (the missing lines, as first run) and step 2 (the whole run). The the mends, the pictures, the cold reader's list, what was not tested and
-the route for Andrew's walk come with their steps.
+step 1 (the missing lines, as first run), step 2 (the whole run) and step 3 (the mends). The
+pictures, the cold reader's list, what was not tested over the whole step and the route for
+Andrew's walk come with their steps.
 
 ## The table: every checklist line, its room and its check
 
@@ -203,6 +204,150 @@ once as written, with real ids. All answer. Two are written wrongly and go to st
 `/cluster` line that sums up a search stops on a lens tuned before groupings existed, and the
 `/analyze` line that names a capture's sentence set prints `None`.
 
+## Step 3: the mends
+
+Done on 2027-01-01, by Andrew's answer on the second of the step's three cards (L95): a small
+fault is mended here, in the rooms' and the shell's files, with a test that fails without the
+mend written first, and pictured before and after when it shows on a screen. What is not
+small, or would change a screen by design, goes to him as a card (L97, three parts).
+
+### What was mended
+
+| Fault | The test, written first | The mend |
+|---|---|---|
+| The terminal connects twice on a page opened fresh | `frontend/src/hooks/useEvennia.test.tsx`: four tests on a stand-in socket. Two failed before the mend: a closed socket's late "closed" event opened a third socket, and a replaced socket's text was still handed on | `frontend/src/hooks/useEvennia.ts`: a socket's opened, message and closed events count only while it is the socket in use |
+| A board's dates are the day in universal time | `frontend/src/utils/boards.test.ts`: two new tests. One failed before the mend: a lens built in the evening of 28 December, Pacific time, was dated the 29th | `frontend/src/utils/boards.ts`: a time is dated by the viewer's own day; a time that cannot be read keeps its first ten letters |
+| The bar along the top at 1280: the item count cut to nothing, the last label past the window's edge with a visitor's chip, and (at both sizes) a long room's name cut | the new walk's seven bar lines, failing since step 2; and `frontend/src/components/shell/LensPickers.test.tsx`: two tests, one failing before the mend (a picker had no hint holding its chosen name) | `TopBar.tsx` and `LensPickers.tsx` in `frontend/src/components/shell/`, by the rule below |
+| In the lens workshop at 1280 a tuned lens's legend lies over the layer names, and the axes chart's title is cut at both ends | `frontend/src/components/lenses/legends.test.tsx`: three tests, on a fixture copied by a script from a real axes reply and cut to two layers (`frontend/src/test/axesReply.ts`). Two failed before the mend | `frontend/src/utils/chartLegend.ts`, new: the small legend marks the k profile draws, the room a plot leaves for a number of legend rows, and a title in two lines. `LensTuning.tsx` and `LensAxes.tsx` use it. Each plot is as tall as it was; the charts are 26 and 22 pixels taller |
+| `/cluster`: the line that sums up a search stops on a lens tuned before groupings existed | none (a skill's text): run as written on a lens of each kind | the line reads the record's grouping when it has one, and the text says an older search kept Ward |
+| `/analyze`: the line that names a capture's sentence set prints `None` | none (a skill's text): run as written on two sentence captures and an agent's run | the line prints the capture's own name; the text says how the name gives the set, and where an agent's run finds its guide |
+
+**The bar's rule, as mended.** Nothing is taken off the bar and nothing moves. Under 1440
+pixels wide its parts stand 8 pixels apart (12 above). The room's name is always whole. When
+the bar is tight the two pickers narrow first, down to 120 pixels each (they were held at 180
+and 200), and each holds its chosen name whole in its hint. Under 1440 pixels the item count
+is at most 144 pixels wide, and it is shortened further only when the bar is still too tight;
+its hint holds it whole.
+
+Measured in the page at 1280 wide, with nobody logged in:
+
+| | Before | After |
+|---|---|---|
+| Lens workshop, the tank capture: the two pickers | 180 and 200 px | 175 and 162 px |
+| the item count (109 px when whole) | 30 px, reading "49…" | whole |
+| where the last part ends | 1280, the window's edge | 1268 |
+| The mechanistic interpretability simulation room: the room's name | cut | whole, 279 px |
+| Lens workshop, the objects capture, whose count names a long target word (223 px when whole) | not measured | 144 px, by the rule; the pickers 169 and 133 px |
+
+At 1600 wide nothing in these is cut.
+
+**The charts' room.** Both charts drew their legend on the canvas, where a legend that wraps
+onto a third row lies over the layer names. Each now leaves room for three rows, drawn with
+the small marks, which is what its names need at 1280. The axes' first chart has a title of
+two lines: "Attributes recovered (of 3), held out", and under it the count's condition in
+smaller letters. Its neighbour starts as low, which also puts its two axes' names under its
+title, where they were beside it.
+
+**One of the walk's own lines changed with the date's mend.** `docs/testing/walks/departments.js`
+compared a board's newest date with the first ten letters of the backend's time. It now works
+the viewer's day out in the page, as the app does. Run before that change, on the mended app,
+the line failed (it found 2026-12-28 and expected 2026-12-29), which is the mend seen from
+outside.
+
+**Pictures** (in `screens/new-app/tour/mends/`, not kept in the repo; they go on the pictures
+page in step 4): the bar before and after in the lens workshop at 1280, and after at both
+sizes for the long room's name and for a long target word; the two charts before and after at
+both sizes. The 1600 "before" pictures of the charts are the whole run's own, of 2026-12-31.
+The 1280 ones were written over when the workshop's walk ran again, so they were taken again
+on 2027-01-01 with the two chart files put back for a moment as they are in the last commit
+(`42fc909`), and the mended files then put back and compared with their saved copies.
+
+### Measured, and looked at: not mended
+
+**The slow list after leaving the observatory.** The browser's own timings of each request
+were read: the time before a request is sent (waiting in the browser) and the time from sent
+to first byte (waiting on the backend). The observatory was opened on a lens and left for the
+lens workshop as soon as its reads had begun.
+
+| | The tank lens (its reads warm) | `onto-k8-n15` (not opened since the backend started) |
+|---|---|---|
+| Requests still unanswered on leaving | 15 | 19 |
+| Of those, cancelled | none | none |
+| The workshop's list shown after | 1.3 s | 1.8 s |
+| The list's request: waiting in the browser | 0.4 to 0.7 s | 1.0 to 1.6 s |
+| The list's request: waiting on the backend | 0.1 to 0.3 s | 0.05 to 0.5 s |
+
+The wait is the browser's queue: the room that was left keeps its requests, the browser sends
+only a few at a time to one address, and the next room's list takes its turn behind them.
+Today every read of the observatory answers within two seconds, so the queue clears in under
+two. The 20 seconds of 2026-12-27 were behind reads that took that long then, and the same
+queue would hold the list as long again behind any slow read. On the development server each
+part mounts twice, so every read is asked twice; a built app would ask half. Dropping a left
+room's requests reaches the client and every hook that asks the backend: not a small mend.
+
+**The other looks.**
+
+| Fault | What was found | Verdict |
+|---|---|---|
+| Coming back into the lab logs a warning | the lab was opened, left for the hall and entered again twice in one page's life: no warning or error beyond the ones every page gives | no longer so |
+| With nothing selected, Members counts the capture's sentences on a lens built on part of them | the list is written to hold every sentence of the capture until something is picked or the view is narrowed. On `walk-bench`, built on 100 of the tank capture's 499, it counts 499 | not a wrong number; a change of what the list holds. On the card (L97.1) |
+| At 1280 the 3-D view's header line is cut short | the line's note (which layers, and what the space is) is the part written to give way: 344 of its 717 pixels show at 1600, and 24 at 1280 ("la…"). The whole note is in the box behind More and in its hint | leaving it out under a width takes something off the line. On the card (L97.2) |
+
+### The walks, whole, after the mends
+
+Run on 2027-01-01 with the MUD up, each at one size at a time. The machine was quiet for
+the first six walks (its load between 1 and 6). During the observatory's, other sessions'
+work raised it to between 11 and 21.
+
+| Walk | Lines at 1600 | Lines at 1280 | Result |
+|---|---|---|---|
+| `institute.js` | 62 of 62 | 62 of 62 | passes |
+| `departments.js` | 37 of 37 | 37 of 37 | passes, once its date line followed the mended rule. Its first run at 1280, before that change, had 35 of 37: the date line, and one line whose boards did not come in time, with nothing refused and no network error in the browser's log. That line passed in both whole runs after |
+| `simulation.js` | 24 of 24 | 24 of 24 | passes |
+| `library.js` | 18 of 18 | 18 of 18 | passes |
+| `descriptions.js` | 31 of 31 | 31 of 31 | passes |
+| `workshop.js` | 51 of 51 | 53 of 53 | passes |
+| `observatory.js` | 65 of 65 | 62 of 65, then 64 of 65 | passes at 1600. At 1280 neither of two whole passes was clean, with the machine's load at about 20 from other sessions' work during both. First pass: the bar's line, which held the pickers to the old least width (changed, then passing), and two lines that timed out. Second pass: one other line that timed out. Nothing was refused and the browser's log shows no network error. Each of the three passed when run alone, and each passed whole in the other pass |
+
+**With the MUD closed** (its containers stopped, the walks run, the containers started
+again): the four walks with lines for it, at both sizes. `institute.js`: 32 of its 33 lines
+pass and one is not run (the guest's tour, which needs the MUD). `departments.js`: 31 of 32,
+and one not run (the lab walked into as a guest). `simulation.js`: 8 of 9, and one not run.
+`library.js`: 12 of 12. These are the counts of step 2's whole run. They show the rooms'
+pages working while the terminal cannot connect, which is where the mended hook goes on
+trying.
+
+**The step's other checks.** The app's types pass and its lint passes. Its unit tests: 767 in
+70 files, all passing (756 in 67 before the step; the eleven new ones are the connection's
+four, the dates' two, the pickers' two and the charts' three). The build passes: one script of 3,078.29 kB, 944.69 kB compressed (3,077.80 and 944.44 in step 2).
+The backend and the MUD were not changed, and their suites were not run again.
+
+### Not tested in this step, and why
+
+- **A researcher's chip on the real bar.** Live checks never log in as a researcher. A chip of
+  a researcher's size was added to the page by hand at 1280: nothing passed the window's edge,
+  the tank capture's count stayed whole and its pickers were 133 and 126 pixels wide. That was
+  measured before the count's 144-pixel limit was added, which only gives the pickers more.
+- **A built app.** The walks run on the development server. The second connection showed
+  there because a page's parts mount twice; the unit test puts a reconnection's events in the
+  same order.
+- **Whether the two charts read well in the old Build page**, which draws the same two
+  components and so changed the same way. Build is pictured beside the workshop in step 4.
+- **The legend's rows under 1280 wide.** The room is for three rows, which is what the names
+  need at 1280, the smallest size the app is checked at.
+
+### Suggestions from this step (each waits for a decision)
+
+- **The item count could leave the bar under a stated width**, giving the pickers its room.
+  Not recommended now: at 1280 both pickers show the start of their names and hold them whole
+  in their hints.
+- **A short reason in the hint of each control that is off for a visitor.** The walk counts
+  10 such controls in the observatory and 46 in the lens workshop, and none says why it is
+  off.
+- **Unit tests for the jobs button and for the app's event stream**, which have none; the
+  walks cover them in the browser.
+- **A line in the `/app` skill for a study's note**, which has a route and no skill line.
+
 ## Lines that go with the old pages
 
 For step 13's list. These walk lines are about Layers or Build and go when the pages go:
@@ -255,26 +400,26 @@ each with a failing test first.
 
 | Fault | Found in | Verdict |
 |---|---|---|
-| At 1280 wide the bar along the top cuts the capture's name and shortens the item count to a few letters | the observatory's step; the new walk's page lines for the observatory, the lens workshop and the polysemy lab fail on it at 1280 (the count's note is cut to nothing) | mend here, pictured before and after |
-| The bar cuts a long room's name at both sizes | the simulation rooms' step; the new walk's page line for the mechanistic interpretability simulation room fails on it at both sizes, at 1600 with room beside the name | mend here with the one above: the same bar |
-| At 1280, with a visitor's chip, the bar's last label is cut at the window's edge | the departments' step; the new walk's line for a visitor's bar fails on it in the lens workshop (16 px past the window) | mend here with the one above |
-| In the lens workshop at 1280 the axes chart's title is cut, and a tuned lens's legend lies over the layer names | the workshop's step | mend here, pictured |
-| At 1280 the 3-D view's header line is cut short | the designed-values plan | looked at in step 3 with the other faults of width; mended here if small |
-| The terminal connects twice on a page opened fresh | the departments' step; the new walk's line counts three connections opened and two left open, at both sizes | the cause is found by reading (below); mend here, with a unit test first |
-| The list of lenses is slow once after leaving the observatory at once | the workshop's step | two causes are possible by reading (below); measured in step 3 before a verdict |
-| With nothing selected, Members counts the capture's sentences on a lens built on part of them | the designed-values plan | looked at in step 3; mended here if it is a wrong number in the room's own file |
+| At 1280 wide the bar along the top cuts the capture's name and shortens the item count to a few letters | the observatory's step; the new walk's page lines for the observatory, the lens workshop and the polysemy lab fail on it at 1280 (the count's note is cut to nothing) | mended in step 3, pictured before and after |
+| The bar cuts a long room's name at both sizes | the simulation rooms' step; the new walk's page line for the mechanistic interpretability simulation room fails on it at both sizes, at 1600 with room beside the name | mended in step 3 with the one above: the same bar |
+| At 1280, with a visitor's chip, the bar's last label is cut at the window's edge | the departments' step; the new walk's line for a visitor's bar fails on it in the lens workshop (16 px past the window) | mended in step 3 with the one above |
+| In the lens workshop at 1280 the axes chart's title is cut, and a tuned lens's legend lies over the layer names | the workshop's step | mended in step 3, pictured before and after |
+| At 1280 the 3-D view's header line is cut short | the designed-values plan | not a mend: the note is the part written to give way, and leaving it out takes it off the line. On Andrew's card (L97.2) |
+| The terminal connects twice on a page opened fresh | the departments' step; the new walk's line counts three connections opened and two left open, at both sizes | mended in step 3: the cause found by reading was shown by a unit test that failed first |
+| The list of lenses is slow once after leaving the observatory at once | the workshop's step | measured in step 3: the wait is the browser's queue behind the left room's requests, under two seconds today. Not a small mend. On Andrew's card (L97.3) |
+| With nothing selected, Members counts the capture's sentences on a lens built on part of them | the designed-values plan | not a wrong number: the list is written to hold the capture's sentences until something is picked. A change of what it lists. On Andrew's card (L97.1) |
 | The compare chart's eight colours come round at the ninth lens | the designed-values plan | parked as a suggestion: a second mark from the ninth lens on is a change to the chart |
 | The disagreement outline marks almost every node of a tuned lens | the register, for the observatory | not a small mend (an outline by share is a new rule): a suggestion, looked at in the pictures |
 | The weighted all-ranks expert chart crowds its labels on single words | the register, for the observatory | looked at in the pictures; a suggestion if still so |
-| Re-entering the lab remounts the charts and the chart library logs a warning | the register, for the lab | the new walk enters the lab once in a page's life and logged no warning there; coming back in is looked at in step 3, and mended here if small |
+| Re-entering the lab remounts the charts and the chart library logs a warning | the register, for the lab | the new walk enters the lab once in a page's life and logged no warning there; coming back in, twice in one page's life, logged none either in step 3. No longer so |
 | Agent captures show 0 items in the bar | the register, for the simulation rooms | no longer so: the backend lists 6,505, 90, 31 and 15 items for the four |
 | The app ships as one large script | the register, for the new app | measured in step 2's build: 3,077.80 kB, 944.44 kB compressed; parked to the retirement, when the old pages leave the script |
-| A board's dates are the day in universal time | the departments' step | looked at in step 3; mended here if small |
+| A board's dates are the day in universal time | the departments' step | mended in step 3: a board dates a lens by the viewer's own day |
 | The PDF reader's toolbar titles one paper "file" | the library's step | parked: it needs a route, and the backend is closed |
 | The backend's words "scene families" in the analysts' evidence | the register | parked: the backend is closed, and the text is part of what the analysts read |
 | What the old pages do with a lens of designed values | the designed-values plan | nothing: both pages go with the retirement |
-| `/cluster`: the line that sums up a search stops on a lens tuned before groupings existed | step 2, the skills' lines run as written | mend the skill's line here |
-| `/analyze`: the line that names a capture's sentence set prints `None` | step 2, the skills' lines run as written | mend the skill's line here, from what the capture's record holds |
+| `/cluster`: the line that sums up a search stops on a lens tuned before groupings existed | step 2, the skills' lines run as written | mended in step 3, and run as written |
+| `/analyze`: the line that names a capture's sentence set prints `None` | step 2, the skills' lines run as written | mended in step 3 from what the capture's record holds, and run as written |
 | The analysts' line, with an axis on the bench, offers its test on the capture's first lens with nodes | the workshop's step | as in the original; left |
 | The tank lens's report reads out of date | the workshop's step | one of the thirteen cards; waits for its own step |
 
@@ -288,7 +433,8 @@ socket and, taking the close for an accident, opens a third a second later. The 
 is then left open and unused. On the development server every page mounts its parts twice,
 which is exactly a close followed at once by an open, so every fresh page shows it. A built app
 mounts once and would not show it there, but the same thing can follow any reconnection. This
-is a claim from reading; step 3's unit test has to show it fail before the mend.
+was a claim from reading. In step 3 a unit test put the events in that order and failed as
+read (three sockets where two were expected), and the mend made it pass.
 
 **The slow list after leaving the observatory.** Two causes are possible, and reading cannot
 choose between them:
@@ -303,3 +449,5 @@ The browser's own timings tell which: time spent queued in the browser, or time 
 on the backend. They are read in step 3. If it is the first, a mend reaches into every hook
 that asks the backend and is not small: it would go to Andrew as a card. If it is the second,
 it is the backend's and is parked.
+
+Step 3 read them: it is the first. The numbers are in "Step 3: the mends".

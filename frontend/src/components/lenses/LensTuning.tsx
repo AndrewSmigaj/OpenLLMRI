@@ -9,6 +9,7 @@ import type * as echarts from 'echarts'
 import { apiClient } from '../../api/client'
 import type { LensSearch, LensSummary, SearchScores, SearchedSettings } from '../../types/lens'
 import { bandSeries, legendNames } from '../../utils/bands'
+import { TITLE_ROOM, legendBelow, legendRoom } from '../../utils/chartLegend'
 import { exportElementChart } from '../../utils/exportFigure'
 import { groupingName, groupingOf, ownSettings, reductionForm, reductionOf } from '../../utils/lensKinds'
 import { useEChart } from '../../hooks/useEChart'
@@ -24,6 +25,10 @@ function settingsText(settings: SearchedSettings): string {
   return reduction.brief(ownSettings(reduction, settings))
 }
 const num = (v: number | null | undefined) => (v === null || v === undefined ? '' : v.toFixed(2))
+// The chart's height: its title, a plot of 196 pixels (as tall as before the legend had its room), and
+// room for the layer names and three rows of legend: nine names take three rows at 1280 wide
+const LEGEND_ROWS = 3
+const TUNING_HEIGHT = TITLE_ROOM.one + 196 + legendRoom(LEGEND_ROWS)
 
 export default function LensTuning({ session, lens }: { session: string; lens: LensSummary }) {
   const [search, setSearch] = useState<LensSearch | null>(null)
@@ -65,8 +70,8 @@ export default function LensTuning({ session, lens }: { session: string; lens: L
     ]
     return {
       title: { text: `Tuned on ${search.target_axis}: held-out ${label}`, left: 'center', textStyle: { fontSize: 12 } },
-      tooltip: { trigger: 'axis' }, legend: { bottom: 0, textStyle: { fontSize: 10 }, data: legendNames(series) },
-      grid: { left: 40, right: 16, top: 28, bottom: 56 },
+      tooltip: { trigger: 'axis' }, legend: legendBelow({ data: legendNames(series) }),
+      grid: { left: 40, right: 16, top: TITLE_ROOM.one, bottom: legendRoom(LEGEND_ROWS) },
       xAxis: { type: 'category', data: search.layers.map(l => `L${l}`), axisLabel: { fontSize: 9 } },
       yAxis: { type: 'value', min: -0.2, max: 1, axisLabel: { fontSize: 9 } },
       series,
@@ -101,7 +106,7 @@ export default function LensTuning({ session, lens }: { session: string; lens: L
               job: search.provenance.job_id }, option)} />
         </span>
       </div>
-      <div ref={box} style={{ height: 280 }} />
+      <div ref={box} style={{ height: TUNING_HEIGHT }} />
       <div className="overflow-x-auto">
         <table className="text-[11px] text-gray-700 border-collapse">
           <thead>

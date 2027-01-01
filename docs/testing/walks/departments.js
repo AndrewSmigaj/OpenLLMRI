@@ -127,6 +127,9 @@ async (page) => {
     await seen(board(title), `the board "${title}" did not open`)
   }
   const rowsOf = async (title, selector) => (await board(title).locator(selector).allInnerTexts()).map(norm)
+  // The day a board gives a time: the viewer's own day, by the app's rule (utils/boards.ts), worked out in the page
+  const dayOf = at => page.evaluate(time => (Number.isNaN(Date.parse(time)) ? time.slice(0, 10)
+    : new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(Date.parse(time))), at)
   const chosen = () => page.getByRole('region', { name: 'The study chosen' })
   const article = study => chosen().getByRole('article', { name: study.title, exact: true })
   const hrefs = (study, part) => article(study).getByRole('region', { name: part, exact: true }).getByRole('link')
@@ -223,7 +226,7 @@ async (page) => {
         same(await rowsOf('Recent results', 'a code'), e.results.slice(0, SHOWN).map(r => r.lens), 'Recent results, the newest')
         const first = norm(await board('Recent results').getByRole('link').first().innerText())
         const top = e.results[0]
-        for (const part of [top.lens, top.at.slice(0, 10) || 'no date', top.line, top.session]) {
+        for (const part of [top.lens, top.at ? await dayOf(top.at) : 'no date', top.line, top.session]) {
           expect(first.includes(norm(part)), `the newest result reads "${first}", without "${part}"`)
         }
         if (e.results.length > SHOWN) {

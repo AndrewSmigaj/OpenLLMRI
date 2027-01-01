@@ -18,10 +18,13 @@ interface LensPickersProps {
 }
 
 const ctrl = 'w-full px-2 py-1 text-xs border border-gray-300 rounded bg-white disabled:bg-gray-100 disabled:text-gray-400'
-// A picker with its label. When the bar is tight (a room's name beside the pickers at laptop width)
-// the pickers narrow first, down to a width that still reads and no further; then the item count
-// shortens; the room's name goes last.
-const picker = 'grid shrink-[1000] items-center gap-1.5 text-xs text-gray-600'
+// A picker with its label. When the bar is tight (a room's name beside the pickers at laptop width,
+// a viewer's role, jobs running) the pickers narrow first, down to a box that still shows the start
+// of a name (its hint holds the name whole); only then does the item count shorten; the room's name
+// never does. The pickers' share of the narrowing is so much the larger that the item count keeps
+// its whole width until they have reached their least.
+const picker = 'grid shrink-[100000] items-center gap-1.5 text-xs text-gray-600'
+const LEAST = 'minmax(120px,max-content)' // a picker's box, from its least width to its longest name
 const lensKey = (legacy: boolean, name: string) => `${legacy ? 'legacy' : 'lens'}:${name}`
 
 export default function LensPickers({ view, update, visitor, locked, lensRevision, massMean = false }: LensPickersProps) {
@@ -58,9 +61,9 @@ export default function LensPickers({ view, update, visitor, locked, lensRevisio
 
   return (
     <>
-      <label className={`${picker} grid-cols-[auto_minmax(180px,max-content)]`}>
+      <label className={picker} style={{ gridTemplateColumns: `auto ${LEAST}` }}>
         Capture
-        <select value={view.session} onChange={e => chooseSession(e.target.value)}
+        <select value={view.session} onChange={e => chooseSession(e.target.value)} title={session?.session_name}
           disabled={visitor || locked} className={`${ctrl} max-w-[260px]`}>
           <option value="">Choose a capture…</option>
           {sessions.filter(s => s.state === 'completed').map(s => (
@@ -68,17 +71,18 @@ export default function LensPickers({ view, update, visitor, locked, lensRevisio
           ))}
         </select>
       </label>
-      {/* shortened in a tight bar; its title keeps the whole of it */}
+      {/* on a laptop's width never wider than 144 pixels, so that a long target word does not take the
+          pickers' room, and shortened further only when the bar is still too tight. Its title keeps the whole of it */}
       {session && (
-        <span className="min-w-0 shrink-[100] truncate text-xs text-gray-400"
+        <span className="min-w-0 max-w-36 min-[1440px]:max-w-none shrink truncate text-xs text-gray-400"
           title={`${session.probe_count} items${session.target_word ? ` · "${session.target_word}"` : ''}`}>
           {session.probe_count} items{session.target_word && ` · "${session.target_word}"`}
         </span>
       )}
-      <label className={`${picker} grid-cols-[auto_minmax(200px,max-content)]`}>
+      <label className={picker} style={{ gridTemplateColumns: `auto ${LEAST}` }}>
         Lens
         <select value={view.lens ? lensKey(view.legacy, view.lens) : ''} onChange={e => chooseLens(e.target.value)}
-          disabled={visitor || !view.session} className={`${ctrl} max-w-[300px]`}>
+          title={view.lens || undefined} disabled={visitor || !view.session} className={`${ctrl} max-w-[300px]`}>
           <option value="">{lenses.length ? 'Choose a lens…' : 'No lenses yet'}</option>
           {made.length > 0 && <optgroup label="Lenses">
             {made.map(l => <option key={l.name} value={lensKey(false, l.name)}>{l.name}</option>)}

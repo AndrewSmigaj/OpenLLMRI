@@ -78,7 +78,7 @@ describe("a department's recent results", () => {
     Object.fromEntries(departmentBoards(STUDIES_REPLY, department).captures.map(c => [c, DEPARTMENT_LENSES[c]]))
 
   it("lists linguistics' sixteen lenses newest first, each with its capture, date and best held-out score", () => {
-    const rows = recentResults(listsOf('linguistics'))
+    const rows = recentResults(listsOf('linguistics'), 'UTC') // the days below were counted in universal time
     expect(rows).toHaveLength(16)
     expect(rows.slice(0, 4).map(r => [r.lens, r.session, r.built])).toEqual([
       ['objects-k3-n15-tuned-v2', 'session_2be574c4', '2026-10-16'],
@@ -112,6 +112,24 @@ describe("a department's recent results", () => {
     const rows = recentResults({ session_6e485e10: [undated, first, second], session_5ce62b52: undefined })
     expect(rows.map(r => r.lens)).toEqual(['animals-k8-n15-tuned', 'animals-k8-n15', 'undated'])
     expect(rows[2].built).toBe('')
+  })
+
+  it("dates a lens by the viewer's own day, not by the day in universal time", () => {
+    const [first] = DEPARTMENT_LENSES.session_6e485e10
+    // the real time of tank-label-logistic: 17:23 on 28 December, Pacific time
+    const evening: ListedLens = { ...first, name: 'evening', created_at: '2026-12-29T01:23:21+00:00' }
+    const built = (zone: string) => recentResults({ session_6e485e10: [evening] }, zone)[0].built
+    expect(built('America/Los_Angeles')).toBe('2026-12-28')
+    expect(built('UTC')).toBe('2026-12-29')
+    expect(built('Asia/Tokyo')).toBe('2026-12-29')
+  })
+
+  it('keeps the day a time without a zone names, and the first ten letters of a time it cannot read', () => {
+    const [first] = DEPARTMENT_LENSES.session_6e485e10
+    const dated = (created_at: string) => recentResults({ session_6e485e10: [{ ...first, created_at }] })[0].built
+    expect(dated('2026-10-07T08:48:57.332442')).toBe('2026-10-07') // the machine's own time, as an agent's run is written
+    expect(dated('2026-10-07T23:59:59')).toBe('2026-10-07')
+    expect(dated('2026-10-07 or so')).toBe('2026-10-07')
   })
 
   it('says a score in one line', () => {

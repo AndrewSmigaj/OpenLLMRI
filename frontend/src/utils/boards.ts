@@ -68,15 +68,26 @@ function scoreOf(lens: ListedLens): Score | null {
   return { kappa: best.kappa, layer: best.layer, axis }
 }
 
+// The day a lens was built, on the viewer's own calendar (or the named zone's). The backend writes
+// the time in universal time, so its first ten letters date an evening's lens a day late west of
+// Greenwich. A time with no zone is the machine's own and keeps its day; one that cannot be read
+// keeps its first ten letters.
+function dayOf(at: string, zone?: string): string {
+  const time = Date.parse(at)
+  if (Number.isNaN(time)) return at.slice(0, 10)
+  // en-CA writes a date as year-month-day
+  return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: zone }).format(time)
+}
+
 // The lenses of a department's captures, newest first; one with no date last. Legacy schemas are left
 // out: they were made before lenses were validated and carry no score. A capture whose list has not
-// come (or did not load) adds nothing.
-export function recentResults(lists: Record<string, ListedLens[] | undefined>): ResultRow[] {
+// come (or did not load) adds nothing. `zone` is the viewer's own unless one is named.
+export function recentResults(lists: Record<string, ListedLens[] | undefined>, zone?: string): ResultRow[] {
   const when = (row: ResultRow) => (row.at ? Date.parse(row.at) : Number.NEGATIVE_INFINITY)
   return Object.entries(lists)
     .flatMap(([session, lenses]) => (lenses ?? []).filter(lens => !lens.legacy).map((lens): ResultRow => {
       const at = lens.created_at ?? ''
-      return { session, lens: lens.name, at, built: at.slice(0, 10), state: lens.state ?? null, score: scoreOf(lens) }
+      return { session, lens: lens.name, at, built: dayOf(at, zone), state: lens.state ?? null, score: scoreOf(lens) }
     }))
     .sort((a, b) => when(b) - when(a) || a.session.localeCompare(b.session) || a.lens.localeCompare(b.lens))
 }

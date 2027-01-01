@@ -40,7 +40,8 @@ export default function TopBar({ view, update, room, mudStatus, events, layout }
     `px-2.5 py-1 text-xs rounded ${isActive ? 'bg-gray-800 text-white' : 'text-gray-700 hover:bg-gray-200'}`
 
   return (
-    <div className="flex items-center gap-3 bg-gray-50 border-b border-gray-300 px-3 py-1.5">
+    // on a laptop's width the parts stand a little closer, so that all of them fit on the one line
+    <div className="flex items-center gap-2 min-[1440px]:gap-3 bg-gray-50 border-b border-gray-300 px-3 py-1.5">
       <span className="text-sm font-semibold text-gray-900">OpenLLMRI</span>
       <nav className="flex gap-1">
         <NavLink to={`/layers${keep}`} className={tab}>Layers</NavLink>
@@ -49,10 +50,10 @@ export default function TopBar({ view, update, room, mudStatus, events, layout }
       </nav>
       <JumpBox layout={layout} />
       {here && layout && (
-        // the room's name keeps its width: in a tight bar the pickers narrow and the item count shortens
-        <span className="flex max-w-64 shrink-0 items-center gap-1.5 text-xs font-medium text-gray-800" title={`${here.name}: ${here.summary}`}>
+        // the room's name is shown whole, however long: in a tight bar the pickers narrow, then the item count shortens
+        <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-gray-800" title={`${here.name}: ${here.summary}`}>
           <span aria-hidden className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: accentOf(here, layout).strong }} />
-          <span className="min-w-0 truncate">{here.name}</span>
+          <span className="whitespace-nowrap">{here.name}</span>
         </span>
       )}
       {readsLens(pathname, layout) && <LensPickers view={view} update={update} visitor={visitor}

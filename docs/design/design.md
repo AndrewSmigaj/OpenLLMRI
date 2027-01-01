@@ -101,6 +101,54 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
+### L97. The walk found three things that are more than a small mend: what should be done with each? [Open]
+
+The small faults the walk found are mended: the bar along the top at the smaller window size,
+the terminal connecting twice, a date that was a day off, and two charts in the lens workshop.
+Three things are left. Each would change what a screen shows, or reaches through the whole
+app, so each is yours to decide. None of them holds up the walk.
+
+Status: waiting for a decision [APP-39].
+
+#### L97.1. With nothing picked, should the list of sentences hold only the lens's own? [Open]
+
+In the observatory, the list of sentences at the lower right shows every sentence of the
+capture until a node or a flow is picked. For a lens built on part of a capture it therefore
+lists sentences the lens never saw. Here the lens holds 100, and the list counts 499.
+
+<!-- picture: l97-sentences-listed.png | The right-hand side of the observatory, on a lens built on 100 of a capture's 499 sentences. At the top, the lens's own line says 100 probes. At the bottom, the list of sentences counts 499. | wide -->
+
+- ( ) List the lens's own sentences, with the capture's count beside, as "100 of 499" (recommended)
+- ( ) Leave it: the list is the capture's until something is picked
+- ( ) Other
+
+#### L97.2. Should the note above the 3-D picture be left out when there is no room for it? [Open]
+
+The line above the 3-D picture ends with a note: which layers are drawn, and what the space
+is. The note is the part that gives way when the line is tight. At 1600 wide about half of it
+shows. At 1280 wide two letters are left. The whole note is also in the box that "More" opens,
+and it shows when the pointer rests on it.
+
+<!-- picture: l97-3d-line.png | The right-hand end of the line above the 3-D picture. Above, at 1600 wide: after "More", the note reads "layers 10–16 · the lens's own space on its three main directi…". Below, at 1280 wide: "la…". | wide -->
+
+- ( ) Show the whole note when it fits, else only its start ("layers 10–16"), else nothing (recommended)
+- ( ) Leave it as it is
+- ( ) Other
+
+#### L97.3. A room left while it is still loading keeps its requests: when should that be mended? [Open]
+
+When the observatory is left before it has finished loading, the next room waits its turn
+behind the observatory's unfinished requests. Measured on 2027-01-01: the lens workshop's
+list came 1.3 to 1.8 seconds after leaving, most of that spent waiting in the browser. On
+2026-12-27, when the observatory's own requests were slow, the same wait was about 20
+seconds. The mend is to drop a room's requests when the room is left. It reaches the part of
+the app that talks to the backend, and every place that uses it, so it is not a small mend.
+
+- ( ) As a step of its own with the retirement of the old pages, which opens the same code (recommended)
+- ( ) Now, as a step of its own, before the walk's pictures are taken
+- ( ) Not at all: a wait of under two seconds is fine
+- ( ) Other
+
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -1368,8 +1416,10 @@ of both rooms, side by side at desktop and laptop sizes, are on
 22. in the 3-D view the selection's own marks are ringed in the room's colour: a selected node's,
     or the two ends of a selected route.
 
-One rough edge remains: at 1280 pixels the item count beside the capture is shortened, to keep the
-room's name whole.
+In a tight bar (1280 pixels) nothing is taken off and nothing moves: the two pickers narrow first,
+down to 120 pixels, each holding its chosen name whole in its hint; the item count beside the
+capture is then at most 144 pixels wide, and shortens further only if the bar is still too tight;
+the room's name is always whole (mended 2027-01-01, in the walk of the whole app) [APP-39].
 
 **Read by two critics (2026-12-21).** Two critics read pictures of the room over two rounds, one
 for the screen and one for what the plots show (`docs/testing/critics/observatory-ui.md` and
@@ -2620,6 +2670,14 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2027-01-01:** the small faults the walk of the whole app found are mended (its step 3),
+  each with a test written first: the bar along the top at 1280 (the pickers narrow first, the
+  item count and the room's name stay whole), the terminal's second connection, a board's
+  dates (the viewer's own day), two charts of the lens workshop (room for their legends, a
+  title in two lines) and two lines of the skills. Three things that are more than a small
+  mend are put to Andrew as one card in three parts (L97): what the list of sentences holds
+  with nothing picked, the note above the 3-D picture when there is no room for it, and when
+  to drop the requests of a room that was left [APP-39].
 - **2026-12-31:** Andrew's three answers on the walk of the whole app written in, each as
   recommended: it goes ahead as planned (L94); the small faults it finds are mended in the
   same step, each with a test first and, where it shows on a screen, a picture before and
@@ -3406,4 +3464,15 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     - L96: yes. One agent on Opus reads the whole app from its pictures with no guide,
       once, after the pictures are taken. No other agent is allowed by this answer.
   - the step is started the same day: run log `docs/new-app-step-12.md`.
+- **2027-01-01:**
+  - Claude's own, by his answer to L95: the small faults mended, each with a test written
+    first. The particulars are Claude's and wait for his look in the step's report: in a
+    tight bar the pickers narrow first, down to 120 pixels, and the item count is at most 144
+    pixels wide under 1440; a board dates a lens by the viewer's own day; the two charts leave
+    room for three rows of legend, and the axes chart's title is in two lines [APP-39].
+  - Claude's own, put to him as one card in three parts (L97), each more than a small mend:
+    what the list of sentences holds with nothing picked (L97.1); the note above the 3-D
+    picture when there is no room for it (L97.2); when to drop the requests of a room that
+    was left (L97.3) [APP-39].
+  - open: L97 and the standing last question (L25).
   - open: the standing last question (L25).

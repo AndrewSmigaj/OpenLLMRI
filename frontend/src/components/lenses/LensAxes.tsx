@@ -13,6 +13,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type * as echarts from 'echarts'
 import { apiClient, ApiError } from '../../api/client'
 import type { AxesTechnique, LensAxes as Axes, LensSummary } from '../../types/lens'
+import { TITLE_ROOM, chartTitle, legendBelow, legendRoom } from '../../utils/chartLegend'
 import { exportElementChart, type ExportFormat } from '../../utils/exportFigure'
 import { reductionForm, reductionOf } from '../../utils/lensKinds'
 import { useEChart } from '../../hooks/useEChart'
@@ -31,6 +32,11 @@ const rowsOf = (reduction: string): { id: Row; label: string; color: string; typ
   { id: 'probe', label: 'linear probe (the ceiling)', color: '#73c0de', type: 'dotted' },
 ]
 const SPECTRUM_SHOWN = 30
+// The two first charts: a title of two lines, a plot of 196 pixels (as tall as before), and room for the
+// layer names and three rows of legend, which is what their names take at 1280 wide (seven names in
+// the first chart; in the second, three long ones, each on a row of its own)
+const LEGEND_ROWS = 3
+const FIRST_CHARTS_HEIGHT = TITLE_ROOM.two + 196 + legendRoom(LEGEND_ROWS)
 
 function kappaOf(axes: Axes, row: Row, li: number, attribute: string): number | null {
   if (row === 'nodes_at_k') return axes.nodes?.at_k[li]?.[attribute] ?? null
@@ -145,9 +151,10 @@ function NodesAxes({ session, lens, disabled }: LensAxesProps) {
     const counts = strict ?? axes.recovered
     const past = strict ? `beyond the decoys and at half the probe's best κ` : 'beyond the decoys'
     return {
-      title: { text: `Attributes recovered (of ${attrs.length}), held out, ${past}`, left: 'center', textStyle: { fontSize: 12 } },
-      tooltip: { trigger: 'axis' }, legend: { bottom: 0, textStyle: { fontSize: 10 } },
-      grid: { left: 36, right: 12, top: 28, bottom: 76 },
+      // the count's condition in a second line: in one, the title is longer than a chart half the room wide
+      title: chartTitle(`Attributes recovered (of ${attrs.length}), held out`, past),
+      tooltip: { trigger: 'axis' }, legend: legendBelow(),
+      grid: { left: 36, right: 12, top: TITLE_ROOM.two, bottom: legendRoom(LEGEND_ROWS) },
       xAxis: { type: 'category', data: axes.layers.map(l => `L${l}`), axisLabel: { fontSize: 9 } },
       yAxis: { type: 'value', min: 0, max: attrs.length, minInterval: 1, axisLabel: { fontSize: 9 } },
       series: rows.map(r => ({
@@ -172,12 +179,12 @@ function NodesAxes({ session, lens, disabled }: LensAxesProps) {
             `half the variance in ${s[i].for_half} components, 90% in ${s[i].for_90}`
         },
       },
-      legend: {
-        bottom: 0, textStyle: { fontSize: 10 },
+      legend: legendBelow({
         data: ['independent directions among the partial axes', 'permuted design rows (5th–95th percentile)',
           'effective dimensionality (participation ratio)'],
-      },
-      grid: { left: 36, right: 44, top: 28, bottom: 76 },
+      }),
+      // the plot starts as low as its neighbour's, which also puts its axes' names under the title, not beside it
+      grid: { left: 36, right: 44, top: TITLE_ROOM.two, bottom: legendRoom(LEGEND_ROWS) },
       xAxis: { type: 'category', data: axes.layers.map(l => `L${l}`), axisLabel: { fontSize: 9 } },
       yAxis: [
         { type: 'value', name: 'directions', nameTextStyle: { fontSize: 9 }, min: 0, axisLabel: { fontSize: 9 } },
@@ -368,10 +375,10 @@ function NodesAxes({ session, lens, disabled }: LensAxesProps) {
         </select>
       </label>
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
-        <AxesChart option={recoveredOption} height={300} file={`${session}_${lens.name}_axes_recovered_${line}`}
+        <AxesChart option={recoveredOption} height={FIRST_CHARTS_HEIGHT} file={`${session}_${lens.name}_axes_recovered_${line}`}
           recipe={{ figure: 'axes: attributes recovered per layer and technique', count: line,
             strict_limits: axes.strict_limits, ...recipe }} />
-        <AxesChart option={dimensionOption} height={300} file={`${session}_${lens.name}_axes_dimensions`}
+        <AxesChart option={dimensionOption} height={FIRST_CHARTS_HEIGHT} file={`${session}_${lens.name}_axes_dimensions`}
           recipe={{ figure: 'axes: independent directions among the partial axes, and effective dimensionality', ...recipe }} />
       </div>
       <label className="flex items-center gap-1 text-xs text-gray-600">Technique
