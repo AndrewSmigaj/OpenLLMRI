@@ -83,12 +83,23 @@ at 1280, line by line over two whole passes on a machine loaded by other session
 that timed out passed alone and in the other pass). The four walks with lines for a closed
 MUD pass with it closed. 767 unit tests pass, with types, lint and the build.
 
+Step 4 is done (2027-01-01): each of the 23 rooms is pictured at both sizes from its own
+address, with Layers and Build on the same capture and lens beside the rooms that replace them
+and Build's two shared charts: 56 pictures in `screens/new-app/tour/`, taken by
+`docs/testing/walks/tour-pictures.js` from commit `e7fd554`, every page in the state the
+script waits for, and every picture looked at. They are the first section of the page "New app
+pictures", in walking order, followed by step 3's mends before and after. One new small fault
+shows in them: at 1280 the strip of layers ends in a chip cut to "Outp". It is on the
+report's list with its verdict. No code was opened and nothing was mended.
+
 ## In flight
 
-Step 4, the pictures: every room at both sizes into `screens/new-app/tour/`, Layers beside
-the observatory and Build beside the lens workshop, each looked at, as the first section of
-the pictures page, with the mends' before and after (`screens/new-app/tour/mends/`). No code
-is opened for it. L97 waits for Andrew and holds nothing up.
+Step 5, the cold reader (L96): one agent on Opus, once, alone, given the tour's pictures at
+both sizes and one sentence on what the software is for. It lists what confuses it or looks
+wrong; each point is then checked against the app and given a verdict. Before it starts,
+Andrew is told again what it is given, its model and its rough cost. After its list comes one
+round of small mends by L95: the strip's last chip, and whatever of the list is confirmed and
+small, each with a walk line first. L97 waits for Andrew and holds nothing up.
 
 ## Checklist
 
@@ -100,7 +111,7 @@ is opened for it. L97 waits for Andrew and holds nothing up.
 - [x] 2. The whole run: every walk at both sizes on one commit, the suites, lint, types, the
   build, the read-only actions for agents as the skills write them
 - [x] 3. The faults, mended by L95
-- [ ] 4. The pictures of every room at both sizes, and the two old pages
+- [x] 4. Every room pictured at both sizes, and the two old pages
 - [ ] 5. The cold reader (L96)
 - [ ] 6. The records: the report, the route for Andrew's walk, the documents, the pages
 - [ ] 7. Andrew's walk, at a time of his own
@@ -684,3 +695,108 @@ built app (the walks run on the development server). The legend's rows under 128
 room is for three rows, what the names need at the smallest size the app is checked at).
 Build's view of the two charts (pictured in step 4). The backend's and the MUD's suites were
 not run again: neither was changed.
+
+**Committed and pushed** as `e7fd554` (2027-01-01 09:27 PST). Before it: the MUD's static gate
+("verify: gates + compose config + validate + probes + tests OK."); its scripted-bot run was
+left out, since it plays a scenario and the change touches none. In the code the two charts'
+heights are written as the sum of their parts (the title, a plot of 196 pixels, the legend's
+room), which gives the 306 and 322 pixels above. The design page carries card L97 and the
+plan page the roadmap's new status lines.
+
+### 2027-01-01 10:18 PST: step 4, the check decision (before any picture)
+
+`capture (for the owner)`. No code is opened in this step. What is pictured, and how a
+picture is judged:
+
+- **Every room:** each of the layout's 23 rooms, opened from its address with nobody logged in
+  and the MUD up, at 1600 by 900 and 1280 by 800, in walking order, into
+  `screens/new-app/tour/` as `NN-<room>-<size>.png`. The observatory and the lens workshop open
+  on the tank capture's saved lens `tank-k5-n15`; the polysemy lab opens on its own preset.
+- **The two old pages,** on the same capture and lens: Layers, for the observatory; Build, for
+  the lens workshop, and Build's two charts that the workshop shares (a tuned lens's search, and
+  an axes analysis that is run), which step 3's mend changed there too.
+- **How they are taken:** by a script of its own, `docs/testing/walks/tour-pictures.js` (a name
+  of Claude's), from commit `e7fd554`, the last state of the code. It waits for the page's own
+  state (the room's heading, the pickers naming the lens, the charts drawn, no request to the
+  backend still out), starts no job and writes nothing but pictures. A picture whose page did
+  not reach that state is still taken and marked so.
+- **How each is judged:** every picture is opened and looked at before it goes on the page:
+  the room's name, the right lens, nothing cut or lying over something else, no error shown. A
+  picture that shows a fault is not taken again to hide it. The fault is written down with a
+  verdict and goes to the report's list; this step mends nothing.
+- **The library:** its page as it opens names the authors of the two papers written here.
+  Whether that picture goes on the page is settled when it is looked at. No picture of the
+  September preprint in the reader is taken.
+- **The page "New app pictures"** gets them as its first section, in walking order, each old
+  page beside its room, then the mends' before and after from `screens/new-app/tour/mends/`.
+  The page is read as built before it is sent.
+
+Not checked by this step: no line of a walk is run (steps 2 and 3 ran them whole); a
+researcher's view (no researcher is logged in for a check); a visitor's view of each room
+(checked by the walk, and pictured in the page's earlier sections). The machine's load when
+the step started was about 9, from other sessions: a picture waits for its page, so load slows
+the run and does not change what is pictured.
+
+### 2027-01-01 10:43 PST: step 4, every room pictured (done)
+
+**Taken.** `docs/testing/walks/tour-pictures.js` ran once at 1600 by 900 and once at 1280 by
+800, about two minutes each, under a hold on the shared machine, from commit `e7fd554` with
+the MUD up and nobody logged in. Each run wrote 27 pictures: the 23 rooms in walking order,
+then Layers and Build on the tank capture's `tank-k5-n15`, then Build's tuning chart
+(`tank-k5-n15-tuned`) and Build's axes charts (`objects-k3-n15-tuned`). Every line of both
+runs was clean: the page reached the state the script waits for, the backend refused
+nothing, and the page logged no error. The browser's log holds no `net::ERR_` line for the
+runs. The app folds the terminal in the observatory, the lens workshop and the polysemy lab;
+elsewhere it is open at the MUD's welcome screen.
+
+**Looked at.** All of them, one by one for the rooms with a screen of their own, and side by
+side for rooms that share a page (the three public simulation rooms, the four departments'
+simulation rooms, the four rooms with no page). Each shows the right room, capture and lens,
+with no error and nothing lying over something else.
+
+**One new fault.** At 1280 by 800 the last chip of the strip of layers reads "Outp" for
+"Output", in the observatory and in the polysemy lab. Read in
+`frontend/src/components/observatory/FlowsPanel.tsx` (`Strip`): every chip takes an equal
+share of the strip and hides what does not fit, and at 1280 a share is about 24 pixels. The
+chip's hint still names it; at 1600 it is whole, and Layers shows it whole at 1280 because its
+pane is wider. Verdict: small, and in the room's own file, so it is mended in this plan by
+L95, in one round after the cold reader's list, with a walk line written first (the last
+chip's text fits its box at both sizes) and the pictures it changes taken again. It is not
+mended now because this step's check decision opens no code, and because the observatory's
+walk takes about 25 minutes for both sizes: it is run once for every mend of the round.
+
+**Known, and showing.** At 1280 the note above the 3-D picture shows two letters: the second
+part of Andrew's card L97.
+
+**Seen, and not faults.** The library's line under its name still reads "The papers and
+articles we write" (a suggestion already made). The scaffold studio has no page and the
+meeting room has a placeholder page, as the layout says for each. Discordant studies is
+built and empty. At 1600 a tuned lens's chart leaves one empty row under its legend, since
+room is kept for three rows. At 1280 that chart's axis now starts at -0.2 where it started
+at 0 before the mend; the 1600 chart started at -0.2 before it too, so this is the chart
+library's choice at the plot's height.
+
+**The library.** As it opens, the library lists the two papers written here with their
+authors' names, so that picture stays in the local folder and does not go on a page. The
+script gained a second picture of the room at one section that holds neither paper
+(`?section=circuits`, a constant `SECTION`), and a pattern `ONLY` for taking chosen pictures
+alone; the two were taken in a second short run and looked at. That makes 56 pictures in the
+folder.
+
+**The mends' pictures.** The bar's strip for the longest room name was cut again from the
+new pictures, since the one kept from step 3 was taken before the bar's last change. The two
+charts are shown as crops at 1280, where the faults were, and whole at 1600.
+
+**The page.** "New app pictures" has a new first section, "Every room, in walking order (1
+January 2027)": each room at both sizes under its name, Layers beside the observatory and
+Build beside the lens workshop, then what the pictures show that is not right, then step 3's
+mends before and after. It holds 65 pictures, each with a description for a reader who
+cannot see it. The page was read as built in the browser before it was sent: all 65 pictures
+loaded and the page was no wider than its window. The artifact is updated (version
+`1798828852-5475`); its other sections are unchanged.
+
+**Not checked.** As the check decision says: no line of a walk was run; no researcher's view;
+no visitor's view of each room. The pictures were judged by Claude alone: a reader who has
+not seen the app is step 5. The descriptions under the pictures were written from what was
+seen and were not read by anyone else. The machine's load was about 9 at the start, from
+other sessions, and the hold waited twice behind another session's timing run.

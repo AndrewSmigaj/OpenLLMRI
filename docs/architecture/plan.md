@@ -246,14 +246,17 @@ it was planned, each as recommended: go ahead (L94), mend the small faults in th
 (L95), and one agent on Opus reads the app from its pictures, once (L96). The run log is
 `docs/new-app-step-12.md` [APP-1, APP-6, ORDER-6].
 
-**Its first four steps are done** (2027-01-01): the table, the missing lines, the whole run,
-and the mends. Six small faults are mended, each with a test written first: the bar along the
+**Its first five steps are done** (2027-01-01): the table, the missing lines, the whole run,
+the mends, and a picture of each room. Six small faults are mended, each with a test written first: the bar along the
 top at 1280, the terminal's second connection, a board's dates, two charts of the lens
 workshop and two lines of the skills. After them six of the seven walks pass whole at both
 window sizes; the observatory's passes whole at 1600 and, at 1280, line by line over two
 passes on a loaded machine. Three things that are more than a small mend wait for Andrew on one card (L97), and
-hold nothing up. Next are the pictures of every room, then the cold reader, the records and
-his own walk [APP-39].
+hold nothing up. Each of the 23 rooms is pictured at both window sizes, the old Layers and
+Build pages beside the rooms that replace them, as the first section of the page "New app
+pictures". One more small fault shows there (at 1280 the strip of layers ends in a cut chip);
+it is mended with whatever the cold reader's list confirms. Next are the cold reader, the
+records and his own walk [APP-39].
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -1937,8 +1940,8 @@ before and after where it shows; a mend that is not small stops and becomes a ca
 | The backend's words "scene families" in the evidence the analysts read | parked, until the analysts are next tested |
 | What the old pages do with a lens of designed values | nothing: they go with the retirement |
 
-**The cold reader** (L96), for his yes or no: one agent on Opus, once, given the pictures of
-every room and one sentence on what the software is for, and no guide. It lists what confuses
+**The cold reader** (L96), for his yes or no: one agent on Opus, once, given every room's
+pictures and one sentence on what the software is for, and no guide. It lists what confuses
 it or looks wrong; Claude gives a verdict on each point; no score. Roughly 0.3 to 0.6 million
 tokens, not measured.
 

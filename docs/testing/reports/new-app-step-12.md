@@ -7,9 +7,9 @@ new-app-step-11.md (each room's report)
 
 **Status: in progress.** This file is written as the step goes. So far it holds step 0 (the
 table, the gaps, the one table of actions for agents, and the faults with a verdict each),
-step 1 (the missing lines, as first run), step 2 (the whole run) and step 3 (the mends). The
-pictures, the cold reader's list, what was not tested over the whole step and the route for
-Andrew's walk come with their steps.
+step 1 (the missing lines, as first run), step 2 (the whole run), step 3 (the mends) and
+step 4 (every room pictured). The cold reader's list, what was not tested over the whole step
+and the route for Andrew's walk come with their steps.
 
 ## The table: every checklist line, its room and its check
 
@@ -348,6 +348,75 @@ The backend and the MUD were not changed, and their suites were not run again.
   walks cover them in the browser.
 - **A line in the `/app` skill for a study's note**, which has a route and no skill line.
 
+## Step 4: every room pictured
+
+Done on 2027-01-01. No code was opened and nothing was mended: the step takes pictures, looks
+at each, and writes down what they show.
+
+### What was pictured
+
+| What | Where it opens | Pictures |
+|---|---|---|
+| Each of the 23 rooms, in walking order | its own address, nobody logged in, the MUD up; the observatory and the lens workshop on the tank capture's saved lens `tank-k5-n15`, the polysemy lab on its own preset | 46 |
+| The library at one section | `?section=circuits` (see below) | 2 |
+| The old Layers page | the same capture and lens as the observatory | 2 |
+| The old Build page | the same capture and lens as the lens workshop | 2 |
+| Build's two charts that the workshop shares | a tuned lens's search (`tank-k5-n15-tuned`), an axes analysis that is run (`objects-k3-n15-tuned`) | 4 |
+
+Each is taken at 1600 by 900 and at 1280 by 800, into `screens/new-app/tour/`, by
+`docs/testing/walks/tour-pictures.js` from commit `e7fd554`. The script waits for the page's
+own state (the room's heading, the pickers naming the lens, the charts drawn, no request to
+the backend still out) and says so when a page did not reach it. Every page reached it; the
+backend refused nothing and no page logged an error. Each picture was opened and looked at.
+
+They are on the page "New app pictures" as its first section, in walking order, with Layers
+beside the observatory and Build beside the lens workshop, followed by step 3's mends before
+and after. The page was read as built before it was sent.
+
+**The library is shown at one section.** As it opens, the library lists the two papers
+written here with their authors' names. That picture is kept in the local folder and is not
+on the page; the page shows the room at its section Circuits, which holds neither paper.
+
+### What the pictures show
+
+- **A new small fault:** at 1280 by 800 the last chip of the strip of layers reads "Outp" for
+  "Output", in the observatory and the polysemy lab. Every chip takes an equal share of the
+  strip and hides what does not fit; at 1280 a share is about 24 pixels. Its hint names it,
+  it is whole at 1600, and Layers shows it whole at 1280. It is in the faults' list below
+  with its verdict.
+- **A known one:** at 1280 the note above the 3-D picture shows two letters (Andrew's card
+  L97, its second part).
+- **Build, after step 3's mend:** both charts read as they do in the workshop at both sizes:
+  the legends under the layer names, the axes chart's title in two lines. This closes the
+  line left open in step 3's list of what was not tested.
+- **Nothing else wrong was seen:** every room shows its own name whole in the bar at both
+  sizes, the longest included; no text lies over other text; no room shows an error.
+
+Seen and left as they are: the library's line under its name still says it holds what is
+written here, though the shelf holds more (a suggestion already made in the library's
+report); the scaffold studio has no page while the meeting room has a placeholder page, as
+the layout gives each; Discordant studies is built and empty until its roster is decided; at
+1600 a tuned lens's chart leaves one row empty under its legend, because room is kept for
+three rows.
+
+### Not tested in this step, and why
+
+- **No line of a walk was run.** Steps 2 and 3 ran them whole; this step changed no code.
+- **A researcher's view of any room.** Live checks never log in as a researcher.
+- **A visitor's view of each room.** The walks check it, and the page's earlier sections
+  picture rooms walked into as a visitor. These pictures are of rooms opened from their
+  addresses with nobody logged in, so the terminal shows the MUD's welcome screen.
+- **A reader who has not seen the app.** Every picture was judged by Claude, who built the
+  rooms. The cold reader is the next step.
+- **The descriptions under the pictures** were written from what was seen and were not read
+  by anyone else.
+
+### Suggestions from this step (each waits for a decision)
+
+- **Keep the tour as the app's current pictures.** One script now pictures every room at
+  both sizes in about four minutes. Run at the end of any step that changes a screen, it
+  would keep one known folder current, where today each room's step keeps its own.
+
 ## Lines that go with the old pages
 
 For step 13's list. These walk lines are about Layers or Build and go when the pages go:
@@ -362,6 +431,7 @@ For step 13's list. These walk lines are about Layers or Build and go when the p
   page, walking in loads the old preset there".
 - The scripts `build-reference.js` (Build's pictures, the originals) and
   `observatory-storyboard.js`.
+- In `tour-pictures.js`, the part after the rooms: Layers, Build and Build's two charts.
 
 ## Actions for agents, in one table
 
@@ -404,6 +474,7 @@ each with a failing test first.
 | The bar cuts a long room's name at both sizes | the simulation rooms' step; the new walk's page line for the mechanistic interpretability simulation room fails on it at both sizes, at 1600 with room beside the name | mended in step 3 with the one above: the same bar |
 | At 1280, with a visitor's chip, the bar's last label is cut at the window's edge | the departments' step; the new walk's line for a visitor's bar fails on it in the lens workshop (16 px past the window) | mended in step 3 with the one above |
 | In the lens workshop at 1280 the axes chart's title is cut, and a tuned lens's legend lies over the layer names | the workshop's step | mended in step 3, pictured before and after |
+| At 1280 the last chip of the strip of layers reads "Outp" for "Output", in the observatory and the polysemy lab | step 4's pictures | small, and in the room's own file: mended in this plan by L95, in one round after the cold reader's list, with a walk line written first. Not mended in step 4, which opens no code |
 | At 1280 the 3-D view's header line is cut short | the designed-values plan | not a mend: the note is the part written to give way, and leaving it out takes it off the line. On Andrew's card (L97.2) |
 | The terminal connects twice on a page opened fresh | the departments' step; the new walk's line counts three connections opened and two left open, at both sizes | mended in step 3: the cause found by reading was shown by a unit test that failed first |
 | The list of lenses is slow once after leaving the observatory at once | the workshop's step | measured in step 3: the wait is the browser's queue behind the left room's requests, under two seconds today. Not a small mend. On Andrew's card (L97.3) |
