@@ -2120,3 +2120,53 @@ loaded by other sessions.
 - a short reason in the hint of each control that is off for a visitor (the walk counts 10 in
   the observatory and 46 in the lens workshop with none);
 - the item count could leave the bar under a stated width; not recommended now.
+
+## 2027-01-01 — the walk of the whole app: every room pictured, the cold reader, and the records
+
+**What happened.** Every room was pictured at both window sizes from one script. One agent
+on Opus read the pictures cold and listed 48 points; each has a verdict in
+`docs/testing/critics/whole-app-cold-reader.md`, and five small faults were mended with a
+test first. Andrew answered the walk's two cards (L97, L98), every part as recommended: five
+changes to the app are approved and planned (`docs/plans/walk-cards.md`), and a left room's
+requests go with the retirement. The step's report ends with what was not tested and a route
+for his own walk (`docs/testing/reports/new-app-step-12.md`).
+
+**Observations:**
+- **A reader with no guide found what the guided reviews had not.** The five small faults
+  were all words on pages that Claude had written and nobody had read cold: a sentence that
+  could not be parsed, a line said twice, a greyed control with no reason.
+- **Nearly half of its points were not faults** (23 of 48), and most of those came from
+  reading still pictures: a list that scrolls looks cut, a hint does not show.
+- **A walk line can fail for the browser tool's own reasons.** A 40 MB reply that `curl` got
+  in under a second took the tool over two minutes while its process read its memory back
+  from swap; the Windows side showed drive C: queued and paging, and WSL's load did not.
+- **A picture of a room as it opens does not show a view several clicks in.** Two rows of
+  the register were to be "looked at in the pictures" and could not be: the outlines on a
+  tuned lens, and the weighted all-ranks chart on single words.
+
+**Suggestions (none built; each waits for a decision):**
+- keep the tour as the app's current pictures: one script pictures every room at both sizes
+  in about four minutes; run at the end of any step that changes a screen, it keeps one
+  known folder current;
+- picture the two views the register names on purpose (a tuned lens's outlines; the
+  all-ranks chart on single words) when the observatory's charts are next opened, so that
+  both rows can be closed or mended;
+- a one-line key for the map's colours in the entrance hall;
+- the layout file's path moved from under the map into the export buttons' hint;
+- a MUD welcome screen that fits the terminal's width in the app, and a line in the terminal
+  that says nobody is logged in (both in the MUD, which is closed);
+- a hint on "right" in a run's counts: right against what;
+- labels in the 3-D view that do not lie over each other (not small; no step has it yet);
+- the old pages' summary words ("499 probes", "5 hierarchical clusters/layer") go with the
+  pages at the retirement;
+- plan words such as "(slice 11)" come off the pages when the rooms' texts are next opened;
+- hints on the roster's "kept" and "our label" badges;
+- `tank-k6-n20-parity`, an older lens on no list, joins the old data suggested for removal;
+- the layout's line for a public simulation room says visitors play Winter Survival, while
+  the page says public play comes later: one of the two should give, when the rooms' texts
+  are next opened;
+- unit tests for the jobs button and for the app's event stream, which have none (the walks
+  cover them in the browser);
+- a line in the `/app` skill for a study's note, which has a route and no skill line;
+- the cold reader driving the app in a browser, not reading pictures, if a reader is asked
+  for again: it would judge what moves, at several times the cost.

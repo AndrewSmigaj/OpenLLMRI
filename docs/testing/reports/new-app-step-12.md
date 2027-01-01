@@ -5,12 +5,13 @@ docs/architecture/plan.md "The new app's checklist" (what is walked) and "Regist
 problems", docs/testing/walks/ (the walks), docs/testing/reports/new-app-step-6.md to
 new-app-step-11.md (each room's report)
 
-**Status: in progress.** This file is written as the step goes. So far it holds step 0 (the
-table, the gaps, the one table of actions for agents, and the faults with a verdict each),
-step 1 (the missing lines, as first run), step 2 (the whole run), step 3 (the mends),
-step 4 (every room pictured) and step 5 (the cold reader, its list with a verdict on each
-point, and the five small mends that followed). What was not tested over the whole step and
-the route for Andrew's walk come with the records, the next step.
+**Status: complete but for Andrew's own walk** (2027-01-01). This file was written as the
+step went. It holds step 0 (the table, the gaps, the one table of actions for agents, and the
+faults with a verdict each), step 1 (the missing lines, as first run), step 2 (the whole run),
+step 3 (the mends), step 4 (every room pictured), step 5 (the cold reader, its list with a
+verdict on each point, and the five small mends that followed) and step 6 (the records:
+Andrew's answers on the step's two cards, and the register gone through). What was not
+tested over the whole step is near the end, and the route for Andrew's walk is the last part.
 
 ## The table: every checklist line, its room and its check
 
@@ -561,6 +562,66 @@ somewhere to start.
   the page says public play comes later: one of the two should give, when the rooms' texts
   are next opened.
 
+## Step 6: the records
+
+Check decision: `none (documents)`, with the near-quote scan and the pages' check. No code was
+opened, no walk was run, and no picture was taken.
+
+### Andrew's answers on the step's two cards
+
+He answered L97 and L98 on 2027-01-01, in the cards' forms: every part the recommended
+choice, and on each card a few words saying the recommendation stands.
+
+| Part | Decided |
+|---|---|
+| L97.1 | With nothing picked, the observatory's list of sentences holds the lens's own, with the capture's count beside, as "100 of 499" |
+| L97.2 | The note above the 3-D picture shows whole when it fits, else only its start ("layers 10–16"), else not at all |
+| L97.3 | A left room's requests are dropped in a step of its own with the retirement of the old pages, which opens the same code |
+| L98.1 | The entrance hall's map is drawn across the pane's full width, and the pane scrolls when the building does not fit |
+| L98.2 | One line in the entrance hall, above the map, says what the MUD is and how to look around |
+| L98.3 | Every room's page lists all its doors as links, the rooms without a page included; the observatory, the lens workshop and the polysemy lab have theirs in a small menu on the room's name in the bar |
+
+**What follows.** Five of the six are changes to the app. None is a small mend under L95,
+since each changes a screen by design; each is approved now. They are planned in
+`docs/plans/walk-cards.md`, with a check decision for each, and are built before Andrew's own
+walk, so that he walks the app as he approved it. Nothing of them is built yet: status
+"changed (approved, 2027-01-01)", not built. The sixth, L97.3, goes with the retirement.
+
+### The register of known problems, gone through
+
+The roadmap's register (`docs/architecture/plan.md`, "Register of known problems") was read
+row by row against what this step found. Rows about slices still to come were left as they
+are.
+
+| Row | How it stands on 2027-01-01 |
+|---|---|
+| The capture list fails after a backend restart until the model has loaded | Mended in the work that needs no model, and seen in this step: every walk ran on a backend without the model, and the list answers (HTTP 200) |
+| The disagreement outline marks almost every node of a tuned lens | Still open, and not looked at in this step: the tour's pictures show each room as it opens, and a tuned lens is not among them. An outline by share is a new rule, so it waits for a decision |
+| The weighted all-ranks expert chart crowds its labels on single words | The same: not among the pictures, not looked at, still open |
+| The folds' label reads "scene families" | Mended in the app on 2026-12-27; the backend's own wording waits for a time the backend is open |
+| Layers took 15 to 30 seconds to show a lens while report jobs ran | Not checked: it needs report jobs running, and no walk starts one. Checked when the analysts next run |
+| Re-entering the lab logs a warning from the chart library | No longer so: the lab was entered twice in one page's life and nothing was logged |
+| Agent captures show 0 items in the bar | No longer so: the bar shows 6,505, 90, 31 and 15 for the four |
+| The app ships as one large script | Still so, and larger: 3,078 kB, 945 kB compressed. With the retirement, when the old pages leave the script |
+| The control channel's status reply before login | Still open: a line for `docs/architecture/one-mud.md`, written when the MUD is next opened |
+| The starter template's unused leftovers | Still there; on the retirement's deletion list |
+
+Seven rows were added for what this step found and parked: a left room's requests (with the
+retirement, L97.3); the PDF reader's toolbar titling one paper "file"; the MUD's welcome
+screen wider than the terminal in the app; the terminal once staying at "connecting" after
+many page loads on a loaded machine; the compare chart's colours coming round at the ninth
+lens; labels in the 3-D view lying over each other; and the thirteen older report cards that
+read out of date.
+
+**A correction to the faults' table below.** Two of its rows said the outline and the
+all-ranks chart would be looked at in the pictures. They were not: the pictures hold neither
+view. The rows now say so.
+
+### Not tested in this step, and why
+
+- **Nothing was run.** The step writes documents.
+- **The two register rows for the observatory's charts,** as said above.
+
 ## Lines that go with the old pages
 
 For step 13's list. These walk lines are about Layers or Build and go when the pages go:
@@ -619,13 +680,13 @@ each with a failing test first.
 | At 1280, with a visitor's chip, the bar's last label is cut at the window's edge | the departments' step; the new walk's line for a visitor's bar fails on it in the lens workshop (16 px past the window) | mended in step 3 with the one above |
 | In the lens workshop at 1280 the axes chart's title is cut, and a tuned lens's legend lies over the layer names | the workshop's step | mended in step 3, pictured before and after |
 | At 1280 the last chip of the strip of layers reads "Outp" for "Output", in the observatory and the polysemy lab | step 4's pictures | mended in step 5, in the round after the cold reader's list, with a walk line written first in each of the two rooms; pictured before and after |
-| At 1280 the 3-D view's header line is cut short | the designed-values plan | not a mend: the note is the part written to give way, and leaving it out takes it off the line. On Andrew's card (L97.2) |
+| At 1280 the 3-D view's header line is cut short | the designed-values plan | not a mend: the note is the part written to give way, and leaving it out takes it off the line. Decided by Andrew on 2027-01-01 (L97.2): whole when it fits, else only its start, else nothing; planned in `docs/plans/walk-cards.md`, not built yet |
 | The terminal connects twice on a page opened fresh | the departments' step; the new walk's line counts three connections opened and two left open, at both sizes | mended in step 3: the cause found by reading was shown by a unit test that failed first |
-| The list of lenses is slow once after leaving the observatory at once | the workshop's step | measured in step 3: the wait is the browser's queue behind the left room's requests, under two seconds today. Not a small mend. On Andrew's card (L97.3) |
-| With nothing selected, Members counts the capture's sentences on a lens built on part of them | the designed-values plan | not a wrong number: the list is written to hold the capture's sentences until something is picked. A change of what it lists. On Andrew's card (L97.1) |
+| The list of lenses is slow once after leaving the observatory at once | the workshop's step | measured in step 3: the wait is the browser's queue behind the left room's requests, under two seconds today. Not a small mend. Decided by Andrew on 2027-01-01 (L97.3): a step of its own with the retirement |
+| With nothing selected, Members counts the capture's sentences on a lens built on part of them | the designed-values plan | not a wrong number: the list is written to hold the capture's sentences until something is picked. A change of what it lists. Decided by Andrew on 2027-01-01 (L97.1): the list holds the lens's own, with the capture's count beside; planned in `docs/plans/walk-cards.md`, not built yet |
 | The compare chart's eight colours come round at the ninth lens | the designed-values plan | parked as a suggestion: a second mark from the ninth lens on is a change to the chart |
-| The disagreement outline marks almost every node of a tuned lens | the register, for the observatory | not a small mend (an outline by share is a new rule): a suggestion, looked at in the pictures |
-| The weighted all-ranks expert chart crowds its labels on single words | the register, for the observatory | looked at in the pictures; a suggestion if still so |
+| The disagreement outline marks almost every node of a tuned lens | the register, for the observatory | not a small mend (an outline by share is a new rule): a suggestion. Not looked at: no tuned lens is among the step's pictures |
+| The weighted all-ranks expert chart crowds its labels on single words | the register, for the observatory | not looked at: the view is not among the step's pictures. Left on the register |
 | Re-entering the lab remounts the charts and the chart library logs a warning | the register, for the lab | the new walk enters the lab once in a page's life and logged no warning there; coming back in, twice in one page's life, logged none either in step 3. No longer so |
 | Agent captures show 0 items in the bar | the register, for the simulation rooms | no longer so: the backend lists 6,505, 90, 31 and 15 items for the four |
 | The app ships as one large script | the register, for the new app | measured in step 2's build: 3,077.80 kB, 944.44 kB compressed; parked to the retirement, when the old pages leave the script |
@@ -666,3 +727,87 @@ that asks the backend and is not small: it would go to Andrew as a card. If it i
 it is the backend's and is parked.
 
 Step 3 read them: it is the first. The numbers are in "Step 3: the mends".
+
+## Not tested over the whole step, and why
+
+Gathered from the steps' own lists. Each is a limit of what this report shows.
+
+- **A researcher logged in.** Live checks never log in as a researcher or an admin [WAY-22].
+  The walks press a room's buttons with nobody logged in, where the app holds nothing back,
+  and as a guest, where it holds back whatever starts a job. Unit tests hold what a
+  researcher's buttons send. `play` and `agent play` were not pressed live.
+- **Anything that needs the model.** The backend ran without it throughout: no capture, no
+  agent run, no run watched while it was going on.
+- **The analysts.** Save, a report's Write button, Ask and the analysts' own test were never
+  pressed: each starts calls on the Claude subscription.
+- **A built app.** The walks run on the development server.
+- **Windows smaller than 1280 by 800,** browsers other than the walk's, and phones [APP-39].
+- **The observatory's walk whole at 1280 on a calm machine, after step 5's mends.** Its one
+  pass there ran while the machine was stalling and lost two lines; each passed run alone. At
+  1600 it passed whole.
+- **The backend's and the MUD's suites after step 2.** Neither was opened after it. The
+  MUD's static gate ran before each commit of code; its scripted-bot smoke was not run.
+- **The skills' lines that start jobs.** Each was run as written when it was written; none
+  was run again, since each leaves a lens behind.
+- **A second reader, a reader new to the field, and anything that moves.** One reader read
+  still pictures and was told it knows the field. The two old pages and the library as it
+  opens were not among its pictures.
+- **How the rooms' texts read.** This step does not ask.
+- **Two views of the observatory** that the register names (the outlines on a tuned lens,
+  the weighted all-ranks chart on single words): not among the pictures, not looked at.
+- **Why the terminal once stayed at "connecting"** after about forty page loads in six
+  minutes on a loaded machine. The MUD's port answered throughout; the cause was not looked
+  for, since the MUD is closed.
+
+## The route for Andrew's walk
+
+The rooms in walking order, with two or three things to try in each. Every room is pictured
+in the same order in the first section of the page "New app pictures". How long the walk
+takes has not been measured.
+
+**Before the walk.** The five changes approved on 2027-01-01 (cards L97 and L98) are not
+built yet. They change the entrance hall, the observatory and the doors on every room's
+page, and the rows below mark where. The route is brought up to date when they are built;
+Claude recommends walking after that.
+
+**To start.** The app is at `http://localhost:5173`, with the backend running without the
+model and the MUD up. "Institute" in the bar opens the entrance hall. There are three ways
+to be in the app, and each shows something different:
+
+- **nobody logged in:** every control works; the terminal shows the MUD's welcome screen;
+- **a visitor** (`connect guest` in the terminal): the page follows the character from room
+  to room, choosing a room in the app walks the character there, and whatever starts a job
+  is off;
+- **yourself, as a researcher:** no walk has ever pressed this view, so anything odd there
+  is worth a note.
+
+Four buttons start calls on the Claude subscription, and the walks never pressed them: Save
+(in the lens workshop), a report's Write button, Ask, and the analysts' test.
+
+| # | Room | Try |
+|---|---|---|
+| 1 | Entrance hall | Click a room on the map: the box on the right says what it is for, where its doors lead and who is in it. "Go in", or a double click, opens its page. The greeter's card is under "In the hall". *Coming: the map across the full width, and one line on what the MUD is.* |
+| 2 to 4 | Public simulation rooms 1 to 3 | Choose a set: its sheet, and its scenarios. Choose a scenario: its file as the agent meets it, and the two lines to type. Choose a run: its counts; narrow its results to the wrong ones and pick one to read the model's analysis text. In the terminal, `scenarios` lists the same sets. |
+| 5 | Library | Choose a section on the left. Search for a name or a word. Open a piece: its card, its digest, and for a paper held here its reader. In the terminal, `sections`, `read` and `find` walk the same shelf, and the page follows. |
+| 6, 7, 12, 13 | Lounge, central corridor, scaffold studio, department corridor | Rooms with no screen: the page shows the description and a link back to the map. *Coming: their doors, as links.* |
+| 8 | Observatory | With the tank capture and the lens `tank-k5-n15` in the bar: click a node in the Clusters chart, then a flow; Details and Members follow. Change the layers in view (7, 13, all) and step along the strip of layers. Turn the 3-D view and rest the pointer on a ring. Light a pipeline from its chip. Colour by another axis. *Coming: the list of sentences with nothing picked, and the note above the 3-D picture.* |
+| 9 | Lens workshop | Choose a lens in the list: its bench opens, with Layers at a glance, Validation, k per layer and versions, Tune, Axes and Report. Tick several lenses and compare them. Open "New lens" and its Advanced part; a one-layer preview is a small job and safe to press. |
+| 10 | Studies room | Filter by status, search, and choose a study: its question, sets, captures, lenses, findings and ledger. A note opens in place. A capture's link lands in the lens workshop and a lens's in the observatory, each already chosen. |
+| 11 | Meeting room | A placeholder until the scientists' meetings. |
+| 14, 17, 20 | Linguistics, general mechanistic interpretability, alignment | Read a scientist's card under "Working here". Open each board: open questions, findings proposed, recent results. A finding opens its study with its ledger line marked. The doors lead to the department's own rooms. *Coming: every door, the corridor's included.* |
+| 15 | Polysemy lab | The observatory's screen on the lab's own capture: the capture picker is greyed and its hint says why; the lens picker is free. As a visitor, walk in from linguistics in the terminal: the lab's view opens. |
+| 16, 18, 21, 23 | The departments' simulation rooms | The same shelf as the public rooms, with the sets and runs the department's studies use first and marked with their study (mechanistic interpretability, alignment). Linguistics and Discordant studies say that none is used yet. |
+| 19 | Cold storage room | Search for a scientist or a view. The cards stand by department, then the guests. |
+| 22 | Discordant studies | Built, and empty until its roster is decided. |
+
+**Across rooms.**
+
+- The jump box in the bar (Ctrl+K): type a room's name, `study` and a name, `library` and
+  words of a title, or `lens show` and a lens's name.
+- The jobs button in the bar opens the list of background jobs.
+- Walk a few rooms in the terminal as a visitor, then fold the terminal and choose rooms in
+  the app: the character should be where the page is, both ways.
+- Narrow the window to about 1280 wide: the bar should stay on one line with nothing cut.
+
+**What to note.** Anything that confuses, looks wrong or is missing, by room. Card L99 on
+the design page has a box for it.

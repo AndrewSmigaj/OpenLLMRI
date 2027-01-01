@@ -101,110 +101,30 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L97. The walk found three things that are more than a small mend: what should be done with each? [Open]
+### L99. When do you want to walk the app yourself? [Open]
 
-The small faults the walk found are mended: the bar along the top at the smaller window size,
-the terminal connecting twice, a date that was a day off, and two charts in the lens workshop.
-Three things are left. Each would change what a screen shows, or reaches through the whole
-app, so each is yours to decide. None of them holds up the walk.
+The walk of the whole app is done on Claude's side: every room is checked by a script at
+both window sizes, every room is pictured, and a reader new to the app has been through the
+pictures. The last step is your own walk. A route is ready: the rooms in walking order, with
+two or three things to try in each. It is the first section of the page "New app pictures",
+above the pictures, and the last part of `docs/testing/reports/new-app-step-12.md`. How long
+it takes has not been measured.
 
-Status: waiting for a decision [APP-39].
+The five changes you approved on 2027-01-01 are not built yet: the map across the full
+width, the line on what the MUD is, doors as links, the list of sentences, and the note above
+the 3-D picture. Claude recommends walking after they are built, so that you see the app as
+you approved it. Whichever you choose, the old Layers and Build pages are not removed before
+your yes on their deletion list.
 
-#### L97.1. With nothing picked, should the list of sentences hold only the lens's own? [Open]
+Status: waiting for a decision [APP-39, ORDER-6].
 
-In the observatory, the list of sentences at the lower right shows every sentence of the
-capture until a node or a flow is picked. For a lens built on part of a capture it therefore
-lists sentences the lens never saw. Here the lens holds 100, and the list counts 499.
-
-<!-- picture: l97-sentences-listed.png | The right-hand side of the observatory, on a lens built on 100 of a capture's 499 sentences. At the top, the lens's own line says 100 probes. At the bottom, the list of sentences counts 499. | wide -->
-
-- ( ) List the lens's own sentences, with the capture's count beside, as "100 of 499" (recommended)
-- ( ) Leave it: the list is the capture's until something is picked
+- ( ) After the five changes are built (recommended)
+- ( ) Now, as the app is today
+- ( ) At a later time of my own, with the retirement planned meanwhile
 - ( ) Other
 
-#### L97.2. Should the note above the 3-D picture be left out when there is no room for it? [Open]
-
-The line above the 3-D picture ends with a note: which layers are drawn, and what the space
-is. The note is the part that gives way when the line is tight. At 1600 wide about half of it
-shows. At 1280 wide two letters are left. The whole note is also in the box that "More" opens,
-and it shows when the pointer rests on it.
-
-<!-- picture: l97-3d-line.png | The right-hand end of the line above the 3-D picture. Above, at 1600 wide: after "More", the note reads "layers 10–16 · the lens's own space on its three main directi…". Below, at 1280 wide: "la…". | wide -->
-
-- ( ) Show the whole note when it fits, else only its start ("layers 10–16"), else nothing (recommended)
-- ( ) Leave it as it is
-- ( ) Other
-
-#### L97.3. A room left while it is still loading keeps its requests: when should that be mended? [Open]
-
-When the observatory is left before it has finished loading, the next room waits its turn
-behind the observatory's unfinished requests. Measured on 2027-01-01: the lens workshop's
-list came 1.3 to 1.8 seconds after leaving, most of that spent waiting in the browser. On
-2026-12-27, when the observatory's own requests were slow, the same wait was about 20
-seconds. The mend is to drop a room's requests when the room is left. It reaches the part of
-the app that talks to the backend, and every place that uses it, so it is not a small mend.
-
-- ( ) As a step of its own with the retirement of the old pages, which opens the same code (recommended)
-- ( ) Now, as a step of its own, before the walk's pictures are taken
-- ( ) Not at all: a wait of under two seconds is fine
-- ( ) Other
-
-### L98. A reader new to the app found three things that would change a screen: what should be done with each? [Open]
-
-One agent read a picture of each room at both window sizes, with no guide, and listed 48 things
-that confused it or looked wrong (the cold reader of L96). Each point was checked against the
-app. Five were small faults and are mended: the last chip of the strip of layers reads "Output"
-at the smaller window size; the sentences at the top of a simulation room are said plainly, in
-the public rooms and in a department's; the greyed capture picker in the lab says why it is
-greyed; and the cold storage room no longer says one thing twice. Most of the other points are
-not faults, or were known. Three would change what a screen shows, so each is yours to decide.
-None of them holds up the walk. The whole list, with the check and the verdict on each point,
-is in `docs/testing/critics/whole-app-cold-reader.md`.
-
-Status: waiting for a decision [APP-39].
-
-#### L98.1. Should the room names on the entrance hall's map be large enough to read? [Open]
-
-The map is drawn to fit the height left above the terminal, so that the whole building shows
-without scrolling. Measured on 2027-01-01: at 1280 by 800 the map shows 528 pixels wide in a
-pane of 928, and its room names are drawn 5.6 pixels tall; at 1600 by 900 they are 6.9. The
-reader could not read them. Drawn across the pane's full width, the names would be 9.8 pixels
-tall at 1280 and 13.2 at 1600, and the lower part of the building would be reached by
-scrolling.
-
-<!-- picture: l98-map-1280.png | The entrance hall's map as it shows in a window of 1280 by 800, at its own size: 23 rooms in a drawing 528 pixels wide, each with its name in letters under 6 pixels tall. The departments along the top are tinted blue, lavender, green and pink; the visitors' rooms along the bottom are cream. | wide -->
-
-- ( ) Draw the map across the pane's full width, and let the pane scroll when the building does not fit (recommended)
-- ( ) Keep the whole building in sight, with the names as small as they are
-- ( ) Other
-
-#### L98.2. Should the entrance hall say once what the MUD is? [Open]
-
-The bar along the top says "MUD", the terminal is headed "MUD terminal", and some rooms say
-they are "a place in the MUD". No page says what that is: that the institute is also a text
-world, and that the terminal along the bottom walks the same rooms. It is among the ten points
-the reader thought would trouble a newcomer most.
-
-- ( ) One line in the entrance hall, above the map: "The institute is also a text world, a MUD. The terminal below walks these same rooms: type connect guest to look around." (recommended)
-- ( ) Leave it as it is
-- ( ) Other
-
-#### L98.3. Should every room's page list its doors, as links? [Open]
-
-A department's page lists the doors to its own rooms, and not the door back to its corridor.
-The lounge, the two corridors and the scaffold studio have no page: the app shows the room's
-description and a link to the map, with no doors. So nobody can walk from room to room by links
-alone. The way on is the map in the entrance hall, or the terminal. With every door listed, the
-three rooms that give their whole screen to the work (the observatory, the lens workshop and
-the polysemy lab) would have theirs in a small menu on the room's name in the bar.
-
-<!-- picture: l98-lounge.png | The lounge in the app: the room's description, the line "The lounge is a place in the MUD, with no page in the app.", and one link, "The map, in the entrance hall". No door is listed. | wide -->
-
-<!-- picture: l98-doors.png | The left side of the Alignment department's page: its studies and boards, then "Doors" with one link, to the Alignment simulation room. The door back to the department corridor is not listed. -->
-
-- ( ) Yes: every room's page lists all its doors as links, the rooms without a page included (recommended)
-- ( ) Leave it: the map in the entrance hall is the way between rooms
-- ( ) Other
+What you find on the walk goes in this card's note: anything that confuses, looks wrong or
+is missing, by room.
 
 ### L25. Anything else [Open]
 
@@ -1207,7 +1127,9 @@ minds too (Andrew's answer, 2026-10-28) [MUD-34, MUD-39].
 corrections [ROOM-25]; the cold storage room added on 2026-10-28 [ROOM-27]). On 2026-12-20 Andrew
 handed the floor plan to Claude, to decide and to adjust as rooms are built; Claude kept this plan
 as it is, and made the hall's map fit the window, so the whole building shows without scrolling
-[ROOM-28]. A gap in a wall is a door; the dotted strips are corridors; COLD STOR. is the cold
+[ROOM-28]. On 2027-01-01 Andrew decided otherwise for the map's size: it is drawn across the
+pane's full width, so that the rooms' names can be read, and the pane scrolls when the
+building does not fit [ROOM-46]; changed (approved, 2027-01-01), not built yet. A gap in a wall is a door; the dotted strips are corridors; COLD STOR. is the cold
 storage room:
 
 ```
@@ -1258,6 +1180,16 @@ storage room:
   takes the narrow column that was part of mechanistic interpretability, so the four departments
   are now the same width [ROOM-27];
 - **rooms, not tools, and no hallways turned into rooms** [ROOM-26].
+
+**Decided on 2027-01-01, from the walk of the whole app** (cards L97 and L98). Each is changed
+(approved, 2027-01-01) and not built yet; the plan is `docs/plans/walk-cards.md`:
+
+- the entrance hall says once what the MUD is, in one line above the map: that the institute
+  is also a text world, that the terminal below walks the same rooms, and how to look around
+  as a guest [ROOM-47];
+- every room's page lists all its doors as links, the rooms without a page included. The
+  observatory, the lens workshop and the polysemy lab, which give their whole screen to the
+  work, have theirs in a small menu on the room's name in the bar [ROOM-48].
 
 The earlier passes are kept in the decision log: Claude's first map on three floors (2026-10-20),
 and four drafts with suggested rooms (2026-10-24), which Andrew turned down as convoluted.
@@ -1387,6 +1319,15 @@ proposal, Andrew's timing) [MUD-34, MUD-39]:
 - The app is laid out for ordinary desktop screens (Andrew, 2026-12-26) [APP-39]: a room is
   designed at 1600 by 900 and checked down to 1280 by 800, the two sizes every walk uses; there
   is no layout for a phone.
+- With nothing picked, the observatory's list of sentences holds the lens's own sentences, with
+  the capture's count beside when the two differ, as "100 of 499" (Andrew, 2027-01-01, L97.1;
+  approved, not built yet) [APP-40].
+- A note with no room on its line is left out whole, never cut to a few letters: the note
+  above the 3-D picture shows whole when it fits, else only its start, else not at all
+  (Andrew, 2027-01-01, L97.2; approved, not built yet) [APP-41].
+- A room that is left drops the requests it still has out, so that the next room does not
+  wait behind them; built in a step of its own with the retirement of the old pages (Andrew,
+  2027-01-01, L97.3) [APP-42].
 
 ### Reading a lens across its layers {#layers}
 
@@ -2727,6 +2668,15 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2027-01-01:** Andrew's answers on the walk's two cards written in (L97, L98), every part
+  as recommended. Five parts change the app and are approved, not built yet: the entrance
+  hall's map across the pane's full width [ROOM-46], one line there on what the MUD is
+  [ROOM-47], doors as links on every room's page [ROOM-48], the observatory's list of
+  sentences holding the lens's own [APP-40], and the note above the 3-D picture shown whole or
+  not at all [APP-41]; their plan is `docs/plans/walk-cards.md`. A left room's requests go
+  with the retirement [APP-42]. The two cards come off, and the walk's records are written:
+  its report ends with what was not tested and a route for his own walk, which has its card
+  (L99) [APP-39].
 - **2027-01-01:** one agent on Opus read the whole app cold, from a picture of each room at
   both window sizes (the walk's step 5, by the answer to L96), and listed 48 points. Each was
   checked against the app, and the list with its verdicts is
@@ -3549,5 +3499,23 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
   - Claude's own, put to him as one card in three parts (L98), each a change to a screen: the
     size of the room names on the entrance hall's map (L98.1); one line that says what the
     MUD is (L98.2); every room's page listing its doors as links (L98.3) [APP-39].
-  - open: L97, L98 and the standing last question (L25).
-  - open: the standing last question (L25).
+  - his answers of the same day in the cards' forms (L97, L98), every part the recommended
+    choice, with a few words on each card to the same effect:
+    - L97.1: with nothing picked, the observatory's list of sentences holds the lens's own,
+      with the capture's count beside, as "100 of 499" [APP-40].
+    - L97.2: the note above the 3-D picture shows whole when it fits, else only its start,
+      else not at all [APP-41].
+    - L97.3: a left room's requests are dropped in a step of its own with the retirement of
+      the old pages [APP-42].
+    - L98.1: the entrance hall's map is drawn across the pane's full width, and the pane
+      scrolls when the building does not fit [ROOM-46].
+    - L98.2: one line in the entrance hall, above the map, says what the MUD is [ROOM-47].
+    - L98.3: every room's page lists all its doors as links, the rooms without a page
+      included [ROOM-48].
+  - Claude's own, from those answers: the five changes to the app get a small plan of their
+    own (`docs/plans/walk-cards.md`) and are built before his walk. Where each list of doors
+    stands on a page, and that a department's own list gives way to it, are particulars of
+    that plan [ROOM-48].
+  - Claude's own, put to him as a card (L99): when he walks the app himself, with the route
+    ready [APP-39, ORDER-6].
+  - open: L99 and the standing last question (L25).

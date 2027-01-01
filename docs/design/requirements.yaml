@@ -2524,6 +2524,38 @@ requirements:
   source: Andrew, in chat with the hand-over of 2026-12-26
   from: []
   section: design.md#screens
+- id: APP-40
+  text: >-
+    With nothing picked, the observatory's list of sentences holds the lens's own sentences, with
+    the capture's count beside when the two differ, as "100 of 499".
+  status: decided
+  built: no
+  dates: [2027-01-01]
+  source: L97.1 (his answer)
+  from: []
+  section: design.md#screens
+- id: APP-41
+  text: >-
+    A note with no room on its line is left out whole and never cut to a few letters. The note
+    above the 3-D picture shows whole when it fits, else only its start (the layers drawn), else
+    not at all.
+  status: decided
+  built: no
+  dates: [2027-01-01]
+  source: L97.2 (his answer)
+  from: []
+  section: design.md#screens
+- id: APP-42
+  text: >-
+    A room that is left drops the requests it still has out, so that the next room does not wait
+    behind them. It is built in a step of its own with the retirement of the old pages, which
+    opens the same code.
+  status: decided
+  built: no
+  dates: [2027-01-01]
+  source: L97.3 (his answer)
+  from: []
+  section: design.md#screens
 
 # ---- BUILD: the builders ----
 - id: BUILD-1
@@ -4797,8 +4829,9 @@ requirements:
   text: >-
     From 2026-12-20 the institute's floor plan is Claude's to decide and adjust as rooms are built:
     Andrew handed it over. Claude kept the plan of 2026-10-27 (ROOM-25) as it is; any later change
-    is recorded and shown on the map. The map in the entrance hall fits the window, so the whole
-    building shows without scrolling.
+    is recorded and shown on the map. The map in the entrance hall was first made to fit the
+    window, so that the whole building showed without scrolling; since 2027-01-01 its size
+    follows ROOM-46.
   status: decided
   built: yes
   dates: [2026-12-20]
@@ -5096,6 +5129,39 @@ requirements:
   built: yes
   dates: [2026-12-30]
   source: L92 (his note)
+  from: []
+  section: design.md#rooms
+- id: ROOM-46
+  text: >-
+    The map in the entrance hall is drawn across the pane's full width, so that the rooms' names
+    can be read, and the pane scrolls when the building does not fit. It replaces the earlier
+    rule that the whole building shows without scrolling (ROOM-28).
+  status: decided
+  built: no
+  dates: [2027-01-01]
+  source: L98.1 (his answer)
+  from: []
+  section: design.md#rooms
+- id: ROOM-47
+  text: >-
+    The entrance hall says once what the MUD is, in one line above the map: that the institute
+    is also a text world, that the terminal below walks the same rooms, and how to look around
+    as a guest.
+  status: decided
+  built: no
+  dates: [2027-01-01]
+  source: L98.2 (his answer)
+  from: []
+  section: design.md#rooms
+- id: ROOM-48
+  text: >-
+    Every room's page lists all its doors as links, the rooms without a page included. The
+    observatory, the lens workshop and the polysemy lab, which give their whole screen to the
+    work, have theirs in a small menu on the room's name in the bar.
+  status: decided
+  built: no
+  dates: [2027-01-01]
+  source: L98.3 (his answer)
   from: []
   section: design.md#rooms
 

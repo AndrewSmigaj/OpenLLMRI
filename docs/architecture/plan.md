@@ -246,23 +246,32 @@ it was planned, each as recommended: go ahead (L94), mend the small faults in th
 (L95), and one agent on Opus reads the app from its pictures, once (L96). The run log is
 `docs/new-app-step-12.md` [APP-1, APP-6, ORDER-6].
 
-**Its first six steps are done** (2027-01-01): the table, the missing lines, the whole run,
-the mends, a picture of each room, and the cold reader. Six small faults were mended in the third step, each with a test written first: the bar along the
+**Its work is done but for Andrew's own walk** (2027-01-01): the table, the missing lines,
+the whole run, the mends, a picture of each room, the cold reader and the records. Six small faults were mended in the third step, each with a test written first: the bar along the
 top at 1280, the terminal's second connection, a board's dates, two charts of the lens
 workshop and two lines of the skills. After them six of the seven walks pass whole at both
 window sizes; the observatory's passes whole at 1600 and, at 1280, line by line over two
-passes on a loaded machine. Three things that are more than a small mend wait for Andrew on one card (L97), and
-hold nothing up. Each of the 23 rooms is pictured at both window sizes, the old Layers and
+passes on a loaded machine. Three things that are more than a small mend went to Andrew on one card (L97). Each of the 23 rooms is pictured at both window sizes, the old Layers and
 Build pages beside the rooms that replace them, as the first section of the page "New app
 pictures". The cold reader, one agent on Opus, read those pictures once with no guide and
 listed 48 points; each has a verdict in `docs/testing/critics/whole-app-cold-reader.md`. Five
 were small faults and are mended, each with a test written first: the strip of layers' last
 chip at 1280 (seen in the pictures before the reader ran), four sentences of the simulation
 rooms, the hint on the lab's greyed capture picker, and a line the cold storage room said
-twice. Three would change a screen and wait for Andrew on a second card (L98): the size of
+twice. Three would change a screen and went to Andrew on a second card (L98): the size of
 the names on the entrance hall's map, one line that says what the MUD is, and doors as links
 on every room's page. All seven walks were run again on the mended code at both window sizes.
-Next are the records and his own walk [APP-39].
+
+**He answered both cards on 2027-01-01, every part as recommended.** Five parts are changes
+to the app, approved and not yet built: the entrance hall's map drawn across the pane's full
+width [ROOM-46], one line there that says what the MUD is [ROOM-47], every room's page
+listing its doors as links [ROOM-48], the observatory's list of sentences holding the lens's
+own [APP-40], and the note above the 3-D picture shown whole or not at all [APP-41]. They
+have [a small plan of their own](plan.md#walk-cards) and are built before his walk. The
+sixth, a left room's requests, goes with the retirement [APP-42]. The step's records are
+written: its report ends with what was not tested and a route for his walk, which is also
+the first section of the page "New app pictures", and the register of known problems was
+gone through row by row. His walk has its card (L99) [APP-39].
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -364,8 +373,12 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-Open on [the design page](design.md#decisions-needed): only the standing last question
-(L25).
+Open on [the design page](design.md#decisions-needed): the card for Andrew's own walk of
+the app (L99) and the standing last question (L25).
+
+Answered on 2027-01-01, in the cards' forms, every part as recommended: the two cards the
+walk raised (L97, L98). Five parts are [changes to the app](plan.md#walk-cards), approved and
+not yet built; a left room's requests go with the retirement [APP-42].
 
 Answered on 2026-12-31, in the cards' forms, each as recommended:
 [the walk of the whole app](plan.md#step-12) goes ahead as planned (L94); the small faults
@@ -1994,6 +2007,59 @@ in a browser.
 **Not in this plan:** the retirement and its deletion list, any new feature in a room, the
 meeting room, the rooms' texts, the vocabulary set's capture.
 
+### The five changes approved on the walk's cards: the plan {#walk-cards}
+
+Planned on 2027-01-01; nothing is built. The changes themselves are approved: Andrew answered
+the walk's two cards (L97, L98) that day, every part as recommended. The full plan is
+`docs/plans/walk-cards.md`.
+
+**What it is for.** The walk mended the small faults it found and put what was more than a
+small mend to Andrew. Five of his six answers change what a screen shows. They are built
+before his own walk, so that he walks the app as he approved it. The sixth, dropping a left
+room's requests, goes with the retirement, as he chose [APP-42].
+
+| Change | Now | Becomes |
+|---|---|---|
+| The entrance hall says what the MUD is [ROOM-47] | no page says it | one line above the map: the institute is also a text world, the terminal below walks the same rooms, and `connect guest` looks around |
+| The hall's map [ROOM-46] | fits the height above the terminal; a room's name is 5.6 pixels tall at 1280 by 800 | drawn across the pane's full width; the pane scrolls to the rest of the building |
+| The observatory's list of sentences [APP-40] | every sentence of the capture until something is picked | the lens's own, headed with both counts when they differ, as "100 of 499" |
+| The note above the 3-D picture [APP-41] | cut with three dots; two letters left at 1280 | whole when it fits, else only its start, else nothing; the whole note stays in the hint |
+| Doors [ROOM-48] | a department lists the doors to its own rooms; rooms without a screen list none | every room's page lists all its doors as links; the observatory, the lens workshop and the polysemy lab have theirs in a small menu on the room's name in the bar |
+
+**One thing goes, on purpose:** a department's own list of doors in its left column. The list
+under the room's line replaces it and holds more: the same doors, and the one back to the
+corridor.
+
+| Step | What | Check decision |
+|---|---|---|
+| 0 | Reading; the walk lines that must follow a change; the "before" pictures kept | none (reading) |
+| 1 | The hall's line | a unit test written first; the hall's walk line; pictured |
+| 2 | The list of sentences | unit tests of the rule and the heading, written first; a walk line on a lens built on part of its capture, when the capture has one; pictured |
+| 3 | The note above the 3-D picture | a walk line at both sizes, seen to fail on today's code at 1280; pictured |
+| 4 | The hall's map | a walk line: as wide as the pane allows, a name at least 9 pixels tall at 1280, the lowest room reached by scrolling; pictured |
+| 5 | Doors | unit tests of the rule for every room, and of each place the doors show; walk lines: every room's doors against the layout, a visitor going from the hall to the polysemy lab and back by doors alone, the bar on one line at both sizes; pictured |
+| 6 | The whole run | every walk whole at both sizes on one commit; types, lint, the unit suite and the build; every room pictured again and looked at |
+| 7 | The records | none (documents); the route for Andrew's walk brought up to date |
+
+**It opens:** the app's source outside the frozen pages, for these five changes and their
+tests; the walk scripts, pictures, records and pages. Closed: the backend, the MUD, the
+Layers and Build pages, hooks and settings, every room's text, the floor plan's own file. The
+model is not loaded. No agent.
+
+| What | How sure | It rests on |
+|---|---|---|
+| The hall's line is one line in one file | 95% | the hall's page read |
+| The list's rule is a small change in one place | 90% | the lens's own items are already at hand where the list is made |
+| A walk can show the list on a lens built on part of a capture | 60% | the only such lenses known are throwaway ones about to be removed; the unit test holds the rule either way |
+| The note can give way whole by layout alone | 80% | a one-line box that wraps is a known way; not tried in this row |
+| The map reads at the pane's width | 85% | the drawing already scales from one box |
+| One rule for doors serves every place | 85% | the layout's list of doors is already read in two places |
+| The bar keeps to one line with the menu on the room's name | 70% | the bar was tight at 1280 and was mended in the walk |
+| The other rooms keep working | 85% | every change has its test first; step 6 runs every walk |
+
+**It will not test:** a researcher's view (live checks never log in as one); the backend's
+and the MUD's suites, which are not opened; windows smaller than 1280 by 800 [APP-39].
+
 ### Then {#then}
 
 Each is planned in detail here when it is reached [DOC-9].
@@ -2079,7 +2145,7 @@ due.
 
 | Problem | Where it was found | Fixed in |
 |---|---|---|
-| After a backend restart, the capture list fails (`GET /api/probes` returns 500) until the model has loaded, and the sentences wait for it | slice 1 | the work that needs no model (10g, step 1) [ARCH-13] |
+| After a backend restart, the capture list fails (`GET /api/probes` returns 500) until the model has loaded, and the sentences wait for it | slice 1 | mended in the work that needs no model (10g, step 1) [ARCH-13]; seen again on 2027-01-01, when every walk ran on a backend without the model and the list answered |
 | One shared capture state: a finish or abort from another request during a threaded capture clears the hooks mid-run | Phase 6 | slice 2 (the GPU job queue) [DATA-8] |
 | An agent capture's sentence list is about 40 MB, the system prompt repeated on every record, and holds other requests for seconds | slice 1b | slice 2 [DATA-9] |
 | A sentence capture doesn't record its pinned date in the session file (agent runs do) | slice 1c | slice 2 [DATA-10] |
@@ -2088,16 +2154,16 @@ due.
 | The sentence-set detail and generate endpoints and the sentence generator use the old A/B fields, so they always fail; its OpenAI call passes a parameter the pinned client rejects | Phase 6 | slice 3, the builder (the list and generation). It was given to the new app's library while that room was to list sentence sets; since 2026-10-27 the library holds papers and articles [ROOM-5] |
 | The leftovers: a health check on a retired service, seven unused client functions and an unused response type, the session-start reminder about temporal captures, the test lens `lab-k4-n15`, the README's "basin" wording, 13 unused images | slice 1 | slice 2 [DATA-13] |
 | CPU jobs slow the model's load from about 30 seconds to 4 to 10 minutes (a search runs six workers on eight cores) | slice 1b | slice 2 (job lanes and limits) |
-| With 6 to 10 nodes per layer, the disagreement outline marks almost every node of a tuned lens; an outline by share would say more | slice 1b | the new app's observatory |
-| The weighted all-ranks expert chart draws all 32 experts per layer for single words, and its labels crowd | slice 1b | the new app's observatory |
+| With 6 to 10 nodes per layer, the disagreement outline marks almost every node of a tuned lens; an outline by share would say more | slice 1b | still open on 2027-01-01, and not looked at in the walk of the whole app (the new app's step 12): no tuned lens is among its pictures. An outline by share is a new rule: a suggestion that waits for a decision |
+| The weighted all-ranks expert chart draws all 32 experts per layer for single words, and its labels crowd | slice 1b | still open on 2027-01-01, and not looked at in the walk: the view is not among its pictures. Looked at when the observatory's charts are next opened |
 | The folds' label reads "scene families" for any family field | slice 1b | mended in the app on 2026-12-27 (the workshop's step on the forms' rules): the line over a validation's charts and the badges' hints name the field. The backend's own wording, which the analysts' evidence packets carry, still says it and waits for a time the backend is open |
-| The Layers view took 15 to 30 s to show a lens on its first load while report jobs ran | slice 1c | the new app's observatory |
-| Re-entering the lab disposes and remounts the charts, and ECharts logs a warning | Phase 6 | the new app's polysemy lab |
-| Agent sessions report 0 items in the top bar (their manifest counts an open-ended total of 0) | Phase 7 | the new app's simulator |
-| The app ships as one 2.6 MB script (Vite warns about the chunk size; measured 2026-10-11) | Phase 3 | the new app (rooms load on demand) |
+| The Layers view took 15 to 30 s to show a lens on its first load while report jobs ran | slice 1c | not checked in the walk: it needs report jobs running, and no walk starts one. Checked when the analysts next run |
+| Re-entering the lab disposes and remounts the charts, and ECharts logs a warning | Phase 6 | no longer so (2027-01-01): in the walk the lab was entered twice in one page's life and nothing was logged |
+| Agent sessions report 0 items in the top bar (their manifest counts an open-ended total of 0) | Phase 7 | no longer so (2027-01-01): the bar shows 6,505, 90, 31 and 15 items for the four agent captures, as the backend lists them |
+| The app ships as one 2.6 MB script (Vite warns about the chunk size; measured 2026-10-11) | Phase 3 | still so, and larger: 3,078 kB, 945 kB compressed, on 2027-01-01. The retirement (the new app's step 13), when the old pages leave the script |
 | The validator warns twice on every single-word item (one word, not 10 to 30) | slice 1b | slice 3 (a set type for single words) |
 | Records read back from parquet drop `turn_id`, `scenario_id` and `capture_type` (no reader uses them today) | Phase 6 | slice 2 |
-| Before login, the control channel's status reply carries its payload in the message's named fields rather than as its first argument; `one-mud.md` §6 describes only the first-argument form | Phase 7 | the MUD's rooms step of the new app |
+| Before login, the control channel's status reply carries its payload in the message's named fields rather than as its first argument; `one-mud.md` §6 describes only the first-argument form | Phase 7 | still open on 2027-01-01: a line for `one-mud.md` §6, written when the MUD is next opened |
 | Evennia logs an internal connection (AMP) error at some starts, then starts normally | slice 1b | watched; no fix planned |
 | Two-word animal names (sea lion, polar bear) are left out by the one-word rule | slice 1c | a later set version |
 | A capture that carries descriptive fields (such as the taxonomy) apart from its designed axes | slice 1c | slice 2 (the capture recipe) |
@@ -2105,6 +2171,13 @@ due.
 | The phase 1 parity capture `session_d06b9886` shows in the session list; whether it stays as the parity reference is Andrew's call | Phase 3 | Andrew |
 | `npm audit` reports 21 known security weaknesses in the app's packages (1 critical, 13 high), including Vite, React Router, PostCSS and ECharts. The same 21 were there before the shell's packages were added | the new app, step 2 | slice 2, with its other leftovers [DATA-13]: the packages upgraded one at a time, each checked |
 | Unused leftovers from the app's starter template: `src/theme.css` (nothing imports it), the logo styles in `src/App.css`, and the dark colours in `index.css` that the app's frame overrides | the new app, step 2 | the retirement of today's views (the new app's step 13), on its deletion list |
+| A room that is left keeps its requests, and the next room's list waits in the browser behind them: under two seconds on 2027-01-01, about twenty on 2026-12-27 behind slow reads | the walk of the whole app | a step of its own with the retirement (Andrew, 2027-01-01, L97.3) [APP-42] |
+| The PDF reader's toolbar titles one paper "file" | the new app's library | when the backend is next open: it needs a route |
+| The MUD's welcome screen is wider than the terminal in the app, and the terminal has no line that says nobody is logged in | the walk's cold reader | a suggestion, for when the MUD is next open |
+| After about forty page loads in six minutes on a loaded machine the terminal stayed at "connecting" until a minute's pause; the MUD's port answered throughout | the walk of the whole app | watched; the cause was not looked for, since the MUD was closed |
+| The compare chart's eight colours come round at the ninth lens | the two new lens sources | a suggestion that waits for a decision: a second mark from the ninth lens on |
+| In the 3-D view the nodes' labels can lie over each other | the walk's cold reader | not small; no step has it yet |
+| Thirteen older report cards read out of date | the lens workshop | a step of its own, before the demonstration lenses' cards |
 
 **Open research leads** (studies to run when there is room):
 - the fair comparison of UMAP and raw space on the threatened-framing set's two crossed axes
@@ -2554,6 +2627,11 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2027-01-01:** the walk's records written, and Andrew's answers on its two cards (L97,
+  L98), every part as recommended: five changes to the app approved and planned
+  (`docs/plans/walk-cards.md`), nothing built; a left room's requests with the retirement.
+  The register of known problems gone through row by row, and a card for his own walk (L99)
+  [ROOM-46, ROOM-47, ROOM-48, APP-40, APP-41, APP-42].
 - **2027-01-01:** the walk's cold reader ran (one agent on Opus, once, from 46 pictures):
   48 points, a verdict on each, five small faults mended with tests first, and three
   questions put to Andrew on one card (L98). Critic log

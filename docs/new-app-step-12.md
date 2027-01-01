@@ -103,14 +103,22 @@ the mends show in are pictured again. Types, lint, 768 unit tests and the build 
 seven walks were run again at both sizes on the mended code (the entry of 14:35 has each
 walk's count and what a stalling machine did to one pass).
 
+Step 6 is done (2027-01-01): the records. Andrew answered L97 and L98, every part as
+recommended; five changes to the app are approved and planned in `docs/plans/walk-cards.md`
+(nothing built), and a left room's requests go with the retirement. The report is complete
+but for his walk: it ends with what was not tested over the whole step and the route for his
+walk, which is also the first section of the page "New app pictures". The roadmap's register
+was gone through row by row; the design, the requirements (six new) and the recommendations
+are written; his walk has its card, L99.
+
 ## In flight
 
-Step 6, the records: the report completed (what was not tested over the whole step, and a
-route for Andrew's own walk as its last part and as the first section of the page "New app
-pictures"), a card for his walk (L99), the roadmap's register of known problems closed row
-by row, the design, the recommendations and the pages. Its check decision is written here
-before it starts. L97 and L98 wait for Andrew and hold nothing up. No agent is allowed: the
-one reader of L96 has run.
+Step 7, Andrew's own walk, at a time of his own: the route is in the report's last part and
+on the page "New app pictures", and card L99 takes his answer and his notes. Before it, by
+Claude's recommendation, the five changes he approved on L97 and L98 are built by their own
+small plan (`docs/plans/walk-cards.md`, run log `docs/walk-cards.md` when it starts); the
+route is brought up to date then. This plan opens nothing more: the app, the backend and the
+MUD are closed here. No agent is allowed.
 
 ## Checklist
 
@@ -124,7 +132,7 @@ one reader of L96 has run.
 - [x] 3. The faults, mended by L95
 - [x] 4. Every room pictured at both sizes, and the two old pages
 - [x] 5. The cold reader (L96), and its round of small mends
-- [ ] 6. The records: the report, the route for Andrew's walk, the documents, the pages
+- [x] 6. The records: the report, the route for Andrew's walk, the documents, the pages
 - [ ] 7. Andrew's walk, at a time of his own
 
 ## Entries
@@ -961,3 +969,63 @@ and the browser test stopped while the machine was looked at.
 **Kept from this:** before a long walk, look at the Windows side too (the queue on drive C:
 and Windows' paging, with `typeperf.exe`), not only at WSL's load; a walk line that times out
 on its own request to the backend is timed with `curl` before it is read as the app's.
+
+Committed and pushed as `eff1128`.
+
+### 2027-01-01 15:33 PST: step 6, the check decision (before any record is written), and Andrew's answers
+
+**Check decision:** `none (documents)`, as the plan has it, with the near-quote scan over
+every changed file and the commit's message, and the pages' check (`docs/pages/check.py`).
+No code is opened and no walk is run. A picture goes on a page only if it was looked at.
+
+**What the step writes:** the report completed (what was not tested over the whole step; a
+route for Andrew's own walk as its last part); the route again as the first section of the
+page "New app pictures"; a card for his walk (L99); the roadmap's register of known problems
+closed row by row; the design (the built state, his answers, the changelog); the
+recommendations, with every suggestion of this step's report carried over; the three pages.
+
+**Andrew answered L97 and L98** on 2027-01-01, in the cards' forms: every part the
+recommended choice, and on each card a few words saying the recommendation stands.
+
+| Part | Decided |
+|---|---|
+| L97.1 | With nothing picked, the observatory's list of sentences holds the lens's own, with the capture's count beside, as "100 of 499" |
+| L97.2 | The note above the 3-D picture shows whole when it fits, else only its start ("layers 10–16"), else not at all |
+| L97.3 | A left room's requests are dropped in a step of its own with the retirement of the old pages, which opens the same code |
+| L98.1 | The entrance hall's map is drawn across the pane's full width, and the pane scrolls when the building does not fit |
+| L98.2 | One line in the entrance hall, above the map, says what the MUD is and how to look around |
+| L98.3 | Every room's page lists all its doors as links, the rooms without a page included; the observatory, the lens workshop and the polysemy lab have theirs in a small menu on the room's name in the bar |
+
+**What follows.** Five of the six are changes to the app (L97.3 goes with the retirement).
+None is a small mend under L95: each changes a screen by design, and each is now approved.
+They are not built in this step, whose check decision is for documents. They get a small
+plan of their own, written in this step and shown to Andrew, with a check decision for each
+change, and are built after it and before his walk, so that he walks the app as he approved
+it. The route written now says so, and is brought up to date when they are built. The app,
+the backend and the MUD stay closed until that plan is opened.
+
+### 2027-01-01 15:42 PST: step 6, the records (done)
+
+**Written:** the report's status, its section on step 6 (his answers, the register gone
+through, a correction to two rows of the faults' table), what was not tested over the whole
+step, and the route for his walk as its last part; the small plan for the five approved
+changes (`docs/plans/walk-cards.md`) and its section in the roadmap; the roadmap's status,
+its open cards and its register (eight rows restated, seven added); the design (the two cards
+off, card L99 on, the five changes written in as approved and not built, the decision log and
+the changelog); six requirements (ROOM-46 to ROOM-48, APP-40 to APP-42) and ROOM-28's last
+sentence; the recommendations' entry, with every suggestion of this step's report.
+
+**A correction.** The faults' table said two of the register's rows would be looked at in
+the pictures (the outlines on a tuned lens; the weighted all-ranks chart on single words).
+The pictures show each room as it opens and hold neither view. Both rows now say they were
+not looked at, and stay open.
+
+**Found while writing:** the design's decision log ended in two "open" lines, the second a
+leftover; it now ends in one.
+
+**Particulars of Claude's, for Andrew's look:** the five changes are built before his walk;
+the route names three ways to be in the app (nobody logged in, a visitor, a researcher) and
+the four buttons that start calls on the subscription; card L99's three choices.
+
+**Checks:** the near-quote scan over every changed file and the commit's message; the pages'
+check. Their results are in the commit that carries this entry.
