@@ -1480,6 +1480,132 @@ async (page) => {
       expect(refused.length === 0, `the backend refused ${refused.join(', ')}`)
     })
 
+    // ---- The checklist's own lines that no earlier line asserted (the walk of the whole app, step 12) ----
+    // What each must show is read from the backend's own replies
+    const flat = text => String(text).replace(/\s+/g, ' ').trim()
+    const reply = async route => (await page.request.get(`${API}${route}`)).json()
+    const savedFrom = async (menu, kind) => {
+      const coming = page.waitForEvent('download', { timeout: 15000 })
+      await menu.click()
+      await page.getByRole('button', { name: kind }).click()
+      const download = await coming
+      const chunks = []
+      for await (const chunk of await download.createReadStream()) chunks.push(chunk)
+      return { name: download.suggestedFilename(), bytes: Buffer.concat(chunks) }
+    }
+
+    await check(size, "the expert chart draws each layer's experts top to bottom in the order the backend gives", async () => {
+      await open(TANK)
+      const flows = await reply(`/api/sessions/${TANK_SESSION}/lenses/tank-k5-n15/expert-flows?rank=1`)
+      const drawnOrder = await page.evaluate(async () => {
+        const url = performance.getEntriesByType('resource').map(entry => entry.name).find(name => /deps\/echarts\.js/.test(name))
+        const echarts = await import(/* @vite-ignore */ url)
+        const chart = [...document.querySelectorAll('[data-panel][id="charts"] div')].map(div => echarts.getInstanceByDom(div)).filter(Boolean)[1]
+        const byLayer = {}
+        chart.getModel().getSeriesByIndex(0).getGraph().eachNode(node => {
+          const found = /^L(\d+)E(\d+)/.exec(node.id)
+          if (found) (byLayer[found[1]] ??= []).push({ expert: Number(found[2]), y: node.getLayout().y })
+        })
+        return Object.fromEntries(Object.entries(byLayer).map(([layer, nodes]) => [layer, nodes.sort((a, b) => a.y - b.y).map(node => node.expert)]))
+      })
+      expect(Object.keys(drawnOrder).length === flows.layers.length, `the chart holds ${Object.keys(drawnOrder).length} layers of experts; the lens has ${flows.layers.length}`)
+      flows.layers.forEach((layer, at) => {
+        const found = drawnOrder[layer] ?? []
+        const wanted = flows.order[at].filter(expert => found.includes(expert))
+        expect(found.length > 1 && JSON.stringify(found) === JSON.stringify(wanted), `at L${layer} the chart's experts run ${found.join(' ')}; the backend's order makes ${wanted.join(' ')}`)
+      })
+    })
+
+    await check(size, "an item's card on an agent's run lists its run's ticks as the capture holds them, and a press on one goes to that tick", async () => {
+      const capture = await reply('/api/probes/session_b629b6c5')
+      const held = (await reply('/api/sessions/session_b629b6c5/lenses/friend-foe-t1/flows')).assignments // the lens's own items
+      const item = capture.sentences.find(s => s.probe_id in held && capture.sentences.some(other => other.run === s.run && other.step !== s.step))
+      expect(item, 'the lens holds no item whose run has another tick')
+      const steps = [...new Set(capture.sentences.filter(s => s.run === item.run && s.step !== null && s.step !== undefined).map(s => s.step))].sort((a, b) => a - b)
+      await open(`${TICKS}&sel=probe:${item.probe_id}`)
+      const line = side().locator('p', { hasText: "Its run's ticks" })
+      await seen(line, "the item's card does not list its run's ticks")
+      const shown = (await line.getByRole('button').allTextContents()).map(Number)
+      expect(JSON.stringify(shown) === JSON.stringify(steps), `the card lists the ticks ${shown.join(', ')}; the capture holds ${steps.join(', ')} for its run`)
+      const other = steps.find(step => step !== item.step)
+      await line.getByRole('button', { name: String(other), exact: true }).click()
+      await address('step', String(other))
+    })
+
+    await check(size, 'a legacy schema with written texts: a node shows its written description, every report /analyze wrote is offered, and the one shown is its own', async () => {
+      const where = { session: 'session_a644abd9', schema: 'tank_polysemy_v3_carrier_k6_n15' } // the one legacy schema in the lake that holds written texts
+      const held = await reply(`/api/probes/sessions/${where.session}/clusterings/${where.schema}`)
+      const keys = Object.keys(held.reports ?? {})
+      const key = Object.keys(held.element_descriptions ?? {}).find(k => /^cluster-\d+-L\d+$/.test(k))
+      expect(keys.length && key, 'the schema holds no written report or description')
+      const [, index, layer] = /^cluster-(\d+)-L(\d+)$/.exec(key)
+      await open(`session=${where.session}&lens=${where.schema}&legacy=1&sel=L${layer}C${index}`)
+      const words = flat(held.element_descriptions[key]).slice(0, 60)
+      await seen(side().getByText(words, { exact: false }), `the node's written description is not shown ("${words}…")`)
+      await seen(side().getByText('Report (written by /analyze)'), 'the written reports are not offered')
+      const picker = side().locator('select').filter({ has: page.locator('option', { hasText: /^Layers \d+/ }) })
+      expect((await picker.locator('option').count()) === keys.length, `${await picker.locator('option').count()} reports are offered; the schema holds ${keys.length}`)
+      const heading = flat((held.reports[await picker.inputValue()].split('\n').find(l => /^#+\s/.test(l)) || '').replace(/^#+\s*/, ''))
+      expect(heading && flat(await side().innerText()).includes(heading), `the report shown does not carry its heading "${heading}"`)
+      expect((await side().getByText(/^Report on /).count()) === 0, 'a legacy schema offers LLM reports')
+      await shot(size, 'room-legacy-written')
+    })
+
+    await check(size, "Members: each sentence's target word stands out", async () => {
+      const capture = await reply(`/api/probes/${TANK_SESSION}`)
+      const words = [...new Set(capture.sentences.map(s => (s.target_word || '').toLowerCase()))]
+      await open(`${TANK}&sel=L12C2`)
+      await tab('Members').click()
+      await seen(tables().getByText('Members of L12C2'), 'no members heading')
+      await seen(tables().getByText(/50 of \d+/), 'not a page at a time')
+      const bold = await tables().locator('span').evaluateAll(list => list.filter(el => el.style.fontWeight === 'bold' && el.style.color).map(el => el.textContent.toLowerCase()))
+      expect(bold.length >= 50, `${bold.length} words stand out in a page of 50 sentences`)
+      const strange = bold.filter(text => !words.includes(text))
+      expect(!strange.length, `a word stands out that is no target word of the capture: "${strange[0]}"`)
+    })
+
+    await check(size, 'Expert fingerprints: one value set against the rest (by class), and the grid saved with what it compares', async () => {
+      await open(TANK)
+      await tab('Expert fingerprints').click()
+      await address('tab', 'experts')
+      const of = tables().locator('span', { hasText: /^Fingerprint of$/ }).locator('xpath=following-sibling::select[1]')
+      const minus = tables().locator('span', { hasText: /^minus$/ }).locator('xpath=following-sibling::select[1]')
+      await seen(of, 'the fingerprint has no population to choose')
+      const value = await of.locator('option').evaluateAll(list => list.map(o => ({ id: o.value, label: o.textContent })).find(o => o.id.startsWith('axis:')))
+      expect(value, 'no axis value is offered as a population')
+      await of.selectOption(value.id)
+      await seen(minus.locator('option', { hasText: 'the rest (by class)' }), 'by class is not offered for an axis value')
+      await minus.selectOption({ label: 'the rest (by class)' })
+      const menu = tables().getByRole('button', { name: 'Export ▾' }).first()
+      await until(async () => !(await menu.isDisabled()), 'the grid did not come')
+      await page.waitForTimeout(800)
+      await shot(size, 'room-fingerprint-by-class')
+      const file = await savedFrom(menu, 'JSON data')
+      expect(file.name === `${TANK_SESSION}_tank-k5-n15_fingerprint.json`, `the file is ${file.name}`)
+      const data = JSON.parse(file.bytes.toString('utf8'))
+      expect(data.recipe.populations.a === value.label && data.recipe.populations.b === 'the rest', `the file says it compares ${JSON.stringify(data.recipe.populations)}`)
+      expect(Array.isArray(data.recipe.outlined), 'the file does not list the experts beyond chance')
+      const sums = data.grid.map(row => row.reduce((sum, v) => sum + v, 0))
+      expect(data.grid.length === data.layers.length && sums.every(sum => Math.abs(sum) < 1e-3), `the grid is not a difference of two fingerprints at every layer (its rows sum to ${sums.slice(0, 3).map(v => v.toFixed(3)).join(', ')}…)`)
+      const picture = await savedFrom(menu, 'PNG image')
+      expect(picture.name === `${TANK_SESSION}_tank-k5-n15_fingerprint.png` && picture.bytes.toString('latin1').includes('iTXtrecipe'), `the picture (${picture.name}) does not hold its recipe`)
+      await tab('Members').click()
+      await address('tab', null)
+    })
+
+    await check(size, 'a chart saved as a PNG and as an SVG: each file holds its recipe, which names the capture and the lens', async () => {
+      await open(TANK)
+      const menu = page.getByRole('button', { name: 'Export ▾' }).first()
+      const png = await savedFrom(menu, 'PNG image')
+      const inside = png.bytes.toString('latin1')
+      expect(png.name === `${TANK_SESSION}_tank-k5-n15_clusters.png` && inside.startsWith('\x89PNG'), `the picture is ${png.name}`)
+      expect(inside.includes('iTXtrecipe') && inside.includes(TANK_SESSION) && inside.includes('tank-k5-n15'), 'the PNG does not hold a recipe naming the capture and the lens')
+      const svg = await savedFrom(menu, 'SVG drawing')
+      const drawing = svg.bytes.toString('utf8')
+      expect(svg.name === `${TANK_SESSION}_tank-k5-n15_clusters.svg` && drawing.trimStart().startsWith('<svg'), `the drawing is ${svg.name}`)
+      expect(drawing.includes('CDATA') && drawing.includes(TANK_SESSION) && drawing.includes('tank-k5-n15'), 'the SVG does not hold a recipe naming the capture and the lens')
+    })
+
     await check(size, 'the hints when no capture or no lens is chosen', async () => {
       await page.goto(`${APP}/rooms/observatory`)
       await page.getByText('Choose a capture in the top bar.').waitFor({ timeout: 10000 })

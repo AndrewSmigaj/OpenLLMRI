@@ -58,20 +58,28 @@ Approved and started on 2026-12-31. Step 0 is done: the table, the gaps, the one
 actions for agents and the faults with a verdict each are in the report
 (`docs/testing/reports/new-app-step-12.md`). Of the checklist's 39 lines, 22 are checked in
 their room as they stand, 3 as far as a rule allows, and 14 are thin; none is without a check.
-Nothing of code has been opened.
+
+Step 1 is done: the new walk `docs/testing/walks/institute.js` (62 lines a size with the MUD
+up) and six lines in the observatory's own walk close the fourteen gaps. Every line that fails
+now fails for one of two faults of the app that were already on the list: the bar along the
+top (a long room's name at both sizes; at 1280 the capture's note, and the bar's end past the
+window's edge for a visitor in the lens workshop) and the terminal's second connection. Nothing
+of the app's code has been opened.
 
 ## In flight
 
-Step 1, the missing lines: the new walk `docs/testing/walks/institute.js` (the report's gaps
-1 to 8) and six lines for the observatory's own walk (gaps 9 to 14). Its check decision is
-written in its entry before the script is begun.
+Step 2, the whole run: every walk whole at both sizes on one commit, on a quiet machine, with
+the MUD up and then closed; the three unit suites, lint, types and the build; each read-only
+action for agents run once as its skill writes it. Its check decision is written in its entry
+first. It waits for a quiet machine: on 2026-12-31 another session's renders held the load
+near 7 on 8 cores.
 
 ## Checklist
 
 - [x] 0. Reading and the table: each checklist line against the walks' lines and the unit
   tests; the later rooms' lists; the one table of actions for agents; the open faults with a
   verdict each; the causes of the slow list and of the double connection looked for by reading
-- [ ] 1. The missing lines: `docs/testing/walks/institute.js`, and a line in a room's own walk
+- [x] 1. The missing lines: `docs/testing/walks/institute.js`, and a line in a room's own walk
   where the gap is that room's
 - [ ] 2. The whole run: every walk at both sizes on one commit, the suites, lint, types, the
   build, the read-only actions for agents as the skills write them
@@ -143,3 +151,118 @@ mended small": the double connection moves to likely; the slow list moves the ot
 by line: their lists come from their own plans, each was reported against its plan when built,
 and the whole run runs them. The register's lines that belong to the backend or the MUD were
 not looked into: both are closed here.
+
+### 2026-12-31 21:14 PST: step 1, the check decision (before any script)
+
+**Check decision for step 1: `e2e`.** The step's product is walk lines, and a walk line is
+itself the check of the app; what has to be checked here is that each new line can fail.
+
+- **What each page must show is worked out in the script from the backend's own replies**
+  (the layout, the roster, the studies, a lab's preset, the lens list, the experts' order),
+  never typed into the script.
+- **Each new kind of line is seen to fail once** against a wrong expectation (a changed name,
+  a count off by one, a swapped order), then put right. The run log lists each kind with what
+  was changed to make it fail and what the line then said.
+- **The lines are run at both sizes** (1600×900, 1280×800) on a quiet machine, under one hold,
+  with the MUD up; the lines for a closed MUD are run with its containers stopped.
+- **No unit test in this step:** nothing in the app changes. A line that fails because the app
+  is wrong is a fault for step 3 (a failing test first, then the mend), not mended here.
+- **Nothing is pressed that starts analysts or saves** (Save, a report's Write, Ask, the
+  analysts' test). An export is pressed: it writes a file to the browser's own folder.
+
+### 2026-12-31 21:44 PST: step 1, the missing lines (done)
+
+**Written.** `docs/testing/walks/institute.js` (new): with the MUD up, 62 lines a size; with
+it closed, the lines that need no MUD and one line saying what was not run. Six lines added to
+`docs/testing/walks/observatory.js`, before its line on the hints. What each page must show is
+worked out in the scripts from the backend's own replies (the layout, the roster, the studies,
+the jobs, a lens's flows, a capture's items, a legacy schema's record).
+
+**Run.** Under one hold each, with the machine loaded by another session's renders (load near
+7 on 8 cores), so these are passes and failures, not timings.
+
+| What | 1600×900 | 1280×800 |
+|---|---|---|
+| The new walk, MUD up (62 lines) | 60 pass, 2 fail | 55 pass, 7 fail |
+| The new walk's pages and jobs list, MUD closed (24 lines) | 23 pass, 1 fails | 20 pass, 4 fail |
+| The observatory's six new lines | 6 pass | 6 pass |
+
+No request was refused and the console held no error in any of these runs. At 1280 the new
+walk ran whole in one pass and the visitor's four lines again after a change to the script; at
+1600 its lines passed over three runs, none of them whole after the last change. With the MUD
+closed only the 23 page lines and the jobs line were run. Step 2 runs every shape whole.
+
+**Every failure is one of two faults already listed for step 3:**
+
+- the bar along the top: "Mechanistic interpretability simulation room" is cut at both sizes,
+  MUD up or closed (at 1600 there is room beside it); at 1280 the capture's note ("499 items ·
+  "tank"") is cut to nothing in the observatory, the lens workshop and the polysemy lab; at
+  1280 a visitor in the lens workshop has a bar 16 px wider than the window, the MUD's light
+  past its edge (`screens/new-app/institute/walk/visitor-workshop-1280.png`, looked at);
+- the terminal: a page opened fresh opens three connections to the MUD and leaves two open.
+
+**Seen to fail once against a wrong expectation,** in a copy of each script with one thing
+changed, then thrown away:
+
+| Line | What was changed | What the line then said |
+|---|---|---|
+| a room's page from its address | the pickers expected in the rooms without them | "the bar has 0 pickers", "the bar has 2 pickers" |
+| the jobs list | the words of the empty list | no such words within 3 s |
+| the capture and lens carried across rooms | another node expected on the way back | "back in the observatory the chosen node is L5C1…" |
+| a show command arriving | another node expected in the address | "from entrance hall the page is …sel=L5C1" |
+| the hall's box | a door added that the layout lacks | "the box lists the doors …; the layout's are a door that is not there, …" |
+| the hall's exports | another version expected in the saved layout | "the saved layout is not the backend's" |
+| the studies room's lists | one study left out of what is expected | the two lists, side by side |
+| a chosen study | one more ledger line expected | "the ledger shows 3 lines…" |
+| the cold storage room | one more person expected | no such count within 3 s |
+| a refused request | somebody expected in the hall's box without the roster | "the hall: people are listed without the roster" |
+| the tour, walked into | a room's heading with a word added; a way-through room expected to have a page | no such heading within 2.5 s; "the page is /rooms/entrance_hall, not /rooms/lounge" |
+| the tour, chosen in the app | the bar expected to say Researcher | "the bar says "Visitor" and the MUD's light "connected"" |
+| one connection through the tour | one more connection expected | "0 more connections were opened during the tour" |
+| a visitor's controls | a control that stays on added to those that must be off | ""Fold Clusters" is on for a visitor", ""Compare" is on for a visitor" |
+| the experts' order | the backend's order reversed | "at L0 the chart's experts run 0 9 11 18; the backend's order makes 18 11 9 0" |
+| an item's run ticks | a tick 99 added to the capture's | "the card lists the ticks 0, 1; the capture holds 0, 1, 99 for its run" |
+| a legacy schema's texts | one more report expected | "27 reports are offered; the schema holds 28" |
+| Members' target word | another target word expected | "a word stands out that is no target word of the capture: "tank"" |
+| the fingerprint's export | another second population expected | "the file says it compares {"a":"label = aquarium","b":"the rest"}" |
+| a chart's PNG and SVG | another capture's id expected in the recipe | "the PNG does not hold a recipe naming the capture and the lens" |
+
+Three lines failed as they stand and needed no copy: the fresh page's connections and the
+visitor's bar (the app's, above), and the guest's connection, which first waited for words
+the terminal's few rows do not keep. One line was not seen to fail: the guest leaving.
+
+**The scripts' own mistakes, found by running and put right** (none is the app's):
+
+- the item for the run's ticks was taken from the whole capture; the lens holds 479 of its
+  6,505 items, and an item it does not hold has a card with no path and no ticks. It is now
+  taken from the lens's own items;
+- the hall's box was read before the roster had come: the line now waits for the people the
+  roster places;
+- a department's page names who works there in a strip, with their cards folded away: the
+  line looked for a card;
+- the guest's line waited for the MUD's words of welcome; it now waits for the terminal's
+  header to name the hall;
+- a room's controls with nobody logged in were read after its bar was judged, so a cut bar
+  lost them: they are read first, and the visitor's bar has a line of its own.
+
+**Findings that are not faults.**
+
+- For a visitor, 10 controls of the observatory and 46 of the lens workshop are off that are
+  on with nobody logged in (the two pickers aside): the links and colour controls and the two
+  buttons that start a job in the observatory; every lens of the list and the buttons that
+  build, validate, rebuild, test or open in the workshop. That is as those rooms were built.
+  None of them says why in its hint. The report's gap 5 said "with its reason"; it is put
+  right there, and a reason on each is a suggestion.
+- An item the lens does not hold, opened by its address, shows its card's text and no more.
+  As built: it has no place in the lens until a reading puts it there.
+- The console's warnings on every page of the development server (two libraries' notices, and
+  the first socket closed as it opens) are left out of the walk's list; nothing else was
+  logged. The lab is entered once in a page's life by this walk, so the register's warning on
+  coming back into the lab is still for step 3.
+
+**Not done in this step, and why.** No whole pass of every shape on one commit (step 2). No
+run on a quiet machine (none was to be had). The closed MUD's other lines (step 2). Of the
+walk's 104 pictures one was looked at; they are looked at in step 4, where the tour's pictures
+are taken. Nothing that starts analysts or saves was pressed; the hall's two exports and the
+observatory's were.
+
