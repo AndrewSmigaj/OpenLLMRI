@@ -25,8 +25,8 @@ export type ReductionSettings = Record<string, SettingValue>
 
 // A lens's settings, as its manifest holds them: its reduction's own, lens-wide and flat (a UMAP
 // lens's four, a PCA lens's components), its grouping, and each layer's own when they differ.
-// `per_layer` is typed as UMAP's for Build's frozen forms, which build UMAP lenses only; a lens of
-// another reduction holds its own there (read them with utils/reductions.ts).
+// `per_layer` is typed as UMAP's, the first reduction there was; a lens of another reduction holds
+// its own there (read them with utils/reductions.ts).
 export interface LensSettings extends Partial<UmapSettings> {
   reduction?: string // 'umap' or 'pca'; settings written before reductions were named are UMAP's
   components?: number // a PCA lens's
@@ -292,7 +292,7 @@ export interface TuningHeadline {
 export interface ScoreSpread { mean: number; min: number; max: number; n: number }
 export type SearchSpread = Partial<Record<'ami' | 'kappa' | 'accuracy', ScoreSpread>>
 
-// UMAP's grid, as the methods list's top-level tuning defaults and Build's tune form hold it
+// UMAP's grid, as the methods list's top-level tuning defaults and the workshop's tune form hold it
 export interface SearchGrid {
   n_neighbors: number[]
   dimensions: number[]
@@ -601,7 +601,7 @@ export interface PreviewBody {
 
 // A finished preview (GET /lenses/previews/{job}): the layer's points on its three main directions,
 // its nodes at k, and its scores, none of them taken on the test portion a tune would hold out
-// `settings` is typed as UMAP's for Build's frozen preview; a preview of another reduction holds
+// `settings` is typed as UMAP's, the first reduction there was; a preview of another reduction holds
 // that reduction's own (read them with utils/reductions.ts).
 export interface LayerPreview {
   layer: number

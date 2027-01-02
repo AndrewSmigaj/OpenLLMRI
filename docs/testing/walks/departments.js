@@ -510,18 +510,17 @@ async (page) => {
       expect(where() === before, `the address moved to ${where()}`)
     })
 
-    await check(size, 'guest: walking out to linguistics leaves the lab; from the old Layers page, walking in loads the old preset there', async () => {
+    await check(size, "guest: walking out to linguistics leaves the lab, and walking back in opens it again on its own capture, with the lens last shown there", async () => {
+      const shown = param('lens') // a view of the lab's own capture is the lab's to keep (keepsView)
       await type('linguistics')
       await inRoom('Linguistics')
       await until(() => path() === '/rooms/linguistics', () => `after walking out the app is at ${where()}`)
-      await page.getByRole('link', { name: 'Layers', exact: true }).click()
-      await until(() => path() === '/layers', () => `the Layers link led to ${where()}`)
       await type('polysemy lab')
       await inRoom('Polysemy lab')
-      await until(() => path() === '/layers' && param('session') === preset.session_id && param('lens') === preset.clustering_schema,
-        () => `from Layers, walking in left the address at ${where()}`, 15000)
-      await until(async () => (await page.locator('canvas').count()) >= 2, 'Layers drew no charts', 20000)
-      await shot(size, 'layers-guest-in-lab')
+      await until(() => path() === `/rooms/${LAB}` && param('session') === preset.session_id && param('lens') === shown,
+        () => `walking back in left the address at ${where()}, not on ${shown}`, 15000)
+      await until(async () => (await page.locator('canvas').count()) >= 2, 'the lab drew no charts', 20000)
+      expect(await capturePicker().isDisabled(), 'the capture is not locked')
     })
   }
 

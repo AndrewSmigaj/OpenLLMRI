@@ -1,4 +1,4 @@
-// A lens's report (DESIGN.md C7) or its k advisor on the Build page: the analysis panel's report,
+// A lens's report (DESIGN.md C7) or its k advisor in the lens workshop: the analysis panel's report,
 // with the lens's own card list. The panel is given the lens's name alone, so it cannot ask the lens
 // what it answers: a lens the backend writes no cards on is known by the list's refusal, shown in
 // the report's place.

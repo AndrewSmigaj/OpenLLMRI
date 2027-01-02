@@ -1,32 +1,30 @@
-import { BrowserRouter as Router, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom'
 import MUDApp from './pages/MUDApp'
-import LayersWorkspace from './pages/LayersWorkspace'
-import BuildWorkspace from './pages/BuildWorkspace'
+import { MovedTo, MovedToRoom } from './pages/Moved'
 import RoomPage from './pages/RoomPage'
-import { HALL_PATH } from './utils/rooms'
+import { HALL_PATH, OBSERVATORY_WAY, WORKSHOP_WAY } from './utils/rooms'
 import './App.css'
 
-// An address that moved, keeping the view it names
-function MovedTo({ path }: { path: string }) {
-  const { search } = useLocation()
-  return <Navigate to={`${path}${search}`} replace />
-}
+// The pages inside the app's frame: every room of the institute at /rooms/<room id>. The app opens on
+// the entrance hall, and so does an address nothing holds. The old Layers and Build pages' addresses
+// lead to the observatory and the lens workshop (pages/Moved.tsx).
+export const PAGES = (
+  <>
+    <Route index element={<MovedTo path={HALL_PATH} />} />
+    <Route path="rooms/:roomId" element={<RoomPage />} />
+    <Route path="rooms" element={<MovedTo path={HALL_PATH} />} />
+    <Route path="institute" element={<MovedTo path={HALL_PATH} />} />
+    <Route path={OBSERVATORY_WAY.slice(1)} element={<MovedToRoom opens="observatory" />} />
+    <Route path={WORKSHOP_WAY.slice(1)} element={<MovedToRoom opens="workshop" />} />
+    <Route path="*" element={<MovedTo path={HALL_PATH} />} />
+  </>
+)
 
-// Layers and Build stay beside the institute's rooms until the rooms take over their jobs (the new
-// app's last step); until then the app opens on Layers.
 function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<MUDApp />}>
-          <Route index element={<MovedTo path="/layers" />} />
-          <Route path="layers" element={<LayersWorkspace />} />
-          <Route path="build" element={<BuildWorkspace />} />
-          <Route path="rooms/:roomId" element={<RoomPage />} />
-          <Route path="rooms" element={<MovedTo path={HALL_PATH} />} />
-          <Route path="institute" element={<MovedTo path={HALL_PATH} />} />
-          <Route path="*" element={<MovedTo path="/layers" />} />
-        </Route>
+        <Route path="/" element={<MUDApp />}>{PAGES}</Route>
       </Routes>
     </Router>
   )

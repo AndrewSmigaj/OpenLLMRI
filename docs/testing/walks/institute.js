@@ -381,6 +381,28 @@ async (page) => {
       expect(param('sel') === VIEW.sel, `back in the observatory the chosen node is ${param('sel')}, not ${VIEW.sel}`)
     })
 
+    // ---- The app's addresses: where it opens, and where the old pages' addresses lead ----
+    await check(size, "the app opens on the entrance hall; the old Layers and Build addresses lead to the observatory and the lens workshop with the view kept; an address nothing holds leads to the hall; the bar's one link is Institute", async () => {
+      place = 'addresses'
+      await page.goto(APP)
+      await until(() => pathname() === `/rooms/${hall.id}`, () => `the app opened on ${pathname()}`)
+      await opened(hall)
+      for (const gone of ['Layers', 'Build']) expect((await page.getByRole('link', { name: gone, exact: true }).count()) === 0, `the bar still has a ${gone} link`)
+      expect((await page.getByRole('link', { name: 'Institute', exact: true }).count()) === 1, 'the bar has no Institute link')
+      await shot(size, 'opens-on-the-hall')
+      const query = `session=${VIEW.session}&lens=${VIEW.lens}&sel=${VIEW.sel}`
+      await page.goto(`${APP}/layers?${query}`)
+      await until(() => pathname() === `/rooms/${observatory.id}`, () => `the old Layers address led to ${pathname()}`)
+      await reads(VIEW.session, VIEW.lens)
+      expect(param('sel') === VIEW.sel, `from the old Layers address the chosen node is ${param('sel')}, not ${VIEW.sel}`)
+      await page.goto(`${APP}/build?${query}`)
+      await until(() => pathname() === `/rooms/${workshop.id}`, () => `the old Build address led to ${pathname()}`)
+      await reads(VIEW.session, VIEW.lens)
+      await page.goto(`${APP}/attic?${query}`)
+      await until(() => pathname() === `/rooms/${hall.id}`, () => `an address nothing holds led to ${pathname()}`)
+      expect(param('session') === VIEW.session, 'the view did not come along to the hall')
+    })
+
     // ---- A show command, arriving in each kind of room ----
     const kinds = ['entrance', 'simulation', 'library', 'studies', 'meeting', 'cold_storage', 'department'].map(roomOf).filter(Boolean)
     const placeOnly = layout.rooms.find(r => !hasPage(r) && !r.corridor)

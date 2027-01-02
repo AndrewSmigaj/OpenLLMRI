@@ -42,7 +42,7 @@ describe('the studies room list', () => {
     expect(findStudy(STUDIES, '  ')).toBeNull()
   })
 
-  it('splits a lens reference into what Layers opens', () => {
+  it('splits a lens reference into what the observatory opens', () => {
     expect(lensParts('session_1434a9be/tank-k5-n15@v1')).toEqual({ session: 'session_1434a9be', lens: 'tank-k5-n15', version: 'v1' })
     expect(lensParts('session_6e485e10/animals-k8-n15')).toEqual({ session: 'session_6e485e10', lens: 'animals-k8-n15', version: '' })
   })

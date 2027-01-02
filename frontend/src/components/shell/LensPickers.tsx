@@ -1,5 +1,5 @@
-// The capture and lens pickers, on the pages that read a lens (the observatory, and Layers and Build
-// until they retire). Visitors only look; a lab room locks its capture. The lenses are grouped by
+// The capture and lens pickers, on the pages that read a lens (the observatory, the lens workshop, a
+// lab). Visitors only look; a lab's page locks its capture. The lenses are grouped by
 // approach, as the lens workshop's list groups them (LENS-60).
 import { useEffect, useState } from 'react'
 import { apiClient } from '../../api/client'

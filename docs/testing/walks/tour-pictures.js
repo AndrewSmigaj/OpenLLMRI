@@ -1,10 +1,7 @@
 // Every room, pictured (docs/plans/new-app-step-12.md, step 4). Each of the layout's rooms is
 // opened from its address with nobody logged in, at 1600 by 900 and 1280 by 800, in walking order,
 // and pictured into screens/new-app/tour/ as NN-<room>-<size>.png. The observatory and the lens
-// workshop open on one saved lens; the polysemy lab opens on its own preset. Then the two old pages
-// on the same capture and lens: Layers, which the observatory replaces, and Build, which the lens
-// workshop replaces, with the two charts Build shares with the workshop (a tuned lens's search, and
-// an axes analysis that is run). The library is pictured twice: as it opens, and at one section, which
+// workshop open on one saved lens; the polysemy lab opens on its own preset. The library is pictured twice: as it opens, and at one section, which
 // is the picture that goes on a page, since the shelf as it opens names the authors of the papers
 // written here.
 //
@@ -14,7 +11,8 @@
 // the lens, the charts drawn, no request to the backend still out. It returns one line per picture:
 // the file, the address, the terminal's line, and anything the page refused or reported.
 // A picture whose page did not reach its state is still taken, and its line starts with NOT AS MEANT.
-// Layers and Build go at the retirement (step 13), and their part of this script with them.
+// The old Layers and Build pages were pictured here until they were retired (step 13); their last
+// pictures are kept in screens/new-app/retirement/.
 async (page) => {
   const APP = 'http://localhost:5173'
   const API = 'http://localhost:8000'
@@ -24,8 +22,6 @@ async (page) => {
   const SIZES = [{ name: '1600', width: 1600, height: 900 }, { name: '1280', width: 1280, height: 800 }]
     .filter(size => !ONLY_SIZE || size.name === ONLY_SIZE)
   const VIEW = { session: 'session_1434a9be', lens: 'tank-k5-n15' } // the saved lens the polysemy lab opens too
-  const TUNED = 'tank-k5-n15-tuned' // a lens with a search, for Build's tuning chart
-  const AXES = { session: 'session_2be574c4', lens: 'objects-k3-n15-tuned' } // a lens whose axes analysis is run
   const SECTION = 'circuits' // the library's section pictured for a page: it holds no piece written here
 
   const lines = []
@@ -104,21 +100,6 @@ async (page) => {
       + `${no.length ? ` | refused: ${no.join(', ')}` : ''}${said.length ? ` | errors: ${said.join(' ;; ')}` : ''}`)
   }
 
-  // Build's list of lenses: one lens's card, and a section of it opened with its chart in the window
-  const card = name => page.locator('div.bg-white.border.border-gray-200.rounded.p-2')
-    .filter({ has: page.getByText(name, { exact: true }) }).first()
-  const build = async view => {
-    await go(`${APP}/build?session=${view.session}&lens=${view.lens}`)
-    await page.getByText('Lenses on this capture').waitFor({ timeout: 25000 })
-    await card(view.lens).waitFor({ timeout: 25000 })
-  }
-  const opens = async (lens, button, charts) => {
-    const c = card(lens)
-    await c.getByRole('button', { name: button }).first().click()
-    await until(async () => (await c.locator('canvas').count()) >= charts, `${lens}: the section drew fewer than ${charts} charts`)
-    await c.locator('canvas').first().evaluate(el => el.scrollIntoView({ block: 'center' }))
-  }
-
   for (const size of SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height })
 
@@ -144,21 +125,6 @@ async (page) => {
         })
       }
     }
-
-    // ---- The two old pages, on the same capture and lens ----
-    await picture(`layers-${size.name}`, async () => {
-      await go(`${APP}/layers?session=${VIEW.session}&lens=${VIEW.lens}`)
-      await drawn(2, 'Layers drew no charts')
-    }, 1800)
-    await picture(`build-${size.name}`, () => build(VIEW))
-    await picture(`build-tuning-${size.name}`, async () => {
-      await build(VIEW)
-      await opens(TUNED, /^tuning/, 1)
-    }, 1800)
-    await picture(`build-axes-${size.name}`, async () => {
-      await build(AXES)
-      await opens(AXES.lens, /^axes/, 2)
-    }, 1800)
   }
   return lines.join('\n')
 }

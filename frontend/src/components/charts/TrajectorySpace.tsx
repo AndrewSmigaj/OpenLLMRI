@@ -8,7 +8,6 @@
 // to its panel. One chart instance; one line series for every trajectory; lit items drawn over faded
 // ones; items read through the lens with their own marker. Colours, the sample, the marks and the
 // lit items come from the page, so the view says nothing of any one study.
-// (Layers keeps its own SteppedTrajectoryPlot until it retires.)
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import * as echarts from 'echarts'
 import 'echarts-gl'

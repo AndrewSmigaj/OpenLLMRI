@@ -1,5 +1,5 @@
 // Folding the observatory's panels (ROOM-12). The address keeps what is folded: `fold` names the two
-// charts, the tables and the side column, and `d3` (as in Layers) is the 3-D view's. The left stack
+// charts, the tables and the side column, and `d3` is the 3-D view's. The left stack
 // (the charts over the 3-D view) always keeps one of the two open; the tables fold on their own, under
 // the details in the side column. Pure, so it is unit-tested.
 import { readFolds, type Fold, type ViewState } from '../hooks/useViewState'

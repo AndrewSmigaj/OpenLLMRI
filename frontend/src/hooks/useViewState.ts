@@ -10,7 +10,7 @@ export const RANKS = [1, 2, 3, 4] as const
 export const ALL_RANKS = 0 // the expert chart's weighted view of all four ranks
 export type LowerTab = 'members' | 'output' | 'routes' | 'experts'
 export const FILLS = ['charts', 'd3', 'lower', 'side'] as const
-export type Fill = typeof FILLS[number] | '' // a Layers panel filling the workspace (DESIGN.md E2)
+export type Fill = typeof FILLS[number] | '' // a panel filling its room (DESIGN.md E2)
 // The observatory's panels that fold to their title lines (ROOM-12); the 3-D view's fold is `d3`
 export const FOLDS = ['clusters', 'experts', 'lower', 'side'] as const
 export type Fold = typeof FOLDS[number]

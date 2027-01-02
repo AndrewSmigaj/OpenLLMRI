@@ -104,7 +104,6 @@ function renderAt(path: string, shell: ShellContext = SHELL, state?: unknown) {
       <Routes>
         <Route path="/" element={<Outlet context={shell} />}>
           <Route path="rooms/:roomId" element={<RoomPage />} />
-          <Route path="layers" element={<p>Layers</p>} />
         </Route>
       </Routes>
     </MemoryRouter>,
@@ -421,7 +420,7 @@ describe('the jump box', () => {
   })
 
   it('suggests rooms as you type, chosen with the arrow keys', async () => {
-    renderAt('/layers')
+    renderAt('/rooms/entrance_hall')
     const box = screen.getByRole('combobox')
     await userEvent.type(box, 'l')
     expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual(['Linguistics', 'Polysemy lab'])
@@ -432,16 +431,16 @@ describe('the jump box', () => {
   })
 
   it('answers for names it cannot open', async () => {
-    renderAt('/layers')
+    renderAt('/rooms/entrance_hall')
     await userEvent.type(screen.getByRole('combobox'), 'lounge{Enter}')
     expect(screen.getByRole('status').textContent).toBe('The lounge is a place in the MUD, with no page in the app.')
-    expect(where()).toBe('/layers')
+    expect(where()).toBe('/rooms/entrance_hall')
     await userEvent.keyboard('{Escape}')
     expect(screen.getByRole('status').textContent).toBe('')
   })
 
   it('is reached from anywhere with Ctrl+K', async () => {
-    renderAt('/layers')
+    renderAt('/rooms/entrance_hall')
     await userEvent.keyboard('{Control>}k{/Control}')
     expect(document.activeElement).toBe(screen.getByRole('combobox'))
   })
@@ -551,7 +550,7 @@ describe('the studies room', () => {
 
   it('opens a study typed in the jump box', async () => {
     serve()
-    renderAt('/layers')
+    renderAt('/rooms/entrance_hall')
     await userEvent.type(screen.getByRole('combobox', { name: 'Jump to a room' }), 'study kinship{Enter}')
     expect(await screen.findByRole('article', { name: 'Animals, kinship and way of life' })).toBeTruthy()
     // the typed name becomes the study's id, once the study has opened

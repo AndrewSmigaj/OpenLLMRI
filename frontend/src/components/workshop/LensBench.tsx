@@ -1,8 +1,7 @@
 // The workshop's bench (ROOM-38): the new-lens panel and the comparison at the top, the analysts'
 // line, then the chosen lens with what it is, its badges and its sections, each a folding panel whose
-// title line says where the lens stands while folded. Results are drawn by the components Build
-// draws them with, so they look and behave as they do there; the forms (a new lens, k per layer,
-// tuning) are the room's own. Which panels are open belongs to the page (its address).
+// title line says where the lens stands while folded. Results are drawn by the components in
+// components/lenses/; the forms (a new lens, k per layer, tuning) are the room's own. Which panels are open belongs to the page (its address).
 import type { ReactNode, RefObject } from 'react'
 import { Button, FoldingPanel } from '../controls'
 import SchemaSummary from '../analysis/SchemaSummary'
@@ -50,7 +49,7 @@ interface LensBenchProps {
 
 const stateOf = (text: string) => text && <span className="font-normal text-ink-muted">{text}</span>
 
-// What a lens is, in one block: as Build's card says it
+// What a lens is, in one block
 function LensHeader({ session, lens, visitor, onValidated, onRebuild, onObserve }: {
   session: string; lens: LensSummary; visitor: boolean; onValidated: () => void; onRebuild: () => void; onObserve: () => void
 }) {

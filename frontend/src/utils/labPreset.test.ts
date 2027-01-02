@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_VIEW, parseView, viewQuery } from '../hooks/useViewState'
 import { LAB_LENSES, LAB_REPLY } from '../test/instituteReplies'
-import { keepsView, labView, presetHere, presetPage, presetView } from './labPreset'
+import { keepsView, labView, presetView } from './labPreset'
 
 describe("a lab room's preset", () => {
   it("turns the preset's window into its first layer at zoom 6", () => {
@@ -33,17 +33,5 @@ describe("a lab room's preset", () => {
     expect(keepsView(LAB_REPLY, { ...own, lens: '' })).toBe(false)
     expect(keepsView(LAB_REPLY, { ...own, session: 'session_673360a5', lens: 'framing-k4-auto-levels' })).toBe(false)
     expect(keepsView(LAB_REPLY, DEFAULT_VIEW)).toBe(false) // arriving with nothing chosen
-  })
-
-  it('loads the preset the MUD sent only on Layers and Build: a room page follows the character instead', () => {
-    const entered = { session_id: 'session_1434a9be' }
-    expect(presetHere(entered, '/layers')).toBe(true)
-    expect(presetHere(entered, '/build')).toBe(true)
-    expect(presetHere(entered, '/rooms/linguistics')).toBe(false)
-    expect(presetHere(entered, '/rooms/polysemy_lab')).toBe(false)
-    expect(presetHere({}, '/layers')).toBe(false) // a room that is no lab
-    expect(presetHere({ session_id: null }, '/build')).toBe(false)
-    expect(presetPage('/build')).toBe('/build')
-    expect(presetPage('/layers')).toBe('/layers')
   })
 })

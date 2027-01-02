@@ -1,4 +1,4 @@
-// Which LLM card a Layers selection opens (backend/src/services/llm/packets.py names them): a
+// Which LLM card a selection in the reading view opens (backend/src/services/llm/packets.py names them): a
 // cluster node (L12C0), an expert at the chart's rank (L12E5r1), a route between nodes
 // (L12C0-L13C2) or experts (L12E5-L13E7r1), and, for a node whose items part ways at the next
 // layer, its split point (split-L12C0). Nothing selected opens the lens report, an expert pipeline

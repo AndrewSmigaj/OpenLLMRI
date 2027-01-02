@@ -1,9 +1,8 @@
-// The bar across the top (ROOM-13): the page (Layers, Build, or the institute's rooms with the room
-// you're in), the jump box, the capture and lens where a page reads them (the observatory, the lens
-// workshop, a lab, and Layers and Build until they retire), background jobs, and the MUD's connection
-// with the viewer's role. Visitors only look; a lab holds its capture, on its page and wherever the
-// page is while the character stands in it (utils/rooms.ts: locksCapture). The name of a room whose
-// page keeps no header opens its doors (ROOM-48); the other rooms list theirs on the page.
+// The bar across the top (ROOM-13): the way to the institute's entrance hall, the jump box, the room
+// you're in, the capture and lens where a page reads them (the observatory, the lens workshop, a
+// lab), background jobs, and the MUD's connection with the viewer's role. Visitors only look; a lab
+// holds its capture on its page (ROOM-14). The name of a room whose page keeps no header opens its
+// doors (ROOM-48); the other rooms list theirs on the page.
 import { NavLink, useLocation } from 'react-router-dom'
 import type { RoomContext } from '../../types/evennia'
 import type { InstituteLayout } from '../../types/institute'
@@ -11,7 +10,7 @@ import type { ConnectionStatus } from '../../hooks/useEvennia'
 import type { UpdateView, ViewState } from '../../hooks/useViewState'
 import type { AppEvents } from '../../hooks/useAppEvents'
 import { activeJobs } from '../../utils/jobs'
-import { HALL_PATH, findRoom, isWorkbench, locksCapture, onWorkshop, readsLens, viewSearch } from '../../utils/rooms'
+import { HALL_PATH, findRoom, isWorkbench, onLab, onWorkshop, readsLens, viewSearch } from '../../utils/rooms'
 import { accentOf } from '../../theme/accents'
 import { Popover } from '../controls'
 import Doors from '../rooms/Doors'
@@ -47,8 +46,6 @@ export default function TopBar({ view, update, room, mudStatus, events, layout }
     <div className="flex items-center gap-2 min-[1440px]:gap-3 bg-gray-50 border-b border-gray-300 px-3 py-1.5">
       <span className="text-sm font-semibold text-gray-900">OpenLLMRI</span>
       <nav className="flex gap-1">
-        <NavLink to={`/layers${keep}`} className={tab}>Layers</NavLink>
-        <NavLink to={`/build${keep}`} className={tab}>Build</NavLink>
         <NavLink to={`${HALL_PATH}${keep}`} className={() => tab({ isActive: inRooms })}>Institute</NavLink>
       </nav>
       <JumpBox layout={layout} />
@@ -75,7 +72,7 @@ export default function TopBar({ view, update, room, mudStatus, events, layout }
         </span>
       )}
       {readsLens(pathname, layout) && <LensPickers view={view} update={update} visitor={visitor}
-        locked={locksCapture(pathname, layout, room?.roomType)} lensRevision={events.lensRevision} massMean={onWorkshop(pathname, layout)} />}
+        locked={onLab(pathname, layout)} lensRevision={events.lensRevision} massMean={onWorkshop(pathname, layout)} />}
       <div className="flex-1" />
       <JobsMenu jobs={activeJobs(events.jobs)} canCancel={!visitor} />
       {room && (

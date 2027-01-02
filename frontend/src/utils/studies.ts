@@ -41,7 +41,7 @@ export function findStudy(studies: StudyEntry[], typed: string): StudyEntry | nu
   return fits.length === 1 ? fits[0] : null
 }
 
-// A lens reference, "<session>/<lens>@<version>", as the parts Layers opens it with
+// A lens reference, "<session>/<lens>@<version>", as the parts the observatory opens it with
 export function lensParts(ref: string): { session: string; lens: string; version: string } {
   const [where, version = ''] = ref.split('@')
   const at = where.indexOf('/')

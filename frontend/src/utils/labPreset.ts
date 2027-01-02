@@ -1,13 +1,11 @@
 // A lab room's view preset (data/labs/*.yaml) as view state. The lab's page asks the backend for it
-// and opens it (ROOM-21); the old Layers and Build pages get it from the MUD's room_entered message
-// when someone walks into the lab while on them, until they retire. The windows presets name (w0 to
-// w3) were six-layer ranges; each becomes its first layer at zoom 6.
+// and opens it (ROOM-21). The windows presets name (w0 to w3) were six-layer ranges; each becomes its
+// first layer at zoom 6.
 import type { VizPreset } from '../types/evennia'
 import type { LabPreset } from '../types/institute'
 import type { LensSummary } from '../types/lens'
 import { GRADIENT_SCHEMES, type GradientScheme } from '../color/scheme'
 import { DEFAULT_VIEW, type ViewState } from '../hooks/useViewState'
-import { pageRoom } from './rooms'
 
 const WINDOW_START: Record<string, number> = { w0: 0, w1: 5, w2: 11, w3: 17 }
 
@@ -37,11 +35,3 @@ export function labView(preset: LabPreset, lenses: LensSummary[]): ViewState {
 // (a link into the lab, a `show`, or a lens chosen there). Any other is replaced by the lab's own.
 export const keepsView = (preset: LabPreset, view: ViewState) =>
   view.session === preset.session_id && view.lens !== ''
-
-// Whether a walk into a lab loads the preset the MUD sent on the page the viewer is on: only on
-// Layers and Build. On a room page the app follows the character to the lab's own page (followRoom).
-export const presetHere = (entered: { session_id?: string | null }, pathname: string) =>
-  Boolean(entered.session_id) && pageRoom(pathname) === null
-
-// The old page a lab's preset opens on: Build when the viewer is in Build, otherwise Layers
-export const presetPage = (pathname: string) => (pathname === '/build' ? '/build' : '/layers')

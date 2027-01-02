@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
+import { apiClient } from '../api/client'
 import type { SendOOB } from '../hooks/useEvennia'
 import { LAYOUT_REPLY } from '../test/instituteReplies'
 import MUDApp from './MUDApp'
@@ -69,7 +70,29 @@ async function inTheHall() {
 
 describe('the shell, as the character walks and the reader chooses', () => {
   beforeEach(() => { mud.oob = null; mud.send.mockClear(); onShown = null })
-  afterEach(() => { onShown = null })
+  afterEach(() => { onShown = null; vi.restoreAllMocks() })
+
+  it("follows the character into a lab, and loads nothing from the MUD's message: the lab's page asks the backend itself", async () => {
+    const lenses = vi.spyOn(apiClient, 'listLenses').mockResolvedValue([])
+    await inTheHall()
+    const lab = { room: 'polysemy_lab', name: names.polysemy_lab, room_type: 'micro_world', role: 'visitor',
+      session_id: 'session_1434a9be', clustering_schema: 'an_old_schema', viz_preset: { primary_axis: 'label' } }
+    act(() => mud.oob!('room_entered', [lab], {}))
+    await shown('/rooms/polysemy_lab')
+    expect(window.location.search).toBe('')
+    expect(lenses).not.toHaveBeenCalled()
+  })
+
+  it("follows nothing, and loads nothing, from an address that is no room's", async () => {
+    const lenses = vi.spyOn(apiClient, 'listLenses').mockResolvedValue([])
+    await inTheHall()
+    act(() => window.history.pushState(null, '', '/layers'))
+    act(() => mud.oob!('room_entered', [{ room: 'polysemy_lab', name: names.polysemy_lab, room_type: 'micro_world', role: 'visitor',
+      session_id: 'session_1434a9be' }], {}))
+    await new Promise(done => setTimeout(done, 20))
+    expect(lenses).not.toHaveBeenCalled()
+    expect(`${window.location.pathname}${window.location.search}`).toBe('/layers')
+  })
 
   it('does not send the character back when it walks on, into a room with no page, before the first page shows', async () => {
     await inTheHall()

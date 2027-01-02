@@ -1065,11 +1065,6 @@ async (page) => {
       await address('d3', '0')
       expect(path() === '/rooms/observatory', `a show from the room opened ${path()}`)
       await seen(page.getByRole('button', { name: 'Open Details and tables' }), 'the side column is not folded')
-      await page.goto(`${APP}/layers?${TANK}`)
-      await page.waitForTimeout(2500)
-      await show({ session: 'session_1434a9be', lens: 'tank-k5-n15', sel: 'L5C1' })
-      await address('sel', 'L5C1')
-      expect(path() === '/layers', `a show from Layers opened ${path()}`)
       await show({ session: 'session_1434a9be', lens: 'tank-k5-n15', sel: 'L7C2', workspace: 'observatory' })
       await address('sel', 'L7C2')
       expect(path() === '/rooms/observatory', `a show for the observatory opened ${path()}`)
@@ -1724,19 +1719,15 @@ async (page) => {
     })
   }
 
-  // The same lenses in Layers, for the requests the backend refuses there too (what isn't worked out
-  // yet answers 404 in both): the observatory may refuse nothing that Layers doesn't
-  const refusedIn = async path => {
-    failed.length = 0
-    for (const query of [`${TANK}&sel=L12C2`, TICKS, LEGACY]) {
-      await page.goto(`${APP}${path}?${query}`)
-      await page.waitForTimeout(6000)
-    }
-    return [...new Set(failed)].sort()
+  // What the backend refuses the observatory on a lens, an agent's run and a legacy schema: nothing
+  // but what isn't worked out yet, which answers 404
+  failed.length = 0
+  for (const query of [`${TANK}&sel=L12C2`, TICKS, LEGACY]) {
+    await page.goto(`${APP}/rooms/observatory?${query}`)
+    await page.waitForTimeout(6000)
   }
-  const room = await refusedIn('/rooms/observatory')
-  const layers = await refusedIn('/layers')
-  const extra = room.filter(request => !layers.includes(request))
-  results.push(`both | requests refused in the observatory and not in Layers | ${extra.length ? `FAILED: ${extra.join(', ')}` : `ok (${room.length} refused in both)`}`)
+  const room = [...new Set(failed)].sort()
+  const other = room.filter(request => !request.startsWith('404 '))
+  results.push(`both | requests refused in the observatory: none but what isn't worked out yet | ${other.length ? `FAILED: ${other.join(', ')}` : `ok (${room.length} refused)`}`)
   return { results, notes, refused: room, errors: real([...new Set(errors)]).slice(0, 12) }
 }

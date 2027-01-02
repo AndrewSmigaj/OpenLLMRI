@@ -1,20 +1,17 @@
-// The app's frame: the top bar, a page (Layers, Build or one of the institute's rooms) and the MUD
-// terminal's dock, which stays connected while the page changes. The MUD steers the view: an
-// `app_command` from the MUD shows a view, and so do `show` commands on the backend's event stream
-// (DESIGN.md E7), which also keeps jobs and lenses current; a view opens in a room or in Layers, by
-// where the viewer is (utils/rooms.ts: showPath). The institute's layout, its roster and its labs'
-// presets are read once here, for the rooms and the jump box.
+// The app's frame: the top bar, a page (one of the institute's rooms) and the MUD terminal's dock,
+// which stays connected while the page changes. The MUD steers the view: an `app_command` from the
+// MUD shows a view, and so do `show` commands on the backend's event stream (DESIGN.md E7), which
+// also keeps jobs and lenses current; a view opens in the room the command names, or by where the
+// viewer is (utils/rooms.ts: showPath). The institute's layout, its roster and its labs' presets are
+// read once here, for the rooms and the jump box.
 // Rooms move both ways (ARCH-12): a room page follows the character as it walks in the MUD, a lab
 // included, and choosing a room page moves the character there (utils/rooms.ts: followRoom, goFor).
 // A page the shell opened itself, by following, is not a chosen one: the character may have walked
 // on before that page shows.
-// On Layers and Build, until they retire, walking into a lab loads the preset the MUD sends where
-// the viewer is, with the terminal folded (utils/labPreset.ts: presetHere).
 // A page can fold the terminal's dock, open it, and type a line into it (a simulation room's buttons).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { NavigationType, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
-import { apiClient } from '../api/client'
 import type { ConnectionStatus, SendOOB } from '../hooks/useEvennia'
 import { useAppEvents, type ShowView } from '../hooks/useAppEvents'
 import { useInstituteLayout } from '../hooks/useInstituteLayout'
@@ -23,8 +20,6 @@ import { useLabPresets } from '../hooks/useLabPresets'
 import { useViewState, viewQuery } from '../hooks/useViewState'
 import type { RoomContext, RoomEnteredPayload } from '../types/evennia'
 import type { InstituteLayout, LabPresets } from '../types/institute'
-import type { LensSummary } from '../types/lens'
-import { presetHere, presetPage, presetView } from '../utils/labPreset'
 import { followRoom, goFor, openLocation, roomLocation, showPath, showView } from '../utils/rooms'
 import TopBar from '../components/shell/TopBar'
 import TerminalDock from '../components/shell/TerminalDock'
@@ -44,7 +39,6 @@ export default function MUDApp() {
   const [mudStatus, setMudStatus] = useState<ConnectionStatus>('disconnected')
   const [folded, setFolded] = useState(false)
   const dock = usePanelRef()
-  const navigation = useRef(0) // drops a room's late reply once another room is entered
   const navigate = useNavigate()
 
   const layoutRef = useRef<InstituteLayout | null>(null) // the institute, read by `show` below
@@ -97,29 +91,16 @@ export default function MUDApp() {
     }
     if (cmdname !== 'room_entered') return
     const payload = (args[0] || kwargs || {}) as RoomEnteredPayload
-    const gen = ++navigation.current
     enter({
       role: payload.role === 'researcher' ? 'researcher' : 'visitor',
       roomType: payload.room_type || 'room',
       roomId: payload.room ?? null,
       name: payload.name ?? '',
     })
-    const session = payload.session_id
-    if (!session || !presetHere(payload, window.location.pathname)) {
-      const { go, open } = followRoom(payload, window.location.pathname, layout)
-      if (go) goTo(go)
-      if (open) navigate(roomLocation(open, window.location.search), { state: { walked: true } satisfies Arrival })
-      return
-    }
-    const lens = payload.viz_preset?.clustering_schema ?? payload.clustering_schema ?? ''
-    apiClient.listLenses(session).catch((): LensSummary[] => []).then(found => {
-      if (gen !== navigation.current) return
-      const legacy = found.find(l => l.name === lens)?.legacy ?? true
-      const preset = presetView(session, lens, legacy, payload.viz_preset)
-      navigate({ pathname: presetPage(window.location.pathname), search: `?${viewQuery(preset)}` })
-      dock.current?.collapse()
-    })
-  }, [navigate, dock, show, enter, goTo, layout])
+    const { go, open } = followRoom(payload, window.location.pathname, layout)
+    if (go) goTo(go)
+    if (open) navigate(roomLocation(open, window.location.search), { state: { walked: true } satisfies Arrival })
+  }, [navigate, show, enter, goTo, layout])
 
   const foldTerminal = useCallback(() => dock.current?.collapse(), [dock])
   const openTerminal = useCallback(() => { if (dock.current?.isCollapsed()) dock.current.expand() }, [dock])
