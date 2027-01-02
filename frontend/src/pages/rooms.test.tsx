@@ -312,6 +312,34 @@ describe('the entrance hall', () => {
     expect(where()).toBe('/rooms/observatory?session=s1') // the map's own key stays behind
   })
 
+  it('says what the MUD is in one line, between the paragraph on the building and the map (ROOM-47)', () => {
+    renderAt('/rooms/entrance_hall')
+    const line = screen.getByText(/^The institute is also a text world, a MUD\./)
+    expect(line.textContent).toBe('The institute is also a text world, a MUD. The terminal below walks these same rooms: '
+      + 'type connect guest to look around.')
+    expect(within(line).getByText('connect guest').tagName).toBe('CODE') // set apart, as something to type
+    expect(above(screen.getByText('For the tests.'), line)).toBe(true)
+    expect(above(line, screen.getByRole('group', { name: 'Floor plan of the institute' }))).toBe(true)
+    // the walks find the terminal's own line by these two words: no page text may hold them
+    expect(line.textContent).not.toContain('MUD terminal')
+  })
+
+  it('brings a room chosen by the address into view, since the building may not fit its pane (ROOM-46)', async () => {
+    // jsdom does not scroll: stand in for it, and note which element was asked to come into view
+    const asked: (string | null)[] = []
+    const proto = Element.prototype as { scrollIntoView?: unknown }
+    const before = proto.scrollIntoView
+    proto.scrollIntoView = function (this: Element) { asked.push(this.getAttribute('aria-label')) }
+    try {
+      renderAt('/rooms/entrance_hall?pick=lounge')
+      expect(asked).toEqual(['Lounge'])
+      await userEvent.click(screen.getByRole('button', { name: 'Observatory' }))
+      expect(asked).toEqual(['Lounge', 'Observatory'])
+    } finally {
+      proto.scrollIntoView = before
+    }
+  })
+
   it('goes in with a double click, and only into rooms with a page', async () => {
     renderAt('/rooms/entrance_hall')
     await userEvent.dblClick(screen.getByRole('button', { name: 'Lounge' }))

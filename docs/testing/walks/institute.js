@@ -372,10 +372,17 @@ async (page) => {
     const under = async heading => (await box.locator('h3', { hasText: heading }).locator('xpath=following-sibling::ul[1]/li').allTextContents()).map(norm)
     const crowded = layout.rooms.filter(r => peopleIn(r.id).length > LISTED)[0]
     const chosen = [roomOf('department'), layout.rooms.find(r => r.corridor), roomOf('meeting'), placeOnly, crowded, hall].filter(Boolean)
-    await check(size, `the hall: the map has every room of the layout; the box shows a chosen room's sentence, description, doors and people as the layout and the roster give them (${chosen.map(r => r.name.toLowerCase()).join(', ')})`, async () => {
+    await check(size, `the hall: its line on what the MUD is, above the map; the map has every room of the layout; the box shows a chosen room's sentence, description, doors and people as the layout and the roster give them (${chosen.map(r => r.name.toLowerCase()).join(', ')})`, async () => {
       place = hall.name
       await page.goto(address(hall))
       await opened(hall)
+      // the one line that says what the MUD is (ROOM-47): the card's words, above the map
+      const said = page.getByRole('region', { name: 'Map of the institute' }).getByText(/^The institute is also a text world/)
+      await said.waitFor({ timeout: 8000 })
+      const words = norm(await said.innerText())
+      expect(words === 'The institute is also a text world, a MUD. The terminal below walks these same rooms: type connect guest to look around.', `the hall's line on the MUD reads "${words}"`)
+      const [lineBox, planBox] = [await said.boundingBox(), await page.getByRole('group', { name: 'Floor plan of the institute' }).boundingBox()]
+      expect(lineBox.y + lineBox.height <= planBox.y + 1, `the line on the MUD is not above the map (it ends at ${Math.round(lineBox.y + lineBox.height)}, the map starts at ${Math.round(planBox.y)})`)
       const drawn = await page.getByRole('group', { name: 'Floor plan of the institute' }).getByRole('button').evaluateAll(list => list.map(el => el.getAttribute('aria-label')))
       expect(same([...drawn].sort(), layout.rooms.map(r => r.name).sort()), `the map has ${drawn.length} rooms; the layout ${layout.rooms.length}`)
       for (const room of chosen) {

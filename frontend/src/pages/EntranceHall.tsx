@@ -1,7 +1,8 @@
 // The entrance hall's body (ROOM-2): the map of the institute, as drawn in the new app's step 1, beside
 // the details of the room chosen on it. The room chosen is kept in the address (`pick`), so a link
-// reopens it; "Go in" or a double click opens a room's page. The map fits the window, in width and in
-// height.
+// reopens it; "Go in" or a double click opens a room's page. Above the map, one line says what the MUD
+// is and how to look around in it (ROOM-47). The map is drawn across the pane's width, and the pane
+// scrolls down to the rest of the building (ROOM-46).
 import { useRef } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { InstituteLayout, InstituteRoom, RosterReport } from '../types/institute'
@@ -63,14 +64,19 @@ export default function EntranceHall({ layout, problems, roomId, roster }: Entra
           </span>
         </div>
         {layout.about && <p className="mb-3 max-w-3xl text-sm text-ink-muted">{layout.about}</p>}
+        {/* what the MUD is, said once, where a newcomer starts (ROOM-47) */}
+        <p className="mb-3 max-w-3xl text-sm text-ink-muted">
+          The institute is also a text world, a MUD. The terminal below walks these same rooms: type{' '}
+          <code className="rounded-control bg-panel-quiet px-1 py-0.5 text-xs text-ink">connect guest</code> to look around.
+        </p>
         {problems.length > 0 && (
           <div className="mb-3 rounded-control border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
             <p className="font-semibold">The layout isn't whole yet:</p>
             <ul className="list-disc pl-5">{problems.map(p => <li key={p}>{p}</li>)}</ul>
           </div>
         )}
-        {/* the map takes the room left over, so the whole building shows without scrolling */}
-        <div className="min-h-80 flex-1">
+        {/* the map is as wide as the pane, so its names can be read; the pane scrolls to the rest of it */}
+        <div className="shrink-0">
           <FloorPlan layout={layout} selected={picked?.id ?? ''} choose={choose} enter={enter} svgRef={svgRef} />
         </div>
       </section>

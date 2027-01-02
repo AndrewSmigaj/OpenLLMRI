@@ -1,7 +1,9 @@
 // The institute's floor plan (ROOM-19), drawn from data/institute/layout.yaml as a plan with walls and
 // doors. A click (or Enter) chooses a room; a double click goes into a room that has a page. The
-// drawing fits the box it is given, keeping its shape, from the box's top left corner.
-import { useMemo } from 'react'
+// drawing is as wide as the box it is given, up to 1.4 times its own size, and as tall as its shape
+// makes it (ROOM-46): the box's owner scrolls when the building does not fit, and the room chosen is
+// brought into view.
+import { useEffect, useMemo, useRef } from 'react'
 import type { InstituteLayout, InstituteRoom } from '../../types/institute'
 import { DOOR, SCALE, floorPlan, roomFill, visitorRooms, wrapWords } from '../../utils/instituteMap'
 
@@ -19,9 +21,12 @@ interface FloorPlanProps {
 export default function FloorPlan({ layout, selected, choose, enter, svgRef }: FloorPlanProps) {
   const plan = useMemo(() => floorPlan(layout), [layout])
   const visitors = useMemo(() => visitorRooms(layout), [layout])
+  // a link can choose a room low on the map: it is scrolled to, and a room already in view stays put
+  const chosenRoom = useRef<SVGGElement | null>(null)
+  useEffect(() => { chosenRoom.current?.scrollIntoView?.({ block: 'nearest' }) }, [selected])
   return (
-    <svg ref={svgRef} width="100%" height="100%" viewBox={`0 0 ${plan.width} ${plan.height}`}
-      preserveAspectRatio="xMinYMin meet" style={{ maxWidth: plan.width * 1.4 }}
+    <svg ref={svgRef} width="100%" viewBox={`0 0 ${plan.width} ${plan.height}`}
+      preserveAspectRatio="xMinYMin meet" style={{ display: 'block', height: 'auto', maxWidth: plan.width * 1.4 }}
       xmlns="http://www.w3.org/2000/svg" fontFamily="ui-sans-serif, system-ui, sans-serif" role="group"
       aria-label="Floor plan of the institute">
       <defs>
@@ -34,7 +39,7 @@ export default function FloorPlan({ layout, selected, choose, enter, svgRef }: F
         const chosen = room.id === selected
         const lines = room.corridor ? [] : wrapWords(room.name, Math.max(8, Math.floor(w / 7)))
         return (
-          <g key={room.id} onClick={() => choose(room)} onDoubleClick={() => enter(room)} style={{ cursor: 'pointer' }}
+          <g key={room.id} ref={chosen ? chosenRoom : undefined} onClick={() => choose(room)} onDoubleClick={() => enter(room)} style={{ cursor: 'pointer' }}
             role="button" tabIndex={0} aria-label={room.name} aria-pressed={chosen}
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(room) } }}>
             <rect x={x} y={y} width={w} height={h}

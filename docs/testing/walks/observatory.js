@@ -29,6 +29,7 @@ async (page) => {
   const valuesLens = name => `session=${TANK_SESSION}&lens=${name}`
   const SIZES = [{ name: '1600', width: 1600, height: 900 }, { name: '1280', width: 1280, height: 800 }]
   const results = []
+  const notes = [] // what a line measured, for the report
   const errors = []
   page.on('pageerror', e => errors.push(String(e).slice(0, 200)))
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)) })
@@ -1627,19 +1628,46 @@ async (page) => {
     })
   }
 
-  // The entrance hall's map: the whole building shows without scrolling, at any window
+  // The entrance hall's map (ROOM-46): drawn across the pane's full width, keeping its shape; the pane
+  // scrolls down to the rest of the building when it does not fit, and never sideways. At the two sizes
+  // the app is laid out for, a room's name is drawn at least 9 pixels tall
   for (const size of [...SIZES, { name: '900x1000', width: 900, height: 1000 }]) {
     await page.setViewportSize({ width: size.width, height: size.height })
-    await check(size, "the hall's map fits the window", async () => {
+    await check(size, "the hall's map is drawn across the pane's width, and the pane scrolls to the rest of the building", async () => {
       await page.goto(`${APP}/rooms/entrance_hall`)
       const map = page.getByRole('region', { name: 'Map of the institute' })
       const plan = page.getByRole('group', { name: 'Floor plan of the institute' })
       await plan.waitFor({ timeout: 15000 })
       await still(plan)
-      expect(await map.evaluate(e => e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1), 'the map scrolls')
-      const [outer, drawing] = [await map.boundingBox(), await plan.boundingBox()]
-      expect(drawing.y + drawing.height <= outer.y + outer.height + 1, 'the drawing runs off the bottom')
-      expect(drawing.height >= 200, `the drawing is only ${Math.round(drawing.height)} pixels tall`)
+      const drawn = await plan.evaluate(svg => {
+        const pane = svg.closest('section')
+        const style = getComputedStyle(pane)
+        const inner = pane.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+        const box = svg.getBoundingClientRect()
+        const view = svg.viewBox.baseVal
+        const names = [...svg.querySelectorAll('g[role=button] text')]
+        const rooms = [...svg.querySelectorAll('g[role=button]')].map(g => ({ name: g.getAttribute('aria-label'), bottom: g.getBoundingClientRect().bottom }))
+        return {
+          inner, width: box.width, height: box.height, own: view.width, shape: view.height / view.width,
+          letters: names.length ? parseFloat(getComputedStyle(names[0]).fontSize) * names[0].getScreenCTM().a : 0,
+          sideways: pane.scrollWidth - pane.clientWidth, down: pane.scrollHeight - pane.clientHeight,
+          lowest: rooms.sort((x, y) => y.bottom - x.bottom)[0].name,
+        }
+      })
+      const widest = Math.min(drawn.inner, drawn.own * 1.4)
+      expect(Math.abs(drawn.width - widest) <= 1, `the drawing is ${Math.round(drawn.width)} pixels wide; the pane allows ${Math.round(widest)}`)
+      expect(Math.abs(drawn.height - drawn.width * drawn.shape) <= 1, `the drawing does not keep its shape (${Math.round(drawn.width)} by ${Math.round(drawn.height)})`)
+      expect(drawn.sideways <= 1, `the pane scrolls sideways by ${drawn.sideways} pixels`)
+      if (size.width >= 1280) expect(drawn.letters >= 9, `a room's name is drawn ${drawn.letters.toFixed(1)} pixels tall`)
+      const outer = await map.boundingBox()
+      const low = plan.getByRole('button', { name: drawn.lowest, exact: true })
+      const before = await low.boundingBox()
+      if (before.y + before.height > outer.y + outer.height + 1) expect(drawn.down > 0, 'the building does not fit and the pane does not scroll')
+      await low.scrollIntoViewIfNeeded()
+      const after = await low.boundingBox()
+      expect(after.y >= outer.y - 1 && after.y + after.height <= outer.y + outer.height + 1, `${drawn.lowest}, the lowest room, is not reached by scrolling (it ends at ${Math.round(after.y + after.height)}; the pane at ${Math.round(outer.y + outer.height)})`)
+      notes.push(`${size.name} | the hall's map is ${Math.round(drawn.width)} by ${Math.round(drawn.height)} pixels in a pane ${Math.round(drawn.inner)} wide; a room's name is ${drawn.letters.toFixed(1)} pixels tall; the pane scrolls down ${Math.round(drawn.down)} pixels`)
+      await map.evaluate(pane => pane.scrollTo(0, 0))
       await seen(page.getByText('Index'), "the greeter's name is not in the hall")
       await page.screenshot({ path: `/home/emily/OpenLLMRI/screens/new-app/entrance-hall/hall-after-${size.name}.png` })
     })
@@ -1659,5 +1687,5 @@ async (page) => {
   const layers = await refusedIn('/layers')
   const extra = room.filter(request => !layers.includes(request))
   results.push(`both | requests refused in the observatory and not in Layers | ${extra.length ? `FAILED: ${extra.join(', ')}` : `ok (${room.length} refused in both)`}`)
-  return { results, refused: room, errors: real([...new Set(errors)]).slice(0, 12) }
+  return { results, notes, refused: room, errors: real([...new Set(errors)]).slice(0, 12) }
 }

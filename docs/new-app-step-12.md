@@ -1029,3 +1029,5 @@ the four buttons that start calls on the subscription; card L99's three choices.
 
 **Checks:** the near-quote scan over every changed file and the commit's message; the pages'
 check. Their results are in the commit that carries this entry.
+
+Committed and pushed as `8a039c9`; the design, plan and pictures pages updated.
