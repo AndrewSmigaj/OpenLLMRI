@@ -1,0 +1,20 @@
+[09:59:28] waiting for a calm machine before asking for the card (at most 40 minutes)
+[09:59:30] calm check: Windows available 7863 MB, C: queue 0.004882, WSL load 1.16 (calm 1 of 2)
+[10:00:23] calm check: Windows available 8235 MB, C: queue 0.000284, WSL load 1.15 (calm 2 of 2)
+[10:00:23] calm; queueing for a heavy slot, then the card's lock
+[10:00:38] the card's lock and the heavy slot are ours
+[10:00:40] calm check: Windows available 8356 MB, C: queue 0.003630, WSL load 1.11 (calm 1 of 2)
+[10:01:32] calm check: Windows available 8373 MB, C: queue 0.001715, WSL load 0.82 (calm 2 of 2)
+[10:01:32] before: card used 2613 MiB, WSL memory available 21342 MB
+[10:01:34] the backend without the model is stopped
+[10:01:36] load: stage none, card 2614 MiB, WSL available 21291 MB, Windows available 6651 MB, C: queue 0.781135, 2 s
+[10:01:41] load: stage none, card 2619 MiB, WSL available 21426 MB, Windows available 6792 MB, C: queue 1.056085, 7 s
+[10:01:47] load: stage none, card 2620 MiB, WSL available 21085 MB, Windows available 7689 MB, C: queue 0.282216, 13 s
+[10:01:52] load: stage loading_model, card 14802 MiB, WSL available 18726 MB, Windows available 3039 MB, C: queue 18.887321, 18 s
+[10:01:58] load: stage loading_model, card 14942 MiB, WSL available 20545 MB, Windows available 3283 MB, C: queue 4.892807, 24 s
+[10:02:03] load: stage loading_model, card 14953 MiB, WSL available 20317 MB, Windows available 1506 MB, C: queue 6.839287, 29 s
+[10:02:09] load: stage loading_model, card 14995 MiB, WSL available 20134 MB, Windows available 274 MB, C: queue 24.680767, 35 s
+[10:02:15] load: stage loading_model, card 14879 MiB, WSL available 20032 MB, Windows available 1141 MB, C: queue 15.371558, 41 s
+[10:02:15] RESULT the model's stage: stopped: Windows short of memory after 41 s; card before 2613 MiB, highest seen 14995 MiB; Windows' lowest available 274 MB
+[10:02:15] the backend's last lines:
+[10:03:21] the backend with the model is stopped; card used now 15215 MiB

@@ -101,6 +101,30 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
+### L104. May I also change three places in the backend that slice 2 needs and my list left out? [Open]
+
+The plan you approved lists the files it may change. Writing its design, I found three that
+its steps need and that my list left out:
+
+- the four files that describe a capture's records (`backend/src/schemas/`): the step on what
+  a capture records adds two columns to them;
+- one function that picks the last occurrence of a word among an agent run's items
+  (`services/experiments/token_filters.py`): once an item's text is what the agent saw on that
+  tick, it has to go by the pass through the model, or two ticks that showed the same text
+  would be taken for one;
+- the file that sends the app its events (`api/app_events.py`): a few lines, so that the app,
+  and an agent watching, hear when a capture ends.
+
+Nothing else in the plan changes. Until you answer I build the parts that do not touch them:
+the writer, then the capture as a background job. The whole design is in the plan
+(`docs/plans/slice-2.md`, the section "Designed").
+
+Status: waiting for a decision [ORDER-7, DATA-9, DATA-10].
+
+- ( ) Yes, open those three as described (recommended)
+- ( ) Open the first two; leave the events file, and have the app work it out from the job's own event
+- ( ) Other
+
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -2684,6 +2708,11 @@ What the design replaced, and with what:
   model fits beside the desktop is still untested (`docs/slice-2.md`, the entry of 10:08). So
   the slice is built as planned, without the model, and its checks that need the model run in
   one sitting on his word [ORDER-7, DATA-8].
+- **2027-01-02:** slice 2's design is written (`docs/plans/slice-2.md`, the section
+  "Designed"): the recipe's fields, the file of each pass's token ids, how a place is named and
+  how a lens names the one it reads, the writer, the lane inside the backend, the jobs'
+  requests and replies. It keeps the plan's steps and finds three places they need that the
+  plan's list of opened files left out; they are put to Andrew (L104) [ORDER-7, DATA-9, DATA-10].
 - **2027-01-01:** the old Layers and Build pages are retired, the new app's last step
   (`docs/plans/new-app-step-13.md`). Andrew had it planned and carried out without the plan
   shown to him first, and walks the whole app afterwards; that answers the card on his own
@@ -3591,4 +3620,5 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     whether the whole model fits beside the desktop is still untested. So the plan stands as
     written: built without the model, one sitting for its checks on Andrew's word
     (`docs/slice-2.md`) [ORDER-7, DATA-8].
-  - open: the standing last question (L25).
+  - slice 2's design written into its plan; open: three more places for the slice to change
+    (L104) [ORDER-7, DATA-9, DATA-10]; the standing last question (L25).

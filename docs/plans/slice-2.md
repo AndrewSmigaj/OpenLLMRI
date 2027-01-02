@@ -11,6 +11,7 @@ go, the six pictures included (L102); and, after asking which programs hold the 
 (L100; what was found is under "The graphics card" below), the go-ahead (L103): one try at
 loading the model, then the build. The try was made and the model did not load, so the plan
 stands as written: built without the model, its checks with the model in one sitting on his word.
+The design is written below ("Designed"); it asks for three more places to be opened (card L104).
 
 ## Context
 
@@ -128,6 +129,183 @@ Part B needs the model, and runs **only when Andrew says**.
 | 9 | The sitting | one load of the model; the checks listed under "Verification"; if Andrew says so, the vocabulary capture as the first real job; the backend put back without the model |
 | 10 | Where the signal is [LENS-30] | the tank calibration set captured at every position (about 4 GB, said before it starts); a mass-mean axis fitted at each position and layer, scored held out; a map of positions by layers from a committed script; a findings note. No new view in the app |
 | 11 | The report and the records | `docs/testing/reports/slice-2.md`; the register's lines; the pages |
+
+## Designed (step 0, 2027-01-02)
+
+Written from the code as it is (the capture service, the writer, the session store, the jobs'
+scheduler, store and worker, both routers, the agent loop and its actions, the lens code that
+reads a capture). Every name here is mine and can change.
+
+### What changes in this plan (for Andrew's yes: card L104)
+
+The steps stand. Three places the steps need were left out of "What it opens":
+
+| Place | Which step needs it | What changes there |
+|---|---|---|
+| `backend/src/schemas/` (the four record files: tokens, routing, embedding, residual stream) | 1 | two new columns on the records, and the three vector records keeping their turn, scenario and capture type when read back (the plan's step 1 says both; its list named `api/schemas.py` only) |
+| `backend/src/services/experiments/token_filters.py` (one function, `pick_last_occurrence`) | 4 | it groups an agent run's items by their text. Once an item's text is the tick's observation, two ticks with the same observation would be taken for one; it has to group by the pass |
+| `backend/src/api/app_events.py` (one list and three lines) | 6 | a `capture` event when a capture job ends, beside today's `lens` event, so the app and an agent watching the stream hear of it |
+
+Nothing in them is built until he says so. Steps 2 and 3 and the recipe's own file do not touch
+them.
+
+### 1. The recipe
+
+One object, `recipe`, in the session file (`data/lake/_sessions/<id>.json`), written when the
+session is made, by `services/probes/recipe.py`, for sentence and agent captures alike. A
+session file without it reads as "not recorded".
+
+| Field | Holds |
+|---|---|
+| `schema_version` | 1 |
+| `model` | `name`; `dir`; `dtype` (float16); `files`: each file of the model's folder with its size, the small files with their sha256 and each weights file with the sha256 of its table of tensors (names, types, shapes, offsets); `files_hash`: one sha256 over that list |
+| `libraries` | the versions of python, torch, transformers, tokenizers, safetensors, numpy, pyarrow |
+| `prompt` | `format` (the chat template's hash, as today); `model_identity` (the line an agent run sends; "the template's own" for a sentence capture); `pin_date`; `date_rendered` (the date the template showed: the pinned one, or the day of the capture); `developer_message_sha256` (agent runs; the text is in the tick log once a run, as today) |
+| `decoding` | `generate`, `max_new_tokens`, `do_sample`, `temperature`, `top_p`, `seed`, `forced_final` |
+| `places` | every place the capture keeps, in the order kept: `name`, `kind` (target, context, text, generated word, answer, every position), its `text` when it has one, and for the target its rule (the word's last occurrence, a split word at its last token; every occurrence in the turn for an agent run) |
+| `token_sets` | the request's sets of tokens whose next-token scores are kept, or null |
+| `set` | a sentence set: its name, file and sha256; a scenario set: each `set@version` played and each scenario file's hash |
+| `carrier` | the set's own `metadata.carrier`, or null |
+| `scaffold`, `intervention` | "none" (slices 8 and 11 fill them) |
+| `code` | the commit, and whether the tree had changes |
+| `started_by`, `job` | who asked (the request's `created_by`), and the job's id |
+
+**The model's files' hash is not a hash of the weights' bytes.** Hashing 13.8 GB at every
+capture's start reads the model's files once more, which takes about a minute and is what ran
+Windows out of memory on 2027-01-02. The recipe identifies the files by name, size, the small
+files' contents and each weights file's table of tensors. A full hash can be added to the recipe
+by a command of its own, run once; it is not in this slice.
+
+### 2. The token ids of every pass: `sequences.parquet`
+
+One row for each pass through the model that a capture keeps states from, written by
+`services/probes/sequences.py` through the same writer as the other files.
+
+| Column | Holds |
+|---|---|
+| `pass_index` | int, from 0, in capture order; goes on when a session is taken up again |
+| `run` | an agent run: `<scenario>#<n>`; a sentence run: its sequence id; else null |
+| `step` | an agent run: the tick; a sentence capture: the item's place in its set |
+| `token_ids` | the whole sequence the pass ran on (the prompt, and what was generated when the pass covers it) |
+| `prompt_tokens` | how many of them are the prompt |
+| `places_json` | the places found in this pass that belong to the pass and not to one item: each name with its absolute positions |
+| `created_at` | when the pass ran |
+
+The key is called `pass_index` because `sequence_id` is already a column of `tokens.parquet` (a
+sentence run's id).
+
+**Every record points at its pass.** `tokens.parquet` gains `pass_index`. The three vector files
+gain `abs_position`: the state's absolute position in its pass's tokens (lost today for
+everything but the target). Both are null on the seventeen captures there are; nothing is
+written into those.
+
+### 3. Places: how one is named, and how a lens names the one it reads
+
+`token_position` keeps today's meaning, so every lens, every reader and the bit-for-bit
+comparison with older captures stay as they are: 1 is the target word, 0 the context word, and
+2 upward are the other positions kept, in the order kept. What is new is that each kept state
+also says where it sat (`abs_position`), and the recipe and each pass say what each place is
+called.
+
+A place is named by a short string (`services/probes/sites.py` reads it):
+
+| Name | Means | Needs |
+|---|---|---|
+| `target` | the target word (today's site; the default) | any capture |
+| `context` | the context word | a capture that kept one |
+| `<name>`, `<name>[i]` | a named text in the message: its last token, or its token i | a capture that kept that text (the request's `places: [{name, text}]`; `capture_static_substring` stays and is the place `static`) |
+| `target-2`, `target+1` | so many tokens before or after the target | an every-position capture |
+| `end`, `end-1` | the message's last token (the end marker), or so many before it | an every-position capture, or a named text there |
+| `answer` | the first token of the answer | a capture that generated and kept it |
+| `generated:<word>` | a word's last occurrence in the generated text | a capture that generated and kept it |
+| `extra[i]` | an older capture's kept position `2 + i`, whose name was not recorded | an older capture |
+
+A lens's site gains `place` (a name from the table) beside `source` and `token_position`. A
+build that names a place reads each item at that place: by `abs_position` on a capture of this
+slice, by `token_position` on an older one (`target`, `context`, `extra[i]`). An item that lacks
+the place is left out, and the build says how many. The lens list and the lens's own page say
+the place in words, with the text it sits on ("the carrier's last token, `?`"). A lens built
+before this slice has no `place` and reads as it does today.
+
+- **Named texts** are kept whole, as today's one extra text is, the target included when it sits
+  inside the text; so an older carrier capture and a new one hold the same rows.
+- **Every position** is opt-in (`every_position: true`), for sentence captures: every position
+  from the message's first token to the prompt's last, each written once. Asked without
+  `confirm_size: true`, the route starts nothing and answers with the rows and bytes it would
+  write (tokens counted with the real tokenizer) and the free disk.
+- **After generation starts** (`keep_answer: true`, `generated_words: [...]`): the capture's pass
+  runs over the prompt and the generated tokens together, as an agent run's pass already does,
+  and the states kept there are marked `generation`. Without them the pass stays on the prompt
+  alone, as today, so a capture that asks for neither is unchanged bit for bit.
+
+### 4. The writer
+
+`BatchWriter.flush` writes one part, `<file>.parts/part-00000.parquet` and upward (written under
+a temporary name and renamed, so a part is whole or absent), and never reads the file back.
+`close` streams the file that is there (a session taken up again) and then the parts, in order,
+into one new file with the columns of all of them, a row group at a time, renames it over the
+file, and removes the parts. A capture that was cut off keeps its parts; the same streaming,
+called on the session's folder, makes the one file from them (taking a session up again and the
+session list's "cut off" state both use it).
+
+**One thing changes for a capture that is running:** its four files appear when it ends, where
+today they grow at every flush. An agent run is followed through its tick log and its results
+file, which are written as now. Step 2 checks every reader of a running capture's files
+(`api/routers/probes.py` reads `tokens.parquet` for a session's details) and, where one is
+found, has it read the parts too.
+
+### 5. The lane that runs inside the backend
+
+- `LANES` gains `gpu: 1`. A job kind gains `where`: `worker` (a process of its own, as every kind
+  is today) or `backend`. The scheduler keeps its one list and its one tick; a queued job of a
+  `backend` kind is handed to `services/jobs/lane.py`, which runs it on a thread of the backend
+  with the loaded capture service, one at a time.
+- A running job is stopped by its cancel flag, read between items or ticks; nothing is killed.
+  The job records its own end (done, failed, cancelled), as a worker does.
+- A backend restart ends the thread. At the next start the scheduler finds the job marked
+  running with nothing running it, marks it interrupted, and the kind's own clean-up writes the
+  same into the session file.
+- The CPU lane starts nothing while the model is loading (the scheduler is given a function
+  that says so; it does not import the API).
+- A capture asked for while the backend has no model is refused at once (503, checked again
+  today: the route answers 503 and makes no session).
+
+**Session files always say how the capture ended.** States on disk: `active` (queued or
+running), `completed`, `failed`, `cancelled`, `interrupted`; with `job`, `ended_at`, the counts
+and the error. `abort_session`, which today changes memory only, writes the file. A session
+file that can't be read is skipped by the list and named in the log.
+
+### 6. The jobs' requests and replies
+
+| Route | Request | Reply |
+|---|---|---|
+| `POST /api/probes/sentence-experiment` | today's fields, plus `places`, `every_position`, `confirm_size`, `keep_answer`, `generated_words`, `created_by` | **202** `{job_id, session_id, session_name, total_probes, labels}`; the counts and the dropped items are the job's result. 404 for a set that is not there, 503 without the model, as today; 200 with the size and the free disk for an every-position capture not yet confirmed |
+| `POST /api/probes/{session_id}/resume` (new) | `created_by` | 202 `{job_id, session_id}`: the same recipe, the items already written skipped. 409 when the session is active or completed |
+| `POST /api/agent/start` | as today | as today, plus `job_id`. 409 while an agent run is queued or running, as today |
+| `POST /api/agent/stop` | as today | as today: the job is cancelled, and the route waits up to ten seconds for it to end |
+| `POST /api/agent/resume` | as today | as today, plus `job_id` |
+| `POST /api/agent/generate` | as today | as today: the route waits for its `generate` job |
+| `GET /api/probes/{session_id}/passes/{pass_index}` (new) | | `{run, step, prompt_tokens, text, generated_text}`: the pass's tokens as text, special tokens shown. It loads the tokenizer alone, so it answers without the model |
+
+Job kinds: `capture_sentences` (`services/probes/sentence_capture.py`, the route's loop moved
+out of the router), `agent_run` (`services/agent/run_job.py`: the agent loop, which reads the
+cancel flag each tick), `generate`. The MUD's two calls keep their shape.
+
+### 7. What an agent item keeps as its text
+
+A new run's item has the tick's observation as its `input_text`; the conversation is the pass's
+token ids, once a tick, and the route above gives it back as text. The item list sends the
+system prompt once a run. The last occurrence of the word is picked within a pass, by the
+token's absolute position (today: within a text, by the character's). The four older runs keep
+the conversation as their items' text and are read as today.
+
+### 8. The sitting's script
+
+With the model's checks back in one sitting, the script is `docs/scratchpad/slice_2/load_try.sh`
+grown by each step that builds a route: it holds a heavy slot and the card's lock, checks
+Windows' free memory before the load and at every reading, and counts a load only when every
+part of the model is on the card. Its first call was run without the model today and was
+refused (503), as it should be.
 
 ## Choices of mine in this plan (for Andrew's look)
 

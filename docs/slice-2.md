@@ -52,18 +52,20 @@ before and after. Each step ends with its check, a commit, and this log ticked.
 - **2027-01-02:** approved. The load try was made once and the model did not load: the try's
   own guard stopped it after 41 seconds, with Windows down to 274 MB of free memory (the entry
   of 10:08). So the plan stands as written: built without the model, its checks with the model
-  in one sitting on Andrew's word. Nothing is built yet.
+  in one sitting on Andrew's word. Step 0 is done: the design is in the plan, with one card
+  for Andrew (L104). No code is written yet.
 
 ## In flight
 
-Step 0, reading and design: the reading is done but for the app's jobs menu, its events and
-its capture types; the plan's section "Designed" is next.
+Step 2, the writer, ahead of step 1: step 1's records wait for Andrew's answer to L104 (three
+places the steps need that the plan's list left out). Then step 3, which does not touch them
+either.
 
 ## Checklist
 
 - [x] The load try: made once on 2027-01-02; the model did not load (stopped by the try's own
   guard: Windows ran short of memory). A second try waits for Andrew's word
-- [ ] 0. Reading and design (the "Designed" section of the plan)
+- [x] 0. Reading and design (the "Designed" section of the plan); card L104 put to Andrew
 - [ ] 1. What a capture records [DATA-10]
 - [ ] 2. The writer: parts while writing, one file when done
 - [ ] 3. The GPU lane, and the sentence capture as a job [DATA-8]
@@ -118,7 +120,7 @@ before it is built.
 ### 2027-01-02 10:08: the load try: the model did not load; Windows ran short of memory
 
 **What was done.** One try, by `docs/scratchpad/slice_2/load_try.sh` (its own lines are kept in
-`docs/scratchpad/slice_2/load_try_2027-01-02.log`). A first queueing was taken back before it
+`docs/scratchpad/slice_2/load_try_2027-01-02.txt`). A first queueing was taken back before it
 ran anything: it held the card's lock while waiting behind another session's measurement, and
 that measurement might have wanted the card; the script now takes the heavy slot first and the
 card's lock inside it. The machine was calm twice before the card was asked for and twice
@@ -167,3 +169,29 @@ needs root here (no user session of systemd: checked), which is his call.
 without the model; step 9 is the sitting with the model, on his word, when Windows has the
 room. The bit-for-bit baseline against `session_d06b9886` is made at that sitting's start, on
 the code as it then is, as the plan first had it.
+
+### 2027-01-02 10:17: step 0 done: the design, and three places the plan's list left out
+
+The plan's section "Designed" is written, from the code read at the source: the recipe's
+fields; `sequences.parquet` (one row a pass, keyed by `pass_index`, since `sequence_id` is
+taken); places (today's `token_position` kept as it is, with each state's absolute position
+added and a place named by a short string); the writer; the lane; the jobs' requests and
+replies; what an agent item keeps as its text; the sitting's script.
+
+**Its first call was run without the model:** `POST /api/probes/sentence-experiment` answered
+503 with the reason, and no session file was made (17 before, 17 after).
+
+**What the design found that the plan did not say:**
+- three places the steps need that "What it opens" left out: `backend/src/schemas/` (the four
+  record files, step 1), `services/experiments/token_filters.py` (one function, step 4),
+  `api/app_events.py` (a few lines, step 6). Put to Andrew as card L104; nothing in them is
+  built until he answers. Steps 2 and 3 do not touch them, so they go first.
+- a running capture's four files will appear when it ends (today they grow at each flush).
+  Step 2 checks every reader of a running capture's files.
+- the model's files' hash in the recipe covers names, sizes, the small files' contents and each
+  weights file's table of tensors, not the weights' bytes (reading 13.8 GB at each capture's
+  start is what ran Windows short today).
+- picking a word's last occurrence has to go by the pass and the token's position once an
+  agent item's text is the observation (two ticks can show the same text).
+
+Not tested in this step: nothing of the design runs yet.

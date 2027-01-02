@@ -284,8 +284,8 @@ desktop does, and no session; and the model's load was never tried on 2026-12-26
 would not fit was Claude's estimate. He then approved the slice (L103): one try at loading the
 model, then the build. The try was made and the model did not load: Windows ran short of memory
 as the model's files were read, and the try's guard stopped it. So the slice is built as
-planned, without the model, and the build has begun with its reading and design
-(`docs/slice-2.md`).
+planned, without the model. Its design is written (the plan's section "Designed"), with one
+card for Andrew (L104); the writer is built next (`docs/slice-2.md`).
 
 **The old pages are retired (2027-01-01),** the new app's step 13 and its last, by
 [its plan](plan.md#step-13). Andrew had the step planned and carried out without the plan or
@@ -396,7 +396,11 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-Open on [the design page](design.md#decisions-needed): the standing last question (L25).
+Open on [the design page](design.md#decisions-needed): one card on
+[slice 2's plan](plan.md#slice-2), and the standing last question (L25). L104 asks whether
+three places in the backend that the slice's steps need, and that the plan's list left out, may
+be changed too: the files that describe a capture's records, one function that picks a word's
+last occurrence, and the file that sends the app its events.
 
 Answered on 2027-01-02, in chat: the go-ahead for [slice 2's plan](plan.md#slice-2) (L103),
 one try at loading the model and then the build.
@@ -2807,6 +2811,9 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2027-01-02:** slice 2 designed (the plan's section "Designed"); the steps stand; three
+  places they need were left out of the plan's list of opened files and are put to Andrew
+  (L104) [ORDER-7, DATA-9, DATA-10].
 - **2027-01-02:** slice 2 approved (L103, in chat): one try at loading the model, at a time
   when the machine is not busy, then the build. The try: the model did not load. Windows ran
   short of memory while the model's files were read and the try's guard stopped it; the card
