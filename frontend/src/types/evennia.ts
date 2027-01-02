@@ -15,8 +15,3 @@ export interface RoomEnteredPayload {
   login?: boolean // sent at login, not by walking in
 }
 
-/** OOB room_left payload from Evennia */
-export interface RoomLeftPayload {
-  room?: string | null
-  room_type: string
-}

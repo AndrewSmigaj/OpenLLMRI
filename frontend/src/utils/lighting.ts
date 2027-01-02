@@ -12,8 +12,6 @@ export interface Lit {
   total: number // the lit items
 }
 
-export const EMPTY_LIT: Lit = { nodes: {}, links: {}, total: 0 }
-
 export const linkKey = (source: string, target: string) => `${source}>${target}`
 
 // The nodes and links a set of items takes, counted

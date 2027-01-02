@@ -106,9 +106,9 @@ As listed in the walk's report ("Lines that go with the old pages"):
 | What goes | Verdict |
 |---|---|
 | `src/theme.css`, `src/assets/react.svg` | nothing imports either |
-| The logo, card and "read the docs" styles in `src/App.css` | nothing uses them; the one rule that is used moves to `index.css` and the file goes |
+| `src/App.css`: the logo, card and "read the docs" styles, and its rule for `#root` | nothing uses the styles; the `#root` rule restates the browser's own defaults (it once undid the template's centred column), so it is not moved: the rooms pictured are the same to the pixel without it (found in step 4). The file goes |
 | The dark default colours in `src/index.css` | the frame paints over them; form controls stop following a dark system setting on a light app. Pictured with a dark setting before and after |
-| Rules and declarations nothing uses, if step 0's reading confirms each: `.sidebar-narrow` in `index.css`, `types/jstat.d.ts`, and four exports (`pipeSelection`, `EMPTY_LIT`, the controls' `Choice` re-export, `RoomLeftPayload`) | go |
+| Rules and declarations nothing uses, each confirmed: `.sidebar-narrow` in `index.css`, and three exports (`EMPTY_LIT`, the controls' `Choice` re-export, `RoomLeftPayload`) | go |
 
 ### What stays, on purpose
 
@@ -126,6 +126,13 @@ As listed in the walk's report ("Lines that go with the old pages"):
 - **`docs/testing/walks/observatory-storyboard.js`.** The walk's report listed it with the old
   pages' scripts by mistake: it pictures the observatory, the room, for a critic. It stays (found
   in step 1).
+- **`types/jstat.d.ts`.** The plan first listed it to go. The observatory's tables use the
+  statistics package for a chi-square, under the spelling `jStat`, and this file is its types. It
+  stays (found in step 4).
+- **`pipeSelection` in `utils/selection.ts`.** Nothing calls it, and the plan first listed it to
+  go. It is the fourth of four helpers that write a selection; the other three are used, and ten
+  places write a pipeline's selection by hand. Using it there is a suggestion; removing it would
+  take away the one place the rule is written. It stays (found in step 4).
 - **The register's slice-2 leftovers** (unused client functions, unused images, the README's
   older wording): they belong to slice 2 [DATA-13].
 

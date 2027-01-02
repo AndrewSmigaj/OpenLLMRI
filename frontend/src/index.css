@@ -6,9 +6,11 @@
   line-height: 1.5;
   font-weight: 400;
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  /* The app is light in every room, whatever the system's setting: its colours are the tokens
+     above, and text that sets no colour of its own would turn white on a white panel */
+  color-scheme: light;
+  color: #213547;
+  background-color: #ffffff;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -16,27 +18,8 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-}
-
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-}
-
-/* Sidebar and panel widths */
-.sidebar-narrow {
-  width: 220px !important;
-  min-width: 220px !important;
-}
-
-/* Sidebar icons only — scoped to avoid breaking ECharts */
-.sidebar-narrow svg {
-  width: 12px !important;
-  height: 12px !important;
 }

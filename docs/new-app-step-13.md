@@ -42,12 +42,12 @@ against the backend, then a sample.
 
 ## State
 
-Steps 0 to 3 done. Step 4 in hand.
+Steps 0 to 4 done. Step 5 in hand.
 
 ## In flight
 
-Step 4, the leftovers: its check decision is the last entry. Each is confirmed unused again
-before it goes; `jStat` is loaded by something, so `types/jstat.d.ts` is looked at first.
+Step 5, the whole run: its check decision is the last entry. Every walk whole at both window
+sizes on one commit, on a quiet machine, with the MUD up; then every room pictured again.
 
 ## Checklist
 
@@ -55,7 +55,7 @@ before it goes; `jStat` is loaded by something, so `types/jstat.d.ts` is looked 
 - [x] 1. The pages, the routes and the bar
 - [x] 2. The seam: the MUD, the backend's models, the lab's file
 - [x] 3. A left room's requests [APP-42]
-- [ ] 4. The leftovers
+- [x] 4. The leftovers
 - [ ] 5. The whole run; every room pictured again
 - [ ] 6. The records
 
@@ -310,4 +310,63 @@ confirmed unused once more before it goes.
   with a light and a dark system setting, and looked at side by side. A room must look the
   same before and after with a light setting; with a dark one, whatever changes is listed.
 - `none` for the deleted files themselves (nothing imports them).
+
+### 2027-01-01 19:42 PST: step 4 done, the leftovers
+
+**Gone.** `src/App.css` and its import; `src/theme.css`; `src/assets/react.svg` (and the
+folder, which held nothing else); in `src/index.css` the template's dark default colours, its
+block for a light setting, and the `.sidebar-narrow` rules; three exports nothing used
+(`EMPTY_LIT`, the controls' `Choice` re-export, `RoomLeftPayload`).
+
+**Three corrections to the plan's list** (written into the plan):
+- `types/jstat.d.ts` stays. The observatory's tables use the statistics package for a
+  chi-square, under the spelling `jStat`; my first search looked for the lower-case name.
+- `pipeSelection` stays. Nothing calls it, but it is the fourth of four helpers that write a
+  selection, the other three are used, and ten places write a pipeline's selection by hand.
+  Using it there is a suggestion.
+- `App.css`'s rule for `#root` is not moved to `index.css`. Every line of it restates the
+  browser's default (it once undid the template's centred column).
+
+**What the root stylesheet says now.** The app is light whatever the system's setting
+(`color-scheme: light`), with the same two default colours a light setting had before. The
+default text colour is still the template's (`#213547`), not the app's own ink: changing it
+would change what a reader sees (below), so it is a suggestion.
+
+**Checks.**
+- Types and lint clean; 815 tests in 75 files pass; the build is clean (the script 3,004.23 kB,
+  the stylesheet 43.81 kB).
+- Pictures, in `screens/new-app/retirement/leftovers/`: the entrance hall and the lens
+  workshop at 1280 by 800, with a light and a dark system setting, before and after, compared
+  pixel by pixel (`before-…`, `after-…`).
+  - Light setting: no pixel differs in either room.
+  - Dark setting, the lens workshop: no pixel differs.
+  - Dark setting, the entrance hall: 635 pixels differ, all in one place. The first entry of
+    the hall's doors, "outside (the front door)", sets no colour of its own, so under a dark
+    setting it took the template's white and could not be read on the white header. It reads
+    now (`diff-hall-dark.png`, looked at).
+- Measured in eight rooms with a light setting: that door's entry is the only visible text
+  that takes the root's default colour.
+
+**Not tested.** The browser's own scrollbars and the opened lists of the pickers under a dark
+setting: they followed the system before and are light now; neither shows in these pictures.
+
+**For the report.** One thing a reader with a dark system setting sees differently: the
+hall's first door can be read. Suggestion: give that entry, and the root, the app's own ink.
+
+### 2027-01-01 19:42 PST: step 5, the check decision
+
+Everything this plan changed, checked together on one commit.
+
+- `e2e`: every walk whole at 1600 by 900 and 1280 by 800, with the MUD up and the machine
+  quiet (the load, the other sessions' locks and the Windows side read first): the institute,
+  the departments, the simulation rooms, the library, the descriptions, the lens workshop
+  (one size a run) and the observatory. A failed line is read by the standing order: the
+  browser's log for a network error, then the line alone, then timed, then sampled.
+- The app's types, lint, unit suite and build; the backend's suite; the MUD's integration
+  tests.
+- `capture (for the owner)`: the picture tour again, every picture looked at against the one
+  kept from before this plan in `screens/new-app/retirement/`.
+- Expected counts differ from the last whole run, by this plan's own changes: the institute
+  one line more, the departments one more, the observatory one more (a left room's reads), the
+  workshop four fewer a size (the old pages' lines).
 

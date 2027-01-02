@@ -1,7 +1,0 @@
-@import "tailwindcss";
-
-@layer base {
-  :root {
-    --color-blue-200: #BFDBFE;
-  }
-}
