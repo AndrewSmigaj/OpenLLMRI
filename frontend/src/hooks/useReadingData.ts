@@ -4,7 +4,8 @@
 // step the lens wasn't built on. Also what follows from those alone: the layers, the columns in view
 // and the capture's steps. A view narrowed to chosen values (APP-38) is narrowed here, once: the
 // flows, the points, the reading, the outlines and the listed sentences hold the kept items only,
-// and everything after reads them as it reads a whole lens. The backend counts the flows for the
+// and everything after reads them as it reads a whole lens. Not narrowed, the listed sentences are
+// the lens's own, which can be fewer than the capture's (APP-40). The backend counts the flows for the
 // kept items (the choice goes with each request); the points, a reading, the outlines and the
 // sentences are filtered here, item by item. The axes, the layers and the legend's
 // categories stay the whole lens's. With them, the attention row (APP-37): the capture's lenses on
@@ -19,6 +20,7 @@ import { countBrought } from '../utils/brought'
 import { isOutputNode, stripOutputPrefix } from '../constants/outputNodes'
 import { flowsToRoutes } from '../utils/flowsToRoutes'
 import { onAttentionWrite } from '../utils/lensSource'
+import { captureCount, listedSentences } from '../utils/sentenceList'
 import { columnsOf, lastFirst, stepsInView } from '../utils/layerGeometry'
 import { formatKeep, isNarrowed, keeps, keptIds, narrowReading, narrowTrajectory, parseKeep, validKeep, valueCounts,
   valueOn, type Keep, type Valued } from '../utils/narrowing'
@@ -167,12 +169,14 @@ export function useReadingData(view: ViewState, update: UpdateView) {
   }, [broughtRecord, lensItems, colourAxis, kept])
 
   const sentences = context.details?.sentences ?? NO_SENTENCES
-  // The sentences the tables list: every one, or the kept items' (the lens's, and a read step's)
-  const listed = useMemo(() => {
-    if (!kept) return sentences
-    const read = new Set(reading?.items.map(item => item.probe_id))
-    return sentences.filter(sentence => kept.ids.has(sentence.probe_id) || read.has(sentence.probe_id))
-  }, [kept, sentences, reading])
+  // The sentences the tables list with nothing picked (APP-40): the lens's own, which are the items
+  // its flows place, and a read step's; in a narrowed view, the kept ones of both. Its line gives the
+  // capture's count beside when the lens holds fewer
+  const own = useMemo(() => (assignments ? new Set(Object.keys(assignments)) : null), [assignments])
+  const listed = useMemo(
+    () => listedSentences(sentences, own, kept?.ids ?? null, new Set(reading?.items.map(item => item.probe_id))),
+    [sentences, own, kept, reading])
+  const listedOf = captureCount(listed.length, sentences.length, kept !== null)
   const layers = whole?.window_layers ?? NO_LAYERS
   const columns = useMemo(() => columnsOf(routes ?? whole), [routes, whole])
   const answers = useMemo(() => (whole?.nodes ?? []).filter(n => isOutputNode(n.name)).map(n => stripOutputPrefix(n.name)),
@@ -184,7 +188,7 @@ export function useReadingData(view: ViewState, update: UpdateView) {
 
   return {
     cluster, expert, attention, routes, axes, context, listing, outlined, nodeDetails, stepReading, reading, trajectory, narrowing,
-    pipes, network, cards, reported, brought, sentences, listed, layers, columns, answers, steps, first, layersInView, allSteps,
+    pipes, network, cards, reported, brought, sentences, listed, listedOf, layers, columns, answers, steps, first, layersInView, allSteps,
     stepLabel: stepLabelOf(sentences), byOutputCategory: grouping.length === 0,
   }
 }

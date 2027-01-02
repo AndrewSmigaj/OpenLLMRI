@@ -2,8 +2,10 @@
 // over the layers in view, with each node marked, what the selection lights and a read step's
 // items. Its controls sit on its line: whether a point takes its node's colour or its own (the axis
 // itself is set in the room's bar), how far the scene is spread (the layers apart, the clouds' size),
-// the nodes' marks and the camera's reset; the rest is under "More". A faint line says what nearness
-// means in the view, so that a gap is not read as a measure (ROOM-34).
+// the nodes' marks and the camera's reset; the rest is under "More". The line ends with a note (the
+// layers in view, and the space they are drawn in) that shows whole, or only its start, or not at
+// all, by the room the line has (APP-41); the hint and "More" hold all of it. A faint line says what
+// nearness means in the view, so that a gap is not read as a measure (ROOM-34).
 import { useRef } from 'react'
 import type { ReadingSpace, SpaceColour } from '../../hooks/useReadingSpace'
 import type { ExportFormat } from '../../utils/exportFigure'
@@ -40,6 +42,9 @@ export default function SpacePanel({ space, layers, axis, shapeValues, lit, sele
                                      onPickNode, onExport, nearness = NEARNESS }: SpacePanelProps) {
   const handle = useRef<TrajectoryExport | null>(null)
   const { trajectory, sampleSize, settings, change } = space
+  // the note on the panel's line: which layers are in view, and what space they are drawn in
+  const inView = `layers ${layers[0]}–${layers[layers.length - 1]}`
+  const note = `${inView} · ${space.frameNote}`
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel">
       <PanelLine name="3-D" folded={folded} onFold={onFold} filled={filled} onFill={onFill}
@@ -72,11 +77,16 @@ export default function SpacePanel({ space, layers, axis, shapeValues, lit, sele
                 onValueChange={pointSize => change({ pointSize })} />
             </div>
             <Toggle label="Lines" checked={settings.lines} onCheckedChange={lines => change({ lines })} />
-            <p className="border-t border-line pt-1.5 text-[11px] text-ink-muted">{space.frameNote}</p>
+            <p className="border-t border-line pt-1.5 text-[11px] text-ink-muted">{note}</p>
           </div>
         </Popover>
-        <span className="min-w-0 flex-1 truncate text-[11px] text-ink-faint" title={space.frameNote}>
-          layers {layers[0]}–{layers[layers.length - 1]} · {space.frameNote}
+        {/* The note gives way whole (APP-41): a box one line high, whose parts wrap out of sight when the
+            line has no room for them: the rest first, then the start. The empty first part, a line
+            tall, lets the start wrap too, since the first thing on a line never wraps. */}
+        <span className="flex h-4 min-w-0 flex-1 flex-wrap overflow-hidden text-[11px] leading-4 text-ink-faint" title={note}>
+          <span aria-hidden className="h-4" />
+          <span className="whitespace-nowrap">{inView}</span>
+          <span className="whitespace-nowrap pl-1">· {space.frameNote}</span>
         </span>
       </PanelLine>
       {!folded && (

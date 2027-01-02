@@ -114,7 +114,7 @@ export default function TablesPanel({ view, update, data, light, lists, visitor,
           : listSelection && listSelection.kind !== 'probe'
           ? <FilteredWordDisplay {...list} sentences={members.items} heading={`Members of ${nameOf(listSelection)}`}
               total={members.total} onLoadMore={members.loadMore} isLoading={members.loading} onPick={fromList} />
-          : <FilteredWordDisplay {...list} sentences={data.listed} heading="Sentences" onPick={id => pick(id, '')} />}
+          : <FilteredWordDisplay {...list} sentences={data.listed} heading="Sentences" total={data.listedOf} onPick={id => pick(id, '')} />}
       </div>
     ),
     output: () => (

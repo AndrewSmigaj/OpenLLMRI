@@ -974,6 +974,57 @@ async (page) => {
       await address('step', null)
     })
 
+    await check(size, 'the note above the 3-D picture: each part that shows is whole, and what shows is what the line has room for', async () => {
+      await open(`${TANK}&layer=10`)
+      const note = space().locator('span', { hasText: /^layers \d+–\d+/ }).first()
+      await note.waitFor({ timeout: 10000 })
+      const read = await note.evaluate(box => {
+        // the note's parts: its own pieces of text, or the note itself while it is one piece
+        const parts = [...box.children].filter(part => part.textContent.trim() !== '')
+        const outer = box.getBoundingClientRect()
+        const measured = (parts.length ? parts : [box]).map(part => {
+          const r = part.getBoundingClientRect()
+          return { text: part.textContent.trim().slice(0, 28), width: r.width, shows: r.width > 0 && r.top < outer.bottom - 1 && r.left < outer.right - 1,
+                   whole: part.scrollWidth <= part.clientWidth + 1 && r.right <= outer.right + 1 && r.bottom <= outer.bottom + 1 }
+        })
+        return { room: outer.width, gap: parseFloat(getComputedStyle(box).columnGap) || 0, parts: measured, hint: box.title }
+      })
+      const cut = read.parts.filter(part => part.shows && !part.whole)
+      expect(!cut.length, `cut: ${cut.map(part => `"${part.text}…"`).join(', ')} (the line has ${Math.round(read.room)} pixels for the note)`)
+      expect(read.parts.length === 2, `the note has ${read.parts.length} parts`)
+      const [start, rest] = read.parts
+      const fits = { start: start.width <= read.room + 0.5, both: start.width + read.gap + rest.width <= read.room + 0.5 }
+      expect(start.shows === fits.start && rest.shows === fits.both,
+        `the line has ${Math.round(read.room)} pixels; the start is ${Math.round(start.width)} wide and ${start.shows ? 'shows' : 'is hidden'}, the rest ${Math.round(rest.width)} wide and ${rest.shows ? 'shows' : 'is hidden'}`)
+      expect(/^layers 10–16 · /.test(read.hint) && read.hint.length > 40, `the note's hint reads "${read.hint}"`)
+      notes.push(`${size.name} | the note above the 3-D picture has ${Math.round(read.room)} pixels: its start (${Math.round(start.width)}) ${start.shows ? 'shows' : 'is hidden'}, the rest (${Math.round(rest.width)}) ${rest.shows ? 'shows' : 'is hidden'}`)
+      await space().screenshot({ path: `${SHOTS}/room-3d-note-${size.name}.png` })
+    })
+
+    // A lens built on part of its capture (APP-40): looked for in the backend's own lists. The agent
+    // run's lens holds one tick of its capture's rows; any other lens with nodes that holds fewer
+    // items than its capture has sentences would do
+    {
+      const [session, lens] = [/session=([^&]+)/.exec(TICKS)[1], /lens=([^&]+)/.exec(TICKS)[1]]
+      const json = async path => (await page.request.get(`${API}${path}`)).json()
+      const all = ((await json('/api/probes')).find(p => p.session_id === session) || {}).probe_count
+      const lenses = await json(`/api/sessions/${session}/lenses`)
+      const part = lenses.find(l => l.name === lens && l.n_items < all) || lenses.find(l => !l.legacy && ['umap', 'pca'].includes(l.kind) && l.n_items < all)
+      const line = "a lens built on part of its capture: with nothing picked, the list holds the lens's own sentences, with the capture's count beside"
+      if (!part) {
+        if (!ONLY || ONLY.test(line)) results.push(`${size.name} | ${line} | not run: no lens of ${session} holds fewer items than the capture has sentences`)
+      } else {
+        await check(size, line, async () => {
+          await open(`session=${session}&lens=${part.name}`)
+          expect(param('sel') === null && param('keep') === null, 'something is selected or the view is narrowed')
+          await tab('Members').click()
+          await seen(tables().getByText(/^Sentences/), 'the list of sentences is not shown')
+          await seen(tables().getByText(`${part.n_items} of ${all}`, { exact: true }), () => `the list does not count ${part.n_items} of ${all} (${part.name})`)
+          await shot(size, 'room-list-part')
+        })
+      }
+    }
+
     await check(size, 'a legacy schema: its charts, and no LLM reports', async () => {
       await open(LEGACY)
       const lens = page.getByRole('combobox', { name: 'Lens' })

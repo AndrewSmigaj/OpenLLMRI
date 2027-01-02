@@ -52,19 +52,19 @@ terminal's own line by.
 
 ## State
 
-Started on 2027-01-01. Done: the reading, the hall's line on the MUD and the hall's map (built out of the plan's order, right after the line: see the entry of 16:09). Not built yet: the list of sentences, the note above the 3-D picture, doors.
+Started on 2027-01-01. Done: the reading, the hall's line on the MUD and the hall's map (built out of the plan's order, right after the line: see the entry of 16:09). Also done: the list of sentences and the note above the 3-D picture. Not built yet: doors.
 
 ## In flight
 
-Step 2, the list of sentences.
+Step 5, doors as links on every room's page.
 
 ## Checklist
 
 - [x] 0. Reading: the files, the walk lines that must follow each change, the "before"
   pictures copied aside
 - [x] 1. The hall's line on the MUD (L98.2)
-- [ ] 2. The list of sentences (L97.1)
-- [ ] 3. The note above the 3-D picture (L97.2)
+- [x] 2. The list of sentences (L97.1)
+- [x] 3. The note above the 3-D picture (L97.2)
 - [x] 4. The hall's map across the pane's full width (L98.1)
 - [ ] 5. Doors as links on every room's page (L98.3)
 - [ ] 6. The whole run: every walk whole at both sizes on one commit; every room pictured
@@ -212,3 +212,91 @@ the scrolling are checked.
 
 Not tested: a window narrower than 1280 beyond the one measure above; the saved SVG opened
 in another program (the walk reads its text and its note, as before).
+
+### 2027-01-01 16:15 PST: step 2, the list of sentences: the check decision (before any code)
+
+**Check decision: `unit`, `e2e`, `capture (for the owner)`.**
+
+- `unit`: the rule, as a function on its own (which sentences the list holds): a lens on
+  part of its capture lists its own sentences; a read step's are kept beside them; a
+  narrowed view holds the kept ones, as before; while the lens's items are not known, every
+  sentence is listed, as before. And what the list's line says: both counts and whose
+  sentences they are when the lens holds fewer than the capture, and the line as today when
+  it holds them all or the view is narrowed. Written first and seen to fail.
+- `e2e`: one new line in the observatory's walk, on the kept lens `friend-foe-t1` (479 items
+  of the agent run's rows): with nothing picked the list's count reads the lens's items "of"
+  the capture's sentences, both numbers taken from the backend's own lists; and the lens
+  that holds its whole capture still reads as before (the walk's line on every sentence).
+  If the capture has no such lens the line says "not run".
+- `capture (for the owner)`: the list on that lens, at both sizes.
+
+A particular of Claude's, beyond the card: when the two counts differ the heading says
+whose sentences they are ("Sentences in this lens"), since "479 of 6,505" beside the plain
+word could be read as 479 loaded so far. When the lens holds every sentence the heading is
+as today.
+
+### 2027-01-01 16:22 PST: step 2, the list of sentences (built and checked)
+
+- **The unit tests first.** Today's rule was first set in a function of its own
+  (`utils/sentenceList.ts`) and the eight new tests run against it: the three for the new
+  rule failed (a lens on part of its capture, a read step kept beside it, the second count),
+  the five "as before" passed. Then the rule was changed, and all pass.
+- **Built:** `listedSentences` and `captureCount` in `utils/sentenceList.ts`;
+  `hooks/useReadingData.ts` lists by the rule, the lens's own items being those its flows
+  place; `components/observatory/TablesPanel.tsx` hands the list the capture's count when
+  the lens holds fewer. The part that draws the list is not changed.
+- **`e2e`:** the new line in the observatory's walk finds the lens in the backend's lists
+  (`friend-foe-t1`: 479 items; its capture: 6,505 sentences) and reads "479 of 6505" on the
+  list with nothing picked; the line on a lens that holds its whole capture ("every
+  sentence in Members") still passes. Both at both sizes. On the first run the new line
+  failed at 1600 with "the charts are not drawn": the browser's log had no network error,
+  the backend answered the run's two requests in 0.1 and 1.2 seconds, the machine's load
+  was over 5 from other sessions, and the line passed alone and then in both later runs.
+  Read as the slow first draw of a 40 MB capture on a busy machine, not as the app's.
+- **`capture (for the owner)`:** `screens/new-app/tour/cards/step2-list-1600.png` and
+  `-1280.png`, both looked at.
+
+**A particular tried and dropped.** The longer heading ("Sentences in this lens") was
+built and pictured: at both sizes it pushed the count onto two lines ("479 of" above
+"6505"). The heading stays "Sentences", as the card had it; the count alone says it, and
+the bar beside the capture's name gives the same 6,505.
+
+Not tested: the rule on a lens whose flows never arrive (then every sentence is listed, as
+before: held by the unit test alone); the polysemy lab, which shares the body (its preset's
+lens holds its whole capture, so its list reads as before).
+
+### 2027-01-01 16:22 PST: step 3, the note above the 3-D picture: the check decision (before any code)
+
+**Check decision: `e2e`, `unit`, `capture (for the owner)`.**
+
+- `e2e`: one new line in the observatory's walk, at both sizes, on the tank lens with
+  layers 10 to 16 in view: every part of the note that shows is whole (nothing cut, no
+  three dots), and what shows is what the line's own width allows (the start and the rest
+  when both fit; the start alone when only it fits; nothing when it does not). Seen to
+  fail on today's code before the change.
+- `unit`: the hint holds the whole note (the layers and the rest), and so does the box
+  that "More" opens; the note is in two parts. Written first and seen to fail.
+- `capture (for the owner)`: the 3-D line at both sizes.
+
+### 2027-01-01 16:27 PST: step 3, the note above the 3-D picture (built and checked)
+
+- **The walk line first.** The new line ran on the code as it stood and failed at both
+  sizes: the note was cut (344 pixels of room at 1600, 24 at 1280).
+- **The unit test first.** It failed (the note was one piece); it passes now, and the
+  file's 10 tests pass.
+- **Built:** in `components/observatory/SpacePanel.tsx` the note is a box one line high
+  with two parts, its start ("layers 10–16") and the rest. A part that does not fit wraps
+  out of sight, the rest first and then the start; an empty first part, a line tall, lets
+  the start wrap as well. No code measures anything. The hint and the box that "More"
+  opens hold the whole note, the layers included (the hint held only the rest before).
+- **`e2e`:** the line passes at both sizes. What it measured: the start is 70 pixels wide
+  and the rest 647. At 1600 by 900 the line has 344 pixels for the note: the start shows,
+  whole. At 1280 by 800 it has 24: nothing shows.
+- **The third state, seen by hand:** with the 3-D view filling the room at 1600 the line
+  has 806 pixels and the whole note shows; at 1280, filled, 486 pixels and the start alone.
+- **`capture (for the owner)`:** `screens/new-app/tour/cards/step3-note-<size>.png` and
+  `-filled.png`; looked at: 1600, 1280 and 1600 filled.
+
+Not tested: the note of a legacy schema or of a lens of three dimensions or fewer (other
+words for the rest, the same two parts); the whole note in the walk itself (it is seen only
+with the view filling the room, by hand).

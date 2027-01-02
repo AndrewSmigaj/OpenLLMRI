@@ -79,6 +79,19 @@ describe("the observatory's 3-D panel", () => {
     expect(refit).toHaveBeenCalledTimes(1)
   })
 
+  it('says its note in two parts, and keeps all of it in the hint and under More (APP-41)', async () => {
+    renderSpace()
+    // the start and the rest are parts of their own, so that each gives way whole when the line has no room
+    const start = screen.getByText('layers 0–1')
+    const rest = screen.getByText("· the lens's own space")
+    const note = start.parentElement as HTMLElement
+    expect(rest.parentElement).toBe(note)
+    expect(note.title).toBe("layers 0–1 · the lens's own space")
+    expect([note, start, rest].some(part => /truncate/.test(part.className))).toBe(false) // nothing is cut with three dots
+    await userEvent.click(screen.getByRole('button', { name: 'More settings of the 3-D view' }))
+    expect(screen.getByText("layers 0–1 · the lens's own space")).toBeTruthy()
+  })
+
   it('keeps the rest under More: how many trajectories, the point size, the lines', async () => {
     const { change, space } = renderSpace()
     expect(screen.queryByRole('slider', { name: 'Trajectories' })).toBeNull()
