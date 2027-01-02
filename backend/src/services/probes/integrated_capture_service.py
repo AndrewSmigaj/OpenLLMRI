@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple, Union, cast
 
 import torch
 
-from core.parquet_writer import BatchWriter
+from core.parquet_writer import BatchWriter, gather_parts
 from services.probes.capture_orchestrator import CaptureOrchestrator
 from services.probes.probe_ids import generate_probe_id
 from services.probes.probe_processor import ProbeCapture, ProbeProcessor
@@ -39,18 +39,33 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
+# A capture's files, in the order they are flushed and gathered: the vectors first and the token
+# rows last. An item exists for a reader once its token row does, so a capture cut off between
+# two of these leaves vectors no reader asks for, and never a token row without its vectors.
+CAPTURE_FILES = ("routing.parquet", "embeddings.parquet", "residual_streams.parquet", "tokens.parquet")
+
+
+def gather_capture(session_dir: Path) -> Dict[str, int]:
+    """Gather the parts a capture left in its folder into its files (a capture that was cut off, or
+    one about to be taken up again). Returns the rows gathered into each file."""
+    return {name: gather_parts(session_dir / name) for name in CAPTURE_FILES}
+
+
 class SessionBatchWriters:
-    """Coordinated batch writers for all 5 schemas."""
+    """A capture's writers, flushed together. Each writes parts while the capture runs; closing
+    them gathers the parts into the files readers know."""
 
     def __init__(self, session_id: str, data_lake_path: str, batch_size: int = 1000):
         self.session_id = session_id
         self.session_dir = Path(data_lake_path) / session_id
         self.session_dir.mkdir(parents=True, exist_ok=True)
+        self.batch_size = batch_size
 
-        self.tokens_writer = BatchWriter(self.session_dir / "tokens.parquet", batch_size)
-        self.routing_writer = BatchWriter(self.session_dir / "routing.parquet", batch_size)
-        self.embedding_writer = BatchWriter(self.session_dir / "embeddings.parquet", batch_size)
-        self.residual_stream_writer = BatchWriter(self.session_dir / "residual_streams.parquet", batch_size)
+        # The writers never flush by themselves: they flush together, between items, so that
+        # part n of every file holds the same items.
+        self.routing_writer, self.embedding_writer, self.residual_stream_writer, self.tokens_writer = (
+            BatchWriter(self.session_dir / name, batch_size=None) for name in CAPTURE_FILES)
+        self._writers = (self.routing_writer, self.embedding_writer, self.residual_stream_writer, self.tokens_writer)
 
         self.writers_active = True
 
@@ -69,19 +84,22 @@ class SessionBatchWriters:
         except Exception as e:
             logger.error(f"Failed to write probe {probe_data.probe_id}: {e}")
             raise
+        if max(len(writer.records) for writer in self._writers) >= self.batch_size:
+            self.flush_all()
 
     def flush_all(self) -> None:
+        """Write a part of every file, in the files' order (the token rows last)."""
         if not self.writers_active:
             return
-        self.tokens_writer.flush()
-        self.routing_writer.flush()
-        self.embedding_writer.flush()
-        self.residual_stream_writer.flush()
+        for writer in self._writers:
+            writer.flush()
 
     def close_all(self) -> None:
+        """Write what is left and gather each file's parts into the file readers know."""
         if not self.writers_active:
             return
-        self.flush_all()
+        for writer in self._writers:
+            writer.close()
         self.writers_active = False
         logger.debug(f"Closed all batch writers for session {self.session_id}")
 

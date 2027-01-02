@@ -285,7 +285,8 @@ would not fit was Claude's estimate. He then approved the slice (L103): one try 
 model, then the build. The try was made and the model did not load: Windows ran short of memory
 as the model's files were read, and the try's guard stopped it. So the slice is built as
 planned, without the model. Its design is written (the plan's section "Designed"), with one
-card for Andrew (L104); the writer is built next (`docs/slice-2.md`).
+card for Andrew (L104). Its writer is built (a capture's files are written in parts and gathered
+when it ends); what a capture records about itself is next (`docs/slice-2.md`).
 
 **The old pages are retired (2027-01-01),** the new app's step 13 and its last, by
 [its plan](plan.md#step-13). Andrew had the step planned and carried out without the plan or

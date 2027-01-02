@@ -53,13 +53,13 @@ before and after. Each step ends with its check, a commit, and this log ticked.
   own guard stopped it after 41 seconds, with Windows down to 274 MB of free memory (the entry
   of 10:08). So the plan stands as written: built without the model, its checks with the model
   in one sitting on Andrew's word. Step 0 is done: the design is in the plan, with one card
-  for Andrew (L104). No code is written yet.
+  for Andrew (L104). Step 2, the writer, is built.
 
 ## In flight
 
-Step 2, the writer, ahead of step 1: step 1's records wait for Andrew's answer to L104 (three
-places the steps need that the plan's list left out). Then step 3, which does not touch them
-either.
+Step 1 next, as far as it goes without L104: the recipe and the file of each pass's token ids
+(`services/probes/`); its two new columns on the records wait for Andrew's answer. Then step 3
+(the lane, the capture as a job); its taking-up-again part needs the token rows' new column too.
 
 ## Checklist
 
@@ -67,7 +67,7 @@ either.
   guard: Windows ran short of memory). A second try waits for Andrew's word
 - [x] 0. Reading and design (the "Designed" section of the plan); card L104 put to Andrew
 - [ ] 1. What a capture records [DATA-10]
-- [ ] 2. The writer: parts while writing, one file when done
+- [x] 2. The writer: parts while writing, one file when done
 - [ ] 3. The GPU lane, and the sentence capture as a job [DATA-8]
 - [ ] 4. Agent runs and generation as jobs; what an agent item keeps as its text [DATA-8, DATA-9]
 - [ ] 5. More positions [DATA-7]
@@ -195,3 +195,81 @@ replies; what an agent item keeps as its text; the sitting's script.
   agent item's text is the observation (two ticks can show the same text).
 
 Not tested in this step: nothing of the design runs yet.
+
+### 2027-01-02 10:19: step 2, the writer: the check decision
+
+Step 2 goes ahead of step 1 (the In flight line says why).
+
+**Check decision: unit and measurement,** as the plan has it.
+- Unit, in `backend/tests/test_parquet_parts.py`, written first and seen to fail on the writer
+  as it is: a flush writes a part and leaves the file alone; rows written in parts and gathered
+  equal the same rows written whole (a column that is empty in one part and filled in another,
+  and vectors, included); a cut-off capture's parts make the one file; a session taken up again
+  joins its old file and its new parts, in order; a column added midway; part numbers go on
+  after a cut-off; a gather cut off between its two renames does not double the rows; nothing
+  written makes no file.
+- Measurement, by `docs/scratchpad/slice_2/writer_bench.py` under a heavy slot: seconds and peak
+  memory, the writer as it was against the new one, on made-up rows of the residual stream's
+  width at 2,400, 12,000 and 36,000 rows (one position of 100, 500 and 1,500 items).
+- Every reader of a running capture's files is looked for, as the design says.
+
+Not a check of this step: a real capture through the new writer (the stand-in capture of step
+3, and the sitting).
+
+### 2027-01-02 10:31: step 2 done: the writer writes parts and gathers them
+
+**Built** (`core/parquet_writer.py`, `services/probes/integrated_capture_service.py`):
+- a flush writes one part, `<file>.parts/part-00000.parquet` and upward, under another name and
+  then renamed; the file is never read back;
+- `close` (and `gather_parts`, for a capture that was cut off) streams the file that is there and
+  then the parts into one new file, 2,048 rows at a time, with the columns of all of them, and
+  removes the parts. The order (new file written, parts set aside, new file put in place, parts
+  removed) means a gather cut off anywhere is finished by the next one without a row doubled;
+- a capture's four writers now flush together, between items, the token rows last
+  (`CAPTURE_FILES`, `gather_capture`). An item exists for a reader once its token row does.
+
+**A thing found while building, and mended:** with parts, each writer flushing at its own
+thousand rows would have left a cut-off capture with vectors for hundreds of items and no
+token row at all (the token rows reach a thousand last). Shown on eleven made-up items:
+each writer by itself leaves the three vector files with two parts of five items and the
+token file with none; flushed together, all four hold the same two parts.
+
+**Checks.**
+- Unit: `backend/tests/test_parquet_parts.py`, 11 tests. They could not be collected on the
+  writer as it was (no parts), and the writer as it was left the file, and no parts, after two
+  flushes. The direct test of the writer in `test_split_words.py` now closes it.
+- The backend's suite: 472 passed and one expected failure (461 before, and these 11).
+  `ruff` clean on what changed; `mypy` reports three unused ignores in `services/roster.py`,
+  `studies.py` and `library.py`, files this step does not touch.
+- Measurement (`docs/scratchpad/slice_2/writer_bench.py`, made-up rows 2,880 values wide,
+  flushed every thousand rows; each run a process of its own):
+
+| rows | writer | seconds | peak memory (MB) | file (MB) |
+|---|---|---|---|---|
+| 2,400 | as it was | 1.0 | 379 | 13.1 |
+| 2,400 | new | 0.9 | 331 | 13.3 |
+| 12,000 | as it was | 20.5 | 1,164 | 65.4 |
+| 12,000 | new | 3.7 | 535 | 66.2 |
+| 36,000 | as it was | 174.0 | 3,148 | 203.8 |
+| 36,000 | new | 13.0 | 565 | 198.7 |
+
+  The two files of 2,400 rows hold the same table. The old writer's time grows with the square
+  of the rows and its memory with the file; the new one's time grows with the rows and its
+  memory stays near half a gigabyte.
+- Readers of a running capture's files: none found that depends on them. An agent run is
+  followed through its tick log and results file; the session's details route
+  (`api/routers/probes.py`) already answers without the items when `tokens.parquet` is not
+  there, so a running capture shows its items when it ends.
+- The backend was restarted whole on the new code: it lists the 17 captures and the tank
+  capture's 41 lenses.
+
+**Not tested in this step, and why:** a real capture through the new writer (no model: the
+stand-in capture of step 3, then the sitting); time and memory on a real capture's rows (the
+sitting); a power cut during a gather (its three cut-off points are tested by setting up the
+files each would leave).
+
+**Particulars of mine, for the report:** the parts' folder name (`<file>.parts/`); gathering
+in batches of 2,048 rows; a capture's files flushing together once the fullest of them has a
+thousand rows, which makes a part about 41 items for a one-position capture; the vector
+files flushed before the token file.
+

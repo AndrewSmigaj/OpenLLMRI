@@ -174,7 +174,7 @@ def test_an_older_tokens_file_takes_new_records(tmp_path: Path) -> None:
     pq.write_table(pa.Table.from_pylist([row]), path)  # written before the field existed
     writer = BatchWriter(path)
     writer.add_record(create_probe_record("p1", "s", " jaguar", "jaguar", 2, 2, 4, target_token_count=2))
-    writer.flush()
+    writer.close()
     assert [r.target_token_count for r in read_records(str(path), ProbeRecord)] == [1, 2]
 
 
