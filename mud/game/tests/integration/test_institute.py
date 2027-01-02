@@ -253,17 +253,16 @@ class TestInstitute(EvenniaTest):
         [entered] = _oob(m, "room_entered")
         assert entered["room"] == "polysemy_lab" and entered["room_type"] == "micro_world" and entered["login"]
 
-    def test_the_lab_sends_its_preset_as_the_old_prototype_did(self):
-        from world.institute.paths import lab_presets_root
-        preset = yaml.safe_load((lab_presets_root() / "polysemy_tank.yaml").read_text())
-        # The old MicroWorldRoom's payload, built from the same preset file, with the room's id and name.
-        expected = {"room": "polysemy_lab", "name": "Polysemy lab", "room_type": "micro_world",
-                    "role": "visitor", "session_id": preset["session_id"],
-                    "clustering_schema": preset["clustering_schema"], "viz_preset": preset["viz_preset"]}
+    def test_the_lab_says_where_the_character_is_and_nothing_of_its_preset(self):
+        # The lab's page in the app asks the backend for the preset (GET /api/institute/labs/<room>);
+        # the room's message names the room, as every institute room's does.
+        expected = {"room": "polysemy_lab", "name": "Polysemy lab", "room_type": "micro_world", "role": "visitor"}
         assert _oob(self._move(self.char2, self.lab), "room_entered") == [expected]
-        assert expected["session_id"] == "session_1434a9be"
-        assert expected["clustering_schema"] == "tank_polysemy_k6_n20"
-        assert expected["viz_preset"]["clustering_schema"] == "tank_polysemy_k6_n20"
+
+    def test_the_labs_preset_file_names_a_lens_and_no_clustering_for_the_old_pages(self):
+        preset = self.lab.preset()
+        assert preset["session_id"] == "session_1434a9be" and preset["lens"] == "tank-k5-n15"
+        assert "clustering_schema" not in preset and "clustering_schema" not in preset["viz_preset"]
 
     def test_the_app_moves_the_character_between_institute_rooms(self):
         self.char2.move_to(self.hall, quiet=True)

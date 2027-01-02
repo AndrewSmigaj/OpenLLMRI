@@ -1070,7 +1070,6 @@ const lab = {
  "description": "A lab dedicated to polysemous words, tokens that shift meaning with their context. The panels show how the model routes the same surface form differently. (Placeholder description.)\n",
  "session_id": "session_1434a9be",
  "lens": "tank-k5-n15",
- "clustering_schema": "tank_polysemy_k6_n20",
  "lens_defaults": {
   "k": 5,
   "n_neighbors": 15,
@@ -1080,7 +1079,6 @@ const lab = {
   "primary_axis": "label",
   "gradient": "red-blue",
   "window": "w0",
-  "clustering_schema": "tank_polysemy_k6_n20",
   "top_routes": 10
  }
 }

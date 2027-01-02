@@ -338,7 +338,7 @@ class CmdLens(Command):
             return
         verb, _, rest = self.args.strip().partition(" ")
         if not verb:
-            shows = preset.get("lens") or preset.get("clustering_schema") or "a capture"
+            shows = preset.get("lens") or "a capture"
             self.caller.msg(f"This lab shows {shows} of {session}. "
                             "|wlens list|n, |wlens show <name>|n, |wlens build [k=] [n=] [dims=] [as <name>]|n")
         elif verb == "list":
@@ -366,7 +366,7 @@ class CmdLens(Command):
             self.caller.msg(f"No lens {name!r} here: |wlens list|n shows them.")
             return
         open_in_app(self.caller, session, name, bool(found.get("legacy")),
-                    workspace="build" if found.get("kind") == "mass_mean" else None)  # an axis has no nodes
+                    workspace="workshop" if found.get("kind") == "mass_mean" else None)  # an axis has no nodes
         self.caller.msg(f"Opening {name} in your app.")
 
     def _build(self, session: str, preset: dict, rest: str) -> None:

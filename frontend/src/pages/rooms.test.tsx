@@ -290,7 +290,7 @@ describe('the polysemy lab', () => {
 
   it("opens a preset that names a legacy schema as one, and a capture alone on the lab's own lens", async () => {
     listed()
-    const old: ShellContext = { ...SHELL, labs: { presets: { polysemy_lab: { ...LAB_REPLY, lens: LAB_REPLY.clustering_schema } }, failed: {} } }
+    const old: ShellContext = { ...SHELL, labs: { presets: { polysemy_lab: { ...LAB_REPLY, lens: 'tank_polysemy_k6_n20' } }, failed: {} } }
     const first = renderAt('/rooms/polysemy_lab', old)
     expect(await screen.findByText('Reading tank_polysemy_k6_n20')).toBeTruthy()
     expect(where()).toBe('/rooms/polysemy_lab?session=session_1434a9be&lens=tank_polysemy_k6_n20&legacy=1')

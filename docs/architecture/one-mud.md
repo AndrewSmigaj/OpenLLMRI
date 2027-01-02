@@ -139,12 +139,12 @@ every earlier commit.
     rooms and brings them in step with the files; a roster that can't be read is logged and the
     build goes on. Rotation and waking come with the scientists' minds (slice 11), and then the MUD
     becomes the record of where everyone is;
-  - **a lab** (`micro_world`, the app's name for a room that fixes the session shown) adds its preset
-    from `data/labs/<name>.yaml`: `session_id`, `clustering_schema` and `viz_preset`, read on every
-    entry, and `lens`, the saved lens the lab's own page in the app opens (the backend serves the
-    file to the app at `GET /api/institute/labs/<room id>`). The polysemy lab's page shows
-    `tank-k5-n15` of `session_1434a9be`; the old Layers and Build pages still get
-    `tank_polysemy_k6_n20` on entry, until they retire. Its `lens` command says which lens the
+  - **a lab** (`micro_world`, the app's name for a room that fixes the capture shown) has a preset,
+    `data/labs/<name>.yaml`: `session_id`, the capture it holds; `lens`, the saved lens the lab's
+    page in the app opens; `viz_preset`, that page's settings; and `lens_defaults`. The backend
+    serves the file to the app at `GET /api/institute/labs/<room id>`, and the lab's message on
+    entry names the room alone, as every institute room's does. The polysemy lab's page shows
+    `tank-k5-n15` of `session_1434a9be`. Its `lens` command says which lens the
     lab opens, and lists, shows and builds the capture's lenses through the backend (section 6),
     with the preset's `lens_defaults` for a build; everyone lists and shows, researchers build;
   - **the library** (`library`): a text way to the shelf the library's page shows
@@ -291,8 +291,9 @@ it moves the character to the page's room instead (`frontend/src/utils/rooms.ts`
 (`verb: show`; the view as the app's view state names it, and `workspace` when a page is named).
 The app's terminal is the player's connection, so it reaches only that player; `lens show` and a
 finished `lens build` send it. They name no page for a lens with nodes, so the app opens it where
-its reader is (on the lab's page when that is open, on Layers from Layers or Build); a mass-mean
-axis names Build, until the old views retire. `app_command [{verb: open, room, at}]` asks the app
+its reader is (on the lab's page when that is open on the lab's own capture, in the lens workshop
+from the lens workshop, otherwise in the observatory); a mass-mean axis, which has no nodes to
+read, names `workshop`, the lens workshop. `app_command [{verb: open, room, at}]` asks the app
 to open a room's page at a place in it: `room` is the room's id in the layout, and `at` holds that
 page's own address keys (the library's `section`, `piece` and `q`; with none, the page as it
 opens). The app follows it while it shows a room's page, as it follows a walk, and does nothing

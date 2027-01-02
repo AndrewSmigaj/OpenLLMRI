@@ -1,8 +1,7 @@
 // A lab room's view preset (data/labs/*.yaml) as view state. The lab's page asks the backend for it
 // and opens it (ROOM-21). The windows presets name (w0 to w3) were six-layer ranges; each becomes its
 // first layer at zoom 6.
-import type { VizPreset } from '../types/evennia'
-import type { LabPreset } from '../types/institute'
+import type { LabPreset, VizPreset } from '../types/institute'
 import type { LensSummary } from '../types/lens'
 import { GRADIENT_SCHEMES, type GradientScheme } from '../color/scheme'
 import { DEFAULT_VIEW, type ViewState } from '../hooks/useViewState'

@@ -160,28 +160,21 @@ class InstituteRoom(Room):
 
 
 class LabRoom(InstituteRoom):
-    """A lab that shows one capture. Entering sends its preset (data/labs/<db.preset>.yaml: the
-    session, the clustering and the panels' settings), so the app loads that view. `micro_world` is
-    the app's name for a room that fixes the session shown: its top bar locks the capture picker.
-    Its `lens` command lists, shows and builds the capture's lenses."""
+    """A lab that shows one capture, named by its preset (data/labs/<db.preset>.yaml). The app's
+    page for the lab asks the backend for that file and opens its capture and lens; entering sends
+    the room, as every institute room does. `micro_world` is the app's name for a room that fixes
+    the capture shown. Its `lens` command lists, shows and builds the capture's lenses."""
     room_type = "micro_world"
     character_cmdset = "commands.institute.cmdset.LabCharacterCmdSet"
 
     def preset(self) -> dict:
-        """The lab's preset file, read on every entry so an edit applies without a rebuild."""
+        """The lab's preset file, read each time it is asked for so an edit applies without a rebuild."""
         path = lab_presets_root() / f"{self.db.preset}.yaml"
         try:
             return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         except (OSError, yaml.YAMLError) as err:
             logger.log_err(f"lab {self.key}: can't read its preset {path}: {err}")
             return {}
-
-    def app_context(self, character, login: bool = False) -> dict:
-        preset = self.preset()
-        return {**super().app_context(character, login),
-                "session_id": preset.get("session_id"),
-                "clustering_schema": preset.get("clustering_schema"),
-                "viz_preset": preset.get("viz_preset")}
 
 
 class SimulationRoom(InstituteRoom):

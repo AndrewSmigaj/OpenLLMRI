@@ -18,7 +18,7 @@ describe("a lab room's preset", () => {
   })
 
   it('knows a legacy schema from the list, and asks for an unlisted lens as a lens', () => {
-    const old = { ...LAB_REPLY, lens: LAB_REPLY.clustering_schema }
+    const old = { ...LAB_REPLY, lens: 'tank_polysemy_k6_n20' } // the capture's legacy schema, by the list
     expect(labView(old, LAB_LENSES)).toMatchObject({ lens: 'tank_polysemy_k6_n20', legacy: true })
     expect(labView(old, [])).toMatchObject({ lens: 'tank_polysemy_k6_n20', legacy: false }) // the list didn't load
     expect(labView({ ...LAB_REPLY, lens: null }, LAB_LENSES)).toMatchObject({ session: 'session_1434a9be', lens: '', legacy: false })

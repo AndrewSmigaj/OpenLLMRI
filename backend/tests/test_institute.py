@@ -246,28 +246,40 @@ def test_the_polysemy_lab_serves_its_own_file() -> None:
     served = lab_preset("polysemy_lab")
     assert served["room"] == "polysemy_lab" and served["preset"] == "polysemy_tank"
     assert served["session_id"] == file["session_id"] == "session_1434a9be"
-    assert served["clustering_schema"] == file["clustering_schema"]  # what the MUD sends the old pages
     assert served["lens_defaults"] == file["lens_defaults"]
-    for field, value in file["viz_preset"].items():
-        assert served["viz_preset"][field] == value
-    assert served["viz_preset"]["primary_axis"] == "label" and served["viz_preset"]["gradient"] == "red-blue"
+    # the view's settings whole: every one the file names, and no other
+    assert served["viz_preset"] == file["viz_preset"] == {"primary_axis": "label", "gradient": "red-blue",
+                                                          "window": "w0", "top_routes": 10}
     assert served["lens"] == file["lens"] == "tank-k5-n15"  # the saved lens the lab's page opens
+    assert set(served) == {"room", "preset", "name", "description", "session_id", "lens", "lens_defaults", "viz_preset"}
 
 
 def test_the_lens_a_lab_opens(tmp_path: Path) -> None:
-    """Its `lens`; without one, the clustering its view names; without that, the file's own; else none."""
+    """Its `lens`; none when the file names none (the lab's page then opens the capture alone)."""
     file = the_real_preset()
-    file.pop("lens", None)
     cases = [
         ({**file, "lens": "a-saved-lens"}, "a-saved-lens"),
-        (file, file["viz_preset"]["clustering_schema"]),
-        ({**file, "viz_preset": {"primary_axis": "label"}}, file["clustering_schema"]),
-        ({k: v for k, v in file.items() if k not in ("clustering_schema", "viz_preset")}, None),
+        ({k: v for k, v in file.items() if k != "lens"}, None),
+        ({k: v for k, v in file.items() if k not in ("lens", "viz_preset")}, None),
     ]
     for number, (preset, lens) in enumerate(cases):
         place = tmp_path / str(number)
         place.mkdir()
         assert lab_preset("public", **a_building_with_a_lab(place, preset))["lens"] == lens
+
+
+def test_a_preset_that_still_names_a_clustering_for_the_old_pages_is_refused(tmp_path: Path) -> None:
+    """`clustering_schema` named what the old Layers and Build pages opened. A file that still holds
+    it, at its top or among its view's settings, is refused by the key's name: read with the key
+    dropped, it would open something other than what its author wrote."""
+    file = the_real_preset()
+    olds = [{**file, "clustering_schema": "an_old_schema"},
+            {**file, "viz_preset": {**file["viz_preset"], "clustering_schema": "an_old_schema"}}]
+    for number, preset in enumerate(olds):
+        place = tmp_path / str(number)
+        place.mkdir()
+        with pytest.raises(LabPresetError, match="tank.yaml can't be read(.|\n)*clustering_schema"):
+            lab_preset("public", **a_building_with_a_lab(place, preset))
 
 
 def test_only_a_lab_of_the_layout_has_a_preset(tmp_path: Path) -> None:

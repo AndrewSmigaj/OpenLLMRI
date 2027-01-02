@@ -42,17 +42,18 @@ against the backend, then a sample.
 
 ## State
 
-Steps 0 and 1 done. Step 2 in hand.
+Steps 0, 1 and 2 done. Step 3 in hand.
 
 ## In flight
 
-Step 2, the seam: its check decision is the last entry; the tests come first.
+Step 3, a left room's requests [APP-42]: its check decision is the last entry; the unit tests
+come first.
 
 ## Checklist
 
 - [x] 0. Reading; the "before" pictures
 - [x] 1. The pages, the routes and the bar
-- [ ] 2. The seam: the MUD, the backend's models, the lab's file
+- [x] 2. The seam: the MUD, the backend's models, the lab's file
 - [ ] 3. A left room's requests [APP-42]
 - [ ] 4. The leftovers
 - [ ] 5. The whole run; every room pictured again
@@ -194,4 +195,64 @@ MUD's room message and from the app's types.
 - `e2e`, both servers restarted: a visitor's `lens show` of a mass-mean axis in the lab opens
   the lens workshop on it; the departments' other guest lines.
 - `none` for the lab file's comments.
+
+### 2027-01-01 19:26 PST: step 2 done, the seam
+
+**Built.** One name for the lab's lens, `lens`, in all four places.
+- `data/labs/polysemy_tank.yaml` lost its two `clustering_schema` lines and their comment.
+- The backend's two lab models lost the key. They forbid unknown keys, so a file that still
+  holds it is refused by the key's name. The reply is the file's fields with the room and the
+  preset's name.
+- The MUD: `lens show` of a mass-mean axis names `workshop`. The lab room's own message on
+  entry is gone: it carried the capture, the old clustering and the view's settings, which
+  only the old pages read. The lab now says where the character is, as every room does.
+- The app: the view's settings are typed with the lab's reply (`types/institute.ts`); the
+  MUD's message type lost the three fields. The lab reply's fixture matches the real reply,
+  read from the restarted backend.
+- `docs/architecture/one-mud.md`: its lab paragraph and its line on where a show opens.
+
+**Checks.**
+- Backend, before the code: 3 tests failed as meant. After: its institute tests pass (27),
+  and its whole suite: 461 passed and one expected failure.
+- The MUD, before the code: 3 of its integration tests failed as meant. After: 148 pass.
+- The app: types clean, lint clean, 807 unit tests pass.
+- Both servers restarted. The departments' seven guest lines, alone, at both sizes: all ok.
+  - The new line: a visitor's `lens show` of a mass-mean axis in the lab opens the lens
+    workshop on it. Picture looked at:
+    `screens/new-app/departments/walk/lab-guest-axis-in-workshop-1280.png`.
+  - Its first wording read the terminal's answer and failed: the terminal had folded. That
+    is the app's standing rule, not a fault: the page chose a room, so the character goes
+    there and the terminal folds, as for any room chosen in the app. The line now checks the
+    page, the bench and the character's place.
+
+**For the report (Claude's particulars).**
+- Typing `lens show <axis>` in the lab now takes the page and the character to the lens
+  workshop, and folds the terminal. Before, it opened the old Build page and the character
+  stayed in the lab.
+- The walk line needs a mass-mean axis on the lab's capture. Today the only two are
+  throwaway lenses of earlier walks (`walk-axis`, `walk-kinds-axis`). Once those are removed
+  the line reports "not run" until the tank capture has a kept axis. Suggestion: keep one.
+
+**Noticed for step 4.** The browser's log shows the `jStat` package loading, so something in
+the app imports it under that spelling. `types/jstat.d.ts` is checked again before it goes.
+
+### 2027-01-01 19:26 PST: step 3, the check decision
+
+A room that is left ends the reads its page has out [APP-42].
+
+`unit`, written first and seen to fail:
+- a page's read in flight ends when the room is left, and its error says the room was left,
+  not that the backend timed out;
+- a write in flight is not ended;
+- a read by the frame's own client is not ended;
+- a read asked after the room was left is not ended by that leaving;
+- a read still ends at its own time limit, with the timeout's words;
+- the shell ends the page's reads when the address's room changes, and not when only the
+  view in the address changes;
+- a room's page is taken down when its room changes, so nothing of one room's page is held
+  over into the next.
+
+`e2e`: leaving the observatory while it loads ends its reads, and the lens workshop's list
+comes within a stated time; the line is seen to fail on the code before. The app's types,
+lint, suite and build.
 

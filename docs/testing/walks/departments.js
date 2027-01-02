@@ -495,7 +495,7 @@ async (page) => {
       await at(`/rooms/${LAB}?session=${preset.session_id}&lens=${SECOND}`, "lens show did not stay on the lab's page")
       await reads()
       await shot(size, 'lab-guest-lens-show')
-      const legacy = preset.clustering_schema
+      const legacy = (await lensesOf(preset.session_id)).find(l => l.legacy).name
       await type(`lens show ${legacy}`)
       await lands(LAB, { session: preset.session_id, lens: legacy, legacy: '1' }, "lens show of the legacy schema did not stay on the lab's page")
       await reads()
@@ -522,6 +522,25 @@ async (page) => {
       await until(async () => (await page.locator('canvas').count()) >= 2, 'the lab drew no charts', 20000)
       expect(await capturePicker().isDisabled(), 'the capture is not locked')
     })
+
+    // Last, since it takes the page out of the lab: a mass-mean axis has no nodes for the lab's page
+    // to read, so the MUD names the lens workshop for it. The page has then chosen a room, so the
+    // character goes there and the terminal folds, as for any room chosen in the app. The line needs
+    // such an axis on the lab's capture
+    const AXIS_LINE = 'guest: lens show of a mass-mean axis, which has no nodes to read, opens the lens workshop on it, the character following'
+    const axis = (await lensesOf(preset.session_id)).find(l => l.kind === 'mass_mean' && !l.legacy)
+    if (!axis) {
+      if (!ONLY || ONLY.test(AXIS_LINE)) results.push(`${size.name} | ${AXIS_LINE} | not run: the lab's capture holds no mass-mean axis`)
+    } else {
+      await check(size, AXIS_LINE, async () => {
+        await type(`lens show ${axis.name}`)
+        await lands(WORKSHOP, { session: preset.session_id, lens: axis.name }, 'lens show of an axis did not open the lens workshop')
+        await seen(page.getByRole('region', { name: `The lens ${axis.name}`, exact: true }), 'the axis is not on the workshop\'s bench')
+        const name = layout.rooms.find(r => r.id === WORKSHOP).name
+        await until(async () => (await dock()).includes(`· ${name} `), () => `the character did not follow the page to the ${name.toLowerCase()}`, 12000)
+        await shot(size, 'lab-guest-axis-in-workshop')
+      })
+    }
   }
 
   return { results, refused: [...new Set(refused)].sort(), errors: real([...new Set(errors)]).slice(0, 12) }

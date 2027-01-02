@@ -75,6 +75,7 @@ describe('the shell, as the character walks and the reader chooses', () => {
   it("follows the character into a lab, and loads nothing from the MUD's message: the lab's page asks the backend itself", async () => {
     const lenses = vi.spyOn(apiClient, 'listLenses').mockResolvedValue([])
     await inTheHall()
+    // as a MUD older than the retirement sent it, with the preset's fields: they are not read
     const lab = { room: 'polysemy_lab', name: names.polysemy_lab, room_type: 'micro_world', role: 'visitor',
       session_id: 'session_1434a9be', clustering_schema: 'an_old_schema', viz_preset: { primary_axis: 'label' } }
     act(() => mud.oob!('room_entered', [lab], {}))

@@ -70,7 +70,7 @@ class TestLabLens(EvenniaTest):
         assert "tank-k5-n15|n  k 5, validated, saved" in listing and "a legacy schema" in listing
         assert _shown(shown) == [{"verb": "show", "view": {"session": SESSION, "lens": "tank-k5-n15",
                                                             "legacy": False}}]  # no page named
-        assert _shown(axis)[0]["view"]["workspace"] == "build"  # a mass-mean axis has no Sankeys
+        assert _shown(axis)[0]["view"]["workspace"] == "workshop"  # an axis has no nodes: the lens workshop shows it
         assert "Only researchers" in _texts(built)
         assert all(path.startswith("/api/sessions/") for path, _ in self.calls)
 
