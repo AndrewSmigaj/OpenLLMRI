@@ -14,6 +14,17 @@ export function findRoom(layout: InstituteLayout, id: string): InstituteRoom | n
   return layout.rooms.find(r => r.id === id) ?? null
 }
 
+// The rooms on the other side of a room's doors, in the order the layout lists its doors (ROOM-48)
+export function doorsOf(layout: InstituteLayout, id: string): InstituteRoom[] {
+  return layout.doors.flatMap(([a, b]) => (a === id ? [b] : b === id ? [a] : []))
+    .flatMap(door => layout.rooms.find(room => room.id === door) ?? [])
+}
+
+// A room whose panels need all of the window's height: its page keeps no header, so its name, what it
+// is for and its doors are in the bar along the top
+const WORKBENCHES: InstituteRoom['opens'][] = ['observatory', 'workshop', 'lab']
+export const isWorkbench = (room: InstituteRoom) => WORKBENCHES.includes(room.opens)
+
 // The lens view's state from an address's query, with any page's own keys (the map's `pick`) dropped
 export function viewSearch(search: string): string {
   const query = viewQuery(parseView(new URLSearchParams(search))).toString()

@@ -2,7 +2,8 @@
 // you're in), the jump box, the capture and lens where a page reads them (the observatory, the lens
 // workshop, a lab, and Layers and Build until they retire), background jobs, and the MUD's connection
 // with the viewer's role. Visitors only look; a lab holds its capture, on its page and wherever the
-// page is while the character stands in it (utils/rooms.ts: locksCapture).
+// page is while the character stands in it (utils/rooms.ts: locksCapture). The name of a room whose
+// page keeps no header opens its doors (ROOM-48); the other rooms list theirs on the page.
 import { NavLink, useLocation } from 'react-router-dom'
 import type { RoomContext } from '../../types/evennia'
 import type { InstituteLayout } from '../../types/institute'
@@ -10,8 +11,10 @@ import type { ConnectionStatus } from '../../hooks/useEvennia'
 import type { UpdateView, ViewState } from '../../hooks/useViewState'
 import type { AppEvents } from '../../hooks/useAppEvents'
 import { activeJobs } from '../../utils/jobs'
-import { HALL_PATH, findRoom, locksCapture, onWorkshop, readsLens, viewSearch } from '../../utils/rooms'
+import { HALL_PATH, findRoom, isWorkbench, locksCapture, onWorkshop, readsLens, viewSearch } from '../../utils/rooms'
 import { accentOf } from '../../theme/accents'
+import { Popover } from '../controls'
+import Doors from '../rooms/Doors'
 import JobsMenu from './JobsMenu'
 import JumpBox from './JumpBox'
 import LensPickers from './LensPickers'
@@ -51,9 +54,24 @@ export default function TopBar({ view, update, room, mudStatus, events, layout }
       <JumpBox layout={layout} />
       {here && layout && (
         // the room's name is shown whole, however long: in a tight bar the pickers narrow, then the item count shortens
-        <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-gray-800" title={`${here.name}: ${here.summary}`}>
+        // keyed by the room, so that a menu left open closes when a door is taken
+        <span key={here.id} className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-gray-800" title={`${here.name}: ${here.summary}`}>
           <span aria-hidden className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: accentOf(here, layout).strong }} />
-          <span className="whitespace-nowrap">{here.name}</span>
+          {isWorkbench(here) ? (
+            <Popover label={`${here.name}: its doors`} trigger={
+              <button type="button" className="flex items-center gap-1 whitespace-nowrap rounded font-medium hover:text-black
+                focus-visible:outline-2 focus-visible:outline-blue-600">
+                {here.name}
+                {/* the mark that the name opens something: drawn, so that the name stays the only text */}
+                <svg aria-hidden viewBox="0 0 8 5" className="h-[5px] w-2 shrink-0 text-gray-500">
+                  <path d="M0.75 0.75 4 4l3.25-3.25" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            }>
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Doors</p>
+              <Doors layout={layout} room={here} look="list" />
+            </Popover>
+          ) : <span className="whitespace-nowrap">{here.name}</span>}
         </span>
       )}
       {readsLens(pathname, layout) && <LensPickers view={view} update={update} visitor={visitor}

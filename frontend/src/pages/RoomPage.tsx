@@ -5,18 +5,18 @@
 // chosen; a lab reads its own capture through its lens; a simulation room has the scenario library and
 // the agent's runs beside the terminal; the library has the institute's shelf by field and area; the
 // meeting room is a placeholder until the step that builds it.
-// A room in the MUD only gets its description and a short answer; an id the layout doesn't hold gets
-// the answer alone.
+// A room in the MUD only gets its description, a short answer and its doors (ROOM-48); an id the
+// layout doesn't hold gets the answer alone.
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useShell } from '../components/shell/shellContext'
+import { DoorsLine } from '../components/rooms/Doors'
 import RoomFrame from '../components/rooms/RoomFrame'
 import RoomPlaceholder from '../components/rooms/RoomPlaceholder'
 import WorkingHere from '../components/institute/WorkingHere'
 import ColdStorage from './ColdStorage'
 import Department from './Department'
 import StudiesRoom from './StudiesRoom'
-import type { InstituteRoom } from '../types/institute'
-import { HALL_PATH, findRoom, hasPage, viewSearch } from '../utils/rooms'
+import { HALL_PATH, findRoom, hasPage, isWorkbench, viewSearch } from '../utils/rooms'
 import EntranceHall from './EntranceHall'
 import Lab from './Lab'
 import Library from './Library'
@@ -24,11 +24,8 @@ import Observatory from './Observatory'
 import SimulationRoom from './SimulationRoom'
 import Workshop from './Workshop'
 
-// The rooms whose panels need all of the window's height: their frame keeps only the accent band
-const WORKBENCHES: InstituteRoom['opens'][] = ['observatory', 'workshop', 'lab']
-
-// `about`: what the place is like, for a room that has no screen to show it
-function Answer({ children, pick, about }: { children: React.ReactNode; pick?: string; about?: string }) {
+// `about`: what the place is like, for a room that has no screen to show it; `doors`: the ways on from it
+function Answer({ children, pick, about, doors }: { children: React.ReactNode; pick?: string; about?: string; doors?: React.ReactNode }) {
   const { search } = useLocation()
   const query = new URLSearchParams(viewSearch(search))
   if (pick) query.set('pick', pick)
@@ -37,6 +34,7 @@ function Answer({ children, pick, about }: { children: React.ReactNode; pick?: s
     <div className="p-6 text-sm text-ink">
       {about && <p className="mb-3 max-w-xl">{about}</p>}
       <p>{children}</p>
+      {doors && <div className="mt-2">{doors}</div>}
       <p className="mt-2"><Link className="text-focus underline" to={back}>The map, in the entrance hall</Link></p>
     </div>
   )
@@ -56,10 +54,14 @@ export default function RoomPage() {
   if (!room) return <Answer>There is no room called "{roomId}" in the institute.</Answer>
   if (!hasPage(room)) {
     const what = room.corridor ? 'a way through' : 'a place'
-    return <Answer pick={room.id} about={room.description}>The {room.name.toLowerCase()} is {what} in the MUD, with no page in the app.</Answer>
+    return (
+      <Answer pick={room.id} about={room.description} doors={<DoorsLine layout={layout} room={room} />}>
+        The {room.name.toLowerCase()} is {what} in the MUD, with no page in the app.
+      </Answer>
+    )
   }
   return (
-    <RoomFrame layout={layout} room={room} workbench={WORKBENCHES.includes(room.opens)}>
+    <RoomFrame layout={layout} room={room} workbench={isWorkbench(room)}>
       {room.opens === 'observatory' ? <Observatory />
         : room.opens === 'lab' ? <Lab room={room} />
         : room.opens === 'workshop' ? <Workshop />

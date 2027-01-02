@@ -52,11 +52,11 @@ terminal's own line by.
 
 ## State
 
-Started on 2027-01-01. Done: the reading, the hall's line on the MUD and the hall's map (built out of the plan's order, right after the line: see the entry of 16:09). Also done: the list of sentences and the note above the 3-D picture. Not built yet: doors.
+Started on 2027-01-01. Done: the reading, the hall's line on the MUD and the hall's map (built out of the plan's order, right after the line: see the entry of 16:09). Also done: the list of sentences, the note above the 3-D picture, and doors: all five changes are built. Left: the whole run and the records.
 
 ## In flight
 
-Step 5, doors as links on every room's page.
+Step 6, the whole run: every walk whole at both sizes on one commit, on a calm machine.
 
 ## Checklist
 
@@ -66,7 +66,7 @@ Step 5, doors as links on every room's page.
 - [x] 2. The list of sentences (L97.1)
 - [x] 3. The note above the 3-D picture (L97.2)
 - [x] 4. The hall's map across the pane's full width (L98.1)
-- [ ] 5. Doors as links on every room's page (L98.3)
+- [x] 5. Doors as links on every room's page (L98.3)
 - [ ] 6. The whole run: every walk whole at both sizes on one commit; every room pictured
   again and looked at
 - [ ] 7. The records: the report, the route for Andrew's walk brought up to date, the
@@ -300,3 +300,102 @@ lens holds its whole capture, so its list reads as before).
 Not tested: the note of a legacy schema or of a lens of three dimensions or fewer (other
 words for the rest, the same two parts); the whole note in the walk itself (it is seen only
 with the view filling the room, by hand).
+
+### 2027-01-01 16:28 PST: steps 2 and 3 committed and pushed
+
+`08fdfab` (the hall's line and map) and `e6f6d5c` (the list and the note) are on
+`origin/main`. Before each commit: the app's types and lint clean for the changed files,
+and the MUD's static gate passing.
+
+### 2027-01-01 16:28 PST: step 5, doors: the check decision (before any code)
+
+**Check decision: `unit`, `e2e`, `capture (for the owner)`.**
+
+- `unit`, each written first and seen to fail:
+  - the rule (`doorsOf` in `utils/rooms.ts`), on the real layout's fixture: every room's
+    doors are the rooms on the other side of its doors, in the order the layout lists
+    them; a door is listed from both its sides; every room has a door; a name the layout
+    does not hold has none;
+  - the part that draws them (`components/rooms/Doors.tsx`): each door is a link to its
+    room's address with the chosen capture and lens carried along and a page's own keys
+    left behind; a room without a page is a link too; the entrance hall's door to outside
+    is words, not a link;
+  - the places: under the room's line in the header of a room's page; on the page of a
+    room without a screen, after its line; in the hall's box, where the names are links;
+    in the bar, where the name of the observatory, the lens workshop and a lab opens a
+    menu with them and any other room's name opens none;
+  - the removal: a department's left column has no list of doors.
+- `e2e`: the institute's walk: every room's page lists the layout's doors for it, each a
+  link to its address (in the bar's menu for the three rooms that keep no header); the
+  hall's box lists links; a visitor goes from the hall to the polysemy lab and back by
+  doors alone, the character following; the bar stays on one line with nothing cut at
+  both sizes, with a visitor's chip and without (the lines that read the bar already do
+  this for every room: they are run again). The departments' walk: its two lines that
+  used the left column's list follow to the list under the room's line.
+- `capture (for the owner)`: a department, a room without a screen, the observatory with
+  its menu open, and the hall's box, at both sizes.
+
+**Particulars of Claude's, for the report.** The list is one row under the room's sentence,
+headed "Doors". The three rooms with a menu show a small drawn mark beside their name. A
+link's hint is the room's one sentence. The menu closes when a door is taken.
+
+### 2027-01-01 16:52 PST: step 5, doors (built and checked)
+
+- **The unit tests first.** The two rules were first set apart as they stood (`doorsOf`,
+  `isWorkbench` in `utils/rooms.ts`) and a stand-in put for the doors' part that drew what
+  the pages drew (nothing): of the new tests 14 failed (no page listed doors as links, the
+  bar's name opened nothing, the department still had its own list) and those that hold
+  today's rule passed. After the build all pass.
+- **Built:**
+  - `components/rooms/Doors.tsx`: a room's doors as a list of links, each to its room's
+    address with the capture and the lens carried along, its hint the room's one sentence,
+    a dot in the room's colour before it; the entrance's way outside is words. `DoorsLine`
+    is the list on one line after the word "Doors".
+  - Under the room's line in the header of every page that has one
+    (`components/rooms/RoomFrame.tsx`).
+  - On the page of a room without a screen, after its line and above the link to the map
+    (`pages/RoomPage.tsx`).
+  - In the hall's box, where the names were plain (`components/institute/RoomDetails.tsx`).
+  - In the bar, for the observatory, the lens workshop and a lab: the room's name is a
+    button with a small drawn mark, and opens a menu with the doors
+    (`components/shell/TopBar.tsx`); the menu closes when a door is taken.
+  - **Removed, as the plan says:** a department's own list of doors in its left column
+    (`pages/Department.tsx`). It held only the department's rooms with a page; the list
+    under the room's line holds every door, the corridor's included.
+- **`unit`:** 88 tests in the five files; the whole suite is 797 tests in 73 files, all
+  passing; the app's types and lint clean.
+- **`e2e`, at 1600 by 900 and 1280 by 800, the MUD up:**
+  - the institute's walk: each of the 23 rooms' pages lists the layout's doors, in its
+    order, each a link to that room's address with the capture and the lens carried along
+    (read in the bar's menu for the three rooms without a header), the bar on one line
+    with nothing cut: 23 of 23 at both sizes;
+  - the hall's box lists a chosen room's doors as links to their addresses: ok, ok;
+  - a visitor in the observatory and in the lens workshop: pickers off, nothing that
+    writes, the bar on one line with nothing cut, with the visitor's chip: ok at both;
+  - a visitor went by doors alone, the character following at every door: entrance hall,
+    central corridor, department corridor, linguistics, polysemy lab, and back the same
+    way: ok, ok;
+  - the departments' walk: its doors line for three departments and the lab's line (the
+    door from linguistics opens the lab's own view): ok at both sizes;
+  - the descriptions' walk: its three lines on pages (the box, a room without a screen, a
+    working room) and nothing refused: ok at both sizes.
+- **`capture (for the owner)`:** `screens/new-app/tour/cards/step5-department-<size>.png`,
+  `step5-corridor-<size>.png`, `step5-observatory-menu-<size>.png`,
+  `step5-hall-box-<size>.png`; looked at: all four at 1280, the hall's box and the
+  observatory's menu at 1600.
+
+**A walk line changed to follow the page.** The visitor's line counted the bar's controls
+whose name starts with "Capture", "Lens" or "Choose" as the pickers; in the lens workshop
+the room's name is now a button whose name starts with "Lens". The line leaves that button
+out by its own name.
+
+**The MUD, not the app.** On the first run the guest was not let in. The MUD's log said
+its connection to its database was closed: the database had recovered from an interrupted
+state at 14:15 PST (the hour the machine was short of memory), and the MUD's server had not
+used its connection since. The server was restarted through the MUD's own Makefile
+(`make -C mud restart`); the guest's lines then passed at both sizes. Nothing of the MUD's
+was changed.
+
+Not tested here, left for the whole run: every other line of every walk with the header one
+row taller (about 20 pixels on every page that has a header); the doors' menu by keyboard
+alone; a window narrower than 1280.

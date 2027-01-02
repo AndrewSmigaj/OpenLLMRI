@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { AppRoom, InstituteLayout, InstituteRoom, LabPresets } from '../types/institute'
-import { LAB_REPLY } from '../test/instituteReplies'
+import { LAB_REPLY, LAYOUT_REPLY } from '../test/instituteReplies'
 import { DEPARTMENT_ACCENTS, KIND_ACCENTS, NEUTRAL_ACCENT, accentOf } from '../theme/accents'
 import { roomFill } from './instituteMap'
-import { APP_ROOM_NAMES, NOT_BUILT, findRoom, followRoom, goFor, hasPage, locksCapture, observatoryPath, onLab, onWorkshop,
+import { APP_ROOM_NAMES, NOT_BUILT, doorsOf, findRoom, followRoom, goFor, hasPage, isWorkbench, locksCapture, observatoryPath, onLab, onWorkshop,
   openLocation, pageRoom, readsLens, roomLocation, roomPath, showPath, showView, workshopPath } from './rooms'
 
 const room = (id: string, extra: Partial<InstituteRoom> = {}): InstituteRoom => ({
@@ -58,6 +58,35 @@ describe('room pages', () => {
       'simulation', 'library'] // steps 2, 4, 5, 6, 7, 8, 9 and 10
     for (const kind of built) expect(NOT_BUILT[kind]).toBeUndefined()
     for (const kind of kinds.filter(k => !built.includes(k))) expect(NOT_BUILT[kind]?.when).toBeTruthy()
+  })
+})
+
+describe("a room's doors (ROOM-48)", () => {
+  const real = LAYOUT_REPLY.layout! // the backend's own layout: 23 rooms, 22 doors
+  const doors = (id: string) => doorsOf(real, id).map(room => room.id)
+
+  it("are the rooms on the other side of its doors, in the layout's order", () => {
+    expect(doors('entrance_hall')).toEqual(['public_sim_1', 'public_sim_2', 'public_sim_3', 'library', 'lounge', 'central_corridor'])
+    expect(doors('central_corridor')).toEqual(['entrance_hall', 'observatory', 'lens_workshop', 'studies_room', 'department_corridor'])
+    expect(doors('linguistics')).toEqual(['department_corridor', 'polysemy_lab', 'linguistics_sim'])
+    expect(doors('polysemy_lab')).toEqual(['linguistics'])
+  })
+
+  it('list every door from both its sides, and leave no room shut in', () => {
+    for (const [a, b] of real.doors) {
+      expect(doors(a)).toContain(b)
+      expect(doors(b)).toContain(a)
+    }
+    for (const room of real.rooms) expect(doors(room.id).length, room.id).toBeGreaterThan(0)
+    expect(real.rooms.reduce((sum, room) => sum + doors(room.id).length, 0)).toBe(2 * real.doors.length)
+  })
+
+  it('are none for a name the layout does not hold', () => {
+    expect(doorsOf(real, 'kitchen')).toEqual([])
+  })
+
+  it('are in the bar for the rooms whose panels take the whole page, and on the page for the rest', () => {
+    expect(real.rooms.filter(isWorkbench).map(room => room.id)).toEqual(['observatory', 'lens_workshop', 'polysemy_lab'])
   })
 })
 

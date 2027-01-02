@@ -163,6 +163,31 @@ describe('room pages', () => {
     expect(screen.queryByText(ABOUT)).toBeNull()
   })
 
+  it("lists a room's doors as links under its line, with the capture and the lens carried along (ROOM-48)", () => {
+    renderAt('/rooms/cold?session=s1&lens=tank')
+    const header = screen.getByRole('heading', { level: 1, name: 'Cold storage room' }).closest('header') as HTMLElement
+    const doors = within(header).getByRole('list', { name: 'Doors' })
+    expect(above(within(header).getByText('What the cold storage room is for.'), doors)).toBe(true)
+    expect(within(doors).getAllByRole('link').map(a => [a.textContent, a.getAttribute('href')]))
+      .toEqual([['Corridor', '/rooms/corridor?session=s1&lens=tank']])
+  })
+
+  it('lists the doors of a room without a screen after its line, each a way on (ROOM-48)', async () => {
+    renderAt('/rooms/corridor?session=s1', described('corridor'))
+    const line = screen.getByText('The corridor is a way through in the MUD, with no page in the app.')
+    const doors = screen.getByRole('list', { name: 'Doors' })
+    expect(above(line, doors)).toBe(true)
+    expect(above(doors, screen.getByRole('link', { name: /The map/ }))).toBe(true)
+    expect(within(doors).getAllByRole('link').map(a => a.textContent)).toEqual(['Entrance hall', 'Linguistics', 'Cold storage room'])
+    await userEvent.click(within(doors).getByRole('link', { name: 'Linguistics' }))
+    expect(where()).toBe('/rooms/ling?session=s1')
+  })
+
+  it('keeps the doors of a room whose panels take the whole page out of the page (ROOM-48)', () => {
+    renderAt('/rooms/observatory')
+    expect(screen.queryByRole('list', { name: 'Doors' })).toBeNull() // they are in the bar, on the room's name
+  })
+
   it('says when the layout is still loading or failed', () => {
     renderAt('/rooms/observatory', { ...SHELL, institute: { report: null, failed: 'Error: 502' } })
     expect(screen.getByText("The institute's layout didn't load: Error: 502")).toBeTruthy()
@@ -310,6 +335,17 @@ describe('the entrance hall', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Observatory' })).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: 'Go in' }))
     expect(where()).toBe('/rooms/observatory?session=s1') // the map's own key stays behind
+  })
+
+  it("lists a chosen room's doors as links in the box, beside the hall's own under its line (ROOM-48)", async () => {
+    renderAt('/rooms/entrance_hall?session=s1&pick=corridor')
+    const [own, chosen] = screen.getAllByRole('list', { name: 'Doors' })
+    expect(within(own).getAllByRole('listitem').map(li => li.textContent)).toEqual(['outside (the front door)', 'Observatory', 'Lounge', 'Corridor'])
+    expect(chosen.previousElementSibling?.textContent).toBe('Doors to')
+    expect(within(chosen).getAllByRole('link').map(a => [a.textContent, a.getAttribute('href')])).toEqual([
+      ['Entrance hall', '/rooms/entrance_hall?session=s1'], ['Linguistics', '/rooms/ling?session=s1'], ['Cold storage room', '/rooms/cold?session=s1']])
+    await userEvent.click(within(chosen).getByRole('link', { name: 'Cold storage room' }))
+    expect(where()).toBe('/rooms/cold?session=s1')
   })
 
   it('says what the MUD is in one line, between the paragraph on the building and the map (ROOM-47)', () => {

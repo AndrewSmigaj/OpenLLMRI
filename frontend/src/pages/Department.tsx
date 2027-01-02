@@ -1,8 +1,9 @@
 // A department's body (ROOM-15, ROOM-17): who is working there, along the top; its four boards on
-// the left (its studies, open questions, findings proposed, recent results) with the doors to its own
-// rooms; and the study chosen beside them, in the panel the studies room uses, whose captures open in
-// the lens workshop and whose lenses open in the observatory with the capture and the lens already
-// chosen. That is how a department opens the shared rooms with its own studies loaded. The address
+// the left (its studies, open questions, findings proposed, recent results); and the study chosen
+// beside them, in the panel the studies room uses, whose captures open in the lens workshop and whose
+// lenses open in the observatory with the capture and the lens already chosen. That is how a
+// department opens the shared rooms with its own studies loaded. Its doors are under the room's line,
+// with every room's (components/rooms/Doors.tsx). The address
 // keeps the study chosen (`study`), the note being read (`note`) and the ledger line marked (`line`).
 // The page only reads: everything on it comes from GET /api/studies and the captures' lens lists.
 import { useEffect, useMemo, useState } from 'react'
@@ -13,11 +14,10 @@ import WorkingHere from '../components/institute/WorkingHere'
 import { useShell } from '../components/shell/shellContext'
 import NoteReader from '../components/studies/NoteReader'
 import StudyDetails from '../components/studies/StudyDetails'
-import { accentOf } from '../theme/accents'
 import type { InstituteLayout, InstituteRoom, RosterReport } from '../types/institute'
 import { isBroken, type StudyEntry } from '../types/studies'
 import { departmentBoards, recentResults, unreadable, type ListedLens } from '../utils/boards'
-import { hasPage, roomLocation, roomPath, viewSearch } from '../utils/rooms'
+import { roomPath, viewSearch } from '../utils/rooms'
 
 // The lens lists of a department's captures: each asked once, and again when a lens changes. A list
 // that didn't load is null.
@@ -81,7 +81,6 @@ export default function Department({ layout, room, roster }: DepartmentProps) {
 
   const chosen = boards.studies.find(s => s.id === typed) ?? null
   const elsewhere = !chosen && typed ? studies?.find(s => s.id === typed) : undefined // another department's, or unreadable
-  const doors = layout.rooms.filter(r => r.department === department && r.id !== room.id && hasPage(r))
   const studiesRoom = layout.rooms.find(r => r.opens === 'studies')
   const inStudiesRoom = (study?: string) => {
     const query = new URLSearchParams(viewSearch(search))
@@ -110,19 +109,6 @@ export default function Department({ layout, room, roster }: DepartmentProps) {
               {lost === 1 ? ' it' : ' them'}; <Link className="text-focus underline" to={inStudiesRoom()}>the studies room</Link> names
               {lost === 1 ? ' it' : ' them'}.
             </p>
-          )}
-          {doors.length > 0 && (
-            <section aria-label="Doors" className="px-2">
-              <h2 className="text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Doors</h2>
-              <ul className="mt-1 space-y-0.5 text-sm">
-                {doors.map(r => (
-                  <li key={r.id} className="flex items-center gap-1.5">
-                    <span aria-hidden className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: accentOf(r, layout).strong }} />
-                    <Link className="text-focus underline" to={roomLocation(r.id, search)} title={r.summary}>{r.name}</Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
           )}
         </nav>
         <section className={`min-w-0 flex-1 p-4 ${scroll}`} aria-label="The study chosen">

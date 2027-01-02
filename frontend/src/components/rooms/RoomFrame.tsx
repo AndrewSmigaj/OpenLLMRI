@@ -1,10 +1,12 @@
 // A room page's frame (ROOM-11): the room's accent set as CSS variables, so the tokens and the control
-// kit inside take its colour, and its header: the accent band, the name, the department and what the
-// room is for. A workbench (a room whose panels need all of the window's height) keeps only the band:
-// its name is in the top bar, with what it is for as the name's tooltip.
+// kit inside take its colour, and its header: the accent band, the name, the department, what the
+// room is for and its doors (ROOM-48). A workbench (a room whose panels need all of the window's
+// height) keeps only the band: its name is in the top bar, with what it is for as the name's tooltip
+// and its doors in the name's menu.
 import type { ReactNode } from 'react'
 import type { InstituteLayout, InstituteRoom } from '../../types/institute'
 import { accentOf, accentStyle } from '../../theme/accents'
+import { DoorsLine } from './Doors'
 
 interface RoomFrameProps {
   layout: InstituteLayout
@@ -26,6 +28,7 @@ export default function RoomFrame({ layout, room, workbench = false, children }:
               {department && <span className="text-xs font-medium text-accent">{department.name}</span>}
             </div>
             <p className="max-w-4xl text-sm text-ink-muted">{room.summary}</p>
+            <div className="mt-1"><DoorsLine layout={layout} room={room} /></div>
           </div>
         )}
       </header>

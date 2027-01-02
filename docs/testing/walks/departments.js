@@ -112,12 +112,15 @@ async (page) => {
       findings: own.flatMap(s => s.ledger.map((entry, line) => ({ study: s, entry, line })).filter(f => f.entry.status === 'proposed')),
       results: rows,
       onDuty: listed.filter(s => roster.where[s.id] === room.id).map(s => s.name || s.label),
-      doors: layout.rooms.filter(r => r.department === id && r.id !== room.id && r.opens !== null && !r.corridor),
+      // every door the layout gives the room, in its order: rooms without a page among them (ROOM-48)
+      doors: layout.doors.flatMap(([a, b]) => (a === room.id ? [b] : b === room.id ? [a] : [])).map(door => layout.rooms.find(r => r.id === door)),
     }
   }
 
   // ---- Reading the pages ----
   const boards = () => page.getByRole('navigation', { name: "The department's boards" })
+  // a room's doors, under its line at the top of its page
+  const doorList = () => page.getByRole('list', { name: 'Doors', exact: true }).first()
   const boardButton = title => boards().getByRole('button', { name: new RegExp(`^${title} \\(\\d+\\)$`) })
   const boardCount = async title => ((await boardButton(title).count())
     ? Number(((await boardButton(title).innerText()).match(/\((\d+)\)/) || [])[1]) : NaN) // NaN: the board is not there yet
@@ -336,11 +339,12 @@ async (page) => {
 
       await check(size, `${room.name}: its doors, the cold storage room's link, and the scientists' cards`, async () => {
         await toDepartment(room)
-        const doors = boards().getByRole('region', { name: 'Doors' })
-        same(await doors.getByRole('link').allInnerTexts(), e.doors.map(r => r.name), 'the doors')
+        same(await doorList().getByRole('link').allInnerTexts(), e.doors.map(r => r.name), 'the doors')
+        expect((await boards().getByRole('list', { name: 'Doors', exact: true }).count()) === 0
+          && (await boards().getByRole('region', { name: 'Doors' }).count()) === 0, 'the boards still hold a list of doors of their own')
         for (const door of e.doors) {
           await toDepartment(room)
-          await boards().getByRole('region', { name: 'Doors' }).getByRole('link', { name: door.name, exact: true }).click()
+          await doorList().getByRole('link', { name: door.name, exact: true }).click()
           await until(() => path() === `/rooms/${door.id}`, () => `the door to ${door.name} led to ${where()}`)
         }
         await toDepartment(room)
@@ -431,7 +435,7 @@ async (page) => {
     await check(size, `the lab (${mud}): the door from linguistics opens the lab's own view and folds the terminal`, async () => {
       const home = departments.find(r => (r.department || r.id) === layout.rooms.find(l => l.id === LAB).department)
       await toDepartment(home)
-      await boards().getByRole('region', { name: 'Doors' }).getByRole('link', { name: 'Polysemy lab', exact: true }).click()
+      await doorList().getByRole('link', { name: 'Polysemy lab', exact: true }).click()
       await at(`/rooms/${LAB}?${OWN}`, "the door did not open the lab's own view", 20000)
       await reads()
       expect(await folded(), 'opened by a link, the lab did not fold the terminal')

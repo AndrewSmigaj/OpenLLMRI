@@ -203,6 +203,19 @@ async (page) => {
     else await page.getByText(`The ${room.name.toLowerCase()} is ${room.corridor ? 'a way through' : 'a place'} in the MUD, with no page in the app.`, { exact: true }).waitFor({ timeout: 25000 })
     await loaded()
   }
+  // A room's doors as its page lists them (ROOM-48): under the room's line, or on the page of a room
+  // without a screen; a room whose panels take the whole page has them in the menu its name opens in the bar
+  const doorLists = () => page.getByRole('list', { name: 'Doors', exact: true })
+  const doorList = async room => {
+    if (readsLens(room) && !(await doorLists().count())) await page.getByRole('button', { name: `${room.name}: its doors`, exact: true }).click()
+    await doorLists().first().waitFor({ timeout: 8000 })
+    return doorLists().first()
+  }
+  const takeDoor = async (room, door) => {
+    await (await doorList(room)).getByRole('link', { name: door.name, exact: true }).click()
+    await until(() => pathname() === `/rooms/${door.id}`, () => `the door from ${room.name} to ${door.name} led to ${pathname()}`, 10000)
+    await opened(door)
+  }
   const capturePicker = () => page.locator('label', { hasText: /^Capture/ }).first().locator('select')
   const lensPicker = () => page.locator('label', { hasText: /^Lens/ }).first().locator('select')
   const reads = async (session, lens) => {
@@ -275,7 +288,7 @@ async (page) => {
 
     // ---- Every room's page, from its address ----
     for (const room of layout.rooms) {
-      await check(size, `${room.name}: its page from its address (${mud}): its name, the bar on one line with nothing cut, the pickers ${readsLens(room) ? 'there' : 'away'}, the jobs button, the MUD's light, no role, nothing refused`, async () => {
+      await check(size, `${room.name}: its page from its address (${mud}): its name, the bar on one line with nothing cut, the pickers ${readsLens(room) ? 'there' : 'away'}, the jobs button, the MUD's light, no role, its doors as links, nothing refused`, async () => {
         const refusedBefore = refused.length
         place = room.name
         await page.goto(address(room))
@@ -299,6 +312,23 @@ async (page) => {
         expect(b.role === '', `the bar shows the role "${b.role}" with nobody logged in`)
         const jobs = await jobsLine()
         expect(b.jobs === jobs.text, `the jobs button reads "${b.jobs}"; the backend's jobs make it "${jobs.text}"`)
+        // its doors (ROOM-48): the layout's, in its order, each a link to that room's address with the capture and the lens carried along
+        const listed = await (await doorList(room)).getByRole('listitem').evaluateAll(items => items.map(li => {
+          const link = li.querySelector('a')
+          return { text: li.textContent.trim(), href: link ? link.getAttribute('href') : null }
+        }))
+        const doors = [...(room.id === layout.entrance ? [['outside (the front door)', null]] : []), ...beside(room.id).map(id => [byId[id].name, `/rooms/${id}`])]
+        expect(same(listed.map(d => [d.text, d.href && d.href.split('?')[0]]), doors),
+          `its doors read ${listed.map(d => `${d.text}${d.href ? '' : ' (no link)'}`).join(', ') || 'nothing'}; the layout's are ${doors.map(d => d[0]).join(', ')}`)
+        const carried = new URL(page.url()).searchParams
+        for (const door of listed.filter(d => d.href)) {
+          const query = new URLSearchParams(door.href.split('?')[1] || '')
+          expect(query.get('session') === carried.get('session') && query.get('lens') === carried.get('lens'), `the door to ${door.text} does not carry the capture and the lens: ${door.href}`)
+        }
+        if (readsLens(room)) {
+          await page.keyboard.press('Escape')
+          await until(async () => (await doorLists().count()) === 0, "the doors' menu did not close")
+        }
         const refusedHere = [...new Set(refused.slice(refusedBefore))]
         expect(!refusedHere.length, `refused: ${refusedHere.join(', ')}`)
       })
@@ -401,6 +431,8 @@ async (page) => {
         const doors = [...(room.id === layout.entrance ? ['outside (the front door)'] : []),
           ...layout.doors.flatMap(([a, b]) => (a === room.id ? [b] : b === room.id ? [a] : [])).map(id => byId[id].name)]
         expect(same(await under('Doors to'), doors), `${room.name}: the box lists the doors ${(await under('Doors to')).join(', ')}; the layout's are ${doors.join(', ')}`)
+        const linked = await box.locator('h3', { hasText: 'Doors to' }).locator('xpath=following-sibling::ul[1]/li/a').evaluateAll(links => links.map(a => a.getAttribute('href').split('?')[0]))
+        expect(same(linked, beside(room.id).map(id => `/rooms/${id}`)), `${room.name}: the box's doors are links to ${linked.join(', ') || 'nothing'}`)
         const here = peopleIn(room.id)
         const people = [...here.slice(0, LISTED).map(personLine).map(norm), ...(here.length > LISTED ? [`and ${here.length - LISTED} more; go in to read their cards`] : [])]
         await until(async () => same(await under('Who is here'), people), async () => `${room.name}: the box lists ${(await under('Who is here')).join(', ') || 'nobody'}; the roster places ${people.join(', ') || 'nobody'}`, 15000)
@@ -671,7 +703,7 @@ async (page) => {
         const now = await steady()
         const b = await bar(room.name)
         expect(b.role === 'Visitor', `the bar's role reads "${b.role}"`)
-        const pickers = now.filter(c => c.bar && /^(Capture|Lens|Choose)/.test(c.key))
+        const pickers = now.filter(c => c.bar && /^(Capture|Lens|Choose)/.test(c.key) && !/: its doors$/.test(c.key)) // the room's name is a button too
         expect(pickers.length === 2 && pickers.every(c => c.off), `the pickers: ${pickers.map(c => `${c.key.slice(0, 12)} ${c.off ? 'off' : 'on'}`).join(', ')}`)
         const was = Object.fromEntries(fresh[kind].filter(c => !c.bar).map(c => [c.key, c]))
         const is = Object.fromEntries(now.filter(c => !c.bar).map(c => [c.key, c]))
@@ -693,6 +725,28 @@ async (page) => {
         oneLine(await bar(room.name), size)
       })
     }
+
+    // by doors alone (ROOM-48): no map, no jump box, nothing typed
+    const lab = roomOf('lab')
+    await check(size, `a visitor goes from the ${hall.name.toLowerCase()} to the ${lab.name.toLowerCase()} and back by doors alone, the character following`, async () => {
+      place = 'by doors alone'
+      await fold()
+      await jumpTo(hall.id)
+      await until(() => pathname() === `/rooms/${hall.id}`, () => `the jump box led to ${pathname()}`, 10000)
+      await inRoom(hall.name)
+      const walked = [hall.name]
+      for (const [from, to] of [[hall.id, lab.id], [lab.id, hall.id]]) {
+        let here = from
+        for (const step of way(from, to)) {
+          await takeDoor(byId[here], byId[step])
+          await inRoom(byId[step].name)
+          walked.push(byId[step].name)
+          here = step
+        }
+      }
+      oneLine(await bar(hall.name), size)
+      notes.push(`${size.name} | by doors alone: ${walked.join(' > ')}`)
+    })
 
     await check(size, 'the guest leaves', async () => {
       await type('quit')

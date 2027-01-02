@@ -51,6 +51,8 @@ const serve = (studies: StudyEntry[] = STUDIES_REPLY) => {
 const boardsOf = () => screen.findByRole('navigation', { name: "The department's boards" })
 const board = async (name: string) => within(await boardsOf()).getByRole('region', { name, hidden: true })
 const open = (name: RegExp) => userEvent.click(screen.getByRole('button', { name }))
+// the room's own header: its name, what it is for and its doors
+const header = () => screen.getByRole('heading', { level: 1 }).closest('header') as HTMLElement
 
 describe("a department's page", () => {
   beforeEach(() => { serve() })
@@ -135,11 +137,15 @@ describe("a department's page", () => {
     await boardsOf()
   })
 
-  it("has doors to the department's own rooms", async () => {
+  it("lists all its doors under the room's line, and none among its boards (ROOM-48)", async () => {
     renderAt('/rooms/linguistics?session=s1&study=read_site')
-    const doors = within(await boardsOf()).getByRole('region', { name: 'Doors' })
+    const boards = await boardsOf()
+    expect(within(boards).queryByRole('region', { name: 'Doors' })).toBeNull()
+    expect(within(boards).queryByRole('list', { name: 'Doors' })).toBeNull()
+    const doors = within(header()).getByRole('list', { name: 'Doors' })
     expect(within(doors).getAllByRole('link').map(a => [a.textContent, a.getAttribute('href')])).toEqual([
-      ['Polysemy lab', '/rooms/polysemy_lab?session=s1'], ['Linguistics simulation room', '/rooms/linguistics_sim?session=s1']])
+      ['Department corridor', '/rooms/department_corridor?session=s1'], ['Polysemy lab', '/rooms/polysemy_lab?session=s1'],
+      ['Linguistics simulation room', '/rooms/linguistics_sim?session=s1']])
   })
 
   it('reopens a note from its link', async () => {
@@ -168,7 +174,8 @@ describe("a department's page", () => {
     }
     expect(within(boards).getByText('No studies yet.')).toBeTruthy()
     expect(screen.getByText('No study belongs to this department yet.')).toBeTruthy()
-    expect(within(boards).getByRole('link', { name: 'Discordant studies simulation room' })).toBeTruthy()
+    // its doors are where every room's are: under the room's line
+    expect(within(header()).getByRole('link', { name: 'Discordant studies simulation room' })).toBeTruthy()
   })
 })
 
