@@ -52,11 +52,11 @@ terminal's own line by.
 
 ## State
 
-Started on 2027-01-01. Done: the reading, the hall's line on the MUD and the hall's map (built out of the plan's order, right after the line: see the entry of 16:09). Also done: the list of sentences, the note above the 3-D picture, and doors: all five changes are built. Left: the whole run and the records.
+Closed on 2027-01-01, the day it started. All five changes are built, each with a test written first; every walk passed whole at both window sizes on commit `56435e9`; every room is pictured again; the records are written. Left for the retirement, as decided: dropping a left room's requests [APP-42].
 
 ## In flight
 
-Step 6, the whole run: every walk whole at both sizes on one commit, on a calm machine.
+Nothing. The next thing is Andrew's own walk (card L99).
 
 ## Checklist
 
@@ -67,9 +67,9 @@ Step 6, the whole run: every walk whole at both sizes on one commit, on a calm m
 - [x] 3. The note above the 3-D picture (L97.2)
 - [x] 4. The hall's map across the pane's full width (L98.1)
 - [x] 5. Doors as links on every room's page (L98.3)
-- [ ] 6. The whole run: every walk whole at both sizes on one commit; every room pictured
+- [x] 6. The whole run: every walk whole at both sizes on one commit; every room pictured
   again and looked at
-- [ ] 7. The records: the report, the route for Andrew's walk brought up to date, the
+- [x] 7. The records: the report, the route for Andrew's walk brought up to date, the
   documents, the pages
 
 ## Entries
@@ -399,3 +399,112 @@ was changed.
 Not tested here, left for the whole run: every other line of every walk with the header one
 row taller (about 20 pixels on every page that has a header); the doors' menu by keyboard
 alone; a window narrower than 1280.
+
+### 2027-01-01 16:53 PST: step 5 committed and pushed; step 6, the whole run: the check decision
+
+`56435e9` (doors) is on `origin/main`, after the static gate passed.
+
+**Check decision for step 6: `e2e (every walk whole at both sizes on one commit)`, with the
+app's types, lint, unit suite and build; `capture (every room again)`.**
+
+- The commit is `56435e9`. The types, the lint and the unit suite ran on its files right
+  before it (clean; 797 tests in 73 files): they are not run again unless a file changes.
+  The build is run.
+- The seven walks, each whole, at 1600 by 900 and at 1280 by 800, the MUD up: the
+  institute, the departments, the simulation rooms, the library, the descriptions, the
+  lens workshop, the observatory. A failed line is looked up in the browser's log first,
+  then run alone, then timed; a walk's wait is changed only to follow the page's own state.
+  If a file of the app must change, the walks that read it are run whole again and the
+  commit named.
+- Every room pictured again at both sizes by the tour's script, and every picture looked
+  at, before any goes on a page.
+- The machine: checked before each whole walk (its own load, and Windows' free memory,
+  paging and drive queue). At 16:52 it was not calm: load 9, Windows paging about 100
+  thousand pages a second, and another session's timed measurement waiting. The walks
+  wait for it.
+
+### 2027-01-01 17:20 PST: step 7, the records: the check decision (written while the last walk runs)
+
+**Check decision: `none (documents)`.** What stands in for a test: the near-quote scan over
+every file changed, the pages' own check (`docs/pages/check.py`), each page built and read
+as printed before it is sent, and only pictures that were looked at on a page.
+
+The documents are begun while the observatory's walk runs, since what they say of the five
+changes does not wait on it; the report's table of the whole run is written when it is done.
+
+### 2027-01-01 17:42 PST: step 6, the whole run (the walks and the pictures taken)
+
+On commit `56435e9`, the backend without the model, the MUD up. Before each whole walk the
+machine was checked (this machine's load, the shared queue, and the Windows side's free
+memory and disk queue); the browser's runs were held in the shared queue as heavy work.
+
+- **The build** passed (the script is 3,080 kB). Types, lint and the unit suite (797 tests
+  in 73 files) ran on these files right before the commit and no file has changed since.
+- **The seven walks, whole, at 1600 by 900 and at 1280 by 800:**
+
+  | Walk | 1600 by 900 | 1280 by 800 |
+  |---|---|---|
+  | The institute | 63 of 63 (2.3 min) | 63 of 63 (1.6 min) |
+  | The departments | 38 of 38 (1.9 min) | 38 of 38 (1.8 min) |
+  | The simulation rooms | 24 of 24 (0.6 min) | 24 of 24 (0.7 min) |
+  | The library | 18 of 18 (0.8 min) | 18 of 18 (0.8 min) |
+  | The descriptions | 31 of 31 (1.6 min) | 31 of 31 (1.6 min) |
+  | The lens workshop | 51 of 51 (3.7 min) | 53 of 53 (3.3 min) |
+  | The observatory | 68 of 68 (8.5 min) | 68 of 68 (7.6 min) |
+
+  No line failed and none was left out. (The helper that counts a walk's lines set one of
+  the workshop's aside because its name holds the words "not run"; the line itself is ok.)
+- **Requests refused:** only the ones the walks ask for on purpose, as in the walk of the
+  whole app: the simulation rooms' three unknown names; in the workshop a lens without an
+  axes analysis (404), the validation the walk itself breaks (its 500 is the walk's own
+  reply: asked again afterwards the backend answered 200 and its log holds no 500), and four
+  that a lens of designed values refuses by its kind (400).
+- **The browser's log for the run:** no network failure; every error line is the browser's
+  own line for a refused request (those above, and the lens name that does not exist,
+  which the observatory's walk asks for on purpose).
+- **Measured by the walks:** the hall's map at 1600 by 900 is 1,248 by 763 pixels, a name
+  13.2 pixels tall, the pane scrolling 438 pixels; at 1280 by 800, 928 by 568, 9.8 pixels,
+  scrolling 318 (the pane scrolls about 20 pixels further than in step 4, the header being
+  a row taller with its doors). The note: 344 pixels of room at 1600 (its start shows), 24
+  at 1280 (nothing shows).
+- **Every room pictured again** by the tour's script: 56 pictures in `screens/new-app/tour/`
+  (23 rooms at both sizes, the library twice, the two old pages), none marked as not
+  reaching its state.
+
+### 2027-01-01 17:46 PST: step 6, the pictures looked at (done)
+
+- **Looked at:** the 46 pictures of rooms that go on the pictures page: the 23 at 1280 by
+  800 each at full size; the 23 at 1600 by 900 four to a sheet at half size, and the
+  entrance hall at 1600 also at full size. Every page with a header has its doors on one
+  row under its line (the department corridor's eight fit at 1280); the observatory, the
+  lens workshop and the polysemy lab show the mark beside their name in the bar; at 1600
+  the 3-D line ends with the note's start, at 1280 with nothing; nothing is cut or lies
+  over anything else.
+- **Also looked at, for the page:** the list on the lens built on part of its capture at
+  both sizes ("479 of 6505" on one line), the bar's menu open, the hall's box, three
+  "before" pictures, and five strips of the 3-D line (before and now at both widths, and
+  all of the note with the view filling the room).
+- **Not looked at:** the library's two pictures as it opens (they stay on this computer:
+  the shelf names the authors of the papers written here); the eight pictures of the old
+  pages, which these changes do not touch and which are not sent again.
+- **A particular of the look (Claude's):** the check decision said every picture looked at;
+  the 1600 pictures were looked at on sheets at half size, where a layout fault shows and
+  small text is not read. The walks read the text at both sizes.
+
+### 2027-01-01 17:46 PST: step 7, the records
+
+- The report: `docs/testing/reports/walk-cards.md` (each change before and after, the
+  whole run, what was not tested, twelve particulars of Claude's, three suggestions).
+- The route for Andrew's walk: the four rows that said what was coming now say what is
+  there, each marked "Changed", in `docs/testing/reports/new-app-step-12.md` and on the
+  pictures page; the page has a new section with each change before and after, and every
+  room's picture taken again.
+- The design (`docs/design/design.md`): the five changes read as built; the card for his
+  own walk (L99) says so; the decision log has the particulars settled while building. The
+  requirements: ROOM-46, ROOM-47, ROOM-48, APP-40 and APP-41 are built; APP-42 waits for
+  the retirement. The roadmap (`docs/architecture/plan.md`) and `docs/RECOMMENDATIONS.md`.
+- Checks: the near-quote scan over every changed file (known hits only, after two lines
+  of mine were reworded); the pages' own check (its 25 known older lines and no other).
+- The pages, sent after a list of each one's files: the pictures page (its new section,
+  the route's four rows, 46 room pictures and 11 new ones; the other sections' pictures
+  left as they were), the design page and the plan page.

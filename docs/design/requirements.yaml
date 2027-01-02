@@ -2529,7 +2529,7 @@ requirements:
     With nothing picked, the observatory's list of sentences holds the lens's own sentences, with
     the capture's count beside when the two differ, as "100 of 499".
   status: decided
-  built: no
+  built: yes
   dates: [2027-01-01]
   source: L97.1 (his answer)
   from: []
@@ -2540,7 +2540,7 @@ requirements:
     above the 3-D picture shows whole when it fits, else only its start (the layers drawn), else
     not at all.
   status: decided
-  built: no
+  built: yes
   dates: [2027-01-01]
   source: L97.2 (his answer)
   from: []
@@ -5137,7 +5137,7 @@ requirements:
     can be read, and the pane scrolls when the building does not fit. It replaces the earlier
     rule that the whole building shows without scrolling (ROOM-28).
   status: decided
-  built: no
+  built: yes
   dates: [2027-01-01]
   source: L98.1 (his answer)
   from: []
@@ -5148,7 +5148,7 @@ requirements:
     is also a text world, that the terminal below walks the same rooms, and how to look around
     as a guest.
   status: decided
-  built: no
+  built: yes
   dates: [2027-01-01]
   source: L98.2 (his answer)
   from: []
@@ -5159,7 +5159,7 @@ requirements:
     observatory, the lens workshop and the polysemy lab, which give their whole screen to the
     work, have theirs in a small menu on the room's name in the bar.
   status: decided
-  built: no
+  built: yes
   dates: [2027-01-01]
   source: L98.3 (his answer)
   from: []

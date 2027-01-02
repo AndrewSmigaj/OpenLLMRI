@@ -765,10 +765,10 @@ The rooms in walking order, with two or three things to try in each. Every room 
 in the same order in the first section of the page "New app pictures". How long the walk
 takes has not been measured.
 
-**Before the walk.** The five changes approved on 2027-01-01 (cards L97 and L98) are not
-built yet. They change the entrance hall, the observatory and the doors on every room's
-page, and the rows below mark where. The route is brought up to date when they are built;
-Claude recommends walking after that.
+**Before the walk.** The five changes approved on 2027-01-01 (the walk's two cards, L97 and
+L98) were built the same day (`docs/testing/reports/walk-cards.md`). They change the entrance
+hall, the observatory and the doors on every room's page; the rows below say where, each
+marked "Changed". Every scripted walk was run whole on the built code at both window sizes.
 
 **To start.** The app is at `http://localhost:5173`, with the backend running without the
 model and the MUD up. "Institute" in the bar opens the entrance hall. There are three ways
@@ -786,15 +786,15 @@ Four buttons start calls on the Claude subscription, and the walks never pressed
 
 | # | Room | Try |
 |---|---|---|
-| 1 | Entrance hall | Click a room on the map: the box on the right says what it is for, where its doors lead and who is in it. "Go in", or a double click, opens its page. The greeter's card is under "In the hall". *Coming: the map across the full width, and one line on what the MUD is.* |
+| 1 | Entrance hall | Click a room on the map: the box on the right says what it is for, where its doors lead and who is in it. "Go in", or a double click, opens its page. The greeter's card is under "In the hall". The map is drawn across the pane's width, and the pane scrolls to the rest of the building; one line above it says what the MUD is. The hall's own doors are under its line at the top, and a chosen room's doors in the box are links. *Changed on 2027-01-01.* |
 | 2 to 4 | Public simulation rooms 1 to 3 | Choose a set: its sheet, and its scenarios. Choose a scenario: its file as the agent meets it, and the two lines to type. Choose a run: its counts; narrow its results to the wrong ones and pick one to read the model's analysis text. In the terminal, `scenarios` lists the same sets. |
 | 5 | Library | Choose a section on the left. Search for a name or a word. Open a piece: its card, its digest, and for a paper held here its reader. In the terminal, `sections`, `read` and `find` walk the same shelf, and the page follows. |
-| 6, 7, 12, 13 | Lounge, central corridor, scaffold studio, department corridor | Rooms with no screen: the page shows the description and a link back to the map. *Coming: their doors, as links.* |
-| 8 | Observatory | With the tank capture and the lens `tank-k5-n15` in the bar: click a node in the Clusters chart, then a flow; Details and Members follow. Change the layers in view (7, 13, all) and step along the strip of layers. Turn the 3-D view and rest the pointer on a ring. Light a pipeline from its chip. Colour by another axis. *Coming: the list of sentences with nothing picked, and the note above the 3-D picture.* |
+| 6, 7, 12, 13 | Lounge, central corridor, scaffold studio, department corridor | Rooms with no screen: the page shows the description, the room's doors as links, and a link back to the map. From any of them the building can be walked by doors alone. *Changed on 2027-01-01.* |
+| 8 | Observatory | With the tank capture and the lens `tank-k5-n15` in the bar: click a node in the Clusters chart, then a flow; Details and Members follow. Change the layers in view (7, 13, all) and step along the strip of layers. Turn the 3-D view and rest the pointer on a ring. Light a pipeline from its chip. Colour by another axis. With nothing picked, Members lists the lens's own sentences: on a lens built on part of its capture (the agent run's `friend-foe-t1`) the count reads "479 of 6505". The note at the end of the 3-D line shows whole, or only its start, or not at all; fill the room with the 3-D view to read it whole. The room's name in the bar opens its doors. *Changed on 2027-01-01.* |
 | 9 | Lens workshop | Choose a lens in the list: its bench opens, with Layers at a glance, Validation, k per layer and versions, Tune, Axes and Report. Tick several lenses and compare them. Open "New lens" and its Advanced part; a one-layer preview is a small job and safe to press. |
 | 10 | Studies room | Filter by status, search, and choose a study: its question, sets, captures, lenses, findings and ledger. A note opens in place. A capture's link lands in the lens workshop and a lens's in the observatory, each already chosen. |
 | 11 | Meeting room | A placeholder until the scientists' meetings. |
-| 14, 17, 20 | Linguistics, general mechanistic interpretability, alignment | Read a scientist's card under "Working here". Open each board: open questions, findings proposed, recent results. A finding opens its study with its ledger line marked. The doors lead to the department's own rooms. *Coming: every door, the corridor's included.* |
+| 14, 17, 20 | Linguistics, general mechanistic interpretability, alignment | Read a scientist's card under "Working here". Open each board: open questions, findings proposed, recent results. A finding opens its study with its ledger line marked. Its doors are under the room's line at the top: every door, the corridor's included. *Changed on 2027-01-01.* |
 | 15 | Polysemy lab | The observatory's screen on the lab's own capture: the capture picker is greyed and its hint says why; the lens picker is free. As a visitor, walk in from linguistics in the terminal: the lab's view opens. |
 | 16, 18, 21, 23 | The departments' simulation rooms | The same shelf as the public rooms, with the sets and runs the department's studies use first and marked with their study (mechanistic interpretability, alignment). Linguistics and Discordant studies say that none is used yet. |
 | 19 | Cold storage room | Search for a scientist or a view. The cards stand by department, then the guests. |

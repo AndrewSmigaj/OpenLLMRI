@@ -2170,3 +2170,21 @@ for his own walk (`docs/testing/reports/new-app-step-12.md`).
 - a line in the `/app` skill for a study's note, which has a route and no skill line;
 - the cold reader driving the app in a browser, not reading pictures, if a reader is asked
   for again: it would judge what moves, at several times the cost.
+
+## 2027-01-01 — the walk's five approved changes, built
+
+Built to the plan `docs/plans/walk-cards.md` (report `docs/testing/reports/walk-cards.md`): the
+entrance hall's line on the MUD and its map across the pane's width, the observatory's list
+of the lens's own sentences and its 3-D note that gives way whole, and doors as links on
+every room's page. Every walk then passed whole at both window sizes on one commit.
+
+Suggestions, none built:
+
+- the doors' menu walked by keyboard alone, as one more line of the institute's walk;
+- the list's two counts with a thousands mark ("479 of 6,505"); the part that prints them
+  is shared with the old Layers page, so it waits for the retirement;
+- the whole note above the 3-D picture read in a walk, by filling the room with the 3-D
+  view in the note's own line;
+- the MUD's server checked for a closed database connection before a walk's first guest
+  line, so that a walk says "the MUD lost its database connection" and not that a guest was
+  not let in (the cause met on 2027-01-01, after the machine ran short of memory).

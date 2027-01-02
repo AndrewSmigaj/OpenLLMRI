@@ -110,11 +110,12 @@ two or three things to try in each. It is the first section of the page "New app
 above the pictures, and the last part of `docs/testing/reports/new-app-step-12.md`. How long
 it takes has not been measured.
 
-The five changes you approved on 2027-01-01 are not built yet: the map across the full
+The five changes you approved on 2027-01-01 were built that day: the map across the full
 width, the line on what the MUD is, doors as links, the list of sentences, and the note above
-the 3-D picture. Claude recommends walking after they are built, so that you see the app as
-you approved it. Whichever you choose, the old Layers and Build pages are not removed before
-your yes on their deletion list.
+the 3-D picture. Every scripted walk was run whole on them at both window sizes, and the
+route marks each place as "Changed". So the first choice below now means: the app is ready
+for your walk whenever you like. Whichever you choose, the old Layers and Build pages are not
+removed before your yes on their deletion list.
 
 Status: waiting for a decision [APP-39, ORDER-6].
 
@@ -1129,7 +1130,7 @@ handed the floor plan to Claude, to decide and to adjust as rooms are built; Cla
 as it is, and made the hall's map fit the window, so the whole building shows without scrolling
 [ROOM-28]. On 2027-01-01 Andrew decided otherwise for the map's size: it is drawn across the
 pane's full width, so that the rooms' names can be read, and the pane scrolls when the
-building does not fit [ROOM-46]; changed (approved, 2027-01-01), not built yet. A gap in a wall is a door; the dotted strips are corridors; COLD STOR. is the cold
+building does not fit [ROOM-46]; changed (approved, 2027-01-01), built that day. A gap in a wall is a door; the dotted strips are corridors; COLD STOR. is the cold
 storage room:
 
 ```
@@ -1182,14 +1183,17 @@ storage room:
 - **rooms, not tools, and no hallways turned into rooms** [ROOM-26].
 
 **Decided on 2027-01-01, from the walk of the whole app** (cards L97 and L98). Each is changed
-(approved, 2027-01-01) and not built yet; the plan is `docs/plans/walk-cards.md`:
+(approved, 2027-01-01) and was built that day; the plan is `docs/plans/walk-cards.md`:
 
 - the entrance hall says once what the MUD is, in one line above the map: that the institute
   is also a text world, that the terminal below walks the same rooms, and how to look around
   as a guest [ROOM-47];
 - every room's page lists all its doors as links, the rooms without a page included. The
   observatory, the lens workshop and the polysemy lab, which give their whole screen to the
-  work, have theirs in a small menu on the room's name in the bar [ROOM-48].
+  work, have theirs in a small menu on the room's name in the bar [ROOM-48]. On a page with
+  a header the list is under the room's line; a room without a screen has it after its
+  line; the box beside the hall's map lists a chosen room's doors as links too. A department's
+  own list of its rooms gave way to it [ROOM-48].
 
 The earlier passes are kept in the decision log: Claude's first map on three floors (2026-10-20),
 and four drafts with suggested rooms (2026-10-24), which Andrew turned down as convoluted.
@@ -1321,10 +1325,10 @@ proposal, Andrew's timing) [MUD-34, MUD-39]:
   is no layout for a phone.
 - With nothing picked, the observatory's list of sentences holds the lens's own sentences, with
   the capture's count beside when the two differ, as "100 of 499" (Andrew, 2027-01-01, L97.1;
-  approved, not built yet) [APP-40].
+  changed (approved, 2027-01-01), built that day) [APP-40].
 - A note with no room on its line is left out whole, never cut to a few letters: the note
   above the 3-D picture shows whole when it fits, else only its start, else not at all
-  (Andrew, 2027-01-01, L97.2; approved, not built yet) [APP-41].
+  (Andrew, 2027-01-01, L97.2; changed (approved, 2027-01-01), built that day) [APP-41].
 - A room that is left drops the requests it still has out, so that the next room does not
   wait behind them; built in a step of its own with the retirement of the old pages (Andrew,
   2027-01-01, L97.3) [APP-42].
@@ -2668,6 +2672,15 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2027-01-01:** the five changes from the walk's two cards are built, each with a test
+  written first and pictured before and after: the entrance hall's line on what the MUD is
+  [ROOM-47] and its map across the pane's full width [ROOM-46]; the observatory's list of
+  sentences holding the lens's own, with the capture's count beside [APP-40]; the note above
+  the 3-D picture shown whole, or only its start, or not at all [APP-41]; and every room's
+  page listing its doors as links, with a menu on the room's name in the bar for the three
+  rooms that keep no header [ROOM-48]. A department's own list of doors is removed, as
+  planned. Every walk was then run whole at both window sizes on one commit. A left room's
+  requests still go with the retirement [APP-42].
 - **2027-01-01:** Andrew's answers on the walk's two cards written in (L97, L98), every part
   as recommended. Five parts change the app and are approved, not built yet: the entrance
   hall's map across the pane's full width [ROOM-46], one line there on what the MUD is
@@ -3516,6 +3529,13 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     own (`docs/plans/walk-cards.md`) and are built before his walk. Where each list of doors
     stands on a page, and that a department's own list gives way to it, are particulars of
     that plan [ROOM-48].
+  - Claude's own, from building them the same day (`docs/walk-cards.md`): the list of
+    sentences keeps the heading "Sentences", since a longer one pushed the count onto two
+    lines [APP-40]; the hall's map brings a room chosen by the address into view, since the
+    building may not fit its pane [ROOM-46]; a door carries the capture and the lens chosen,
+    has a dot in its room's colour before it and the room's one sentence as its hint, the
+    mark on a room's name in the bar is drawn, and the bar's menu closes when a door is
+    taken [ROOM-48].
   - Claude's own, put to him as a card (L99): when he walks the app himself, with the route
     ready [APP-39, ORDER-6].
   - open: L99 and the standing last question (L25).

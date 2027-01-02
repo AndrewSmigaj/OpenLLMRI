@@ -263,11 +263,11 @@ the names on the entrance hall's map, one line that says what the MUD is, and do
 on every room's page. All seven walks were run again on the mended code at both window sizes.
 
 **He answered both cards on 2027-01-01, every part as recommended.** Five parts are changes
-to the app, approved and not yet built: the entrance hall's map drawn across the pane's full
+to the app, approved and built on 2027-01-01: the entrance hall's map drawn across the pane's full
 width [ROOM-46], one line there that says what the MUD is [ROOM-47], every room's page
 listing its doors as links [ROOM-48], the observatory's list of sentences holding the lens's
 own [APP-40], and the note above the 3-D picture shown whole or not at all [APP-41]. They
-have [a small plan of their own](plan.md#walk-cards) and are built before his walk. The
+had [a small plan of their own](plan.md#walk-cards) and were built before his walk. The
 sixth, a left room's requests, goes with the retirement [APP-42]. The step's records are
 written: its report ends with what was not tested and a route for his walk, which is also
 the first section of the page "New app pictures", and the register of known problems was
@@ -378,7 +378,7 @@ the app (L99) and the standing last question (L25).
 
 Answered on 2027-01-01, in the cards' forms, every part as recommended: the two cards the
 walk raised (L97, L98). Five parts are [changes to the app](plan.md#walk-cards), approved and
-not yet built; a left room's requests go with the retirement [APP-42].
+built the same day; a left room's requests go with the retirement [APP-42].
 
 Answered on 2026-12-31, in the cards' forms, each as recommended:
 [the walk of the whole app](plan.md#step-12) goes ahead as planned (L94); the small faults
@@ -2009,16 +2009,18 @@ meeting room, the rooms' texts, the vocabulary set's capture.
 
 ### The five changes approved on the walk's cards: the plan {#walk-cards}
 
-Planned on 2027-01-01; nothing is built. The changes themselves are approved: Andrew answered
-the walk's two cards (L97, L98) that day, every part as recommended. The full plan is
-`docs/plans/walk-cards.md`.
+Planned and built on 2027-01-01: all five changes, each checked at both window sizes, and
+every walk then run whole on one commit. The changes were approved that day: Andrew answered
+the walk's two cards (L97, L98), every part as recommended. The full plan is
+`docs/plans/walk-cards.md`, its run log `docs/walk-cards.md` and its report
+`docs/testing/reports/walk-cards.md`.
 
 **What it is for.** The walk mended the small faults it found and put what was more than a
 small mend to Andrew. Five of his six answers change what a screen shows. They are built
 before his own walk, so that he walks the app as he approved it. The sixth, dropping a left
 room's requests, goes with the retirement, as he chose [APP-42].
 
-| Change | Now | Becomes |
+| Change | Before | Built |
 |---|---|---|
 | The entrance hall says what the MUD is [ROOM-47] | no page says it | one line above the map: the institute is also a text world, the terminal below walks the same rooms, and `connect guest` looks around |
 | The hall's map [ROOM-46] | fits the height above the terminal; a room's name is 5.6 pixels tall at 1280 by 800 | drawn across the pane's full width; the pane scrolls to the rest of the building |
@@ -2632,6 +2634,12 @@ The plan's own decisions, by date. The design's decisions are in its
   (`docs/plans/walk-cards.md`), nothing built; a left room's requests with the retirement.
   The register of known problems gone through row by row, and a card for his own walk (L99)
   [ROOM-46, ROOM-47, ROOM-48, APP-40, APP-41, APP-42].
+- **2027-01-01:** the five changes from the walk's two cards built and walked
+  (`docs/plans/walk-cards.md`, report `docs/testing/reports/walk-cards.md`): the hall's line
+  on the MUD and its map across the pane's width, the observatory's list of the lens's own
+  sentences and its 3-D note that gives way whole, and doors as links on every room's page.
+  Tests first; every walk whole at both window sizes on one commit; the route for his walk
+  brought up to date [ROOM-46, ROOM-47, ROOM-48, APP-40, APP-41].
 - **2027-01-01:** the walk's cold reader ran (one agent on Opus, once, from 46 pictures):
   48 points, a verdict on each, five small faults mended with tests first, and three
   questions put to Andrew on one card (L98). Critic log
