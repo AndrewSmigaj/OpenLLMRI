@@ -101,6 +101,64 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
+### L100. Shall slice 2, capture and jobs, be built as planned? [Open]
+
+Slice 2 is next on the roadmap. Its parts were decided in October: every capture records how
+it was made; captures and agent runs become background jobs, one at a time, so the app keeps
+answering while one runs; sentence sets can keep more token positions; an agent run's items
+show what the agent saw on that tick. The plan is `docs/plans/slice-2.md`; the roadmap page
+has its summary under "Slice 2, capture and jobs: the plan".
+
+One thing shapes it. The model needs 14.3 GB of the graphics card's 16, and other programs
+have held about 3 GB of the card since 2026-12-26, so the model cannot be loaded now. The plan
+therefore builds and tests everything against a stand-in for the model, and gathers the
+checks that need the real model into one sitting of about half an hour, run only when you say
+the card is free. If you say so then, the vocabulary capture (about twenty minutes more, not
+measured) runs in that sitting as the first real job.
+
+The plan lists eight choices of mine for your look, and what it will not test.
+
+Status: waiting for a decision [ORDER-7, DATA-8, DATA-10].
+
+- ( ) Go ahead as planned: build without the model, the checks with the model in one sitting on my word (recommended)
+- ( ) Go ahead with a smaller first part: the record, the writer and the jobs; more positions planned after the sitting
+- ( ) Wait: build nothing until the graphics card is free
+- ( ) Other
+
+### L101. The MUD's address in the app: build it now, or when a MUD is hosted elsewhere? [Open]
+
+In October you decided that the MUD's address is entered in the app and checked with the MUD
+before it is saved, with this slice. Reading the code again, an address alone does not make a
+MUD on another machine usable: the agent also needs its account on that MUD, and that MUD
+needs the backend's address for the commands that ask the backend to start a run. Those two
+belong to hosting, which is later on the roadmap. My suggestion is to build the address then,
+with the other two, so the three are designed together. Nothing else in slice 2 depends on it.
+
+Status: waiting for a decision [MUD-19, MUD-20].
+
+- ( ) With hosting, later (recommended)
+- ( ) Now, as decided in October; where it sits on the screen is shown to me with pictures before it is built
+- ( ) Other
+
+### L102. May the leftovers be removed, with six more pictures on the list? [Open]
+
+The list you approved in October was checked again, item by item; the plan has the table
+with a verdict for each. It holds: a health check that reports on a retired service; seven
+functions in the app that nothing calls, and one unused type; one sentence of the
+session-start reminder, about a route retired in October; the word "basin" in two of the
+README's picture captions; and 13 pictures in `docs/images/` that nothing in the repo names.
+
+New on the list: the README's six pictures of the old Layers and Build pages, unused since the
+README shows the rooms. Every removed picture stays in git's history. The test lens
+`lab-k4-n15` is in the lake, so it goes by your own line, with the eighteen throwaway lenses.
+
+Status: waiting for a decision [DATA-13].
+
+- ( ) Yes, remove them all, the six pictures included (recommended)
+- ( ) Yes, but keep all nineteen pictures
+- ( ) No, leave everything as it is
+- ( ) Other
+
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -2662,6 +2720,11 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2027-01-02:** slice 2, capture and jobs, is planned (`docs/plans/slice-2.md`); nothing is
+  built. Three questions put to Andrew: whether it is built as planned, without the model, with
+  one sitting for the checks that need it (L100); whether the MUD's address is built now or with
+  hosting (L101); and the leftovers' list, with six more pictures on it (L102)
+  [ORDER-7, DATA-13, MUD-19].
 - **2027-01-01:** the old Layers and Build pages are retired, the new app's last step
   (`docs/plans/new-app-step-13.md`). Andrew had it planned and carried out without the plan
   shown to him first, and walks the whole app afterwards; that answers the card on his own

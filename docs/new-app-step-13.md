@@ -464,3 +464,5 @@ looked at, and each caption read against its picture.
   pictures page opens with the route as before, then a new section on the retirement (the bar,
   where the app opens, an axis shown from the lab); its pictures of the rooms are the ones
   taken after the retirement.
+- **Committed and pushed** as `822139e`. The pages as sent: the design page v `1798866656-9393`, the
+  roadmap v `1798866659-8c04`, the pictures page v `1798866751-9e89`.

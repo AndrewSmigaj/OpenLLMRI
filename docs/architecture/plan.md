@@ -274,6 +274,12 @@ the first section of the page "New app pictures", and the register of known prob
 gone through row by row. His walk had its card (L99), which he answered later that day
 [APP-39].
 
+**Slice 2, capture and jobs, is planned (2027-01-02); nothing is built.**
+[Its plan](plan.md#slice-2) is the first of the slices after the new app [ORDER-7]. Everything
+in it is built and tested without the model, since the graphics card has had no room for the
+model since 2026-12-26, and the checks that need the model are gathered into one sitting, run
+on Andrew's word. Three cards wait for him on the design page (L100 to L102).
+
 **The old pages are retired (2027-01-01),** the new app's step 13 and its last, by
 [its plan](plan.md#step-13). Andrew had the step planned and carried out without the plan or
 its list of what goes shown to him first; he walks the whole app afterwards, with other
@@ -358,7 +364,7 @@ the vocabulary set (L50) [ORDER-21].
 | 1 | Finish the work that needs no model | done 2026-10-20: attention's test, and the four re-scores written up |
 | 2 | The two documents | done; Andrew's review through the boxes goes on alongside the new app (L38.1) |
 | 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 to 5 done by 2026-10-29: the floor plan and its map, the shell, the MUD's rooms, the AI scientists, the studies room; step 6, the observatory, built 2026-12-20 and kept as built 2026-12-21, with two approved changes and Claude's picks from the critics' suggestions to build; beside it the labelling of the demonstration lenses, starting with a vocabulary run; step 7, the lens workshop: the room and the layers at a glance built and walked 2026-12-27, the new kinds of lens built the same day in the backend and in the room's form, their skill's lines written and their first lenses built on the whole tank capture on 2026-12-28; the plan closed with its report that day (the throwaway lenses' removal waits for Andrew's own hand); the two new lens sources (a mass-mean lens with one axis per value, L68, and a lens made by logistic regression) planned on 2026-12-28 and approved the same day (L71, L72) and built; steps 8 to 13 (the departments, the simulation rooms, the library, the descriptions, the whole app's walk and the old pages' retirement) done by 2027-01-01. What is left of it is Andrew's own walk |
-| 4 | Slice 2, capture and jobs | needs the GPU |
+| 4 | Slice 2, capture and jobs | planned 2027-01-02, nothing built ([its plan](plan.md#slice-2)): built without the model, with one sitting on the GPU for the checks that need it |
 | 5 | Slice 3, the builder for sentence sets and scenarios | |
 | 6 | Slice 4, agents in scenarios | |
 | 7 | Slice 5, time on sentence runs | |
@@ -383,7 +389,11 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-Open on [the design page](design.md#decisions-needed): the standing last question (L25).
+Open on [the design page](design.md#decisions-needed): three cards on
+[slice 2's plan](plan.md#slice-2), and the standing last question (L25). L100 asks whether the
+slice is built as planned, without the model, with one sitting for the checks that need it; L101
+whether the MUD's address is built now or with hosting; L102 whether the leftovers go, with six
+more pictures on the list.
 
 Answered on 2027-01-01, in chat: the card for Andrew's own walk of the app (L99). He walks it
 at a time of his own, with other finished work, and had the old pages retired meanwhile without
@@ -2141,6 +2151,65 @@ agent's run (the model stays unloaded); windows smaller than 1280 by 800 [APP-39
 that start analysts; the built app served as files (the build is made and measured, not
 walked).
 
+### Slice 2, capture and jobs: the plan {#slice-2}
+
+Planned on 2027-01-02; nothing built. It waits for Andrew's answers to three cards (L100, L101,
+L102). The full plan is `docs/plans/slice-2.md`; it replaces the October draft
+(`docs/scratchpad/slice_2_plan.md`), whose facts were read again at the source.
+
+**What it is for** [ORDER-7]. Its parts were decided on 2026-10-11: every capture records how it
+was made and the tokens of every pass [DATA-10]; captures, agent runs and generation run as jobs,
+one at a time, inside the backend [DATA-8]; sentence sets capture more positions [DATA-7]; an
+agent run's items keep the tick's observation as their text [DATA-9]; the leftovers go
+[DATA-13]. The builder follows it, since it captures each new set as a job [ORDER-8].
+
+**As things stand.** A sentence capture holds the whole server until it ends. Nothing stops one
+from starting beside an agent run, and the two share one set of hooks. A capture records neither
+its decoding settings nor the tokens it ran on. A capture that is cut off never says so on disk.
+The writer reads each file back and writes it again at every flush, which the 3,000-word
+vocabulary set would be the first to feel.
+
+**The graphics card.** The model takes 14.3 GB of the card's 16, and other programs have held
+about 3 GB of it since 2026-12-26. So the plan builds and tests everything against a stand-in
+for the model (steps 0 to 8), and gathers the checks that need the real model into one sitting,
+on Andrew's word (step 9): a capture equal to the parity reference bit for bit, a pass run again
+from its stored tokens, the server answering within a second during a capture, cancel and
+resume. If he says so then, the vocabulary capture runs in that sitting as the first real job.
+
+**The steps.**
+0. Reading and design: the recipe's fields, the file of token ids, how a place is named.
+1. What a capture records [DATA-10].
+2. The writer: parts while writing, one file when done.
+3. The GPU lane, and the sentence capture as a job [DATA-8].
+4. Agent runs and generation as jobs; what an agent item keeps as its text [DATA-8, DATA-9].
+5. More positions: named places in the message, every position (opt-in, its size said first),
+   places in the generated text [DATA-7].
+6. The app: capture jobs beside the lens jobs; the capture list following a finished capture; a
+   capture's places in the lens workshop's form; the observation in the observatory's member
+   list, with the conversation behind one click.
+7. The leftovers [DATA-13].
+8. Skills and documents.
+9. The sitting, with the model.
+10. Where the signal is: the tank calibration set at every position, and a map of positions by
+    layers [LENS-30].
+11. The report and the records.
+
+**Claude's choices, for Andrew's look:** the parts are streamed into the one file readers know,
+so no reader changes; a job's kind says whether it runs as a worker or inside the backend, under
+the one scheduler [ARCH-2]; a second agent run is still refused, and a sentence capture queues
+behind a run; a capture asked of a backend without the model is refused at once [ARCH-13]; an
+every-position capture is read by a place counted from the target word or from the message's
+end; older captures are not rewritten; the app's package upgrades, which the register placed
+with this slice, become a small plan of their own.
+
+**The cards.** L100: whether it is built as planned. L101: the MUD's address in the app
+[MUD-19], now or with hosting [MUD-20]; an address alone does not make a MUD on another machine
+usable, since the agent needs its account there and that MUD needs the backend's address. L102:
+the leftovers, with six more pictures on the list.
+
+**Not in it:** a capture form in the app (slice 3); time on sentence runs (slice 5);
+interventions (slice 8); windows smaller than 1280 by 800 [APP-39].
+
 ### Then {#then}
 
 Each is planned in detail here when it is reached [DOC-9].
@@ -2152,8 +2221,8 @@ Each is planned in detail here when it is reached [DOC-9].
     clusters, as the conceptual exploration does. Where it sits in the order is Andrew's to
     say.
 - **Slice 2, capture and jobs** [ORDER-7]. It comes before the builder, which captures each new set
-  as a background job. Its draft plan is `docs/scratchpad/slice_2_plan.md`; its frontend parts move
-  into the new app. It holds:
+  as a background job. Its plan is [above](plan.md#slice-2) (`docs/plans/slice-2.md`, planned
+  2027-01-02); the October draft is `docs/scratchpad/slice_2_plan.md`. It holds:
   - the capture recipe and per-run token ids [DATA-10];
   - the GPU job queue inside the backend [DATA-8];
   - more token positions, and states after generation starts, for sentence sets [DATA-7];
@@ -2713,6 +2782,10 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2027-01-02:** slice 2, capture and jobs, planned (`docs/plans/slice-2.md`), nothing built:
+  everything built and tested without the model, the checks that need it in one sitting on
+  Andrew's word; three cards put to him (L100 to L102)
+  [ORDER-7, DATA-7, DATA-8, DATA-9, DATA-10, DATA-13, MUD-19].
 - **2027-01-01:** the walk's records written, and Andrew's answers on its two cards (L97,
   L98), every part as recommended: five changes to the app approved and planned
   (`docs/plans/walk-cards.md`), nothing built; a left room's requests with the retirement.
