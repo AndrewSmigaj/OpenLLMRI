@@ -18,6 +18,8 @@ from core.parquet_writer import BatchWriter, gather_parts
 from services.probes.capture_orchestrator import CaptureOrchestrator
 from services.probes.probe_ids import generate_probe_id
 from services.probes.probe_processor import ProbeCapture, ProbeProcessor
+from services.probes.recipe import build_recipe, model_record, prompt_record
+from services.probes.sequences import SEQUENCES_FILE, PassRecord, pass_record, passes_on_disk
 
 # Sub-components
 from services.probes.session_manager import SessionManager, SessionState, SessionStatus
@@ -39,10 +41,14 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
-# A capture's files, in the order they are flushed and gathered: the vectors first and the token
-# rows last. An item exists for a reader once its token row does, so a capture cut off between
-# two of these leaves vectors no reader asks for, and never a token row without its vectors.
-CAPTURE_FILES = ("routing.parquet", "embeddings.parquet", "residual_streams.parquet", "tokens.parquet")
+# The files that hold a row (or a row a layer) for every item, in the order they are flushed and
+# gathered: the vectors first and the token rows last. An item exists for a reader once its token
+# row does, so a capture cut off between two of these leaves vectors no reader asks for, and never
+# a token row without its vectors.
+ITEM_FILES = ("routing.parquet", "embeddings.parquet", "residual_streams.parquet", "tokens.parquet")
+# Every file of a capture, in that order: a pass's row (its token ids) goes out before the token
+# rows of its items.
+CAPTURE_FILES = ITEM_FILES[:-1] + (SEQUENCES_FILE, ITEM_FILES[-1])
 
 
 def gather_capture(session_dir: Path) -> Dict[str, int]:
@@ -62,12 +68,22 @@ class SessionBatchWriters:
         self.batch_size = batch_size
 
         # The writers never flush by themselves: they flush together, between items, so that
-        # part n of every file holds the same items.
-        self.routing_writer, self.embedding_writer, self.residual_stream_writer, self.tokens_writer = (
-            BatchWriter(self.session_dir / name, batch_size=None) for name in CAPTURE_FILES)
-        self._writers = (self.routing_writer, self.embedding_writer, self.residual_stream_writer, self.tokens_writer)
+        # part n of each of the items' files holds the same items.
+        (self.routing_writer, self.embedding_writer, self.residual_stream_writer, self.passes_writer,
+         self.tokens_writer) = (BatchWriter(self.session_dir / name, batch_size=None) for name in CAPTURE_FILES)
+        self._writers = (self.routing_writer, self.embedding_writer, self.residual_stream_writer,
+                         self.passes_writer, self.tokens_writer)
+        self.next_pass = passes_on_disk(self.session_dir)  # goes on where a capture taken up again stopped
 
         self.writers_active = True
+
+    def write_pass(self, record: PassRecord) -> None:
+        """A pass's row, before its first item's rows: whenever an item is on disk, so are the
+        token ids of its pass."""
+        if not self.writers_active:
+            raise RuntimeError("Writers have been closed")
+        self.passes_writer.add_record(record)
+        self.next_pass = record.pass_index + 1
 
     def write_probe_data(self, probe_data: ProbeCapture) -> None:
         if not self.writers_active:
@@ -118,8 +134,12 @@ class IntegratedCaptureService:
                  layers_to_capture: Optional[List[int]] = None,
                  *, data_lake_path: str, batch_size: int = 1000,
                  wordnet_miner: Optional['WordNetMiner'] = None,
-                 adapter: Optional['ModelAdapter'] = None):
+                 adapter: Optional['ModelAdapter'] = None,
+                 model_dir: Optional[Path] = None):
         self.adapter = adapter
+        self.model_dir = model_dir  # the model's folder, for the recipe; None for a stand-in
+        self._model_record: Optional[Dict[str, Any]] = None
+        self._model_dtype = str(getattr(model, "dtype", "")).replace("torch.", "") or None
 
         if layers_to_capture is None:
             layers_to_capture = adapter.layers_range() if adapter else list(range(24))
@@ -169,9 +189,10 @@ class IntegratedCaptureService:
         labels: List[str], experiment_id: Optional[str] = None,
         sentence_set_name: Optional[str] = None,
         holdout: Optional[Dict[str, Any]] = None,
+        recipe: Optional[Dict[str, Any]] = None,
     ) -> str:
         session_id = self.session_mgr.create_session(
-            session_name, total_probes, target_word, labels, experiment_id, sentence_set_name, holdout
+            session_name, total_probes, target_word, labels, experiment_id, sentence_set_name, holdout, recipe
         )
         self.session_writers[session_id] = SessionBatchWriters(
             session_id, self.session_mgr.data_lake_path, self.session_mgr.batch_size
@@ -180,6 +201,23 @@ class IntegratedCaptureService:
 
     def get_session_status(self, session_id: str) -> SessionStatus:
         return self.session_mgr.get_session_status(session_id)
+
+    def capture_recipe(
+        self, *, model_identity: str, pin_date: Optional[str], decoding: Dict[str, Any],
+        places: List[Dict[str, Any]], developer_message: Optional[str] = None,
+        token_sets: Optional[Dict[str, List[str]]] = None, capture_set: Optional[Dict[str, Any]] = None,
+        carrier: Optional[str] = None, started_by: Optional[str] = None, job: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """The recipe of a capture about to be made with this model (services/probes/recipe.py).
+        The model's files are looked at once, the first time."""
+        if self._model_record is None:
+            self._model_record = model_record(self.model_dir, self.session_mgr.model_name, self._model_dtype)
+        return build_recipe(
+            model=self._model_record,
+            prompt=prompt_record(self.session_mgr.prompt_format, model_identity=model_identity,
+                                 pin_date=pin_date, developer_message=developer_message),
+            decoding=decoding, places=places, token_sets=token_sets, capture_set=capture_set,
+            carrier=carrier, started_by=started_by, job=job)
 
     # ====================================================================
     # NEW UNIFIED PRIMITIVES (capture_step + generate)
@@ -208,6 +246,10 @@ class IntegratedCaptureService:
     #   - split_words: a target whose one-token forms aren't in the sequence is
     #     looked for as a run of tokens and read at its last token, with
     #     target_token_count recorded (the sentence route; agent captures don't ask).
+    #   - a pass that writes a record also writes its own row to sequences.parquet:
+    #     its token ids, where the prompt ends, and from metadata its run ("run", or
+    #     a sentence run's "sequence_id") and its step ("step", or "turn_id", or
+    #     "sentence_index").
     # ====================================================================
 
     def capture_step(
@@ -310,6 +352,14 @@ class IntegratedCaptureService:
                 return None
             return at - stored_at
 
+        writers = self.session_writers[session_id]
+        step = next((metadata[key] for key in ("step", "turn_id", "sentence_index")
+                     if metadata.get(key) is not None), None)
+        this_pass = pass_record(
+            writers.next_pass, token_ids, prompt_tokens=prompt_token_count or len(token_ids),
+            run=metadata.get("run") or metadata.get("sequence_id"), step=step,
+            places={"static": extra_positions} if extra_positions else None)
+
         records = []
         first_record_for_call = True  # extra_positions attaches to first record only
 
@@ -384,7 +434,9 @@ class IntegratedCaptureService:
                 if gen_text is not None:
                     probe_data.probe_record.generated_text = gen_text
 
-                self.session_writers[session_id].write_probe_data(probe_data)
+                if first_record_for_call:
+                    writers.write_pass(this_pass)  # only a pass that keeps states has a row
+                writers.write_probe_data(probe_data)
                 self.session_mgr.record_probe_success(session_id)
                 records.append(probe_data.probe_record)
                 first_record_for_call = False

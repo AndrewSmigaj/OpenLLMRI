@@ -3,6 +3,7 @@ token when none of its one-token forms is in the sentence, and the capture recor
 it took. Words found in one token, and agent captures, keep today's path. The sentence route counts
 only what it captured and reports the rest."""
 
+import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -150,7 +151,9 @@ def test_the_route_counts_what_it_captured_and_reports_the_rest(tmp_path: Path, 
             sets.SentenceEntry(" eagle", "animal", "okapi", {"order": "Artiodactyla"}),  # its word isn't there
         ])],
         metadata={"holdout": {"family_field": "order", "whole_families": True}})
-    monkeypatch.setattr(sets, "load_sentence_set_by_name", lambda name, base: words)
+    set_file = tmp_path / "sets" / "lexical" / "words.json"
+    sets.save_sentence_set(words, str(set_file))
+    monkeypatch.setattr(probes, "SENTENCE_SETS_DIR", tmp_path / "sets")
     service = make_service(tmp_path, FakeTokenizer())
     app = FastAPI()
     app.include_router(probes.router, prefix="/api")
@@ -165,6 +168,14 @@ def test_the_route_counts_what_it_captured_and_reports_the_rest(tmp_path: Path, 
     assert meta["holdout"] == {"family_field": "order", "whole_families": True}
     counts = pq.read_table(tmp_path / reply["session_id"] / "tokens.parquet").column("target_token_count").to_pylist()
     assert counts == [2, 1]
+    # what the capture records about itself: the set by its file's hash, the place kept, and a
+    # row for each pass that kept states (the third item kept none), at its place in the set
+    made = meta["recipe"]
+    assert made["set"] == {"kind": "sentence_set", "name": "words", "file": "words.json",
+                           "sha256": hashlib.sha256(set_file.read_bytes()).hexdigest()}
+    assert [p["name"] for p in made["places"]] == ["target"] and made["decoding"]["generate"] is False
+    passes = pq.read_table(tmp_path / reply["session_id"] / "sequences.parquet").to_pylist()
+    assert [(p["pass_index"], p["step"], len(p["token_ids"])) for p in passes] == [(0, 0, 4), (1, 1, 3)]
 
 
 def test_an_older_tokens_file_takes_new_records(tmp_path: Path) -> None:

@@ -35,6 +35,7 @@ class Turn:
     tick: int
     messages: List[Dict[str, str]]      # the conversation so far; the last is the game text
     target_words: List[str]
+    run: Optional[str] = None           # "<scenario>#<n>": the scenario's n-th run in the session
 
 
 @dataclass
@@ -105,6 +106,7 @@ class ModelActions:
                 "label": turn.scenario.condition or turn.scenario.key,
                 "turn_id": turn.tick,
                 "scenario_id": turn.scenario.key,
+                "run": turn.run,
                 "generated_text": generated_text,
                 "capture_type": "prompt",  # capture_step relabels generation positions
             },

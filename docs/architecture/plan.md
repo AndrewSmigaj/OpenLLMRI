@@ -286,7 +286,9 @@ model, then the build. The try was made and the model did not load: Windows ran 
 as the model's files were read, and the try's guard stopped it. So the slice is built as
 planned, without the model. Its design is written (the plan's section "Designed"), with one
 card for Andrew (L104). Its writer is built (a capture's files are written in parts and gathered
-when it ends); what a capture records about itself is next (`docs/slice-2.md`).
+when it ends), and a capture now records its recipe and the token ids of every pass; the part of
+that step that needs the card's answer waits, and the lane inside the backend is next
+(`docs/slice-2.md`).
 
 **The old pages are retired (2027-01-01),** the new app's step 13 and its last, by
 [its plan](plan.md#step-13). Andrew had the step planned and carried out without the plan or

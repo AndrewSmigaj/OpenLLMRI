@@ -72,6 +72,17 @@ def _batches(source: Path) -> Iterator[pa.RecordBatch]:
     yield from pq.ParquetFile(source).iter_batches(batch_size=GATHER_ROWS)
 
 
+def rows_on_disk(file_path: Union[str, Path]) -> int:
+    """How many rows a file holds, gathered or still in its whole parts. Reads only the files'
+    footers, and changes nothing."""
+    path = Path(file_path)
+    new, done = _gathering(path), _set_aside(path)
+    # A gather cut off after it set the parts aside left one file holding every row of theirs.
+    held = (new if new.exists() else path) if done.exists() else path
+    sources = ([held] if held.exists() else []) + _parts(parts_dir(path))
+    return sum(pq.ParquetFile(source).metadata.num_rows for source in sources)
+
+
 def gather_parts(file_path: Union[str, Path]) -> int:
     """Gather a file's parts into the file, after the rows it already holds, and remove them.
     Returns how many rows the parts held (0 when there were none).

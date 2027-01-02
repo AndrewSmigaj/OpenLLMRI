@@ -53,13 +53,15 @@ before and after. Each step ends with its check, a commit, and this log ticked.
   own guard stopped it after 41 seconds, with Windows down to 274 MB of free memory (the entry
   of 10:08). So the plan stands as written: built without the model, its checks with the model
   in one sitting on Andrew's word. Step 0 is done: the design is in the plan, with one card
-  for Andrew (L104). Step 2, the writer, is built.
+  for Andrew (L104). Step 2, the writer, is built; so is step 1's first part (the recipe and
+  the passes' token ids).
 
 ## In flight
 
-Step 1 next, as far as it goes without L104: the recipe and the file of each pass's token ids
-(`services/probes/`); its two new columns on the records wait for Andrew's answer. Then step 3
-(the lane, the capture as a job); its taking-up-again part needs the token rows' new column too.
+Step 3 next (the lane that runs inside the backend, the sentence capture as a job), with its
+check decision first. Step 1's first part is built (the recipe, the passes' token ids); its
+second part waits for Andrew's answer to L104: the token rows' `pass_index`, the vector rows'
+`abs_position`, and vector records keeping their turn, scenario and capture type.
 
 ## Checklist
 
@@ -272,4 +274,77 @@ files each would leave).
 in batches of 2,048 rows; a capture's files flushing together once the fullest of them has a
 thousand rows, which makes a part about 41 items for a one-position capture; the vector
 files flushed before the token file.
+
+### 2027-01-02 10:38: step 1, what a capture records: the check decision (its first part)
+
+No answer to L104 yet (the form was read: nothing under that card). So this part builds what
+the step needs outside the three places: the recipe (`services/probes/recipe.py`, written into
+the session file when a session is made) and the file of each pass's token ids
+(`services/probes/sequences.py`, `sequences.parquet`, written through the capture's writers).
+Left for after his answer: the token rows' `pass_index`, the vector rows' `abs_position`, and
+vector records keeping their turn, scenario and capture type when read back. Step 1 is not
+ticked until those are in.
+
+**Check decision: unit**, written before the code and seen to fail.
+- `backend/tests/test_capture_recipe.py`: a sentence session's and an agent session's file
+  keep every field the real ones have (fixtures copied from `session_d06b9886` and
+  `session_b629b6c5`, in `backend/tests/fixtures/captures/`) and gain a recipe with every field
+  of the design; a real file without one reads as not recorded; the model's record changes
+  when a weights file's table of tensors or a small file changes, and never reads the weights;
+  the set's hash is the file's; the code's commit and whether the tree had changes.
+- `backend/tests/test_capture_sequences.py`: with the stand-in for the model that
+  `test_split_words.py` already has: a pass's token ids written and read back equal; one row a
+  pass and none for a pass that kept nothing; the numbers go on when a session is taken up
+  again; a pass's row is on disk whenever one of its items is; an agent's pass says its run
+  and tick.
+- Then the backend's suite, lint and types, and `/verify` before the commit.
+
+Not a check of this part: a real capture's recipe and passes (the sitting: "its recipe is
+whole", and one pass run again from its stored token ids).
+
+### 2027-01-02 10:56: step 1's first part done: the recipe, and the token ids of every pass
+
+**Built.**
+- `services/probes/recipe.py`: the recipe, with every field of the design. A sentence capture's
+  is made by its route (the set's file is found once, loaded, and hashed); an agent run's by
+  the start route, and the scenarios it plays join the recipe's sets when the loop starts, a
+  resumed run's too. A session file without one reads as not recorded (`recipe_of`).
+- `services/probes/sequences.py` and the capture service: `sequences.parquet`, one row for each
+  pass that keeps states, written with the pass's first item and flushed before the token
+  rows, so an item on disk always has its pass's token ids on disk. Pass numbers go on when a
+  session is taken up again, after a finished capture and after one that was cut off.
+- An agent's pass is told its run (`<scenario>#<n>`) by the loop, which counts on from the runs
+  its tick log holds: the same number every reader of the tick log works out.
+- `core/parquet_writer.py`: `rows_on_disk`, a file's rows gathered or still in parts.
+
+**Checks.** The two new test files could not be collected before the code; the loop's two new
+tests failed before it (2 failed, 8 passed). Now: `test_capture_recipe.py` 9,
+`test_capture_sequences.py` 7, `test_agent_loop.py` 10, `test_parquet_parts.py` 12; the sentence
+route's own test now loads a real set file and checks its recipe and its passes. The backend's
+suite: 493 passed and one expected failure (472 before this part). `ruff` and `mypy` clean.
+
+**Not tested here, and why:** a real capture's recipe and passes, and one pass run again from
+its stored token ids (the sitting); the model's record made during a real capture. It was
+made once by hand on the real folder: 0.03 s for its thirteen files (each weights file's table
+of tensors, the other ten files whole, 28 MB in all), and the chat template file's hash begins
+`a4c9919cbbd4`, the hash the session files already name as the prompt's format.
+
+**Particulars of mine, for the report:**
+- a weights file is named by its size and its table of tensors' hash; every other file by its
+  size and its whole hash (files up to 256 MB); the model's folder by its name, not its path;
+- the code's `dirty` looks at tracked files only;
+- `started_by` and `job` are empty until a capture is a job (steps 3 and 4);
+- a scenario is listed in the recipe once for each hash its file had; a key the library does
+  not hold is left out (its result line says so);
+- a run taken up again with another developer message: the recipe keeps the first one's
+  hash, and each run's own text is in the tick log;
+- a run's number counts runs that logged a tick; if a run's first tick were captured and the
+  MUD then failed before the tick was logged, a later run of that scenario would take the same
+  number (not tried);
+- the generate route's one-off passes have no run and no step;
+- `places_json` is always a JSON object, empty when the pass has no place of its own.
+
+**Seen, not touched:** when a run is taken up again, the session's labels become the new
+list's conditions only (the earlier ones are dropped from the session file). Older than this
+slice.
 

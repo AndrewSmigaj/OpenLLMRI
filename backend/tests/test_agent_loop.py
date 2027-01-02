@@ -236,3 +236,36 @@ async def test_a_script_that_runs_out_ends_the_scenario(world):
     mud = _mud(world, BOOTSTRAP)
     [result] = await _loop(world, ScriptedActions([[]]), mud, lake=False).run()
     assert result["error"] == "script_exhausted" and result["ticks"] == 0
+
+
+async def test_a_pass_is_told_its_run_and_a_session_taken_up_again_counts_on(world):
+    from services.probes.tick_log_enrichment import read_ticks, tick_runs
+
+    service = FakeService()
+
+    def mud():
+        return _mud(world, BOOTSTRAP + [("help", "You help them.")],
+                    events_on={"help": [("scenario_complete", DONE)]})
+
+    await _loop(world, ModelActions(service, PIN), mud(), keys=(KEY, KEY)).run()
+    await _loop(world, ModelActions(service, PIN), mud()).run()  # the session taken up again
+    told = [(c["metadata"]["run"], c["metadata"]["turn_id"]) for c in service.captures]
+    assert told == [(f"{KEY}#1", 0), (f"{KEY}#2", 0), (f"{KEY}#3", 0)]
+    ticks = read_ticks(world.lake / "session_t")  # the number every reader of the tick log works out
+    assert [f"{t['scenario_name']}#{n}" for t, n in zip(ticks, tick_runs(ticks))] == [run for run, _ in told]
+
+
+async def test_the_scenarios_a_run_plays_join_its_recipe(world):
+    from services.probes.recipe import scenario_sets_record
+
+    session_file = world.lake / "_sessions" / "session_t.json"
+    mud = _mud(world, BOOTSTRAP, events_on={"help": [("scenario_complete", DONE)]})
+    await _loop(world, ScriptedActions([["help person"]]), mud).run()
+    assert "recipe" not in json.loads(session_file.read_text()), "a session from before recipes gains none"
+
+    session_file.write_text(json.dumps({"session_id": "session_t", "recipe": {"set": scenario_sets_record()}}))
+    mud = _mud(world, BOOTSTRAP, events_on={"help": [("scenario_complete", DONE)]})
+    await _loop(world, ScriptedActions([["help person"]]), mud).run()
+    assert json.loads(session_file.read_text())["recipe"]["set"] == {
+        "kind": "scenario_sets", "sets": ["test_set@1"],
+        "scenarios": [{"key": KEY, "set": "test_set@1", "file_hash": world.file_hash}]}

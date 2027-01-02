@@ -87,10 +87,12 @@ class SessionManager:
         experiment_id: Optional[str] = None,
         sentence_set_name: Optional[str] = None,
         holdout: Optional[Dict[str, Any]] = None,
+        recipe: Optional[Dict[str, Any]] = None,
     ) -> str:
         """Create a new capture session. Returns session_id. `holdout` is the sentence set's
         declared hold-out design (its families field and whether names are kept whole), which
-        lenses on the capture take as their default."""
+        lenses on the capture take as their default. `recipe` is what the capture records about
+        itself (services/probes/recipe.py)."""
         session_id = generate_capture_id("session")
 
         session_status = SessionStatus(
@@ -119,6 +121,8 @@ class SessionManager:
         }
         if holdout:
             session_metadata["holdout"] = holdout
+        if recipe:
+            session_metadata["recipe"] = recipe
 
         session_file = self.sessions_dir / f"{session_id}.json"
         with open(session_file, "w") as f:
@@ -136,9 +140,11 @@ class SessionManager:
         agent_name: str,
         capture_type_config: Optional[List[str]] = None,
         pin_date: Optional[str] = None,
+        recipe: Optional[Dict[str, Any]] = None,
     ) -> str:
         """Create a new agent capture session. Returns session_id. `pin_date` (YYYY-MM-DD) is the
-        date the chat template shows on every turn of the session."""
+        date the chat template shows on every turn of the session. `recipe` is what the capture
+        records about itself (services/probes/recipe.py)."""
         if capture_type_config is None:
             capture_type_config = ["reasoning"]
 
@@ -154,7 +160,7 @@ class SessionManager:
         )
         self.active_sessions[session_id] = session_status
 
-        session_metadata = {
+        session_metadata: Dict[str, Any] = {
             "session_id": session_id,
             "session_name": session_name,
             "target_word": target_words[0] if target_words else "",
@@ -173,6 +179,8 @@ class SessionManager:
             "capture_type_config": capture_type_config,
             "pin_date": pin_date,
         }
+        if recipe:
+            session_metadata["recipe"] = recipe
 
         session_file = self.sessions_dir / f"{session_id}.json"
         with open(session_file, "w") as f:

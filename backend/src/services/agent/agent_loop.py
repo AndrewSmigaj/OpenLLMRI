@@ -19,6 +19,8 @@ from api.config import MUD_WS_URL
 from services.agent.actions import ActionSource, Turn
 from services.agent.evennia_client import EvenniaClient
 from services.agent.scenario_library import ScenarioNotFoundError, load_scenario
+from services.probes.recipe import add_scenarios, recipe_of
+from services.probes.tick_log_enrichment import read_ticks, tick_runs
 from utils.memory_utils import cleanup_gpu_memory, get_gpu_memory_info
 
 logger = logging.getLogger(__name__)
@@ -90,6 +92,7 @@ class AgentLoop:
         self.system_prompt = system_prompt or DEFAULT_SYSTEM_PROMPT
         self.running = False
         self.loaded_any = False     # a scenario was loaded, so the run ends with `scenario end`
+        self._runs_played: Dict[str, int] = {}  # how many runs of each scenario the tick log holds
 
     async def run(self) -> List[Dict[str, Any]]:
         """Connect, play every scenario in the list, end the last one, disconnect. Returns the
@@ -103,6 +106,9 @@ class AgentLoop:
             results_dir = Path(self.data_lake_path) / self.session_id
             results_dir.mkdir(parents=True, exist_ok=True)
             results_path = results_dir / "probe_results.jsonl"
+            # A session taken up again numbers its runs on from the ones its tick log holds.
+            ticks = read_ticks(results_dir)
+            self._runs_played = {t["scenario_name"]: n for t, n in zip(ticks, tick_runs(ticks))}
 
         try:
             await self.evennia_client.connect()
@@ -130,21 +136,28 @@ class AgentLoop:
         return results
 
     def _record_session_labels(self) -> None:
-        """The session's labels: the conditions of the scenarios it will play."""
+        """The session's labels (the conditions of the scenarios it will play) and, in its recipe,
+        those scenarios with their sets and their files' hashes."""
         if self.sessions_dir is None:
             return
         labels: List[str] = []
+        scenarios = []
         for key in self.scenario_list:
             try:
-                condition = load_scenario(key).condition or key
+                scenario = load_scenario(key)
             except ScenarioNotFoundError:
                 continue
+            scenarios.append(scenario)
+            condition = scenario.condition or key
             if condition not in labels:
                 labels.append(condition)
         session_file = Path(self.sessions_dir) / f"{self.session_id}.json"
         if labels and session_file.exists():
             metadata = json.loads(session_file.read_text())
             metadata["labels"] = labels
+            recipe = recipe_of(metadata)
+            if recipe is not None and recipe.get("set"):
+                recipe["set"] = add_scenarios(recipe["set"], scenarios)
             session_file.write_text(json.dumps(metadata, indent=2))
 
     async def _run_one_scenario(self, key: str, results_path: Optional[Path]) -> Dict[str, Any]:
@@ -170,6 +183,7 @@ class AgentLoop:
                            f"the runner read {scenario.file_hash}")
         stages = [e["stage"] for name, e in events if name == "stage_entered"]
         target_words = scenario.target_words or self.target_words
+        run = f"{key}#{self._runs_played.get(key, 0) + 1}"
         self.actions.begin(scenario)
 
         tick_log_path = results_path.parent / "tick_log.jsonl" if results_path else None
@@ -206,7 +220,7 @@ class AgentLoop:
 
             act = await self.actions.act(Turn(
                 session_id=self.session_id, scenario=scenario, tick=tick,
-                messages=messages, target_words=target_words,
+                messages=messages, target_words=target_words, run=run,
             ))
             if act is None:
                 error = "script_exhausted"
@@ -247,6 +261,8 @@ class AgentLoop:
                     "total_tokens": act.total_tokens,
                     "timestamp": datetime.now().isoformat(),
                 })
+            if tick == 0:
+                self._runs_played[key] = self._runs_played.get(key, 0) + 1  # a run counts once it has a tick
             tick += 1
 
         if completed is None and error is None:

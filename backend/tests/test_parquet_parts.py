@@ -18,7 +18,7 @@ import pyarrow.parquet as pq
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from core.parquet_writer import BatchWriter, gather_parts, parts_dir  # noqa: E402
+from core.parquet_writer import BatchWriter, gather_parts, parts_dir, rows_on_disk  # noqa: E402
 from utils.parquet_utils import serialize_array_for_parquet  # noqa: E402
 
 
@@ -144,14 +144,31 @@ def test_a_gather_cut_off_between_its_renames_does_not_double_the_rows(tmp_path:
     whole(rows(5), new)
     done.mkdir()
     pq.write_table(pa.table({"probe_id": ["stale"]}), done / "part-00000.parquet")
+    assert rows_on_disk(path) == 5
     assert gather_parts(path) == 0
     assert pq.read_table(path).num_rows == 5 and not new.exists() and not done.exists()
 
     # cut off after it was put in place: only the set-aside parts are left to remove
     done.mkdir()
     pq.write_table(pa.table({"probe_id": ["stale"]}), done / "part-00000.parquet")
+    assert rows_on_disk(path) == 5
     assert gather_parts(path) == 0
     assert pq.read_table(path).num_rows == 5 and not done.exists()
+
+
+def test_the_rows_on_disk_are_the_files_and_its_whole_parts(tmp_path: Path) -> None:
+    path = tmp_path / "tokens.parquet"
+    assert rows_on_disk(path) == 0
+    writer = BatchWriter(path, batch_size=4)
+    for r in rows(10):
+        writer.add_record(r)  # two parts of four; two rows never flushed
+    (parts_dir(path) / "part-00002.parquet.writing").write_bytes(b"cut off")
+    assert rows_on_disk(path) == 8
+    assert gather_parts(path) == 8 and rows_on_disk(path) == 8
+    again = BatchWriter(path, batch_size=4)
+    for r in rows(4, start=10):
+        again.add_record(r)
+    assert rows_on_disk(path) == 12  # the file, and the part after it
 
 
 def test_nothing_written_makes_no_file(tmp_path: Path) -> None:
@@ -206,7 +223,7 @@ def test_the_four_files_parts_cover_the_same_items(tmp_path: Path) -> None:
     """The four writers flush together, between items, so part n of every file holds the same
     items: a capture that is cut off keeps whole items, never a token row without its vectors."""
     from services.probes.integrated_capture_service import (
-        CAPTURE_FILES,
+        ITEM_FILES,
         SessionBatchWriters,
         gather_capture,
     )
@@ -215,25 +232,26 @@ def test_the_four_files_parts_cover_the_same_items(tmp_path: Path) -> None:
     for i in range(11):
         writers.write_probe_data(_item(i))  # 24 rows an item: the fifth and the tenth fill the batch
     folder = tmp_path / "session_x"
-    for name in CAPTURE_FILES:
+    for name in ITEM_FILES:
         parts = sorted(parts_dir(folder / name).iterdir())
         assert [_items_of(p) for p in parts] == [[f"p{i}" for i in range(5)], [f"p{i}" for i in range(5, 10)]], name
 
     del writers  # cut off: the eleventh item was never flushed
     assert gather_capture(folder) == {"routing.parquet": 240, "embeddings.parquet": 240,
-                                      "residual_streams.parquet": 240, "tokens.parquet": 10}
-    for name in CAPTURE_FILES:
+                                      "residual_streams.parquet": 240, "sequences.parquet": 0,
+                                      "tokens.parquet": 10}
+    for name in ITEM_FILES:
         assert _items_of(folder / name) == [f"p{i}" for i in range(10)], name
 
 
 def test_closing_a_captures_writers_leaves_the_four_files_and_no_parts(tmp_path: Path) -> None:
-    from services.probes.integrated_capture_service import CAPTURE_FILES, SessionBatchWriters
+    from services.probes.integrated_capture_service import ITEM_FILES, SessionBatchWriters
 
     writers = SessionBatchWriters("session_x", str(tmp_path), batch_size=100)
     for i in range(7):
         writers.write_probe_data(_item(i))
     writers.close_all()
     folder = tmp_path / "session_x"
-    assert sorted(p.name for p in folder.iterdir()) == sorted(CAPTURE_FILES)
-    for name in CAPTURE_FILES:
+    assert sorted(p.name for p in folder.iterdir()) == sorted(ITEM_FILES)
+    for name in ITEM_FILES:
         assert _items_of(folder / name) == [f"p{i}" for i in range(7)], name

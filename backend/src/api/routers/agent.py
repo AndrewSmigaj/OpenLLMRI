@@ -25,12 +25,13 @@ from api.schemas import (
     AgentStopRequest,
     AgentStopResponse,
 )
-from services.agent.actions import ModelActions
+from services.agent.actions import MAX_NEW_TOKENS, MODEL_IDENTITY, ModelActions
 from services.agent.agent_loop import DEFAULT_SYSTEM_PROMPT, AgentLoop
 from services.agent.harmony_parser import parse_harmony_channels
 from services.agent.runs import RunNotFoundError, list_runs, run_results
 from services.probes.integrated_capture_service import IntegratedCaptureService
 from services.probes.probe_ids import generate_capture_id
+from services.probes.recipe import TARGET_EVERY, decoding_record, scenario_sets_record, target_place
 from services.probes.session_manager import SessionManager
 
 if TYPE_CHECKING:
@@ -107,6 +108,12 @@ async def start_agent_session(
         agent_name=request.agent_name,
         capture_type_config=request.capture_type_config,
         pin_date=pin_date,
+        # The scenarios played join the recipe's sets when the loop starts (agent_loop.py).
+        recipe=service.capture_recipe(
+            model_identity=MODEL_IDENTITY, pin_date=pin_date,
+            developer_message=request.system_prompt or DEFAULT_SYSTEM_PROMPT,
+            decoding=decoding_record(generate=True, max_new_tokens=MAX_NEW_TOKENS),
+            places=[target_place(TARGET_EVERY)], capture_set=scenario_sets_record()),
     )
 
     # Launch agent loop as background task if requested

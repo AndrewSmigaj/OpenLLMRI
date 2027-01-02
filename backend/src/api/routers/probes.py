@@ -29,12 +29,22 @@ from core.parquet_reader import read_records
 from schemas.capture_manifest import CaptureManifest
 from schemas.tokens import ProbeRecord
 from services.probes.integrated_capture_service import IntegratedCaptureService
+from services.probes.recipe import (
+    TARGET_LAST,
+    TEMPLATE_IDENTITY,
+    decoding_record,
+    sentence_set_record,
+    target_place,
+    text_place,
+)
 from services.probes.session_manager import SessionManager, SessionState
 
 if TYPE_CHECKING:
     from transformers import BatchEncoding
 
 router = APIRouter()
+
+SENTENCE_SETS_DIR = Path(__file__).resolve().parents[4] / "data" / "sentence_sets"
 logger = logging.getLogger(__name__)
 
 
@@ -245,11 +255,14 @@ async def run_sentence_experiment(
     through the model as a probe, and finalize the session.
     """
     try:
-        from services.generation.sentence_set import load_sentence_set_by_name
+        from services.generation.sentence_set import load_sentence_set
 
-        # Load sentence set
-        sentence_sets_dir = str(Path(__file__).resolve().parents[4] / "data" / "sentence_sets")
-        ss = load_sentence_set_by_name(request.sentence_set_name, sentence_sets_dir)
+        # Load sentence set: its file is found once, so the file loaded is the file whose hash
+        # the recipe keeps
+        set_files = list(SENTENCE_SETS_DIR.rglob(f"{request.sentence_set_name}.json"))
+        if not set_files:
+            raise FileNotFoundError(request.sentence_set_name)
+        ss = load_sentence_set(str(set_files[0]))
 
         # Collect sentences from all groups
         sentences = []
@@ -264,6 +277,9 @@ async def run_sentence_experiment(
 
         # Create session
         session_name = request.session_name or f"sentence_{ss.name}"
+        places = [target_place(TARGET_LAST)]
+        if request.capture_static_substring:
+            places.append(text_place("static", request.capture_static_substring))
         session_id = service.create_sentence_session(
             session_name=session_name,
             total_probes=len(sentences),
@@ -271,13 +287,22 @@ async def run_sentence_experiment(
             labels=labels,
             sentence_set_name=ss.name,
             holdout=ss.metadata.get("holdout"),
+            recipe=service.capture_recipe(
+                model_identity=TEMPLATE_IDENTITY, pin_date=request.pin_date,
+                decoding=decoding_record(
+                    generate=request.generate_output, max_new_tokens=request.max_new_tokens,
+                    do_sample=request.do_sample, temperature=request.temperature, top_p=request.top_p,
+                    seed=request.seed, forced_final=bool(request.logit_token_sets and request.logit_forced_final)),
+                places=places, token_sets=request.logit_token_sets,
+                capture_set=sentence_set_record(ss.name, set_files[0]),
+                carrier=ss.metadata.get("carrier")),
         )
 
         # Capture each sentence (harmony format, no cache; generation optional)
         tokenizer = service.processor.tokenizer
         counts = {g.label: 0 for g in ss.groups}
         dropped: List[Dict[str, str]] = []
-        for entry, label in sentences:
+        for place_in_set, (entry, label) in enumerate(sentences):
             try:
                 # Harmony chat-template wrap of the user content
                 messages = [{"role": "user", "content": entry.text}]
@@ -323,6 +348,7 @@ async def run_sentence_experiment(
                         "categories": getattr(entry, "categories", None),
                         "input_text": entry.text,
                         "generated_text": gen_text,
+                        "step": place_in_set,
                     },
                 )
                 if written:

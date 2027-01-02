@@ -65,7 +65,8 @@ def _load_model_sync() -> None:
             tokenizer=tokenizer,
             layers_to_capture=adapter.layers_range(),
             data_lake_path=str(DATA_LAKE_PATH),
-            adapter=adapter
+            adapter=adapter,
+            model_dir=model_path,
         )
 
         elapsed = time.time() - _loading_start_time
