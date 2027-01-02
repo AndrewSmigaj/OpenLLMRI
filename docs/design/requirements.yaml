@@ -4224,7 +4224,7 @@ requirements:
   status: decided
   built: no
   dates: [2026-10-07, 2026-10-11, 2027-01-02]
-  source: L9; L19; L21; L101
+  source: L9; L19; L21; L101; L103
   from: [1349]
   section: plan.md#phases
 - id: ORDER-8

@@ -5,11 +5,12 @@ docs/design/design.md ("Data and records"), docs/scratchpad/slice_2_plan.md (the
 plan replaces), docs/demo-labelling.md (the vocabulary capture, set aside; the graphics card's
 queue), `.claude/skills/probe`, `agent`, `server`, `app`, `cluster`
 
-**Status: planned on 2027-01-02, nothing built.** Andrew answered two of its three cards that day:
-the MUD's address is built with hosting, later (L101), and the leftovers go, the six pictures
-included (L102). On the third (L100, whether it is built as planned) he asked which programs hold
-the graphics card; what was found is under "The graphics card" below, and the go-ahead is put to
-him again as card L103. Until he approves it the backend, the app and the MUD stay closed.
+**Status: approved on 2027-01-02; the build has begun (run log `docs/slice-2.md`).** Andrew
+answered its cards that day: the MUD's address is built with hosting, later (L101); the leftovers
+go, the six pictures included (L102); and, after asking which programs hold the graphics card
+(L100; what was found is under "The graphics card" below), the go-ahead (L103): one try at
+loading the model, then the build. The try was made and the model did not load, so the plan
+stands as written: built without the model, its checks with the model in one sitting on his word.
 
 ## Context
 
@@ -74,6 +75,16 @@ steps changes but when the checks with the model run: each of the sitting's chec
 part is built (the model loaded for the check and taken off again, on the word L103 gives), and
 step 9 becomes the last of them and the vocabulary capture's offer. **If it does not,** the plan
 stands as written. The notes are in `docs/demo-labelling.md` (the entry of 2027-01-02).
+
+**The try (2027-01-02).** The model did not load. Windows had 7.7 GB of free memory before the
+load; it fell to 274 MB within 35 seconds as WSL read the model's files (they sit in WSL's file
+cache, and WSL grows by that much on the Windows side). The try's guard stopped the load at 41
+seconds, with 252 of the loader's 411 weight entries in. The card took about 12.4 GB beside the
+desktop's 2.6 and gave no error; whether the whole model fits is still untested. So the plan
+stands as written. The sitting of step 9 needs about 14 GB of free memory on the Windows side (an
+estimate), and it counts a load as good only when every part of the model is on the card: the
+loader puts on the CPU what it judges the card can't hold, without an error. The measurements are
+in the run log (`docs/slice-2.md`, the entry of 10:08).
 
 ## What changes for someone using the software
 

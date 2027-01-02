@@ -101,38 +101,6 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L103. Shall I try loading the model once, and then build slice 2? [Open]
-
-You asked, on the card about building slice 2 (L100), which programs hold the graphics card.
-None of your sessions does. Nobody holds the card's lock, and no program of any session is on
-the card. The 2.7 GB in use belongs to the Windows desktop itself: the part of Windows that
-draws the desktop (`dwm.exe`) and NVIDIA's overlay claim the most, then the Edge windows, the
-ChatGPT app, File Explorer, VS Code, Paint, Notepad, Steam and Unity Hub.
-
-A correction of mine goes with that. On 2026-12-26 I never tried to load the model. I gave up
-on arithmetic: the card's 16 GB less the model's 14.3 leaves 1.7, and 3 GB was in use. The
-model had loaded many times before with the desktop open, and Windows can move the desktop's
-share off the card when another program asks for the room. So "the model cannot be loaded" was
-my estimate, and it has never been tested. One try will tell. It takes two to three minutes by
-the `/server` skill's figure (not measured by me); the backend is restarted with the model and
-put back without it afterwards.
-
-If the load works, slice 2 is built as planned with one change for the better: each part's
-check with the real model runs when that part is built, with the model loaded for the check
-and taken off again, and not all of them at the end. The vocabulary capture still waits for
-your word. If the load fails, the plan stands as written: built without the model, with one
-sitting later.
-
-Your other two answers are recorded: the MUD's address is built with hosting, later (L101),
-and the leftovers go, the six pictures included (L102).
-
-Status: waiting for a decision [ORDER-7, DATA-8].
-
-- ( ) Yes: try one load now, then build slice 2, with the model's checks run as each part is built if the load worked (recommended)
-- ( ) Do not load the model: build slice 2 as planned, without it, the checks with the model in one sitting on my word
-- ( ) Try the load and tell me what happened; build nothing yet
-- ( ) Other
-
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -2709,6 +2677,13 @@ What the design replaced, and with what:
   With that comes a correction of Claude's: the model's load was never tried on 2026-12-26, so
   that it would not fit was an estimate. The go-ahead is put to him again with one try at
   loading the model first (L103) [ORDER-7, DATA-8].
+- **2027-01-02:** slice 2 is approved. Andrew's answer to L103, given in chat: one try at
+  loading the model, at a time when the machine is not busy, and then the build. The try was
+  made once and the model did not load: Windows ran short of memory as WSL read the model's
+  files, and the try's own guard stopped it; the card gave no error, and whether the whole
+  model fits beside the desktop is still untested (`docs/slice-2.md`, the entry of 10:08). So
+  the slice is built as planned, without the model, and its checks that need the model run in
+  one sitting on his word [ORDER-7, DATA-8].
 - **2027-01-01:** the old Layers and Build pages are retired, the new app's last step
   (`docs/plans/new-app-step-13.md`). Andrew had it planned and carried out without the plan
   shown to him first, and walks the whole app afterwards; that answers the card on his own
@@ -3608,5 +3583,12 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     sharing the card by turns. Measured the same day: no session holds it, the Windows
     desktop does (2.7 GB). Claude's correction: the load was never tried on 2026-12-26, and
     "no room" was an estimate (`docs/demo-labelling.md`, the entry of 2027-01-02).
-  - open: one try at loading the model, then the build (L103) [ORDER-7, DATA-8]; the standing
-    last question (L25).
+  - the go-ahead for slice 2 (L103), given in chat: one try at loading the model, at a time
+    when the machine is not busy, then the build; the model's checks as each part is built if
+    it loads, the plan as written if it does not [ORDER-7, DATA-8].
+  - the try, made that day: the model did not load. Windows ran short of memory while WSL
+    read the model's files, and the try's guard stopped it; the card gave no error, and
+    whether the whole model fits beside the desktop is still untested. So the plan stands as
+    written: built without the model, one sitting for its checks on Andrew's word
+    (`docs/slice-2.md`) [ORDER-7, DATA-8].
+  - open: the standing last question (L25).

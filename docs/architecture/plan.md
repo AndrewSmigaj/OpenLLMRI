@@ -281,8 +281,11 @@ gathered into one sitting, run on Andrew's word. He answered two of its cards th
 MUD's address is built with hosting, later [MUD-19], and the leftovers go, six more pictures
 included [DATA-13]. On the third he asked which programs hold the graphics card. The Windows
 desktop does, and no session; and the model's load was never tried on 2026-12-26, so that it
-would not fit was Claude's estimate. One card waits for him on the design page (L103): one try
-at loading the model, then the build.
+would not fit was Claude's estimate. He then approved the slice (L103): one try at loading the
+model, then the build. The try was made and the model did not load: Windows ran short of memory
+as the model's files were read, and the try's guard stopped it. So the slice is built as
+planned, without the model, and the build has begun with its reading and design
+(`docs/slice-2.md`).
 
 **The old pages are retired (2027-01-01),** the new app's step 13 and its last, by
 [its plan](plan.md#step-13). Andrew had the step planned and carried out without the plan or
@@ -393,10 +396,10 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-Open on [the design page](design.md#decisions-needed): one card on
-[slice 2's plan](plan.md#slice-2), and the standing last question (L25). L103 asks whether
-Claude tries one load of the model and then builds the slice, with the model's checks run as
-each part is built if the load works.
+Open on [the design page](design.md#decisions-needed): the standing last question (L25).
+
+Answered on 2027-01-02, in chat: the go-ahead for [slice 2's plan](plan.md#slice-2) (L103),
+one try at loading the model and then the build.
 
 Answered on 2027-01-01, in chat: the card for Andrew's own walk of the app (L99). He walks it
 at a time of his own, with other finished work, and had the old pages retired meanwhile without
@@ -2156,8 +2159,8 @@ walked).
 
 ### Slice 2, capture and jobs: the plan {#slice-2}
 
-Planned on 2027-01-02; nothing built. Two of its three cards are answered (L101, L102); the
-go-ahead waits for Andrew's answer to one card (L103). The full plan is `docs/plans/slice-2.md`; it replaces the October draft
+Approved on 2027-01-02 (L103); the build has begun with its reading and design (run log
+`docs/slice-2.md`). Its cards are answered (L101, L102, L103). The full plan is `docs/plans/slice-2.md`; it replaces the October draft
 (`docs/scratchpad/slice_2_plan.md`), whose facts were read again at the source.
 
 **What it is for** [ORDER-7]. Its parts were decided on 2026-10-11: every capture records how it
@@ -2185,6 +2188,14 @@ does: nobody held the card's lock and no Linux program was on the card. The Wind
 arithmetic, so that the model would not fit is an estimate, not a finding. Card L103 asks for one
 try. If the model loads, the steps stay as they are and each part's check with the model runs
 when that part is built, in place of one sitting at the end.
+
+**The try (2027-01-02):** the model did not load. Windows had 7.7 GB of free memory before the
+load and 274 MB at the lowest, 35 seconds in: as WSL reads the model's files they sit in its
+file cache, and WSL grows by that much on the Windows side. The try's guard stopped the load at
+41 seconds. The card took about 12.4 GB beside the desktop's 2.6 and gave no error, but the load
+did not finish, so whether the whole model fits is still untested. The steps and the one
+sitting stand as written; a sitting needs about 14 GB of free memory on the Windows side (an
+estimate).
 
 **The steps.**
 0. Reading and design: the recipe's fields, the file of token ids, how a place is named.
@@ -2216,8 +2227,9 @@ with this slice, become a small plan of their own.
 later (L101) [MUD-19, MUD-20], since an address alone does not make a MUD on another machine
 usable (the agent needs its account there and that MUD needs the backend's address); the
 leftovers go, the six more pictures included (L102) [DATA-13]. On L100, whether it is built as
-planned, Andrew asked which programs hold the graphics card; L103 puts the go-ahead to him again
-with what was found.
+planned, Andrew asked which programs hold the graphics card; L103 put the go-ahead to him again
+with what was found, and he gave it the same day, in chat: one try at loading the model, then
+the build.
 
 **Not in it:** a capture form in the app (slice 3); time on sentence runs (slice 5);
 interventions (slice 8); windows smaller than 1280 by 800 [APP-39].
@@ -2795,6 +2807,12 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2027-01-02:** slice 2 approved (L103, in chat): one try at loading the model, at a time
+  when the machine is not busy, then the build. The try: the model did not load. Windows ran
+  short of memory while the model's files were read and the try's guard stopped it; the card
+  gave no error, and whether the whole model fits beside the desktop is still untested. The
+  plan stands as written: built without the model, one sitting for its checks on Andrew's
+  word [ORDER-7, DATA-8].
 - **2027-01-02:** Andrew's answers on slice 2's cards: the MUD's address is built with hosting,
   later (L101) [MUD-19, MUD-20]; the leftovers go, the README's six pictures of the old pages
   included (L102) [DATA-13]. On L100 he asked which programs hold the graphics card: the

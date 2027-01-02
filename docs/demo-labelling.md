@@ -451,3 +451,19 @@ only, at 07:49.
 - **Put to Andrew as card L103:** one try at loading the model, on his word. Nothing was loaded
   or queued. The sample and its reader are scratch files (`typeperf` for the counters
   `GPU Adapter Memory` and `GPU Process Memory`, `tasklist` for the names).
+
+## 2027-01-02: one load tried for slice 2; the model did not load (Windows' memory)
+
+Andrew gave the word for one try (L103). It was made with the machine calm, holding the card's
+lock and a heavy slot, by `docs/scratchpad/slice_2/load_try.sh`. The measurements are in
+`docs/slice-2.md` (the entry of 10:08); in short:
+
+- **Windows ran short of memory, not the card.** Windows' free memory went from 7.7 GB to 274 MB
+  in 35 seconds, and the try's guard stopped the load at 41 seconds. As WSL reads the model's
+  13.8 GB of files they sit in its file cache, and WSL grows by that much on the Windows side.
+- **The card is still untested.** It went from 2.6 GB to 15.0 of its 16.3 with no error, but the
+  load did not finish.
+- **For the vocabulary capture, when Andrew says:** it needs about 14 GB of free memory on the
+  Windows side before the load (an estimate), its script should watch Windows' memory as the
+  try's did and stop at the first reading under 2,000 MB, and the load counts only if every part
+  of the model is on the card.
