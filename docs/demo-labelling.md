@@ -425,3 +425,29 @@ machine's guide (`~/.claude/machine/README.md`), its state and its log.
 - **When he says go:** the capture joins the queue as before and keeps the card for the model's
   load and the run, so the other projects' short jobs wait behind it; about 1 GB has to be free on
   the Windows side first. Nothing was loaded or queued.
+
+
+## 2027-01-02: what holds the graphics card, looked into (nothing run)
+
+In his answer to the card about building slice 2 (L100), Andrew asked which programs hold the
+card: the model had run on this machine before, and his sessions share the card by turns. Read
+only, at 07:49.
+
+- **No session holds it.** Nobody held or waited for the `gpu` lock, and `nvidia-smi` listed no
+  Linux program on the card. As far as this can show, the turns are kept.
+- **The Windows desktop holds it:** 2,734 MiB of the card's 16,303 in use (2.8 GB by Windows' own
+  counter for the card). By Windows' counters for each program, the largest claims are the
+  program that draws the desktop (`dwm.exe`) and NVIDIA's overlay, then the Edge windows, the
+  ChatGPT app, File Explorer, VS Code, Paint, four Notepad windows, Steam and Unity Hub. Those
+  counters add up to 29 GB on a 16 GB card, so they name the programs and not the split between
+  them.
+- **A correction to the entry of 2026-12-26.** The model's load was not tried that day. The run
+  gave up on arithmetic of mine: the card's size less 14.3 GB. Where the 14.3 comes from is not in
+  the records, so whether it already counted a desktop's share is not known. The model had been
+  loaded many times before with the desktop open, and Windows can move the desktop's share off
+  the card when another program asks for the room (how it behaves here is not tested). So "no
+  room" was an estimate, not a finding. Whether the model loads with 2.7 GB held is not known
+  until one load is tried.
+- **Put to Andrew as card L103:** one try at loading the model, on his word. Nothing was loaded
+  or queued. The sample and its reader are scratch files (`typeperf` for the counters
+  `GPU Adapter Memory` and `GPU Process Memory`, `tasklist` for the names).

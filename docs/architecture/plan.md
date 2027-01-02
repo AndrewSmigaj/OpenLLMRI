@@ -275,10 +275,14 @@ gone through row by row. His walk had its card (L99), which he answered later th
 [APP-39].
 
 **Slice 2, capture and jobs, is planned (2027-01-02); nothing is built.**
-[Its plan](plan.md#slice-2) is the first of the slices after the new app [ORDER-7]. Everything
-in it is built and tested without the model, since the graphics card has had no room for the
-model since 2026-12-26, and the checks that need the model are gathered into one sitting, run
-on Andrew's word. Three cards wait for him on the design page (L100 to L102).
+[Its plan](plan.md#slice-2) is the first of the slices after the new app [ORDER-7]. As written,
+everything in it is built and tested without the model, and the checks that need the model are
+gathered into one sitting, run on Andrew's word. He answered two of its cards the same day: the
+MUD's address is built with hosting, later [MUD-19], and the leftovers go, six more pictures
+included [DATA-13]. On the third he asked which programs hold the graphics card. The Windows
+desktop does, and no session; and the model's load was never tried on 2026-12-26, so that it
+would not fit was Claude's estimate. One card waits for him on the design page (L103): one try
+at loading the model, then the build.
 
 **The old pages are retired (2027-01-01),** the new app's step 13 and its last, by
 [its plan](plan.md#step-13). Andrew had the step planned and carried out without the plan or
@@ -389,11 +393,10 @@ capture work.
 
 ## Decisions needed {#decisions-needed}
 
-Open on [the design page](design.md#decisions-needed): three cards on
-[slice 2's plan](plan.md#slice-2), and the standing last question (L25). L100 asks whether the
-slice is built as planned, without the model, with one sitting for the checks that need it; L101
-whether the MUD's address is built now or with hosting; L102 whether the leftovers go, with six
-more pictures on the list.
+Open on [the design page](design.md#decisions-needed): one card on
+[slice 2's plan](plan.md#slice-2), and the standing last question (L25). L103 asks whether
+Claude tries one load of the model and then builds the slice, with the model's checks run as
+each part is built if the load works.
 
 Answered on 2027-01-01, in chat: the card for Andrew's own walk of the app (L99). He walks it
 at a time of his own, with other finished work, and had the old pages retired meanwhile without
@@ -2153,8 +2156,8 @@ walked).
 
 ### Slice 2, capture and jobs: the plan {#slice-2}
 
-Planned on 2027-01-02; nothing built. It waits for Andrew's answers to three cards (L100, L101,
-L102). The full plan is `docs/plans/slice-2.md`; it replaces the October draft
+Planned on 2027-01-02; nothing built. Two of its three cards are answered (L101, L102); the
+go-ahead waits for Andrew's answer to one card (L103). The full plan is `docs/plans/slice-2.md`; it replaces the October draft
 (`docs/scratchpad/slice_2_plan.md`), whose facts were read again at the source.
 
 **What it is for** [ORDER-7]. Its parts were decided on 2026-10-11: every capture records how it
@@ -2175,6 +2178,13 @@ for the model (steps 0 to 8), and gathers the checks that need the real model in
 on Andrew's word (step 9): a capture equal to the parity reference bit for bit, a pass run again
 from its stored tokens, the server answering within a second during a capture, cancel and
 resume. If he says so then, the vocabulary capture runs in that sitting as the first real job.
+
+**Looked at again on 2027-01-02,** when Andrew asked which programs hold the card. No session
+does: nobody held the card's lock and no Linux program was on the card. The Windows desktop held
+2.7 GB. And the model's load was never tried on 2026-12-26: the run gave up on Claude's
+arithmetic, so that the model would not fit is an estimate, not a finding. Card L103 asks for one
+try. If the model loads, the steps stay as they are and each part's check with the model runs
+when that part is built, in place of one sitting at the end.
 
 **The steps.**
 0. Reading and design: the recipe's fields, the file of token ids, how a place is named.
@@ -2202,10 +2212,12 @@ every-position capture is read by a place counted from the target word or from t
 end; older captures are not rewritten; the app's package upgrades, which the register placed
 with this slice, become a small plan of their own.
 
-**The cards.** L100: whether it is built as planned. L101: the MUD's address in the app
-[MUD-19], now or with hosting [MUD-20]; an address alone does not make a MUD on another machine
-usable, since the agent needs its account there and that MUD needs the backend's address. L102:
-the leftovers, with six more pictures on the list.
+**The cards.** Answered on 2027-01-02: the MUD's address in the app is built with hosting,
+later (L101) [MUD-19, MUD-20], since an address alone does not make a MUD on another machine
+usable (the agent needs its account there and that MUD needs the backend's address); the
+leftovers go, the six more pictures included (L102) [DATA-13]. On L100, whether it is built as
+planned, Andrew asked which programs hold the graphics card; L103 puts the go-ahead to him again
+with what was found.
 
 **Not in it:** a capture form in the app (slice 3); time on sentence runs (slice 5);
 interventions (slice 8); windows smaller than 1280 by 800 [APP-39].
@@ -2227,7 +2239,8 @@ Each is planned in detail here when it is reached [DOC-9].
   - the GPU job queue inside the backend [DATA-8];
   - more token positions, and states after generation starts, for sentence sets [DATA-7];
   - agent-run items keeping the observation [DATA-9];
-  - the MUD's network address entered in the app [MUD-19];
+  - the MUD's network address entered in the app [MUD-19]: moved to hosting on 2027-01-02
+    (L101);
   - the leftovers removed [DATA-13];
   - the other token positions that carry a split's signal, read with the extra positions (Claude's
     placement) [LENS-30, DATA-7].
@@ -2302,7 +2315,7 @@ due.
 | An aborted session never writes "failed" to its session file, so it can be restored as active | Phase 6 | slice 2 |
 | A `_sessions` file that isn't JSON, read before any valid one, fails the whole session list | Phase 6 | slice 2 |
 | The sentence-set detail and generate endpoints and the sentence generator use the old A/B fields, so they always fail; its OpenAI call passes a parameter the pinned client rejects | Phase 6 | slice 3, the builder (the list and generation). It was given to the new app's library while that room was to list sentence sets; since 2026-10-27 the library holds papers and articles [ROOM-5] |
-| The leftovers: a health check on a retired service, seven unused client functions and an unused response type, the session-start reminder about temporal captures, the test lens `lab-k4-n15`, the README's "basin" wording, 13 unused images | slice 1 | slice 2 [DATA-13] |
+| The leftovers: a health check on a retired service, seven unused client functions and an unused response type, the session-start reminder about temporal captures, the test lens `lab-k4-n15`, the README's "basin" wording, 13 unused images; and, added on 2027-01-02, the README's six pictures of the old pages | slice 1 | slice 2 [DATA-13] |
 | CPU jobs slow the model's load from about 30 seconds to 4 to 10 minutes (a search runs six workers on eight cores) | slice 1b | slice 2 (job lanes and limits) |
 | With 6 to 10 nodes per layer, the disagreement outline marks almost every node of a tuned lens; an outline by share would say more | slice 1b | still open on 2027-01-01, and not looked at in the walk of the whole app (the new app's step 12): no tuned lens is among its pictures. An outline by share is a new rule: a suggestion that waits for a decision |
 | The weighted all-ranks expert chart draws all 32 experts per layer for single words, and its labels crowd | slice 1b | still open on 2027-01-01, and not looked at in the walk: the view is not among its pictures. Looked at when the observatory's charts are next opened |
@@ -2782,6 +2795,12 @@ The plan's own decisions, by date. The design's decisions are in its
   checks at two window sizes, with seven jobs started from the room. Build is untouched. The
   `/cluster` skill gains the fields a rebuild and a preview send
   [ROOM-4, ROOM-38, LENS-59, LENS-60]. The layers at a glance and the new kinds of lens follow.
+- **2027-01-02:** Andrew's answers on slice 2's cards: the MUD's address is built with hosting,
+  later (L101) [MUD-19, MUD-20]; the leftovers go, the README's six pictures of the old pages
+  included (L102) [DATA-13]. On L100 he asked which programs hold the graphics card: the
+  Windows desktop (2.7 GB), no session; the model's load was never tried on 2026-12-26, so that
+  it would not fit was Claude's estimate. One card put to him (L103): one try at loading the
+  model, then the build [ORDER-7, DATA-8].
 - **2027-01-02:** slice 2, capture and jobs, planned (`docs/plans/slice-2.md`), nothing built:
   everything built and tested without the model, the checks that need it in one sitting on
   Andrew's word; three cards put to him (L100 to L102)

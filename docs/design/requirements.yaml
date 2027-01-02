@@ -3334,11 +3334,12 @@ requirements:
 - id: MUD-19
   text: >-
     The MUD's address is entered in the app and checked with the MUD before it is saved; localhost
-    stays the default.
+    stays the default. It is built with hosting (MUD-20), together with the agent's account on
+    that MUD and that MUD's way of reaching the backend, and not with slice 2.
   status: decided
   built: no
-  dates: [2026-10-11]
-  source: L19.3
+  dates: [2026-10-11, 2027-01-02]
+  source: L19.3; L101
   from: [1145]
   section: design.md#mud
 - id: MUD-20
@@ -3717,12 +3718,13 @@ requirements:
   text: >-
     The leftovers are removed, with slice 2: a health check reporting on a retired service; seven
     app functions nothing calls and an unused schema; the session-start reminder about temporal
-    captures; the test lens lab-k4-n15; the README's "basin" wording; 13 unused images in
-    docs/images/.
+    captures; the test lens lab-k4-n15 (in the lake, so by Andrew's own line); the README's
+    "basin" wording; 13 unused images in docs/images/; the README's six pictures of the old
+    Layers and Build pages.
   status: decided
   built: no
-  dates: [2026-10-11]
-  source: L19.5
+  dates: [2026-10-11, 2027-01-02]
+  source: L19.5; L102
   from: [1194, 1407]
   section: plan.md#phases
 - id: DATA-14
@@ -4216,12 +4218,13 @@ requirements:
   text: >-
     Slice 2, capture and jobs: the capture recipe and per-run token ids; the GPU job queue inside
     the backend; more token positions and states after generation starts for sentence sets; what
-    each agent-run item keeps as its text; entering a MUD's address in the app; the leftovers. It
-    comes before the builder, which captures each new set as a background job.
+    each agent-run item keeps as its text; the leftovers. Entering a MUD's address in the app
+    moved to hosting on 2027-01-02 (MUD-19). It comes before the builder, which captures each new
+    set as a background job.
   status: decided
   built: no
-  dates: [2026-10-07, 2026-10-11]
-  source: L9; L19; L21
+  dates: [2026-10-07, 2026-10-11, 2027-01-02]
+  source: L9; L19; L21; L101
   from: [1349]
   section: plan.md#phases
 - id: ORDER-8

@@ -101,62 +101,36 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L100. Shall slice 2, capture and jobs, be built as planned? [Open]
+### L103. Shall I try loading the model once, and then build slice 2? [Open]
 
-Slice 2 is next on the roadmap. Its parts were decided in October: every capture records how
-it was made; captures and agent runs become background jobs, one at a time, so the app keeps
-answering while one runs; sentence sets can keep more token positions; an agent run's items
-show what the agent saw on that tick. The plan is `docs/plans/slice-2.md`; the roadmap page
-has its summary under "Slice 2, capture and jobs: the plan".
+You asked, on the card about building slice 2 (L100), which programs hold the graphics card.
+None of your sessions does. Nobody holds the card's lock, and no program of any session is on
+the card. The 2.7 GB in use belongs to the Windows desktop itself: the part of Windows that
+draws the desktop (`dwm.exe`) and NVIDIA's overlay claim the most, then the Edge windows, the
+ChatGPT app, File Explorer, VS Code, Paint, Notepad, Steam and Unity Hub.
 
-One thing shapes it. The model needs 14.3 GB of the graphics card's 16, and other programs
-have held about 3 GB of the card since 2026-12-26, so the model cannot be loaded now. The plan
-therefore builds and tests everything against a stand-in for the model, and gathers the
-checks that need the real model into one sitting of about half an hour, run only when you say
-the card is free. If you say so then, the vocabulary capture (about twenty minutes more, not
-measured) runs in that sitting as the first real job.
+A correction of mine goes with that. On 2026-12-26 I never tried to load the model. I gave up
+on arithmetic: the card's 16 GB less the model's 14.3 leaves 1.7, and 3 GB was in use. The
+model had loaded many times before with the desktop open, and Windows can move the desktop's
+share off the card when another program asks for the room. So "the model cannot be loaded" was
+my estimate, and it has never been tested. One try will tell. It takes two to three minutes by
+the `/server` skill's figure (not measured by me); the backend is restarted with the model and
+put back without it afterwards.
 
-The plan lists eight choices of mine for your look, and what it will not test.
+If the load works, slice 2 is built as planned with one change for the better: each part's
+check with the real model runs when that part is built, with the model loaded for the check
+and taken off again, and not all of them at the end. The vocabulary capture still waits for
+your word. If the load fails, the plan stands as written: built without the model, with one
+sitting later.
 
-Status: waiting for a decision [ORDER-7, DATA-8, DATA-10].
+Your other two answers are recorded: the MUD's address is built with hosting, later (L101),
+and the leftovers go, the six pictures included (L102).
 
-- ( ) Go ahead as planned: build without the model, the checks with the model in one sitting on my word (recommended)
-- ( ) Go ahead with a smaller first part: the record, the writer and the jobs; more positions planned after the sitting
-- ( ) Wait: build nothing until the graphics card is free
-- ( ) Other
+Status: waiting for a decision [ORDER-7, DATA-8].
 
-### L101. The MUD's address in the app: build it now, or when a MUD is hosted elsewhere? [Open]
-
-In October you decided that the MUD's address is entered in the app and checked with the MUD
-before it is saved, with this slice. Reading the code again, an address alone does not make a
-MUD on another machine usable: the agent also needs its account on that MUD, and that MUD
-needs the backend's address for the commands that ask the backend to start a run. Those two
-belong to hosting, which is later on the roadmap. My suggestion is to build the address then,
-with the other two, so the three are designed together. Nothing else in slice 2 depends on it.
-
-Status: waiting for a decision [MUD-19, MUD-20].
-
-- ( ) With hosting, later (recommended)
-- ( ) Now, as decided in October; where it sits on the screen is shown to me with pictures before it is built
-- ( ) Other
-
-### L102. May the leftovers be removed, with six more pictures on the list? [Open]
-
-The list you approved in October was checked again, item by item; the plan has the table
-with a verdict for each. It holds: a health check that reports on a retired service; seven
-functions in the app that nothing calls, and one unused type; one sentence of the
-session-start reminder, about a route retired in October; the word "basin" in two of the
-README's picture captions; and 13 pictures in `docs/images/` that nothing in the repo names.
-
-New on the list: the README's six pictures of the old Layers and Build pages, unused since the
-README shows the rooms. Every removed picture stays in git's history. The test lens
-`lab-k4-n15` is in the lake, so it goes by your own line, with the eighteen throwaway lenses.
-
-Status: waiting for a decision [DATA-13].
-
-- ( ) Yes, remove them all, the six pictures included (recommended)
-- ( ) Yes, but keep all nineteen pictures
-- ( ) No, leave everything as it is
+- ( ) Yes: try one load now, then build slice 2, with the model's checks run as each part is built if the load worked (recommended)
+- ( ) Do not load the model: build slice 2 as planned, without it, the checks with the model in one sitting on my word
+- ( ) Try the load and tell me what happened; build nothing yet
 - ( ) Other
 
 ### L25. Anything else [Open]
@@ -2233,7 +2207,9 @@ names on 2026-10-27, from Claude's suggestion; the earlier ones (`simulator`, `s
 default; a user can run their own MUD instead, usually on localhost [MUD-18]. Hosting it (a server,
 accounts, abuse handling and cost) comes before other researchers are invited; until then the
 default address is localhost [MUD-20]. The address is entered in the app and checked with the MUD
-before it is saved [MUD-19].
+before it is saved [MUD-19]. It is built with hosting, together with the agent's account on that
+MUD and that MUD's way of reaching the backend, and not with slice 2 (Andrew, 2027-01-02, L101)
+[MUD-19, MUD-20].
 
 ### Lens kits for scenarios {#agents}
 
@@ -2274,8 +2250,9 @@ before it is saved [MUD-19].
 - **Leftovers to remove,** with slice 2: a health check reporting on a retired service; seven app
   functions nothing calls and an unused response type; the session-start reminder about temporal
   captures;
-  the test lens `lab-k4-n15`; the README's "basin" wording; 13 unused images in `docs/images/`
-  [DATA-13].
+  the test lens `lab-k4-n15` (in the lake, so by Andrew's own line); the README's "basin"
+  wording; 13 unused images in `docs/images/`; and the README's six pictures of the old Layers
+  and Build pages (added on 2027-01-02, L102) [DATA-13].
 
 ## The atlas and the paradigm {#atlas}
 
@@ -2725,6 +2702,13 @@ What the design replaced, and with what:
   one sitting for the checks that need it (L100); whether the MUD's address is built now or with
   hosting (L101); and the leftovers' list, with six more pictures on it (L102)
   [ORDER-7, DATA-13, MUD-19].
+- **2027-01-02:** Andrew's answers on slice 2's cards written in. The MUD's address is built
+  with hosting, later (L101) [MUD-19, MUD-20]. The leftovers go, the README's six pictures of
+  the old pages included (L102) [DATA-13]. On the card about building it (L100) he asked which
+  programs hold the graphics card: the Windows desktop does (2.7 GB of it), and no session.
+  With that comes a correction of Claude's: the model's load was never tried on 2026-12-26, so
+  that it would not fit was an estimate. The go-ahead is put to him again with one try at
+  loading the model first (L103) [ORDER-7, DATA-8].
 - **2027-01-01:** the old Layers and Build pages are retired, the new app's last step
   (`docs/plans/new-app-step-13.md`). Andrew had it planned and carried out without the plan
   shown to him first, and walks the whole app afterwards; that answers the card on his own
@@ -3613,3 +3597,16 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     reads, and a room's page starts afresh in every room [APP-42]; the root stylesheet is
     light whatever the system's setting.
   - open: the standing last question (L25).
+- **2027-01-02:**
+  - slice 2's three cards answered by Andrew. The MUD's address in the app is built with
+    hosting, later, with the agent's account on that MUD and that MUD's way of reaching the
+    backend (L101) [MUD-19, MUD-20]. The leftovers go as listed, the README's six pictures of
+    the old Layers and Build pages included; the test lens in the lake goes by his own line
+    (L102) [DATA-13].
+  - on the card about building the slice (L100) he chose no option and asked which programs
+    hold the graphics card, the model having run on this machine before and his sessions
+    sharing the card by turns. Measured the same day: no session holds it, the Windows
+    desktop does (2.7 GB). Claude's correction: the load was never tried on 2026-12-26, and
+    "no room" was an estimate (`docs/demo-labelling.md`, the entry of 2027-01-02).
+  - open: one try at loading the model, then the build (L103) [ORDER-7, DATA-8]; the standing
+    last question (L25).

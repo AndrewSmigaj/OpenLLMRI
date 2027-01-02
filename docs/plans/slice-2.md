@@ -5,9 +5,11 @@ docs/design/design.md ("Data and records"), docs/scratchpad/slice_2_plan.md (the
 plan replaces), docs/demo-labelling.md (the vocabulary capture, set aside; the graphics card's
 queue), `.claude/skills/probe`, `agent`, `server`, `app`, `cluster`
 
-**Status: planned on 2027-01-02, nothing built.** It waits for Andrew's answers to three cards on
-the design page (L100, L101, L102). Until he approves it the backend, the app and the MUD stay
-closed.
+**Status: planned on 2027-01-02, nothing built.** Andrew answered two of its three cards that day:
+the MUD's address is built with hosting, later (L101), and the leftovers go, the six pictures
+included (L102). On the third (L100, whether it is built as planned) he asked which programs hold
+the graphics card; what was found is under "The graphics card" below, and the go-ahead is put to
+him again as card L103. Until he approves it the backend, the app and the MUD stay closed.
 
 ## Context
 
@@ -16,7 +18,7 @@ Slice 2 is the first of the slices after the new app [ORDER-7]. Its parts were d
 [DATA-10]; captures, agent runs and generation run as background jobs, one at a time, inside the
 backend where the model is loaded [DATA-8]; sentence sets capture more positions [DATA-7]; an agent
 run's items keep the tick's observation as their text [DATA-9]; the MUD's address is entered in the
-app [MUD-19]; the leftovers go [DATA-13]. The builder (slice 3) comes after it, because it captures
+app [MUD-19] (moved to hosting by his answer of 2027-01-02, L101); the leftovers go [DATA-13]. The builder (slice 3) comes after it, because it captures
 each new set as a job [ORDER-8].
 
 The October draft was written before the new app, before the model-free backend and before the
@@ -60,6 +62,19 @@ without the model**, against a stand-in for it, and the checks that need the rea
 gathered into **one sitting, run only on Andrew's word**. If he says so then, the vocabulary
 capture runs in that sitting as the first real capture job, recorded and written the new way.
 
+**Looked at again on 2027-01-02 (Andrew's question on L100).** No session holds the card: nobody
+held or waited for its lock, and no Linux program was on it. The Windows desktop held 2,734 MiB of
+the card's 16,303 (the program that draws the desktop and NVIDIA's overlay claim the most, then
+browser windows and other desktop programs). And the paragraph above overstates what is known: the
+model's load was never tried on 2026-12-26. The run gave up on arithmetic of mine (the card's size
+less 14.3 GB), the model had loaded many times before with the desktop open, and Windows can move
+the desktop's share off the card when another program asks for the room. So "cannot be loaded" is
+an estimate. Card L103 asks for one try at loading it. **If the model loads,** nothing in the
+steps changes but when the checks with the model run: each of the sitting's checks runs when its
+part is built (the model loaded for the check and taken off again, on the word L103 gives), and
+step 9 becomes the last of them and the vocabulary capture's offer. **If it does not,** the plan
+stands as written. The notes are in `docs/demo-labelling.md` (the entry of 2027-01-02).
+
 ## What changes for someone using the software
 
 1. A capture is started and answered at once with its job; the app and every route keep answering
@@ -92,7 +107,7 @@ Part A needs no model. Each step ends with its check, a commit and the run log t
 | 4 | Agent runs and generation as jobs [DATA-8, DATA-9] | `agent_run` and `generate` on the lane; the start, stop and resume routes keep their requests and replies, so the MUD is not opened; new agent items keep the observation as their text; the item list carries the system prompt once a run; a route that gives one pass's conversation back as text |
 | 5 | More positions [DATA-7] | named places in the message; every position, opt-in, after a reply that says the size and the free disk; places in the generated text and the answer's first token; a lens chooses its place by name, and older captures read as before |
 | 6 | The app | capture jobs in the jobs menu with the lens jobs; the capture list follows a finished capture; the lens workshop's build form lists a capture's places; the observatory's member list shows the observation with the conversation behind one click. Pictures before and after |
-| 7 | The leftovers [DATA-13] | the list below, as answered on L102 |
+| 7 | The leftovers [DATA-13] | the list below, approved whole on 2027-01-02 (L102), the six pictures included |
 | 8 | Skills and documents | `/probe`, `/agent`, `/server`, `/app` and `/cluster` with each command run as written; PROBES.md, PIPELINE.md, CLAUDE.md, the README; the design, the roadmap, the requirements; the pages |
 
 Part B needs the model, and runs **only when Andrew says**.
@@ -147,7 +162,7 @@ The first six were approved on 2026-10-11 (L19.5) and are checked again here; th
   model.
 - **The app:** the jobs menu, the app's events, the lens workshop's build form, the observatory's
   member list, the client's capture types, and their tests.
-- **One line of `.claude/settings.json`** (the reminder's sentence), if L102 says yes.
+- **One line of `.claude/settings.json`** (the reminder's sentence): approved on 2027-01-02 (L102).
 - **Skills and documents,** open as always.
 - **Not opened:** the MUD (its two calls keep their shape; its tests run as a check), the
   Makefiles, workflow files, `.gitignore`, `docs/DESIGN.md`, every existing capture and lens in
@@ -249,7 +264,8 @@ About half an hour of the card, and about twenty minutes more for the vocabulary
 - **ORDER-7, ORDER-8:** this slice and its place before the builder.
 - **DATA-7, DATA-8, DATA-9, DATA-10, DATA-13** (L19.1 to L19.5, 2026-10-11): built as decided. The
   choices listed above are mine and wait for Andrew's look.
-- **MUD-19** (L19.3): card L101 asks whether it is built now or with hosting [MUD-20].
+- **MUD-19** (L19.3): built with hosting, later, by Andrew's answer of 2027-01-02 (L101)
+  [MUD-20]; not in this plan.
 - **LENS-30:** its second part (the other positions that carry a split's signal) is step 10.
 - **ARCH-2, ARCH-13:** jobs as worker processes and the backend without the model stay; the GPU
   lane is the one kind of job that runs inside the backend.
@@ -263,5 +279,5 @@ About half an hour of the card, and about twenty minutes more for the vocabulary
 - A capture form in the app, and sets built in the app (slice 3).
 - The app's package upgrades (a small plan of their own, proposed above).
 - Time on sentence runs (slice 5); interventions and scaffolds (slice 8).
-- A MUD hosted for others [MUD-20].
+- A MUD hosted for others [MUD-20], and with it the MUD's address entered in the app [MUD-19].
 - A view in the app for the map of where the signal is (a suggestion, after step 10).
