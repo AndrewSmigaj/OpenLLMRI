@@ -6,7 +6,7 @@
 import '../../test/dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
-import { apiClient } from '../../api/client'
+import { frameClient } from '../../api/client'
 import { DEFAULT_VIEW } from '../../hooks/useViewState'
 import { VALUES_LENS } from '../../test/designedValues'
 import type { SessionListItem } from '../../types/api'
@@ -19,8 +19,9 @@ const TANK: SessionListItem = {
 }
 
 const pickers = (view = DEFAULT_VIEW, locked = false) => {
-  vi.spyOn(apiClient, 'listSessions').mockResolvedValue([TANK])
-  vi.spyOn(apiClient, 'listLenses').mockResolvedValue([VALUES_LENS])
+  // the pickers are the frame's, so they ask through its own client
+  vi.spyOn(frameClient, 'listSessions').mockResolvedValue([TANK])
+  vi.spyOn(frameClient, 'listLenses').mockResolvedValue([VALUES_LENS])
   render(<LensPickers view={view} update={() => undefined} visitor={false} locked={locked} lensRevision={0} />)
   return {
     capture: () => screen.getByLabelText('Capture') as HTMLSelectElement,

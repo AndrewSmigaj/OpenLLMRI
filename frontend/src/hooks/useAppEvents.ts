@@ -3,7 +3,7 @@
 // `lens` events count lens changes, so views re-read what changed. On every connect the active
 // jobs are read once, and any job the app thought active is read again, to catch up.
 import { useEffect, useRef, useState } from 'react'
-import { API_BASE_URL, apiClient } from '../api/client'
+import { API_BASE_URL, frameClient } from '../api/client'
 import type { JobView } from '../types/lens'
 
 export interface AppEvents {
@@ -29,11 +29,11 @@ export function useAppEvents(onShow: (view: ShowView) => void): AppEvents {
     const source = new EventSource(`${API_BASE_URL}/app/events`)
     const put = (job: JobView) => setJobs(all => ({ ...all, [job.id]: job }))
     const catchUp = async () => {
-      const active = await apiClient.listJobs(true)
+      const active = await frameClient.listJobs(true)
       active.forEach(put)
       const seen = new Set(active.map(j => j.id))
       const stale = Object.values(jobsRef.current).filter(j => ACTIVE.has(j.state) && !seen.has(j.id))
-      for (const job of stale) put(await apiClient.getJob(job.id))
+      for (const job of stale) put(await frameClient.getJob(job.id))
     }
     source.onopen = () => { setOpen(true); catchUp().catch(() => undefined) }
     source.onerror = () => setOpen(false) // the browser reconnects by itself

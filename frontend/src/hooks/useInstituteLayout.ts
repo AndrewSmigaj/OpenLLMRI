@@ -2,7 +2,7 @@
 // pages, the top bar and the jump box. If the backend wasn't up, it is read again when the event
 // stream connects (`retry` changes).
 import { useEffect, useState } from 'react'
-import { apiClient } from '../api/client'
+import { frameClient } from '../api/client'
 import type { InstituteLayoutReport } from '../types/institute'
 
 export interface Institute {
@@ -16,7 +16,7 @@ export function useInstituteLayout(retry: unknown): Institute {
   useEffect(() => {
     if (loaded) return
     let current = true
-    apiClient.getInstituteLayout()
+    frameClient.getInstituteLayout()
       .then(report => { if (current) setInstitute({ report, failed: '' }) })
       .catch(error => { if (current) setInstitute({ report: null, failed: String(error) }) })
     return () => { current = false }

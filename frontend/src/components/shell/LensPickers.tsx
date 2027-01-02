@@ -2,7 +2,7 @@
 // lab). Visitors only look; a lab's page locks its capture. The lenses are grouped by
 // approach, as the lens workshop's list groups them (LENS-60).
 import { useEffect, useState } from 'react'
-import { apiClient } from '../../api/client'
+import { frameClient } from '../../api/client'
 import type { SessionListItem } from '../../types/api'
 import type { LensSummary } from '../../types/lens'
 import { DEFAULT_VIEW, type UpdateView, type ViewState } from '../../hooks/useViewState'
@@ -34,14 +34,14 @@ export default function LensPickers({ view, update, visitor, locked, lensRevisio
   const [lenses, setLenses] = useState<LensSummary[]>([])
 
   useEffect(() => {
-    apiClient.listSessions().then(setSessions).catch(() => setSessions([]))
+    frameClient.listSessions().then(setSessions).catch(() => setSessions([]))
   }, [])
 
   // The lens list reloads when a lens changes, so a new build shows up
   useEffect(() => {
     if (!view.session) { setLenses([]); return }
     let current = true
-    apiClient.listLenses(view.session)
+    frameClient.listLenses(view.session)
       .then(found => { if (current) setLenses(found) })
       .catch(() => { if (current) setLenses([]) })
     return () => { current = false }

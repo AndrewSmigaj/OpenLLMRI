@@ -12,6 +12,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { NavigationType, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { Group, Panel, Separator, usePanelRef } from 'react-resizable-panels'
+import { leavePage } from '../api/pageScope'
 import type { ConnectionStatus, SendOOB } from '../hooks/useEvennia'
 import { useAppEvents, type ShowView } from '../hooks/useAppEvents'
 import { useInstituteLayout } from '../hooks/useInstituteLayout'
@@ -57,6 +58,9 @@ export default function MUDApp() {
   const layout = institute.report?.layout ?? null
   const labs = useLabPresets(layout, events.open)
   useEffect(() => { layoutRef.current = layout }, [layout])
+  // A room that is left ends the reads its page has out (APP-42). The cleanup runs after the old
+  // page's own, whose hooks drop what comes late, and before the next page asks for anything
+  useEffect(() => leavePage, [pathname])
   useEffect(() => { labsRef.current = labs.presets }, [labs.presets])
 
   const enter = useCallback((next: RoomContext | null) => {

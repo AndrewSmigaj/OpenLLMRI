@@ -7,7 +7,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { InstituteLayout, InstituteRoom } from '../../types/institute'
-import { apiClient } from '../../api/client'
+import { frameClient } from '../../api/client'
 import { parseView, viewQuery } from '../../hooks/useViewState'
 import { findLens, readJump, suggestRooms } from '../../utils/jump'
 import { observatoryPath, roomLocation, roomPath, viewSearch, workshopPath } from '../../utils/rooms'
@@ -53,7 +53,7 @@ export default function JumpBox({ layout }: { layout: InstituteLayout | null }) 
     const view = parseView(new URLSearchParams(search))
     if (!view.session) { setAnswer('Choose a capture in the top bar first: lenses belong to a capture.'); setOpen(false); return }
     setAnswer('Looking…')
-    apiClient.listLenses(view.session).then(lenses => {
+    frameClient.listLenses(view.session).then(lenses => {
       const found = findLens(name, lenses)
       if ('message' in found) { setAnswer(found.message); return }
       const chosen = { ...view, lens: found.lens.name, legacy: !!found.lens.legacy, sel: '', step: null }

@@ -1717,6 +1717,47 @@ async (page) => {
       await seen(page.getByText('Index'), "the greeter's name is not in the hall")
       await page.screenshot({ path: `/home/emily/OpenLLMRI/screens/new-app/entrance-hall/hall-after-${size.name}.png` })
     })
+
+    // A room that is left ends the reads its page has out (APP-42). The agent's run is the capture whose
+    // reads take longest, so some are still out when the reader leaves. Left by the jump box: loading
+    // another address would end every request by itself. The bound is a calm machine's, with room to spare
+    await check(size, "leaving the observatory while it loads ends the reads its page has out, and the lens workshop's list comes without waiting behind them", async () => {
+      const LIST_WITHIN = 6000
+      const [session, lens] = TICKS.split('&').map(part => part.split('=')[1])
+      const own = r => r.method() === 'GET' && r.url().startsWith(`${API}/api/sessions/${session}/lenses/${lens}/`)
+      const out = new Set() // the page's reads of its lens still out
+      const ended = []
+      const part = r => new URL(r.url()).pathname.split('/').pop()
+      const onRequest = r => { if (own(r)) out.add(r) }
+      const onFinished = r => { out.delete(r) }
+      const onFailed = r => { if (out.delete(r)) ended.push(`${part(r)}: ${r.failure() ? r.failure().errorText : 'failed'}`) }
+      page.on('request', onRequest)
+      page.on('requestfinished', onFinished)
+      page.on('requestfailed', onFailed)
+      try {
+        await page.goto(`${APP}/rooms/observatory?${TICKS}`)
+        const jump = page.getByRole('combobox', { name: 'Jump to a room' })
+        await jump.waitFor({ timeout: 30000 })
+        await until(() => out.size >= 1, 'the observatory had no read of its lens out', 30000)
+        await jump.fill('go lens workshop')
+        const had = [...out].map(part)
+        const began = Date.now()
+        await jump.press('Enter')
+        await until(() => path() === '/rooms/lens_workshop', () => `the jump box led to ${path()}`)
+        await seen(page.getByRole('navigation', { name: "The capture's lenses" }).getByRole('button'), "the lens workshop's list did not come")
+        const took = Date.now() - began
+        await page.waitForTimeout(400)
+        notes.push(`${size.name} | leaving the observatory with ${had.length} reads out (${had.join(', ')}): ${ended.length} ended, ${out.size} ran on; the lens workshop's list came in ${took} ms`)
+        expect(had.length >= 1, 'no read was out when the room was left, so nothing was tried')
+        expect(ended.length >= 1 && out.size === 0, `of ${had.length} reads out (${had.join(', ')}), ${ended.length} ended and ${out.size} ran on`)
+        expect(ended.every(line => /ERR_ABORTED/.test(line)), `a read ended otherwise: ${ended.join('; ')}`)
+        expect(took <= LIST_WITHIN, `the lens workshop's list took ${took} ms, over ${LIST_WITHIN}`)
+      } finally {
+        page.off('request', onRequest)
+        page.off('requestfinished', onFinished)
+        page.off('requestfailed', onFailed)
+      }
+    })
   }
 
   // What the backend refuses the observatory on a lens, an agent's run and a legacy schema: nothing

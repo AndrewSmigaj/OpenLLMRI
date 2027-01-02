@@ -60,8 +60,10 @@ export default function RoomPage() {
       </Answer>
     )
   }
+  // Keyed by its room: a room that is left is a page taken down, so nothing one room asked for is
+  // held over into the next, which asks for its own (APP-42)
   return (
-    <RoomFrame layout={layout} room={room} workbench={isWorkbench(room)}>
+    <RoomFrame key={room.id} layout={layout} room={room} workbench={isWorkbench(room)}>
       {room.opens === 'observatory' ? <Observatory />
         : room.opens === 'lab' ? <Lab room={room} />
         : room.opens === 'workshop' ? <Workshop />

@@ -1,6 +1,6 @@
 // Background jobs in the top bar: how many are running, and a list with progress and cancel.
 import { useState } from 'react'
-import { apiClient } from '../../api/client'
+import { frameClient } from '../../api/client'
 import type { JobView } from '../../types/lens'
 
 interface JobsMenuProps {
@@ -35,7 +35,7 @@ export default function JobsMenu({ jobs, canCancel }: JobsMenuProps) {
                   <span className="font-medium text-gray-800 flex-1 truncate" title={job.id}>{describe(job)}</span>
                   <span className="text-gray-500">{job.state}</span>
                   {canCancel && (
-                    <button onClick={() => apiClient.cancelJob(job.id).catch(() => undefined)}
+                    <button onClick={() => frameClient.cancelJob(job.id).catch(() => undefined)}
                       className="text-red-600 hover:underline">cancel</button>
                   )}
                 </div>

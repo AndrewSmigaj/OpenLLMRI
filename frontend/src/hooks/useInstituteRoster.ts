@@ -2,7 +2,7 @@
 // with where each one stands. Read once by the shell, like the layout, and again when the event stream
 // connects if the backend wasn't up (`retry` changes).
 import { useEffect, useState } from 'react'
-import { apiClient } from '../api/client'
+import { frameClient } from '../api/client'
 import type { RosterReport } from '../types/institute'
 
 export interface InstituteRoster {
@@ -16,7 +16,7 @@ export function useInstituteRoster(retry: unknown): InstituteRoster {
   useEffect(() => {
     if (loaded) return
     let current = true
-    apiClient.getInstituteRoster()
+    frameClient.getInstituteRoster()
       .then(report => { if (current) setRoster({ report, failed: '' }) })
       .catch(error => { if (current) setRoster({ report: null, failed: String(error) }) })
     return () => { current = false }

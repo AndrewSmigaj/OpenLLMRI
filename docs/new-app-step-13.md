@@ -42,19 +42,19 @@ against the backend, then a sample.
 
 ## State
 
-Steps 0, 1 and 2 done. Step 3 in hand.
+Steps 0 to 3 done. Step 4 in hand.
 
 ## In flight
 
-Step 3, a left room's requests [APP-42]: its check decision is the last entry; the unit tests
-come first.
+Step 4, the leftovers: its check decision is the last entry. Each is confirmed unused again
+before it goes; `jStat` is loaded by something, so `types/jstat.d.ts` is looked at first.
 
 ## Checklist
 
 - [x] 0. Reading; the "before" pictures
 - [x] 1. The pages, the routes and the bar
 - [x] 2. The seam: the MUD, the backend's models, the lab's file
-- [ ] 3. A left room's requests [APP-42]
+- [x] 3. A left room's requests [APP-42]
 - [ ] 4. The leftovers
 - [ ] 5. The whole run; every room pictured again
 - [ ] 6. The records
@@ -255,4 +255,59 @@ A room that is left ends the reads its page has out [APP-42].
 `e2e`: leaving the observatory while it loads ends its reads, and the lens workshop's list
 comes within a stated time; the line is seen to fail on the code before. The app's types,
 lint, suite and build.
+
+### 2027-01-01 19:36 PST: step 3 done, a left room's requests [APP-42]
+
+**Built.**
+- `api/pageScope.ts`: the signal of the page in view; `leavePage` ends it and opens the next.
+- `api/client.ts`: two clients of one class. `apiClient` is the page's: its reads (GET) carry
+  the page's signal and end when the room is left, with an error that says so. A write never
+  ends. `frameClient` is the frame's own and lasts: the layout, the roster, the labs'
+  presets, the event stream's jobs, the pickers, the jump box and the jobs menu ask through it.
+- The shell ends the page's scope when the address's path changes (`MUDApp.tsx`); a change of
+  view inside a room ends nothing.
+- A room's page is keyed by its room (`RoomPage.tsx`), so a room that is left is a page
+  taken down and the next room asks for its own.
+
+**Checks.**
+- Unit, before the code: the three files failed (the scope's module did not exist). With the
+  module written and not yet used, four tests failed each for its own reason: the read ran
+  on, it kept listening, the shell ended nothing, the department's page was kept. After the
+  code: all pass. New tests: 8 (the client 6, the shell 1, the room's page 1).
+- Three older tests stood in for the frame's reads through the page's client; they now name
+  the frame's (the pickers, the jump box's lens list, the workshop's jump-box test).
+- The app's suite: 815 tests in 75 files pass. Types and lint clean. The build is clean; the
+  script is 3,004.23 kB.
+- The walk line, alone, at the observatory's three window sizes, on the agent's run (the
+  capture whose reads take longest), leaving by the jump box while the page loads:
+  - on the code before: FAILED at each size, 12 reads out, none ended; the lens workshop's
+    list came in 2,242, 2,411 and 1,708 ms;
+  - on the new code: ok at each size, 12 of 12 ended, none ran on; the list came in 465,
+    465 and 617 ms. The line's bound is 6,000 ms.
+  (Twelve, not six: the development server asks each read twice.)
+- The browser's log for the run holds no error. It holds errors from the minute the code was
+  being written (the client named the signal before its import was added, and the open page
+  tried to reload); all of them come before the run.
+
+**For the report (Claude's particulars).**
+- Only a change of room ends reads. A change of lens inside a room relies, as before, on
+  each hook dropping what comes late. Ending those too is a suggestion.
+- A room's page now starts fresh in every room. Two things a reader could see: the
+  scientists' cards in a department start folded in each department (before, walking from one
+  department's page to the next kept them as they were); and walking between simulation rooms
+  reads the scenario library again in each (before, once).
+- The backend still finishes a read that was ended; the browser's connection is what is
+  freed. Not measured: how long such a read keeps a backend thread.
+
+### 2027-01-01 19:36 PST: step 4, the check decision
+
+The leftovers of the template the app started from, and four exports nothing uses. Each is
+confirmed unused once more before it goes.
+
+- The app's types, lint, unit suite and build: they say nothing staying used what went.
+- `capture (for the owner)`: the root stylesheet's defaults are the template's dark ones,
+  under rooms that set their own light colours. Two rooms are pictured before and after,
+  with a light and a dark system setting, and looked at side by side. A room must look the
+  same before and after with a light setting; with a dark one, whatever changes is listed.
+- `none` for the deleted files themselves (nothing imports them).
 

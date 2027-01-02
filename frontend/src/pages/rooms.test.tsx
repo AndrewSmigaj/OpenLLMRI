@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import type { InstituteLayout, InstituteRoom, RosterReport, Scientist } from '../types/institute'
 import type { Study } from '../types/studies'
-import { apiClient } from '../api/client'
+import { apiClient, frameClient } from '../api/client'
 import type { ShellContext } from '../components/shell/shellContext'
 import JumpBox from '../components/shell/JumpBox'
 import type { LensSummary } from '../types/lens'
@@ -241,7 +241,8 @@ describe('the observatory', () => {
 
   it('opens a lens of the chosen capture from the jump box, and lists them', async () => {
     const lens = (name: string, extra: Partial<LensSummary> = {}) => answering({ name, kind: 'umap', legacy: false, ...extra }) as LensSummary
-    const list = vi.spyOn(apiClient, 'listLenses').mockResolvedValue([lens('tank-k5-n15'), lens('old_k6', { legacy: true })])
+    // the jump box is the frame's, so it asks through the frame's own client
+    const list = vi.spyOn(frameClient, 'listLenses').mockResolvedValue([lens('tank-k5-n15'), lens('old_k6', { legacy: true })])
     renderAt('/rooms/entrance_hall?session=s1&zoom=12&sel=L3C1')
     const box = screen.getByRole('combobox', { name: 'Jump to a room' })
     await userEvent.type(box, 'lens{Enter}')
@@ -408,6 +409,24 @@ describe('the entrance hall', () => {
     screen.getByRole('button', { name: 'Polysemy lab' }).focus()
     await userEvent.keyboard('{Enter}')
     expect(where()).toBe('/rooms/entrance_hall?pick=polysemy_lab')
+  })
+})
+
+describe("a room's page, when its room is left for another of the same kind", () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('is taken down, and the next room asks for its own: nothing one room asked is held over [APP-42]', async () => {
+    // a second department beside the first: both open the same kind of page
+    const rooms = LAYOUT.rooms.map(r => (r.id === 'lounge' ? room('align', 'Alignment', r.area, { opens: 'department', department: 'align' }) : r))
+    const layout = { ...LAYOUT, departments: [...LAYOUT.departments, { id: 'align', name: 'Alignment' }], rooms }
+    const studies = vi.spyOn(apiClient, 'getStudies').mockResolvedValue([])
+    renderAt('/rooms/ling', { ...SHELL, institute: { report: { layout, problems: [], error: null }, failed: '' } })
+    expect(await screen.findByRole('heading', { name: 'Linguistics' })).toBeTruthy()
+    expect(studies).toHaveBeenCalledTimes(1)
+    await userEvent.type(screen.getByRole('combobox', { name: 'Jump to a room' }), 'go align{Enter}')
+    expect(await screen.findByRole('heading', { name: 'Alignment' })).toBeTruthy()
+    expect(where()).toBe('/rooms/align')
+    expect(studies).toHaveBeenCalledTimes(2)
   })
 })
 

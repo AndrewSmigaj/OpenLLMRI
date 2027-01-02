@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { BrowserRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom'
-import { apiClient } from '../api/client'
+import { apiClient, frameClient } from '../api/client'
 import JumpBox from '../components/shell/JumpBox'
 import type { ShellContext } from '../components/shell/shellContext'
 import type { InstituteLayout, InstituteRoom } from '../types/institute'
@@ -139,6 +139,7 @@ const typeInto = async (box: HTMLElement, keys: string) => { box.focus(); await 
 
 beforeEach(() => {
   vi.spyOn(apiClient, 'listLenses').mockResolvedValue(LENSES)
+  vi.spyOn(frameClient, 'listLenses').mockResolvedValue(LENSES) // the jump box's own asking, in the frame
   vi.spyOn(apiClient, 'getLensOptions').mockResolvedValue(OPTIONS)
   vi.spyOn(apiClient, 'getLensMethods').mockResolvedValue(METHODS)
 })

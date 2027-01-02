@@ -21,6 +21,7 @@ import type { InstituteLayoutReport, LabPreset, RosterReport } from '../types/in
 import type { StudyEntry } from '../types/studies';
 import type { RunSheet, RunSummary, ScenarioSheet, SetEntry, SetSheet } from '../types/simulation';
 import type { Library, PieceSheet, PieceText } from '../types/library';
+import { pageSignal } from './pageScope';
 
 export const API_BASE_URL = 'http://localhost:8000/api';
 
@@ -44,8 +45,12 @@ export class ApiError extends Error {
  */
 class ConceptMriApiClient {
   private baseUrl: string;
+  // The page this client's reads belong to: a signal that ends when its room is left (APP-42).
+  // None: the client is the frame's own, and its reads last as long as the app.
+  private page: (() => AbortSignal) | null;
 
-  constructor(baseUrl: string = API_BASE_URL) {
+  constructor(page: (() => AbortSignal) | null = null, baseUrl: string = API_BASE_URL) {
+    this.page = page;
     this.baseUrl = baseUrl;
   }
 
@@ -54,6 +59,12 @@ class ConceptMriApiClient {
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    // A read asked by a room's page ends when that room is left; a write (a job started, a version
+    // saved) never does: its answer is wanted whatever room is shown when it comes
+    const read = (options.method ?? 'GET').toUpperCase() === 'GET';
+    const page = read && this.page ? this.page() : null;
+    const leave = () => controller.abort();
+    page?.addEventListener('abort', leave);
 
     const config: RequestInit = {
       headers: {
@@ -87,13 +98,17 @@ class ConceptMriApiClient {
       if (error instanceof ApiError) {
         throw error;
       }
-      if (error instanceof DOMException && error.name === 'AbortError') {
+      if (page?.aborted) {
+        throw new ApiError('The room was left before this answer came', 0);
+      }
+      if (controller.signal.aborted) {
         throw new ApiError('Request timed out — server may be busy with a capture', 0);
       }
       // Network or other errors
       throw new ApiError(`Network error: ${error instanceof Error ? error.message : 'Unknown error'}`, 0);
     } finally {
       clearTimeout(timeoutId);
+      page?.removeEventListener('abort', leave);
     }
   }
 
@@ -564,6 +579,10 @@ class ConceptMriApiClient {
   }
 }
 
-// Export singleton instance
-export const apiClient = new ConceptMriApiClient();
+// The client of the page in view: a room's page asks through it, and the reads it still has out end
+// when the room is left (api/pageScope.ts)
+export const apiClient = new ConceptMriApiClient(pageSignal);
+// The frame's own client, for what outlasts any one room: the layout, the roster, the labs' presets,
+// the pickers, the jump box and the jobs
+export const frameClient = new ConceptMriApiClient();
 export default apiClient;

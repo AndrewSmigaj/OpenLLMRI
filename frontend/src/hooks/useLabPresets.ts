@@ -3,7 +3,7 @@
 // capture it names. Like the layout, a preset that didn't load is asked for again when the event
 // stream connects (`retry` changes).
 import { useEffect, useMemo, useState } from 'react'
-import { apiClient } from '../api/client'
+import { frameClient } from '../api/client'
 import type { InstituteLayout, LabPresets } from '../types/institute'
 
 export interface Labs {
@@ -18,7 +18,7 @@ export function useLabPresets(layout: InstituteLayout | null, retry: unknown): L
   useEffect(() => {
     if (!missing) return
     let current = true
-    const asked = missing.split(' ').map(id => apiClient.getLabPreset(id)
+    const asked = missing.split(' ').map(id => frameClient.getLabPreset(id)
       .then(preset => ({ id, preset, failed: '' }), error => ({ id, preset: null, failed: String(error) })))
     Promise.all(asked).then(answers => {
       if (!current) return

@@ -8,6 +8,7 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import { apiClient } from '../api/client'
+import { pageSignal } from '../api/pageScope'
 import type { SendOOB } from '../hooks/useEvennia'
 import { LAYOUT_REPLY } from '../test/instituteReplies'
 import MUDApp from './MUDApp'
@@ -49,6 +50,7 @@ function Where() {
     <div>
       <p data-testid="where">{pathname}</p>
       <Link to="/rooms/library">the library's page</Link>
+      <Link to={{ search: '?session=s1' }}>another view of this page</Link>
     </div>
   )
 }
@@ -93,6 +95,19 @@ describe('the shell, as the character walks and the reader chooses', () => {
     await new Promise(done => setTimeout(done, 20))
     expect(lenses).not.toHaveBeenCalled()
     expect(`${window.location.pathname}${window.location.search}`).toBe('/layers')
+  })
+
+  it("ends the reads the page has out when the address's room changes, and not when only its view does [APP-42]", async () => {
+    await inTheHall()
+    const inTheHallsPage = pageSignal()
+    await userEvent.click(screen.getByRole('link', { name: 'another view of this page' }))
+    await waitFor(() => expect(window.location.search).toBe('?session=s1'))
+    expect(pageSignal()).toBe(inTheHallsPage)
+    expect(inTheHallsPage.aborted).toBe(false)
+    await userEvent.click(screen.getByRole('link', { name: "the library's page" }))
+    await shown('/rooms/library')
+    expect(inTheHallsPage.aborted).toBe(true)
+    expect(pageSignal().aborted).toBe(false) // the library's own reads are not ended with the hall's
   })
 
   it('does not send the character back when it walks on, into a room with no page, before the first page shows', async () => {
