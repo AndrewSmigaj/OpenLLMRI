@@ -38,7 +38,7 @@ Run these checks in order:
 3. **`GET /api/probes/sessions/{id}/generated-outputs`** — check `output_category` field:
    - If null/empty on most probes → Stage 3 (categorize outputs with `/categorize`)
 4. **`GET /api/sessions/{id}/lenses`** — the session's lenses (legacy schemas show with `legacy: true`):
-   - No lens → USER GATE, then Stage 4 (build one: `/cluster` OP-L1, or the app's Build page)
+   - No lens → USER GATE, then Stage 4 (build one: `/cluster` OP-L1, or the app's lens workshop)
 5. **For each lens** — its `validation`, its `state`, and `GET /api/sessions/{id}/lenses/{lens}/cards`:
    - Not validated → Stage 5 (validate and work out details: `/cluster` OP-L4, OP-L6)
    - No cards → Stage 6 (reports: `/analyze`)

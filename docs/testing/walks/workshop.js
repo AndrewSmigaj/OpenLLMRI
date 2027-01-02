@@ -523,7 +523,7 @@ async (page) => {
       await page.getByRole('button', { name: /MUD terminal/ }).click()
       await until(async () => (await dock.boundingBox()).height < 60, 'the terminal did not fold again')
     })
-    if (!ONLY) results.push(`${size.name} | not walked: a visitor's controls are off, and a command sent from the MUD (the MUD is stopped; the page's tests hold a visitor's controls off)`)
+    if (!ONLY) results.push(`${size.name} | not walked here: a visitor's controls being off, and a command sent from the MUD (the institute's walk holds the first with a guest logged in, the departments' walk the second)`)
   }
 
   // Jobs started from the room's own forms, on about 100 items of the tank capture. Each check finds

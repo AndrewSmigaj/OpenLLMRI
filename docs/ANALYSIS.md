@@ -96,7 +96,7 @@ labels; only held-out scores say it generalizes.
   axis and the surface check's "target tokens"): on the animals it splits the space at every
   layer, so compare kinds within each token count as well.
 
-**Then the flows** (Layers):
+**Then the flows** (the observatory):
 1. **Purity:** does a node specialize in one label? Above 80% one label is strong specialization;
    50/50 is shared processing (interesting).
 2. **Continuity:** do items stay in "the same kind" of node across layers, or diverge?
@@ -134,13 +134,13 @@ labels; only held-out scores say it generalizes.
    space, against the lens's own neighbour distances): far out means the nodes only say which lens
    items are least far.
 
-**The axes** (Build's "axes"): for a set with several designed attributes, how many each technique
+**The axes** (the lens workshop's Axes panel): for a set with several designed attributes, how many each technique
 recovers at each layer, held out and beyond its decoys. When the decoys are random per item (no
 families), the line is low and the linear techniques pass for nearly every attribute: read the
 strengths. Angles between the attributes' partial axes are judged against permuted design rows,
 since attributes correlated by design get anti-correlated errors.
 
-**Node details** (Layers' node card): the neurons that track membership, the tokens the node's
+**Node details** (the observatory's node card): the neurons that track membership, the tokens the node's
 centre favours over the layer's average item, the surface check (a flagged node may be a split by
 sentence shape, not by meaning), and how much of the next layer's routing the nodes explain.
 

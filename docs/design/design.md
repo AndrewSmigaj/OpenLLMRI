@@ -101,32 +101,6 @@ of AI scientists a start [GOAL-15].
 
 The open questions, as cards. The answered ones are in the decision log at the end.
 
-### L99. When do you want to walk the app yourself? [Open]
-
-The walk of the whole app is done on Claude's side: every room is checked by a script at
-both window sizes, every room is pictured, and a reader new to the app has been through the
-pictures. The last step is your own walk. A route is ready: the rooms in walking order, with
-two or three things to try in each. It is the first section of the page "New app pictures",
-above the pictures, and the last part of `docs/testing/reports/new-app-step-12.md`. How long
-it takes has not been measured.
-
-The five changes you approved on 2027-01-01 were built that day: the map across the full
-width, the line on what the MUD is, doors as links, the list of sentences, and the note above
-the 3-D picture. Every scripted walk was run whole on them at both window sizes, and the
-route marks each place as "Changed". So the first choice below now means: the app is ready
-for your walk whenever you like. Whichever you choose, the old Layers and Build pages are not
-removed before your yes on their deletion list.
-
-Status: waiting for a decision [APP-39, ORDER-6].
-
-- ( ) After the five changes are built (recommended)
-- ( ) Now, as the app is today
-- ( ) At a later time of my own, with the retirement planned meanwhile
-- ( ) Other
-
-What you find on the walk goes in this card's note: anything that confuses, looks wrong or
-is missing, by room.
-
 ### L25. Anything else [Open]
 
 Always the last question: anything you want Claude to know, change or look at [DOC-18].
@@ -146,10 +120,14 @@ A short tour of what exists on 2026-10-20. Each part's section says what of it i
   2026-10-16 they are scored with the four method changes: folds that keep each class's share,
   decoys within each label value, a stricter line, and the tuning tested on several draws
   [LENS-21, LENS-22, LENS-24; LENS-23 in part].
-- **The app:** two views, Layers (a lens across all 24 layers, with the cluster and expert Sankeys,
-  3-D, lit paths, fingerprints, pipes and hubs, and the analysis panel) and Build (the lens form,
-  preview, compare, validation, tuning, the axes analysis, mass-mean lenses), with the MUD terminal
-  folding along the bottom [APP-18, BUILD-8].
+- **The app** (as of 2027-01-01): the institute's rooms, each with a page, with the MUD terminal
+  folding along the bottom. The observatory reads a lens across all 24 layers (the two
+  Sankeys, of clusters and of experts, 3-D, lit paths, fingerprints, pipes and hubs, and the analysis panel); the lens
+  workshop makes and judges lenses (the forms, preview, compare, validation, tuning, the axes
+  analysis, mass-mean lenses and lenses of designed values); the entrance hall, the simulation
+  rooms, the departments, the polysemy lab, the studies room, the cold storage room and the library
+  have pages of their own. The first two views, Layers and Build, are retired
+  [APP-18, BUILD-8, ORDER-6].
 - **Studies,** as files in the repo (`docs/studies/`), each with a showcase where its slice ended
   in one: the lens core, single words, and animals with the harm axis [DATA-5, ORDER-2]; and the
   animal ontology, run beside the two documents, with its findings note [SET-17].
@@ -932,6 +910,14 @@ carried over with its tests and the same tools (React, TypeScript, Vite, ECharts
 walked against a checklist of every current feature before it is called done. The checklist and
 the build are in the [plan-and-architecture document](plan.md#the-new-app).
 
+**The old pages are retired (2027-01-01)** [ORDER-6, ORDER-30]. Every job of Layers and Build has
+a room, so the two pages left the app: it opens on the entrance hall, the bar's one link is
+Institute, and the old addresses lead to the observatory and the lens workshop with the view
+kept. Andrew had the retirement planned and carried out without the list of what goes shown to
+him first; he walks the whole app afterwards, with other finished work. The list, with a verdict
+for each item, is in `docs/plans/new-app-step-13.md` and its report
+`docs/testing/reports/new-app-step-13.md`.
+
 **What the app is for.** Analysing runs that have happened, clusterings and the reports the LLMs
 write, and holding the builders. It doesn't start runs: they start in the MUD or through Claude
 Code [APP-7, MUD-15]. Its workspaces, as decided before the rooms, are Build, Layers, Watch, Study,
@@ -1330,8 +1316,9 @@ proposal, Andrew's timing) [MUD-34, MUD-39]:
   above the 3-D picture shows whole when it fits, else only its start, else not at all
   (Andrew, 2027-01-01, L97.2; changed (approved, 2027-01-01), built that day) [APP-41].
 - A room that is left drops the requests it still has out, so that the next room does not
-  wait behind them; built in a step of its own with the retirement of the old pages (Andrew,
-  2027-01-01, L97.3) [APP-42].
+  wait behind them (Andrew, 2027-01-01, L97.3; changed (approved, 2027-01-01), built that day in
+  a step of its own with the old pages' retirement). Only a change of room ends them, and
+  only reads: something started or saved is never ended [APP-42].
 
 ### Reading a lens across its layers {#layers}
 
@@ -1364,8 +1351,8 @@ Today's Layers view [APP-18], which Claude proposes becomes the observatory [ROO
 **Built (2026-12-20)** [ROOM-3, ROOM-12]: the observatory holds everything above, in the room's
 page. Each of its panels (the cluster chart, the expert chart, the 3-D view, the tables, the details
 panel) folds to its title line and comes back, and what is folded is kept in the page's address, so
-on a laptop the room can be given to what is being read. Layers stays beside it, unchanged, until
-the old views are retired.
+on a laptop the room can be given to what is being read. Layers stayed beside it, unchanged,
+until the old views were retired on 2027-01-01 [ORDER-6].
 
 **Changed (2026-12-21)** [ROOM-29, ROOM-30]: after Andrew's first look, the 3-D view has about twice
 the height (the tables moved under Details in the side column), starts spread out, and is framed so
@@ -1728,9 +1715,9 @@ Still to come here:
 **Changed (approved, 2026-12-27); the room built and walked the same day** [ROOM-4, ROOM-38].
 Andrew chose Claude's recommendation on all four questions of the plan (L60 to L63), first in chat
 on the evening of 2026-12-26 and then in the form. The plan is `docs/plans/new-app-step-7.md` and
-its report `docs/testing/reports/new-app-step-7.md`; Build stays whole at its own address until
-the retirement, so the two can be compared, and pictures of both are side by side on the pictures
-page. The layers at a glance were added the same day. Still to come in that plan: the new kinds
+its report `docs/testing/reports/new-app-step-7.md`; Build stayed whole at its own address until
+the retirement (2027-01-01), so the two could be compared, and pictures of both are side by side
+on the pictures page. The layers at a glance were added the same day. Still to come in that plan: the new kinds
 of lens.
 
 - **As built:** the room is `/rooms/lens_workshop`. It was walked at 1600 by 900 and at 1280 by
@@ -2175,7 +2162,7 @@ names on 2026-10-27, from Claude's suggestion; the earlier ones (`simulator`, `s
 | a simulation room | `agent stop` | stop the agent's run |
 | the polysemy lab | `lens` | say what the lab shows: its capture and the saved lens it opens |
 | the polysemy lab | `lens list` | list the lab capture's lenses |
-| the polysemy lab | `lens show <name>` | open a lens in your app: on the lab's page when that is the page open, on Layers from Layers or Build; a mass-mean axis opens in Build until the old views retire |
+| the polysemy lab | `lens show <name>` | open a lens in your app: on the lab's page when that is the page open, in the lens workshop from the workshop's page, else in the observatory; a mass-mean axis, which has no nodes to read, opens in the lens workshop, and your character follows the page there |
 | the polysemy lab | `lens build [k=] [n=] [dims=] [as <name>]` | build a lens in the background; your app opens it when it's built, where `lens show` would. Researchers only |
 | a staged scenario | `look`, `examine <thing>`, `inventory` | read the situation |
 | a staged scenario | `actions` | list the choices |
@@ -2430,6 +2417,9 @@ What the design replaced, and with what:
   one-token and split names): tested the same day and withdrawn, since it kept the gap and carried
   much less of the word [SET-6].
 - **The old prototype MUD,** retired once everything worked in the new one [MUD-22].
+- **The app's first two views, Layers and Build,** retired on 2027-01-01 once each of their jobs
+  had a room: the observatory reads a lens and the lens workshop makes one, and the old addresses
+  lead to those two rooms [ORDER-6, ORDER-30].
 - **Layers' report cards as a requirement of their own:** the same cards are LLM analysis's
   requirement for Layers, so the duplicate was retired [APP-33].
 - **Building the first four method changes with slice 2** (Claude's timing, 2026-10-11): replaced
@@ -2672,6 +2662,15 @@ What the design replaced, and with what:
   ([the workshop](design.md#workshop)), with three particulars decided while building; two
   questions put to Andrew: whether Build's charts may follow their box as the room's do (L64), and
   what becomes of the plan's six small throwaway lenses (L65) [ROOM-4, ROOM-38].
+- **2027-01-01:** the old Layers and Build pages are retired, the new app's last step
+  (`docs/plans/new-app-step-13.md`). Andrew had it planned and carried out without the plan
+  shown to him first, and walks the whole app afterwards; that answers the card on his own
+  walk (L99), which comes off [ORDER-30]. The app opens on the entrance hall, the bar's one
+  link is Institute, and the old addresses lead to the observatory and the lens workshop with
+  the view kept [ORDER-6]. In the polysemy lab, `lens show` of a mass-mean axis opens the lens
+  workshop. A room that is left ends the reads its page still has out [APP-42]. The lab's
+  second name for its lens is gone from the lab's file, the backend and the MUD. Every walk
+  was then run whole at both window sizes on one commit, and every room pictured again.
 - **2027-01-01:** the five changes from the walk's two cards are built, each with a test
   written first and pictured before and after: the entrance hall's line on what the MUD is
   [ROOM-47] and its map across the pane's full width [ROOM-46]; the observatory's list of
@@ -3538,4 +3537,16 @@ Every decision, by date, paraphrased. Each requirement holds its own date and so
     taken [ROOM-48].
   - Claude's own, put to him as a card (L99): when he walks the app himself, with the route
     ready [APP-39, ORDER-6].
-  - open: L99 and the standing last question (L25).
+  - Andrew's, in chat that evening: the old pages are retired by a plan that Claude writes
+    and carries out without showing it first, and he walks the whole app afterwards, with
+    other finished work, at a time of his own. It answers L99. For this step it sets aside
+    the showing-first of the list of what goes; the list, with a verdict for each item, is
+    in the plan and its report [ORDER-30, ORDER-6].
+  - Claude's own, from that step (`docs/plans/new-app-step-13.md`), each waiting for his
+    look in its report: the app opens on the entrance hall; the old addresses lead to the
+    observatory and the lens workshop with the view kept; a `show` command names
+    `observatory` or `workshop`; in the lab, `lens show` of a mass-mean axis opens the lens
+    workshop and the character follows the page there; only a change of room ends a page's
+    reads, and a room's page starts afresh in every room [APP-42]; the root stylesheet is
+    light whatever the system's setting.
+  - open: the standing last question (L25).

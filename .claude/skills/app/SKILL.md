@@ -19,7 +19,8 @@ built, validated, worked out, reported on, cut or saved) and `ping`.
 In the MUD, the polysemy lab's `lens` command uses the same channel: `lens build` sends a `build`
 command. `lens show` opens a lens in that player's own app, through the MUD's `app_command`
 message rather than the stream. It names no page for a lens with nodes, so the lens opens where
-the player's app is: on the lab's page when that is open (a mass-mean axis opens in Build).
+the player's app is: on the lab's page when that is open. A mass-mean axis has no nodes to read,
+so it opens in the lens workshop, and the player's character follows the page there.
 
 ## A view
 
@@ -36,10 +37,10 @@ A view is the app's view state; give only what differs from the defaults, `sessi
 | `rank`, `top` | the expert chart's rank (1 to 4, or 0 for all four weighted by the model's own gate weights); expert links kept per layer (null for all) |
 | `sel`, `tab` | the selection, whose path lights up in both charts: a node (`L12C0`, `L12E5`, `Generated:<value>` in the output column), a link (`L12C0>L13C2`), an item (`probe:<id>`), an expert pipeline (`pipe:P3`) or a cluster pipeline (`pipe:CP3`); the lower tab: `members` (the default), `output`, `routes` (pipes and hubs) or `experts` (fingerprints) |
 | `step` | the tick (agent runs) or context step the selection lights: an item stands for its run's item at that step, a node for its members there. A step the lens wasn't built on lights through a reading of it (`/cluster` OP-L8); omit for every step |
-| `d3`, `fill` | `d3: false` folds the 3-D view of the lens's own space (shown by default, between the charts and the tabs); `fill` makes one panel fill the workspace: `charts`, `d3`, `lower` or `side` |
+| `d3`, `fill` | `d3: false` folds the 3-D view of the lens's own space (shown by default, between the charts and the tabs); `fill` makes one panel fill its room: `charts`, `d3`, `lower` or `side` |
 | `fold` | the observatory's panels folded to their title lines: a list, or one string with spaces between, of `clusters`, `experts`, `lower`, `side` (the 3-D view's fold is `d3`) |
 | `open` | the lens workshop's panels shown open: a list, or one string with spaces between, of `build` (the new-lens form for nodes per layer), `preview` (that form's one-layer preview, beside it; named alone, it opens the form too), `massmean` (the new-lens form for one mass-mean axis), `values` (the new-lens form for a lens of designed values: a direction for each value of one designed axis; of the three forms the first named wins), `compare`, and for the chosen lens `layers` (the layers at a glance: a small flat plot of each layer, on the colour axis `color` names), `validation`, `versions` (k per layer and versions), `tune`, `tuning` (the search behind a tuned lens), `axes`, `report`, or `results` (the scores and readings of a mass-mean lens or of a lens of designed values, which has no other section). A panel the chosen lens doesn't have isn't shown |
-| `workspace` | where the view opens: `observatory` (the observatory's room page), `workshop` (the lens workshop's room page, where `lens` may also name a mass-mean lens or a lens of designed values), `layers` or `build`. Left out, it opens where the viewer is: in the workshop from the workshop's page; on a lab's page from that page when the view is of the lab's own capture (the capture is locked there, so another capture's view opens in the observatory); in the observatory from any other room's page; in Layers from Layers or Build |
+| `workspace` | where the view opens: `observatory` (the observatory's room page), `workshop` (the lens workshop's room page, where `lens` may also name a mass-mean lens or a lens of designed values). Left out, or naming anything else, it opens where the viewer is: in the workshop from the workshop's page; on a lab's page from that page when the view is of the lab's own capture (the capture is locked there, so another capture's view opens in the observatory); in the observatory from any other room's page |
 
 ## Operations
 

@@ -2188,3 +2188,38 @@ Suggestions, none built:
 - the MUD's server checked for a closed database connection before a walk's first guest
   line, so that a walk says "the MUD lost its database connection" and not that a guest was
   not let in (the cause met on 2027-01-01, after the machine ran short of memory).
+
+## 2027-01-01 — the old Layers and Build pages retired
+
+Carried out to the plan `docs/plans/new-app-step-13.md` (report
+`docs/testing/reports/new-app-step-13.md`), without the plan shown first, at Andrew's word: the
+two pages and the eleven components only they used are gone, the app opens on the entrance
+hall, the old addresses lead to the observatory and the lens workshop, the lab's second name
+for its lens is gone from the lab's file, the backend and the MUD, and a room that is left ends
+the reads its page still has out. Every walk then passed whole at both window sizes.
+
+Suggestions, none built:
+
+- keep one mass-mean axis on the tank capture: the walk line for `lens show` of an axis in the
+  lab uses one, and the only two today are throwaway lenses of earlier walks;
+- the Institute link's look, now that it stands alone in the bar;
+- move the parts the rooms share out of `components/layers/` and `components/lenses/`, whose
+  names are the old pages';
+- end superseded reads inside a room too (a change of lens), which reaches into every part
+  that reads;
+- use `pipeSelection` in the ten places that write a pipeline's selection by hand;
+- give the root stylesheet, and the hall's first door entry, the app's own ink colour: the
+  default is still the first template's;
+- on arrival in the observatory the capture's list of lenses is asked for several times over
+  (six in development), and the list of cards only after the late ones, 2 to 4 seconds in: one
+  shared read would bring the report's button sooner;
+- load each room's part of the script when the room is opened (the script is 3,004 kB);
+- the two counts of the list of sentences with a thousands mark ("479 of 6,505"), which was
+  waiting for this step;
+- a search of the working folder from the shell kept to tracked files (`git grep`): a plain
+  recursive search reads the lake and the model, fills WSL's file cache and leaves Windows
+  short of memory, as happened once during this step;
+- remove the README's six pictures of the old pages from `docs/images/` with slice 2's unused
+  images (`app-layers-tank.png`, `app-layers-lit-path.png`, `app-build-validation.png`,
+  `app-build-axes.png`, `app-build-preview.png`, `app-colour-fingerprint.png`): no file names
+  them now, and each has its replacement, taken in the rooms.

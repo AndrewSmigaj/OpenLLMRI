@@ -11,7 +11,7 @@ This document is the master orchestration runbook for Claude Code. Read it at th
   `data/lake/<sid>/lenses/<name>/`; built, validated and saved through `/cluster`.
 - **version** — one cut of a lens's trees (a k for each layer). A new k is a new draft version, with
   no refit; saving freezes one and copies its records and atlas entries into `data/lenses/`.
-- **node** — a group at one layer (`L12C0`). The Layers view shows every layer's nodes and the
+- **node** — a group at one layer (`L12C0`). The observatory shows every layer's nodes and the
   flows between them, beside the expert flows at ranks 1 to 4.
 - **card** — an LLM-written report on the lens, its k profile, a node, an expert, a route or a split
   point, with every number checked against its evidence packet (`/analyze`).
@@ -139,8 +139,8 @@ curl -X POST http://localhost:8000/api/probes/sessions/{session_id}/output-categ
 
 **Stop here.** Tell the user:
 
-> "Outputs categorized. You can build lenses in the app's Build page (http://localhost:5173/build,
-> this capture chosen), or I can build the default one (`/cluster` defaults: k 6, 6-D UMAP,
+> "Outputs categorized. You can build lenses in the app's lens workshop
+> (http://localhost:5173/rooms/lens_workshop, this capture chosen), or I can build the default one (`/cluster` defaults: k 6, 6-D UMAP,
 > 15 neighbours). Which do you want, and with what k?"
 
 Wait for the user's answer.
@@ -149,13 +149,13 @@ Wait for the user's answer.
 
 ## Stage 4: Build a lens
 
-Since 2026-12-27 the lens workshop (http://localhost:5173/rooms/lens_workshop) does everything the
-Build page does, as a list of the capture's lenses beside a bench for the chosen one; Build stays
-until it retires. Where this page says Build, the workshop has the same under the same name
-(`/cluster` has a table of its panels beside their operations).
+In the app a lens is made in the lens workshop (http://localhost:5173/rooms/lens_workshop): a list
+of the capture's lenses beside a bench for the chosen one (`/cluster` has a table of its panels
+beside their operations).
 
-Build it as a background job and follow it (`/cluster` OP-L1, OP-L2), or let the Build page's form
-do it. A 24-layer lens takes about a minute; the app opens it in Layers when it's done. A new k,
+Build it as a background job and follow it (`/cluster` OP-L1, OP-L2), or let the workshop's New
+lens form do it. A 24-layer lens takes about a minute; the app opens it in the observatory when
+it's done. A new k,
 for every layer or layer by layer, is a new version of the same fit (OP-L3), not a rebuild.
 
 - **Settings by hand:** minimum distance and the distance metric beside neighbours and dimensions,
@@ -169,22 +169,22 @@ for every layer or layer by layer, is a new version of the same fit (OP-L3), not
 
 ## Stage 5: Validate and work out the details
 
-1. **Validate** (`/cluster` OP-L4, or Validate in Build): held-out scores by the lens's held-out
+1. **Validate** (`/cluster` OP-L4, or Validate on the workshop's bench): held-out scores by the lens's held-out
    families (weaker stratified folds when the set names none), the k profile from 2 to 10 at every layer, and raw
    space on the same folds and k. Read the k profile beside the in-sample suggestions; a
    held-out best k is selection-biased.
-2. **Choose k per layer** and cut that version (OP-L3, or "k per layer" in Build).
-3. **Or tune the lens** (OP-L7, or "tune" in Build): settings and k searched per layer by held-out
+2. **Choose k per layer** and cut that version (OP-L3, or "k per layer and versions" on the bench).
+3. **Or tune the lens** (OP-L7, or Tune on the bench): settings and k searched per layer by held-out
    AMI, then scored on a test portion of whole families the search never saw; the tuned lens is
-   built and validated. Quote its test scores. "compare" in Build puts several lenses' held-out
+   built and validated. Quote its test scores. The workshop's Compare puts several lenses' held-out
    scores per layer on one chart, with the tuned lens's test line.
 4. **Work out node details** (OP-L6): neurons, the logit lens, the surface check, routing. Every
    build also works out its pipelines and hubs (OP-L9; run it again with the set's family field).
-5. **Count the axes** (OP-L10, or "axes" in Build) for a set with several designed attributes: how
+5. **Count the axes** (OP-L10, or Axes on the bench) for a set with several designed attributes: how
    many each technique recovers at each layer, against decoys, with the attributes' angles.
 6. **Read other captures** through the lens when the question needs it (OP-L8): another step of a
    run, or another set at the same site.
-7. **Save the version** to keep (OP-L3, or Save in Build): its records and atlas entries go into
+7. **Save the version** to keep (OP-L3, or Save on the bench): its records and atlas entries go into
    the repo, and its first reports are written in the background (28 calls on the Claude
    subscription).
 
@@ -209,8 +209,8 @@ every number must trace to the card's evidence packet (`/analyze`).
 
 ## Stage 7: Present
 
-The lens report and the k advisor sit on the lens's card in Build; each node's, expert's and
-route's card sits beside the Layers view when it's selected, with the lens report when nothing
+The lens report and the k advisor sit on the workshop's bench; each node's, expert's and
+route's card sits beside the observatory's charts when it's selected, with the lens report when nothing
 is. Over the API: `GET /api/sessions/{session_id}/lenses/{lens}/cards` and `.../cards/{card_id}`.
 Present the lens report first, then what the user picks; questions go to the report panel's box
 or `/analyze` OP-6.

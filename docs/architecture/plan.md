@@ -271,7 +271,17 @@ had [a small plan of their own](plan.md#walk-cards) and were built before his wa
 sixth, a left room's requests, goes with the retirement [APP-42]. The step's records are
 written: its report ends with what was not tested and a route for his walk, which is also
 the first section of the page "New app pictures", and the register of known problems was
-gone through row by row. His walk has its card (L99) [APP-39].
+gone through row by row. His walk had its card (L99), which he answered later that day
+[APP-39].
+
+**The old pages are retired (2027-01-01),** the new app's step 13 and its last, by
+[its plan](plan.md#step-13). Andrew had the step planned and carried out without the plan or
+its list of what goes shown to him first; he walks the whole app afterwards, with other
+finished work [ORDER-30]. The Layers and Build pages and the eleven components only they used
+are gone; the app opens on the entrance hall; the old addresses lead to the observatory and
+the lens workshop with the view kept; and a room that is left ends the reads its page still has
+out [APP-42]. Every walk was then run whole at both window sizes on one commit, and every room
+pictured again. With this the new app does everything the old one did [APP-1, APP-5, ORDER-6].
 
 **Earlier the same day: the observatory's 3-D view, after Andrew's first look.** He found the view too
 small to follow the bundles between clusters, and asked for the room to be rearranged around it and
@@ -347,7 +357,7 @@ the vocabulary set (L50) [ORDER-21].
 |---|---|---|
 | 1 | Finish the work that needs no model | done 2026-10-20: attention's test, and the four re-scores written up |
 | 2 | The two documents | done; Andrew's review through the boxes goes on alongside the new app (L38.1) |
-| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 to 5 done by 2026-10-29: the floor plan and its map, the shell, the MUD's rooms, the AI scientists, the studies room; step 6, the observatory, built 2026-12-20 and kept as built 2026-12-21, with two approved changes and Claude's picks from the critics' suggestions to build; beside it the labelling of the demonstration lenses, starting with a vocabulary run; step 7, the lens workshop: the room and the layers at a glance built and walked 2026-12-27, the new kinds of lens built the same day in the backend and in the room's form, their skill's lines written and their first lenses built on the whole tank capture on 2026-12-28; the plan closed with its report that day (the throwaway lenses' removal waits for Andrew's own hand); the two new lens sources (a mass-mean lens with one axis per value, L68, and a lens made by logistic regression) planned on 2026-12-28 and approved the same day (L71, L72); in hand |
+| 3 | The new app, room by room, starting with the institute's layout and its map | steps 1 to 5 done by 2026-10-29: the floor plan and its map, the shell, the MUD's rooms, the AI scientists, the studies room; step 6, the observatory, built 2026-12-20 and kept as built 2026-12-21, with two approved changes and Claude's picks from the critics' suggestions to build; beside it the labelling of the demonstration lenses, starting with a vocabulary run; step 7, the lens workshop: the room and the layers at a glance built and walked 2026-12-27, the new kinds of lens built the same day in the backend and in the room's form, their skill's lines written and their first lenses built on the whole tank capture on 2026-12-28; the plan closed with its report that day (the throwaway lenses' removal waits for Andrew's own hand); the two new lens sources (a mass-mean lens with one axis per value, L68, and a lens made by logistic regression) planned on 2026-12-28 and approved the same day (L71, L72) and built; steps 8 to 13 (the departments, the simulation rooms, the library, the descriptions, the whole app's walk and the old pages' retirement) done by 2027-01-01. What is left of it is Andrew's own walk |
 | 4 | Slice 2, capture and jobs | needs the GPU |
 | 5 | Slice 3, the builder for sentence sets and scenarios | |
 | 6 | Slice 4, agents in scenarios | |
@@ -363,22 +373,26 @@ in detail here when it is reached [DOC-9]; the phases below hold the plans.
 capture work.
 
 **What needs Andrew:**
-- **his look at the rooms built so far:** the shell, the studies room (with the three study files
-  Claude drafted) and the observatory beside today's Layers, with pictures of both on
-  [the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU); the observatory he has
-  looked at and kept (2026-12-21);
+- **his own walk through the whole app,** at a time of his own, with other finished work [ORDER-30]:
+  the route, room by room, is the first section of
+  [the pictures page](https://claude.ai/artifact/AZQnPJusamwx7LovNVKdBU), above every room's
+  pictures; the observatory he has looked at and kept (2026-12-21);
 - **the guests' cards and the greeter's,** which are still drafts on the roster page; and the
   conversation about discordant studies, when he is ready;
 - the two documents' review, section by section, through the boxes under each section.
 
 ## Decisions needed {#decisions-needed}
 
-Open on [the design page](design.md#decisions-needed): the card for Andrew's own walk of
-the app (L99) and the standing last question (L25).
+Open on [the design page](design.md#decisions-needed): the standing last question (L25).
+
+Answered on 2027-01-01, in chat: the card for Andrew's own walk of the app (L99). He walks it
+at a time of his own, with other finished work, and had the old pages retired meanwhile without
+the plan shown to him first [ORDER-30].
 
 Answered on 2027-01-01, in the cards' forms, every part as recommended: the two cards the
 walk raised (L97, L98). Five parts are [changes to the app](plan.md#walk-cards), approved and
-built the same day; a left room's requests go with the retirement [APP-42].
+built the same day; a left room's requests went with the retirement, built that day too
+[APP-42].
 
 Answered on 2026-12-31, in the cards' forms, each as recommended:
 [the walk of the whole app](plan.md#step-12) goes ahead as planned (L94); the small faults
@@ -769,7 +783,7 @@ the app, then iterations on the room descriptions [ROOM-19].
 | 10 | The library | the institute's shared shelf, laid out by the areas of each field [ROOM-5, ROOM-39, ROOM-40]. **Approved, built and walked 2026-12-29** ([the plan](plan.md#step-10), revised on Andrew's answers): a map of fields and areas, one file for each piece with its digest, the first shelf of twelve pieces, the page, the backend's four read-only routes, and the MUD library's three commands with the page following; the first shelf and the commands' names kept by Andrew the same day (L85, L86) |
 | 11 | The descriptions | passes with Andrew over every room's description and every character's, in the MUD and in the app [ROOM-19]. **Approved 2026-12-29; the first drafts wait for Andrew's own time** ([the plan](plan.md#step-11), run log `docs/new-app-step-11.md`): a description of one paragraph beside each room's one line, in the layout file, printed by the MUD folded and in colour; all 23 rooms drafted by one agent on Sonnet, reviewed by another and checked by Claude; the greeter's and the guests' cards with them; each pass read on the page "Institute Descriptions". The app's part is built (L91, left to Claude's recommendation): the description in the box beside the floor plan and on the pages of the rooms with no screen of their own. Since 2026-12-30 no description names its exits [ROOM-45]. Open: his passes, at a time of his own |
 | 12 | The walk | every room against the checklist in [The new app's checklist](plan.md#new-app-checklist), with screenshots at desktop and laptop sizes; then Andrew's walk. **Approved 2026-12-31** ([the plan](plan.md#step-12)) by Andrew's answers on its three cards (L94 to L96); in progress, run log `docs/new-app-step-12.md` |
-| 13 | The retirement | today's views and their components removed, with the deletion list and a verdict per item, for Andrew's yes [ORDER-6, WAY-11] |
+| 13 | The retirement | today's views and their components removed, with the deletion list and a verdict per item, for Andrew's yes [ORDER-6, WAY-11]. **Done 2027-01-01** ([the plan](plan.md#step-13)), planned and carried out without the list shown first, at Andrew's word [ORDER-30]: the two pages and the eleven components only they used gone, the app opening on the entrance hall, the old addresses leading to their rooms, and a left room's reads ended [APP-42] |
 
 **The remaining steps, reviewed (2026-12-20).** The order of steps 6 to 13 stays as approved
 (L38). Four adjustments, all Claude's:
@@ -811,7 +825,8 @@ same day; Andrew reviews the shell together with the studies room, after step 5)
 - **a page per room:** every room in the layout file that opens a page in the app gets one address,
   `/rooms/<room id>`, and the file says what kind of room it is. A room added to the file therefore
   gets its page without new code. In step 3 the MUD's rooms use the same ids. Today's Layers and
-  Build stay where they are, and the app still opens on Layers until they are retired (step 13)
+  Build stay where they are, and the app still opens on Layers until they are retired (step 13,
+done on 2027-01-01: it opens on the entrance hall now)
   [ARCH-10]. The Institute tab opens the entrance hall, and `/institute` leads there;
 - **every room page** has its header: the name, the department, what the room is for and the room's
   accent colour. A room that a later step builds says so plainly: it is marked a placeholder, with
@@ -2062,6 +2077,70 @@ model is not loaded. No agent.
 **It will not test:** a researcher's view (live checks never log in as one); the backend's
 and the MUD's suites, which are not opened; windows smaller than 1280 by 800 [APP-39].
 
+### The old pages' retirement: the plan {#step-13}
+
+Planned and carried out on 2027-01-01, the new app's last step. Andrew had it done without the
+plan or its list of what goes shown to him first; he walks the whole app afterwards, with other
+finished work [ORDER-30]. That also answered the card on his own walk (L99). The full plan is
+`docs/plans/new-app-step-13.md`, its run log `docs/new-app-step-13.md` and its report
+`docs/testing/reports/new-app-step-13.md`.
+
+**What it is for.** The rooms were built beside the old Layers and Build pages, which had been
+frozen since 2026-12-20 so that each room could be compared with its original. The whole app's
+walk found every one of the checklist's 39 features working in a room. This step takes the
+two pages out, with the code that existed only for them, and builds the one change that was
+waiting for it: a room that is left drops the reads it still has out [APP-42].
+
+| Change | Before | Built |
+|---|---|---|
+| Where the app opens | on the old Layers page | on the entrance hall (Claude's choice) |
+| The bar | three links: Layers, Build, Institute | one, Institute |
+| The old addresses | `/layers` and `/build` are the old pages | each leads to the room that took over, the observatory or the lens workshop, with the capture, the lens and the rest of the view kept |
+| A `show` command | may name `layers` or `build` | names `observatory` or `workshop`, or nothing (then it opens where the viewer is) |
+| `lens show` of a mass-mean axis in the polysemy lab | opens the old Build page | opens the lens workshop, and the character follows the page there |
+| Walking into the lab | from an old page, the lab's view loads on that page | the app follows the character to the lab's page from every page |
+| A room that is left [APP-42] | keeps its requests; the next room's lists wait behind them | its reads end when the address's room changes; a write is never ended |
+
+**The list of what goes** is in the plan, with a verdict for each item: the two pages and the
+eleven components only they used (13 files, 2,270 lines); the shell's cases for them; the lab's
+second name for its lens (`clustering_schema`) in the lab's file, the backend's two models and
+the MUD's message; the walks' lines about the old pages and the script that pictured Build; and
+the leftovers of the app's first template. Six items first listed to go were found to be needed
+or worth keeping while building, and stay; each is in the plan and the report. Legacy schemas
+still open in the observatory, and nothing in the lake was touched.
+
+| Step | What | Check decision |
+|---|---|---|
+| 0 | Reading: every file on the list and every test that names an old page; "before" pictures | none (reading) |
+| 1 | The pages, the routes and the bar | unit tests written first and seen to fail; walk lines for the same at both sizes; types, lint, the unit suite and the build, with the script's size before and after; pictured |
+| 2 | The seam: the MUD's `lens show`, the lab's preset in the backend and the lab's file | a backend test and the MUD's tests changed first and seen to fail; both suites; a walk line as a visitor in the lab |
+| 3 | A left room's requests [APP-42] | unit tests written first and seen to fail; a walk line seen to fail on the code before |
+| 4 | The leftovers of the first template | the unit suite and the build; two rooms pictured before and after, with a light and a dark system setting |
+| 5 | The whole run | every walk whole at both sizes on one commit; types, lint, the unit suite and the build; the backend's suite and the MUD's tests; every room pictured again and looked at |
+| 6 | The records | none (documents); the near-quote scan and the pages' check; each skill line that is a command run as written |
+
+**It opened:** the app's source and tests; in the backend only the lab's preset models and their
+tests; in the MUD only the lab room's message and the `lens show` line, with their tests; the
+lab's file; the walk scripts, pictures, records, skills' lines and pages. Closed: everything
+else in the backend and the MUD, hooks and settings, the lake's data, every room's text, the
+floor plan's own file. The model was not loaded. No agent.
+
+| What | How sure | It rests on |
+|---|---|---|
+| Nothing the old pages do is missing from a room | 90% | the walk's table of 39 lines, each with a check in its room |
+| The 13 files are all that only the old pages use | 90% | imports followed from the entry point with and without the two pages |
+| No shared part keeps a branch only the old pages took | 70% | exports were checked; props and branches were read in step 0 |
+| The old addresses lead to their rooms with the view kept | 90% | the rooms read the same keys from the address |
+| The seam is as small as it reads | 80% | the MUD's two places and the backend's two models were read |
+| Ending a left room's reads breaks no page | 75% | every hook already drops a late reply; a page keyed by its room is taken down whole |
+| The walks still serve with their old lines out | 85% | the lines were named in the walk's report |
+| The leftover styles change nothing one sees on a light system | 85% | the frame sets its own colours |
+
+**It did not test:** a researcher's view (live checks never log in as one); a capture or an
+agent's run (the model stays unloaded); windows smaller than 1280 by 800 [APP-39]; the presses
+that start analysts; the built app served as files (the build is made and measured, not
+walked).
+
 ### Then {#then}
 
 Each is planned in detail here when it is reached [DOC-9].
@@ -2162,7 +2241,7 @@ due.
 | The Layers view took 15 to 30 s to show a lens on its first load while report jobs ran | slice 1c | not checked in the walk: it needs report jobs running, and no walk starts one. Checked when the analysts next run |
 | Re-entering the lab disposes and remounts the charts, and ECharts logs a warning | Phase 6 | no longer so (2027-01-01): in the walk the lab was entered twice in one page's life and nothing was logged |
 | Agent sessions report 0 items in the top bar (their manifest counts an open-ended total of 0) | Phase 7 | no longer so (2027-01-01): the bar shows 6,505, 90, 31 and 15 items for the four agent captures, as the backend lists them |
-| The app ships as one 2.6 MB script (Vite warns about the chunk size; measured 2026-10-11) | Phase 3 | still so, and larger: 3,078 kB, 945 kB compressed, on 2027-01-01. The retirement (the new app's step 13), when the old pages leave the script |
+| The app ships as one 2.6 MB script (Vite warns about the chunk size; measured 2026-10-11) | Phase 3 | still so: 3,004 kB, 922 kB compressed, on 2027-01-01, after the old pages left it (3,080 kB before). The charts' libraries are most of it, and they are shared; loading each room's part when the room is opened is a suggestion, in no plan yet |
 | The validator warns twice on every single-word item (one word, not 10 to 30) | slice 1b | slice 3 (a set type for single words) |
 | Records read back from parquet drop `turn_id`, `scenario_id` and `capture_type` (no reader uses them today) | Phase 6 | slice 2 |
 | Before login, the control channel's status reply carries its payload in the message's named fields rather than as its first argument; `one-mud.md` §6 describes only the first-argument form | Phase 7 | still open on 2027-01-01: a line for `one-mud.md` §6, written when the MUD is next opened |
@@ -2172,8 +2251,8 @@ due.
 | A warm preview worker, if a preview's start-up time matters | slice 1c | when needed |
 | The phase 1 parity capture `session_d06b9886` shows in the session list; whether it stays as the parity reference is Andrew's call | Phase 3 | Andrew |
 | `npm audit` reports 21 known security weaknesses in the app's packages (1 critical, 13 high), including Vite, React Router, PostCSS and ECharts. The same 21 were there before the shell's packages were added | the new app, step 2 | slice 2, with its other leftovers [DATA-13]: the packages upgraded one at a time, each checked |
-| Unused leftovers from the app's starter template: `src/theme.css` (nothing imports it), the logo styles in `src/App.css`, and the dark colours in `index.css` that the app's frame overrides | the new app, step 2 | the retirement of today's views (the new app's step 13), on its deletion list |
-| A room that is left keeps its requests, and the next room's list waits in the browser behind them: under two seconds on 2027-01-01, about twenty on 2026-12-27 behind slow reads | the walk of the whole app | a step of its own with the retirement (Andrew, 2027-01-01, L97.3) [APP-42] |
+| Unused leftovers from the app's starter template: `src/theme.css` (nothing imports it), the logo styles in `src/App.css`, and the dark colours in `index.css` that the app's frame overrides | the new app, step 2 | removed on 2027-01-01 with the old pages (the new app's step 13). A dark system setting had made the entrance hall's first door unreadable, through the template's white text; it reads now |
+| A room that is left keeps its requests, and the next room's list waits in the browser behind them: under two seconds on 2027-01-01, about twenty on 2026-12-27 behind slow reads | the whole app's walk | mended on 2027-01-01, in a step of its own with the retirement (Andrew, L97.3): a left room's reads end [APP-42]. Left as found: a change of lens inside a room still lets the old lens's reads run on |
 | The PDF reader's toolbar titles one paper "file" | the new app's library | when the backend is next open: it needs a route |
 | The MUD's welcome screen is wider than the terminal in the app, and the terminal has no line that says nobody is logged in | the walk's cold reader | a suggestion, for when the MUD is next open |
 | After about forty page loads in six minutes on a loaded machine the terminal stayed at "connecting" until a minute's pause; the MUD's port answered throughout | the walk of the whole app | watched; the cause was not looked for, since the MUD was closed |
@@ -2370,8 +2449,11 @@ The command channel is how Claude Code, Claude agents and the MUD steer the app 
 ### The app today {#the-app-today}
 
 React 19 with TypeScript, Vite, Tailwind and ECharts (echarts-gl for 3-D). One shell (`MUDApp`):
-the top bar with the jump box, two views (`/layers` and `/build`), the institute's rooms
-(`/rooms/<room id>`, the new app, built room by room), and the MUD terminal in a dock that folds.
+the top bar with the jump box, the institute's rooms (`/rooms/<room id>`; the app opens on the
+entrance hall), and the MUD terminal in a dock that folds. The first two views, Layers and Build,
+were retired on 2027-01-01; `/layers` and `/build` lead to the observatory and the lens workshop
+with the view kept. A room's page asks the backend through a client whose reads end when the room
+is left (`api/pageScope.ts`); the frame's own reads use a second client that lasts [APP-42].
 The view's state lives in the page address [ARCH-5]; the event stream and the MUD's `room_entered`
 and `app_command` steer it, and a room page follows the character as it walks in the MUD, while
 choosing a room page moves the character there [ROOM-9]. The rooms take their colours from design tokens (`src/theme/`) and
@@ -2381,8 +2463,10 @@ their controls from a kit on Radix UI (`components/controls/`). The chart logic 
 
 ### The new app's checklist {#new-app-checklist}
 
-Every feature of today's app, and the room that takes it over [APP-1, APP-6, ROOM-3 to ROOM-7]. A
-room is done when each of its lines works there.
+Every feature of the app as it was before the rooms, and the room that took it over
+[APP-1, APP-6, ROOM-3 to ROOM-7]. A room is done when each of its lines works there. Every line
+was walked in its room on 2027-01-01, and the old pages named under "Where today" were retired
+that day ([the plan](plan.md#step-13)).
 
 | Feature today | Where today | Room |
 |---|---|---|
@@ -2634,6 +2718,12 @@ The plan's own decisions, by date. The design's decisions are in its
   (`docs/plans/walk-cards.md`), nothing built; a left room's requests with the retirement.
   The register of known problems gone through row by row, and a card for his own walk (L99)
   [ROOM-46, ROOM-47, ROOM-48, APP-40, APP-41, APP-42].
+- **2027-01-01:** the old pages retired, the new app's step 13 (`docs/plans/new-app-step-13.md`,
+  report `docs/testing/reports/new-app-step-13.md`), planned and carried out without the plan
+  shown first, at Andrew's word, which also answered the card on his own walk (L99): the
+  Layers and Build pages gone, the app opening on the entrance hall, the old addresses leading
+  to their rooms, the lab's second name for its lens gone from the lab's file, the backend and
+  the MUD, and a left room's reads ended [ORDER-6, ORDER-30, APP-42].
 - **2027-01-01:** the five changes from the walk's two cards built and walked
   (`docs/plans/walk-cards.md`, report `docs/testing/reports/walk-cards.md`): the hall's line
   on the MUD and its map across the pane's width, the observatory's list of the lens's own

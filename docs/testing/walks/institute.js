@@ -197,6 +197,13 @@ async (page) => {
     return controls()
   }
   const loaded = () => until(async () => (await page.getByText(/^Loading\b/).count()) === 0, 'the page still says it is loading', 25000)
+  // The controls a visitor's check judges are on the page. Some come late: the report's button waits for
+  // the lens's card list, which is asked after its lens list, so a count that holds still does not say so
+  const late = async kind => {
+    const keys = (await controls()).map(c => c.key)
+    return MUST_BE_OFF[kind].filter(start => !keys.some(k => k.startsWith(start)))
+  }
+  const judged = kind => until(async () => !(await late(kind)).length, async () => `not on the page: ${(await late(kind)).join(', ')}`, 25000)
   // A room's page is there: its name as the page's heading, or the line of a room with no page
   const opened = async room => {
     if (hasPage(room)) await page.getByRole('heading', { level: 1, name: room.name, exact: true }).waitFor({ timeout: 25000 })
@@ -302,7 +309,10 @@ async (page) => {
           await until(async () => (await page.locator('canvas').count()) >= 2, 'its charts are not drawn', 25000)
         }
         await page.waitForTimeout(600)
-        if (room.opens === 'observatory' || room.opens === 'workshop') fresh[room.opens] = await steady()
+        if (room.opens === 'observatory' || room.opens === 'workshop') {
+          await judged(room.opens)
+          fresh[room.opens] = await steady()
+        }
         const b = await bar(room.name)
         await shot(size, `room-${room.id.replace(/_/g, '-')}${up ? '' : '-closed'}`)
         oneLine(b, size)
@@ -722,6 +732,7 @@ async (page) => {
         await reads(VIEW.session, VIEW.lens)
         if (kind === 'observatory') await until(async () => (await page.locator('canvas').count()) >= 2, 'its charts are not drawn', 25000)
         await fold()
+        await judged(kind)
         const now = await steady()
         const b = await bar(room.name)
         expect(b.role === 'Visitor', `the bar's role reads "${b.role}"`)

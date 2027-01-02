@@ -346,6 +346,12 @@ It is built when world agents arrive; until then the backend's existing one-at-a
   the backend and the app's terminal.
 - **The old C: checkout stays** while the context-shift paper runs from it, until the lake moves to an
   external drive.
+- **The app's first two pages, Layers and Build, left on 2027-01-01**
+  (`docs/plans/new-app-step-13.md`), once each of their jobs had a room: the observatory reads a
+  lens and the lens workshop makes one. Their addresses lead to those two rooms. The lab's second
+  name for its lens went with them (`clustering_schema`, in the lab's file and in the message the
+  MUD sends on entering the lab): a lab names one lens, and the app reads the lab's preset from the
+  backend.
 
 ## 11. Decisions from review round 1 (Andrew, 2026-10-06)
 

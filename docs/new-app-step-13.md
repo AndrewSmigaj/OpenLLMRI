@@ -42,12 +42,12 @@ against the backend, then a sample.
 
 ## State
 
-Steps 0 to 4 done. Step 5 in hand.
+Closed on 2027-01-01: all seven steps done. What is left is Andrew's own walk through the whole
+app, at a time of his own.
 
 ## In flight
 
-Step 5, the whole run: its check decision is the last entry. Every walk whole at both window
-sizes on one commit, on a quiet machine, with the MUD up; then every room pictured again.
+Nothing. The report is `docs/testing/reports/new-app-step-13.md`.
 
 ## Checklist
 
@@ -56,8 +56,8 @@ sizes on one commit, on a quiet machine, with the MUD up; then every room pictur
 - [x] 2. The seam: the MUD, the backend's models, the lab's file
 - [x] 3. A left room's requests [APP-42]
 - [x] 4. The leftovers
-- [ ] 5. The whole run; every room pictured again
-- [ ] 6. The records
+- [x] 5. The whole run; every room pictured again
+- [x] 6. The records
 
 ## Entries
 
@@ -370,3 +370,97 @@ Everything this plan changed, checked together on one commit.
   one line more, the departments one more, the observatory one more (a left room's reads), the
   workshop four fewer a size (the old pages' lines).
 
+### 2027-01-01 21:06 PST: step 5 done, the whole run
+
+On the app's code at `3bcc278`, the backend without the model, the MUD up. Before each whole
+walk the machine was read: WSL's load, the other sessions' locks, and the Windows side's free
+memory, paging and disk queue.
+
+**Suites.** The app: types and lint clean, 815 tests in 75 files pass, the build clean (the
+script 3,004.23 kB, 921.70 kB compressed). The backend: 461 passed, 1 expected failure. The
+MUD's integration tests: 148 passed.
+
+**Walks,** each whole at 1600 by 900 and at 1280 by 800, none with a failed line at the end:
+
+| Walk | 1600 by 900 | 1280 by 800 |
+|---|---|---|
+| The institute | 64 of 64 | 64 of 64 |
+| The departments | 39 of 39 | 39 of 39 |
+| The simulation rooms | 24 of 24 | 24 of 24 |
+| The library | 18 of 18 | 18 of 18 |
+| The descriptions | 31 of 31 | 31 of 31 |
+| The observatory | 70 of 70 (8.1 minutes) | 70 of 70 (7.2 minutes) |
+| The lens workshop | 48 lines (3.2 minutes) | 49 lines (2.9 minutes) |
+
+**The check decision's counts, corrected.** It expected the observatory one line more and the
+workshop four fewer a size. The observatory has two more: the new line runs at the size named
+and at the 900 by 1000 window each whole run also uses. The workshop has three fewer at 1600
+and four fewer at 1280: of the old pages' four lines, one sat in the part of the jobs that
+only the run at 1280 does. One line of each workshop run is the walk's standing note, not a
+check.
+
+**A left room's reads, in the whole run.** Leaving the observatory with 12 reads out: 12
+ended, none ran on, at both sizes. The workshop's list of lenses then came in 483 and 465 ms
+in the run at 1600 (its two windows) and in 639 and 775 ms in the run at 1280.
+
+**A walk's fault, mended in the walk.** On its first whole run at 1600 the institute's walk
+failed two lines: a visitor should find "Write report" off in the observatory and "Validate
+again" off in the lens workshop. The browser's log held no network error and each line passed
+alone. The button comes with the lens's list of cards, which the page asks for 2 to 4 seconds
+after arrival, and the walk judged the page once its count of controls held still for 0.7 s.
+The walk now waits for the buttons it judges; after that, 64 of 64 at both sizes. No failing
+run was caught with the request log on, so the cause is read from the passing runs.
+
+**A fault of mine.** Before the workshop's walk, a search of mine ran over the whole working
+folder, the lake and the model included, for about two minutes. WSL's file cache filled, and
+the Windows side fell under 1 GB free and paged heavily. The search was stopped; the cache of
+the files it had read was let go with a hint per file (nothing read again, nothing changed,
+no root used); the walk started once the Windows side read calm twice (7.6 GB free, the disk's
+queue near 0). The observatory's walk at 1280 was in its last minutes when the search began,
+and passed. From now on a search is kept to tracked files or to named folders.
+
+**The workshop walk's standing note** said the MUD was stopped while it was up; it now says
+which walks hold what this one does not.
+
+**Every room pictured again.** The tour took 48 pictures, none marked as missing its state.
+Against the copies from before this plan, pixel by pixel: 39 are the same below the bar; nine
+differ by 7 to 345 pixels, each cut out and looked at (corner and fold-mark edge pixels, a
+chart's edge, one small note's text drawn a fraction differently; no word, count or part
+differs). The bars of the 46 pictures that may go on a page were looked at at full size; the
+library's two with a preprint's first page were compared by pixel only and stay on this
+machine.
+
+### 2027-01-01 21:06 PST: step 6, the check decision
+
+`none (documents)`. What stands in for a test: the near-quote scan over every changed file;
+the pages' check (`docs/pages/check.py`), which must show no line of citations, marks or
+wording; each skill line that is a command, run once as written; each new README picture
+looked at, and each caption read against its picture.
+
+### 2027-01-01 21:06 PST: step 6 done, the records
+
+- **The report:** `docs/testing/reports/new-app-step-13.md`.
+- **The README:** its platform section rewritten for the rooms, with seven pictures taken in
+  the rooms by a script of their own (`docs/testing/walks/readme-pictures.js`; one small
+  preview job). Each was looked at. The app's own README is rewritten for the rooms too.
+- **The skills and guides:** every line that named the old pages now names the room (`/app`,
+  `/cluster`, `/pipeline`, the pipeline and analysis guides). `/app`'s four `show` lines and
+  its line for the lab's preset were each run once as written; a `show` naming `build` opened
+  where the viewer was.
+- **The design and the roadmap:** the requirements (APP-42, APP-1, APP-5 and ORDER-6 built;
+  ORDER-30 new, for this step being planned and carried out without a showing first), the
+  design page's sections and logs, the one-MUD page, the roadmap's step 13 and its register.
+  The walk's card for notes (L99) is off the design page: it is answered.
+- **Left as they are:** the README's six pictures of the old pages in `docs/images/`, which no
+  file names now (slice 2's unused images); the project guide, which has no line naming the
+  old pages.
+- **Suggestions** are in `docs/RECOMMENDATIONS.md` (2027-01-01) and in the report.
+- **The scan and the pages' check.** The near-quote scan over every added line and over the new
+  files prints nothing; eleven lines of mine were reworded first. The pages' check shows no
+  line of citations, marks or wording (all 305 marked lines cited); it still ends on the 25
+  older quote lines, as before. The design page builds with one question left, the standing
+  last one (L25).
+- **The pages:** the design page, the roadmap and the pictures page are sent again. The
+  pictures page opens with the route as before, then a new section on the retirement (the bar,
+  where the app opens, an axis shown from the lab); its pictures of the rooms are the ones
+  taken after the retirement.

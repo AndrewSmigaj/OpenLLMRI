@@ -2103,8 +2103,8 @@ requirements:
     comes back (the Sankeys, looking at routes and the rest); the approach is left to Claude. Tools
     and approaches may change at this point, as long as the functions stay.
   status: decided
-  built: no
-  dates: [2026-10-10]
+  built: yes
+  dates: [2026-10-10, 2027-01-01]
   source: message; the last sentence in DESIGN.md's appendix
   from: [647]
   section: design.md#app
@@ -2144,8 +2144,8 @@ requirements:
     The new app is built room by room until it does everything today's app does, straight after
     the two documents.
   status: decided
-  built: no
-  dates: [2026-10-11]
+  built: yes
+  dates: [2026-10-11, 2027-01-01]
   source: L21
   from: [658]
   section: plan.md#phases
@@ -2163,7 +2163,7 @@ requirements:
     current feature before it is called done; the current app retires once the checklist is done,
     with the list of what goes, for Andrew's yes.
   status: proposed
-  built: no
+  built: partly
   dates: [2026-10-10]
   source: Claude
   from: [660]
@@ -2548,10 +2548,13 @@ requirements:
 - id: APP-42
   text: >-
     A room that is left drops the requests it still has out, so that the next room does not wait
-    behind them. It is built in a step of its own with the retirement of the old pages, which
-    opens the same code.
+    behind them. Built on 2027-01-01, in a step of its own with the old pages' retirement: a
+    room's page asks through a client whose reads end when the address's room changes, with an
+    error that says the room was left; a write is never ended, and neither are the frame's own
+    reads (the layout, the pickers, the jobs). That only a change of room ends reads, and that a
+    room's page starts afresh in every room, are Claude's particulars.
   status: decided
-  built: no
+  built: yes
   dates: [2027-01-01]
   source: L97.3 (his answer)
   from: []
@@ -4201,11 +4204,12 @@ requirements:
 - id: ORDER-6
   text: >-
     The current app retires once every current feature has been walked in the new one, with the
-    list of what goes, for Andrew's yes.
-  status: proposed
-  built: no
-  dates: [2026-10-10]
-  source: Claude
+    list of what goes, for Andrew's yes. On 2027-01-01 Andrew had it retired without the list
+    shown to him first (ORDER-30), and the Layers and Build pages left the app that day.
+  status: decided
+  built: yes
+  dates: [2026-10-10, 2027-01-01]
+  source: Claude; the showing-first set aside by Andrew in chat (2027-01-01)
   from: [1400]
   section: plan.md#phases
 - id: ORDER-7
@@ -4468,6 +4472,19 @@ requirements:
   source: L82; L83
   from: []
   section: design.md#rooms
+- id: ORDER-30
+  text: >-
+    The old Layers and Build pages are retired by a plan that Claude writes and carries out
+    without showing it to Andrew first. He walks the whole app afterwards, with other finished
+    work, at a time of his own: looking at several finished things together takes less of his
+    time. For this step it sets aside the showing-first of the list of what goes (ORDER-6); the
+    list, with a verdict for each item, is in the plan and in its report.
+  status: decided
+  built: yes
+  dates: [2027-01-01]
+  source: Andrew, in chat (2027-01-01)
+  from: []
+  section: plan.md#step-13
 # ---- Claude's final read of 2026-10-07, and the open question ----
 - id: DOC-17
   text: >-

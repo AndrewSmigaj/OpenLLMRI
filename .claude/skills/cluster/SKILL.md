@@ -409,7 +409,7 @@ curl -s "http://localhost:8000/api/sessions/SID/lenses/NAME/readings?key=KEY&ran
 The POST returns the reading's `key` (for example `b629b6c5-steps-0`); the lens list names every
 reading under `readings`. The GET gives each item's node per layer with the winner's share of the
 vote (null for the lens's own items), its percentile per layer, and its expert at `rank`. In the
-app, Layers' tick control offers the reading for a step the lens doesn't cover.
+app, the observatory's tick control offers the reading for a step the lens doesn't cover.
 
 ### OP-L9: Pipes and hubs (a job; every build also does it)
 
@@ -484,8 +484,8 @@ curl -s "http://localhost:8000/api/sessions/SID/lenses/NAME/axes"
 
 On a set without families the decoys are random per item, so the decoys' line is low and the
 linear techniques often pass it for every attribute: read the stricter count and the strengths
-(the heatmap), not only the decoys' count. In the app: the lens workshop's Axes panel (Build's
-`axes ▾` until it retires), with a Count selector for the two lines.
+(the heatmap), not only the decoys' count. In the app: the lens workshop's Axes panel, with a
+Count selector for the two lines.
 
 ### OP-L11: Preview one layer (a job, in seconds)
 
@@ -537,7 +537,7 @@ curl -s -X POST http://localhost:8000/api/jobs/JOB_ID/cancel
 
 In the app: the lens workshop's New lens form › Preview a layer (its 3-D view coloured by node or
 any axis, with exports), and "Use for L…" copies the settings and k into the form's per-layer
-table. Build has the same until it retires.
+table.
 
 ### In the app: the lens workshop
 
@@ -589,8 +589,7 @@ A tuned lens's own validation reuses items that chose its settings: quote its se
 (OP-L7), as the workshop's line under the plots says.
 
 A lens with nodes, or of designed values, opens in the observatory from the bench (`/app` OP-1
-with `workspace: "observatory"`). Build (`/build`) holds the same forms until it retires, but for
-the form of designed values, which only the workshop has.
+with `workspace: "observatory"`).
 
 ### OP-L12: The network of latent space (no job; worked out when asked)
 
